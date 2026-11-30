@@ -20,6 +20,7 @@ import {
   Copy,
   Check,
   Maximize2,
+  RefreshCw,
 } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
 import { useCompetition } from '../../../../context/CompetitionContext.jsx';
@@ -35,6 +36,8 @@ export default function TeamProfileHeader({
   setLogoLoadFailed: propSetLogoLoadFailed,
   triggerFileUpload,
   updateTeamProfile,
+  isRosterLocked = false,
+  onOpenReplaceDanton,
 }) {
   const compCtx = useCompetition?.() || {};
   const currentTeam = propCurrentTeam || compCtx.currentTeam;
@@ -508,6 +511,14 @@ export default function TeamProfileHeader({
             value: dantonName,
             iconClass: 'bg-red-50 text-red-700 border-red-100',
             valClass: 'text-slate-900',
+            action:
+              onOpenReplaceDanton && !isRosterLocked
+                ? {
+                    label: 'Ganti',
+                    title: 'Ganti Komandan Peleton (Danton) secara mandiri',
+                    onClick: onOpenReplaceDanton,
+                  }
+                : null,
           },
           {
             icon: Shield,
@@ -532,7 +543,7 @@ export default function TeamProfileHeader({
               >
                 <ItemIcon className="w-4 h-4" />
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">
                   {item.label}
                 </p>
@@ -540,6 +551,17 @@ export default function TeamProfileHeader({
                   {item.value}
                 </p>
               </div>
+              {item.action && (
+                <button
+                  type="button"
+                  onClick={item.action.onClick}
+                  title={item.action.title}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-700 text-red-700 hover:text-white text-[10.5px] font-extrabold transition-all cursor-pointer active:scale-95 shrink-0"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>{item.action.label}</span>
+                </button>
+              )}
             </div>
           );
         })}

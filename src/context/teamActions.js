@@ -177,6 +177,144 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
     }
   }
 
+  function replaceTeamDanton(teamId, payload = {}) {
+    let updatedTeam = null;
+    const nowIso = new Date().toISOString();
+    const {
+      mode = 'new',
+      newDanton = {},
+      swapTarget = null,
+      dantonCardFile = null,
+      reason = '',
+    } = payload;
+
+    const pickPersonFields = (person = {}) => ({
+      name: (person?.name || '').trim(),
+      nisn: (person?.nisn || '').trim(),
+      class: person?.class || '',
+      birthPlace: (person?.birthPlace || '').trim(),
+      birthDate: person?.birthDate || '',
+      medicalHistory: (person?.medicalHistory || '').trim(),
+      photo: person?.photo || null,
+    });
+
+    const applyDantonReplace = (team) => {
+      const existingRoster = team.roster || {};
+      const currentDanton = pickPersonFields({
+        ...existingRoster.danton,
+        name: existingRoster.danton?.name || team.dantonName || '',
+      });
+
+      const nextPasukan = Array.isArray(existingRoster.pasukan)
+        ? existingRoster.pasukan.map(p => ({ ...p }))
+        : [];
+      const nextCadangan = Array.isArray(existingRoster.cadangan)
+        ? existingRoster.cadangan.map(c => ({ ...c }))
+        : [];
+      const nextOfficials = Array.isArray(existingRoster.officials)
+        ? existingRoster.officials.map(o => ({ ...o }))
+        : [];
+
+      let nextDanton = currentDanton;
+      let swappedWithLabel = '';
+
+      if (mode === 'swap' && swapTarget) {
+        if (swapTarget.type === 'pasukan') {
+          const pIdx = nextPasukan.findIndex(p => p.id === swapTarget.id);
+          if (pIdx !== -1) {
+            const targetData = pickPersonFields(nextPasukan[pIdx]);
+            nextDanton = {
+              ...targetData,
+              ...(newDanton?.photo ? { photo: newDanton.photo } : {}),
+            };
+            nextPasukan[pIdx] = {
+              ...nextPasukan[pIdx],
+              ...currentDanton,
+            };
+            swappedWithLabel =
+              swapTarget.label ||
+              `Saf ${nextPasukan[pIdx].safNumber} Banjar ${nextPasukan[pIdx].banjarNumber}`;
+          }
+        } else if (swapTarget.type === 'cadangan') {
+          const cIdx = Number(swapTarget.index);
+          if (Number.isInteger(cIdx) && nextCadangan[cIdx] !== undefined) {
+            const targetData = pickPersonFields(nextCadangan[cIdx]);
+            nextDanton = {
+              ...targetData,
+              ...(newDanton?.photo ? { photo: newDanton.photo } : {}),
+            };
+            nextCadangan[cIdx] = {
+              ...nextCadangan[cIdx],
+              ...currentDanton,
+            };
+            swappedWithLabel = swapTarget.label || `Cadangan ${cIdx + 1}`;
+          }
+        }
+      } else {
+        nextDanton = pickPersonFields({
+          ...newDanton,
+          name: (newDanton?.name || '').trim().toUpperCase(),
+        });
+      }
+
+      const nextFiles = dantonCardFile
+        ? { ...(team.files || {}), dantonCard: dantonCardFile }
+        : team.files;
+
+      const historyEntry = {
+        id: `dch-${Date.now()}`,
+        changedAt: nowIso,
+        mode,
+        previousName: currentDanton.name || '-',
+        newName: nextDanton.name || '-',
+        swappedWithLabel,
+        reason: (reason || '').trim(),
+        cardUpdated: Boolean(dantonCardFile),
+      };
+
+      const prevHistory = Array.isArray(team.dantonChangeHistory) ? team.dantonChangeHistory : [];
+
+      return {
+        ...team,
+        dantonName: nextDanton.name || team.dantonName,
+        roster: {
+          ...existingRoster,
+          danton: {
+            ...(existingRoster.danton || {}),
+            ...nextDanton,
+          },
+          pasukan: nextPasukan,
+          cadangan: nextCadangan,
+          officials: nextOfficials,
+        },
+        files: nextFiles,
+        dantonChangeHistory: [historyEntry, ...prevHistory].slice(0, 20),
+        updatedAt: nowIso,
+      };
+    };
+
+    setTeams(prev =>
+      prev.map(team => {
+        if (team.id === teamId) {
+          updatedTeam = applyDantonReplace(team);
+          return updatedTeam;
+        }
+        return team;
+      })
+    );
+
+    const fallbackTeam = teams.find(t => t.id === teamId);
+    const toSave = updatedTeam || (fallbackTeam ? applyDantonReplace(fallbackTeam) : null);
+
+    if (toSave) {
+      saveRecordToSheet('teams', toSave).catch(err =>
+        console.warn('[CompetitionContext] Sync replaceTeamDanton failed:', err)
+      );
+    }
+
+    return { success: Boolean(toSave), team: toSave };
+  }
+
   function updateTeamProfile(teamId, profileData) {
     let updatedTeam = null;
     const nowIso = new Date().toISOString();
@@ -474,6 +612,7 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
     registerTeam,
     updateTeamFiles,
     updateTeamRoster,
+    replaceTeamDanton,
     updateTeamProfile,
     updateTeamVehicleSurvey,
     verifyTeam,

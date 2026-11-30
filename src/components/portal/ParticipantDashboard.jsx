@@ -29,6 +29,7 @@ import BacaPerpangTab from './participant/tabs/BacaPerpangTab.jsx';
 import UnduhanTab from './participant/tabs/UnduhanTab.jsx';
 import TeamProfileHeader from './participant/components/TeamProfileHeader.jsx';
 import PhysicalIntegrityPactModal from './participant/components/PhysicalIntegrityPactModal.jsx';
+import ReplaceDantonModal from './participant/components/ReplaceDantonModal.jsx';
 import { downloadIntegrityPactPDF } from '../../utils/downloadIntegrityPactPDF.js';
 
 export default function ParticipantDashboard() {
@@ -40,6 +41,7 @@ export default function ParticipantDashboard() {
     setCurrentTeamId,
     updateTeamFiles,
     updateTeamRoster,
+    replaceTeamDanton,
     updateTeamProfile,
     updateTeamVehicleSurvey,
     scores,
@@ -135,6 +137,7 @@ export default function ParticipantDashboard() {
   const [dragOverTarget, setDragOverTarget] = useState(null);
 
   const [isPactModalOpen, setIsPactModalOpen] = useState(false);
+  const [isReplaceDantonOpen, setIsReplaceDantonOpen] = useState(false);
   const [isDownloadingPact, setIsDownloadingPact] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -752,16 +755,70 @@ export default function ParticipantDashboard() {
     }
   }
 
+  function handleReplaceDanton(payload) {
+    if (!currentTeam?.id || !replaceTeamDanton) return { success: false };
+    const res = replaceTeamDanton(currentTeam.id, payload);
+    if (res?.success) {
+      try {
+        localStorage.removeItem(`lbb_roster_draft_${currentTeam.id}`);
+      } catch (e) {}
+      if (isEditingRoster && res.team?.roster) {
+        setRosterDraft(res.team.roster);
+      }
+      const nextName = res.team?.roster?.danton?.name || res.team?.dantonName || 'Danton Baru';
+      setUploadToast(
+        payload.mode === 'swap'
+          ? `Danton berhasil ditukar! Komandan baru: ${nextName}`
+          : `Data Danton berhasil diganti menjadi ${nextName}!`
+      );
+      setTimeout(() => setUploadToast(''), 4500);
+    }
+    return res;
+  }
+
   function swapRosterMembers(source, target) {
     if (!source || !target || !rosterDraft) return;
     if (source.type === target.type && source.id === target.id && source.index === target.index) return;
+
+    const extractPerson = (obj = {}) => ({
+      name: obj.name || '',
+      nisn: obj.nisn || '',
+      class: obj.class || '',
+      birthPlace: obj.birthPlace || '',
+      birthDate: obj.birthDate || '',
+      medicalHistory: obj.medicalHistory || '',
+      photo: obj.photo || null,
+    });
 
     let newDraft = { ...rosterDraft };
     let newPasukan = [...(newDraft.pasukan || [])];
     let newCadangan = [...(newDraft.cadangan || [])];
 
+    // Case 0A: Danton <-> Pasukan
+    if ((source.type === 'danton' && target.type === 'pasukan') || (source.type === 'pasukan' && target.type === 'danton')) {
+      const pId = source.type === 'pasukan' ? source.id : target.id;
+      const pIdx = newPasukan.findIndex(p => p.id === pId);
+      if (pIdx !== -1) {
+        const dData = extractPerson(newDraft.danton);
+        const pData = extractPerson(newPasukan[pIdx]);
+        newDraft.danton = { ...(newDraft.danton || {}), ...pData };
+        newPasukan[pIdx] = { ...newPasukan[pIdx], ...dData };
+        newDraft.pasukan = newPasukan;
+      }
+    }
+    // Case 0B: Danton <-> Cadangan
+    else if ((source.type === 'danton' && target.type === 'cadangan') || (source.type === 'cadangan' && target.type === 'danton')) {
+      const cIdx = source.type === 'cadangan' ? source.index : target.index;
+      if (newCadangan[cIdx] !== undefined) {
+        const dData = extractPerson(newDraft.danton);
+        const cData = extractPerson(newCadangan[cIdx]);
+        newDraft.danton = { ...(newDraft.danton || {}), ...cData };
+        newCadangan[cIdx] = { ...newCadangan[cIdx], ...dData };
+        newDraft.cadangan = newCadangan;
+      }
+    }
     // Case 1: Pasukan <-> Pasukan
-    if (source.type === 'pasukan' && target.type === 'pasukan') {
+    else if (source.type === 'pasukan' && target.type === 'pasukan') {
       const sIdx = newPasukan.findIndex(p => p.id === source.id);
       const tIdx = newPasukan.findIndex(p => p.id === target.id);
       if (sIdx !== -1 && tIdx !== -1) {
@@ -935,6 +992,8 @@ export default function ParticipantDashboard() {
               setLogoLoadFailed={setLogoLoadFailed}
               triggerFileUpload={triggerFileUpload}
               updateTeamProfile={updateTeamProfile}
+              isRosterLocked={isRosterLocked}
+              onOpenReplaceDanton={() => setIsReplaceDantonOpen(true)}
             />
           </div>
         )}
@@ -1033,6 +1092,7 @@ export default function ParticipantDashboard() {
             isRosterLocked={isRosterLocked}
             onOpenPactModal={handleDownloadPact}
             isDownloadingPact={isDownloadingPact}
+            onOpenReplaceDanton={() => setIsReplaceDantonOpen(true)}
           />
         )}
 
@@ -1044,6 +1104,7 @@ export default function ParticipantDashboard() {
             setActiveTab={setActiveTab}
             onOpenPactModal={handleDownloadPact}
             isDownloadingPact={isDownloadingPact}
+            isRosterLocked={isRosterLocked}
           />
         )}
 
@@ -1084,6 +1145,7 @@ export default function ParticipantDashboard() {
             setActiveTab={setActiveTab}
             onOpenPactModal={handleDownloadPact}
             isDownloadingPact={isDownloadingPact}
+            isRosterLocked={isRosterLocked}
             initialSubTab="download"
           />
         )}
@@ -1093,6 +1155,16 @@ export default function ParticipantDashboard() {
           isOpen={isPactModalOpen}
           onClose={() => setIsPactModalOpen(false)}
           team={currentTeam}
+        />
+
+        {/* Modal Ganti Danton Mandiri */}
+        <ReplaceDantonModal
+          isOpen={isReplaceDantonOpen}
+          onClose={() => setIsReplaceDantonOpen(false)}
+          currentTeam={currentTeam}
+          availableClassOptions={availableClassOptions}
+          isRosterLocked={isRosterLocked}
+          onReplaceDanton={handleReplaceDanton}
         />
 
         {/* Modal Status Pendaftaran (Figma Make Style) */}

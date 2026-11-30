@@ -15,7 +15,8 @@ import {
   Phone,
   HeartPulse,
   CheckCircle2,
-  ShieldCheck
+  ShieldCheck,
+  RefreshCw
 } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
 
@@ -64,6 +65,7 @@ export default function RosterTab({
   availableClassOptions,
   isRosterLocked,
   onOpenPactModal,
+  onOpenReplaceDanton,
   updateTeamRoster,
   setUploadToast
 }) {
@@ -358,12 +360,12 @@ export default function RosterTab({
                   <ArrowUpDown className="w-4 h-4" />
                 </div>
                 <span>
-                  <strong>Fitur Geser / Drag & Drop Aktif:</strong> Tarik (drag) kartu anggota mana saja untuk menukar posisi antar saf, banjar, ataupun dengan <strong>Personel Cadangan</strong>.
+                  <strong>Fitur Geser / Drag & Drop Aktif:</strong> Tarik (drag) kartu <strong>Danton</strong>, <strong>Pasukan Inti</strong>, atau <strong>Cadangan</strong> untuk menukar posisi secara langsung.
                 </span>
               </div>
               {draggedMember && (
                 <span className="text-[11px] font-bold bg-blue-600 text-white px-2.5 py-1 rounded-full animate-pulse shrink-0">
-                  Sedang menarik: {draggedMember.type === 'pasukan' ? 'Pasukan Inti' : 'Cadangan'}
+                  Sedang menarik: {draggedMember.type === 'danton' ? 'Danton' : draggedMember.type === 'pasukan' ? 'Pasukan Inti' : 'Cadangan'}
                 </span>
               )}
             </div>
@@ -371,8 +373,21 @@ export default function RosterTab({
 
           {/* Pimpinan & Pendamping Peleton (4 Personel) - Harmonized & Perfectly Balanced in 1 Clean Container */}
           <div className="bg-slate-50/80 border border-slate-200 rounded-3xl p-4 sm:p-5 space-y-3.5">
-            <div className="font-bold text-xs uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-2">
-              <span>Pimpinan &amp; Pendamping Peleton</span>
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <span className="font-bold text-xs uppercase tracking-wider text-slate-800">
+                Pimpinan &amp; Pendamping Peleton
+              </span>
+              {!isRosterLocked && onOpenReplaceDanton && (
+                <button
+                  type="button"
+                  onClick={onOpenReplaceDanton}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-700 text-red-700 hover:text-white text-[11px] font-extrabold transition-all cursor-pointer active:scale-95 shrink-0"
+                  title="Ganti atau tukar Danton secara mandiri"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Ganti Danton</span>
+                </button>
+              )}
             </div>
 
             {(() => {
@@ -575,8 +590,55 @@ export default function RosterTab({
               ) : (
                 /* Mode Edit Roster: 4 Cards dalam Grid yang Sama */
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
-                  {/* Edit Card 1: Danton */}
-                  <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-3 space-y-2.5 flex flex-col justify-between">
+                  {/* Edit Card 1: Danton (Draggable & Droppable untuk tukar posisi) */}
+                  {(() => {
+                    const isDantonDragged = draggedMember?.type === 'danton';
+                    const isDantonTargeted = dragOverTarget?.type === 'danton';
+                    return (
+                  <div
+                    draggable={true}
+                    onDragStart={(e) => {
+                      e.dataTransfer.effectAllowed = 'move';
+                      setDraggedMember({ type: 'danton' });
+                    }}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverTarget?.type !== 'danton') {
+                        setDragOverTarget({ type: 'danton' });
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverTarget?.type === 'danton') {
+                        setDragOverTarget(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (draggedMember) {
+                        swapRosterMembers(draggedMember, { type: 'danton' });
+                      }
+                      setDraggedMember(null);
+                      setDragOverTarget(null);
+                    }}
+                    onDragEnd={() => {
+                      setDraggedMember(null);
+                      setDragOverTarget(null);
+                    }}
+                    className={`bg-white rounded-2xl border p-3 space-y-2.5 flex flex-col justify-between transition-all duration-150 ${
+                      isDantonTargeted
+                        ? 'border-red-500 ring-2 ring-red-400 bg-red-50/40 scale-[1.01] shadow-md'
+                        : isDantonDragged
+                        ? 'opacity-40 border-dashed border-red-400 scale-95'
+                        : 'border-slate-200 shadow-2xs hover:border-red-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-black text-red-700 uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1">
+                        <GripVertical className="w-3.5 h-3.5 text-slate-400 cursor-grab active:cursor-grabbing shrink-0" />
+                        <span>Geser untuk Tukar</span>
+                      </span>
+                    </div>
                     <div className="relative group shrink-0">
                       <div
                         onClick={() => triggerRosterPhotoUpload({ type: 'danton' })}
@@ -687,6 +749,8 @@ export default function RosterTab({
                       />
                     </div>
                   </div>
+                    );
+                  })()}
 
                   {/* Edit Cards 2, 3, 4: Officials */}
                   {rosterDraft?.officials?.map((off, i) => {
