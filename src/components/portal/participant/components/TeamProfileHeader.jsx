@@ -38,6 +38,7 @@ export default function TeamProfileHeader({
   updateTeamProfile,
   isRosterLocked = false,
   onOpenReplaceDanton,
+  onProfileSaved,
 }) {
   const compCtx = useCompetition?.() || {};
   const currentTeam = propCurrentTeam || compCtx.currentTeam;
@@ -173,41 +174,117 @@ export default function TeamProfileHeader({
     return (words[0][0] + words[1][0]).toUpperCase();
   }, [currentTeam?.schoolName]);
 
-  const [editForm, setEditForm] = useState({
-    city: currentTeam?.city || '',
-    province: currentTeam?.province || '',
-    platoonName: currentTeam?.platoonName || '',
-    waNumber: currentTeam?.waNumber || '',
-    officialName:
-      currentTeam?.roster?.officials?.[0]?.name || currentTeam?.officialName || currentTeam?.coachName || '',
-  });
+  const parseInitialIdentity = (team) => {
+    const rawSchoolName = (team?.schoolName || '').trim();
+    const rawUnit = team?.teamUnit || (
+      /\s+A$/i.test(rawSchoolName) ? 'Tim A' : /\s+B$/i.test(rawSchoolName) ? 'Tim B' : 'Tunggal'
+    );
+    let baseName = (team?.schoolBaseName || rawSchoolName).trim();
+    if (!team?.schoolBaseName && rawUnit !== 'Tunggal') {
+      baseName = baseName.replace(/\s+(A|B)$/i, '').trim();
+    }
+
+    const rawType = String(team?.teamType || '').toLowerCase();
+    const rawCat = String(team?.category || '').toLowerCase();
+    const isHeterogen = rawType.includes('heterogen') || rawCat.includes('campuran') || rawCat.includes('heterogen');
+    const baseTeamType = isHeterogen ? 'Heterogen' : 'Homogen';
+
+    let gender = team?.homogenGender || '';
+    if (!gender && !isHeterogen) {
+      if (rawType.includes('putri') || rawCat.includes('putri')) gender = 'Putri';
+      else gender = 'Putra';
+    }
+
+    const regionVal = team?.schoolRegion || team?.city || 'Kota Yogyakarta';
+    let cleanStreetAddress = (team?.schoolAddress || '').trim();
+    if (!cleanStreetAddress && team?.address) {
+      cleanStreetAddress = String(team.address)
+        .replace(new RegExp(`,?\\s*${regionVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'), '')
+        .replace(/,?\s*Daerah Istimewa Yogyakarta$/i, '')
+        .trim();
+    }
+
+    return {
+      jenjang: String(team?.jenjang || 'SMP').toUpperCase().includes('SD') ? 'SD' : 'SMP',
+      schoolBaseName: baseName,
+      teamUnit: rawUnit,
+      platoonName: team?.platoonName || '',
+      teamType: baseTeamType,
+      homogenGender: gender || 'Putra',
+      schoolAddress: cleanStreetAddress,
+      city: regionVal,
+      province: team?.province || 'D.I. Yogyakarta',
+      waNumber: team?.waNumber || '',
+      officialName:
+        team?.roster?.officials?.[0]?.name || team?.officialName || team?.coachName || '',
+    };
+  };
+
+  const buildFullSchoolName = (baseName, unit) => {
+    const raw = (baseName || '').trim().toUpperCase();
+    if (!raw) return '';
+    if (unit && unit !== 'Tunggal') {
+      const suffix = unit === 'Tim A' || unit === 'A' ? 'A' : 'B';
+      if (raw.endsWith(` ${suffix}`)) return raw;
+      return `${raw} ${suffix}`;
+    }
+    return raw;
+  };
+
+  const [editForm, setEditForm] = useState(() => parseInitialIdentity(currentTeam));
 
   const handleOpenEdit = () => {
     if (!currentTeam) return;
-    setEditForm({
-      city: currentTeam.city || '',
-      province: currentTeam.province || '',
-      platoonName: currentTeam.platoonName || '',
-      waNumber: currentTeam.waNumber || '',
-      officialName:
-        currentTeam.roster?.officials?.[0]?.name || currentTeam.officialName || currentTeam.coachName || '',
-    });
+    setEditForm(parseInitialIdentity(currentTeam));
     setIsEditModalOpen(true);
   };
 
   const handleSaveProfile = async e => {
     e.preventDefault();
     if (!activeUpdateTeamProfile || isSaving || !currentTeam?.id) return;
+
+    const cleanBase = editForm.schoolBaseName.trim().toUpperCase();
+    if (!cleanBase) {
+      appAlert('Nama resmi sekolah wajib diisi.', {
+        title: 'Nama Sekolah Kosong',
+        variant: 'warning',
+      });
+      return;
+    }
+
+    const finalSchoolName = buildFullSchoolName(cleanBase, editForm.teamUnit);
+    const isHomogen = editForm.teamType === 'Homogen';
+    const selectedGender = isHomogen ? (editForm.homogenGender || 'Putra') : '';
+    const teamTypeLabel = isHomogen ? `Homogen (${selectedGender})` : 'Heterogen';
+    const categoryLabel = isHomogen ? selectedGender : 'Campuran';
+    const cleanRegion = editForm.city.trim() || 'Kota Yogyakarta';
+    const cleanStreet = editForm.schoolAddress.trim();
+    const fullAddress = cleanStreet ? `${cleanStreet}, ${cleanRegion}` : cleanRegion;
+    const cleanPlatoonName = editForm.platoonName.trim();
+
     setIsSaving(true);
     try {
       await activeUpdateTeamProfile(currentTeam.id, {
-        city: editForm.city.trim(),
+        jenjang: editForm.jenjang,
+        schoolName: finalSchoolName,
+        schoolBaseName: cleanBase,
+        teamUnit: editForm.teamUnit,
+        platoonName: cleanPlatoonName || finalSchoolName,
+        teamType: teamTypeLabel,
+        homogenGender: isHomogen ? selectedGender : null,
+        category: categoryLabel,
+        schoolAddress: cleanStreet,
+        address: fullAddress,
+        city: cleanRegion,
+        schoolRegion: cleanRegion,
         province: editForm.province.trim(),
-        platoonName: editForm.platoonName.trim(),
         waNumber: editForm.waNumber.trim(),
         officialName: editForm.officialName.trim(),
       });
       setIsEditModalOpen(false);
+      if (onProfileSaved) {
+        onProfileSaved('Identitas peleton berhasil diperbarui!');
+      }
     } catch (err) {
       console.error('Gagal memperbarui profil peleton:', err);
       appAlert('Terjadi kesalahan saat menyimpan perubahan profil.', {
@@ -290,9 +367,16 @@ export default function TeamProfileHeader({
   const status = statusConfig[currentTeam.status] || statusConfig.registered;
   const StatusIcon = status.icon;
   const isSMP = String(currentTeam.jenjang || '').toUpperCase().includes('SMP');
-  const categoryLabel = `${currentTeam.jenjang || 'SD'} ${String(
-    currentTeam.category || 'Putra'
-  ).replace(/homogen\s+/i, '')}`;
+  const rawTypeStr = String(currentTeam.teamType || '').toLowerCase();
+  const rawCatStr = String(currentTeam.category || '').toLowerCase();
+  const isHeterogenTeam =
+    rawTypeStr.includes('heterogen') || rawCatStr.includes('campuran') || rawCatStr.includes('heterogen');
+  const resolvedGenderLabel =
+    currentTeam.homogenGender ||
+    (rawTypeStr.includes('putri') || rawCatStr.includes('putri') ? 'Putri' : 'Putra');
+  const categoryLabel = isHeterogenTeam
+    ? `${currentTeam.jenjang || 'SD'} · Heterogen`
+    : `${currentTeam.jenjang || 'SD'} · Homogen ${resolvedGenderLabel}`;
 
   const showSubtitle =
     currentTeam.platoonName &&
@@ -568,93 +652,300 @@ export default function TeamProfileHeader({
       </div>
 
       {/* ========================================================
-          MODAL EDIT PROFIL PELETON
+          MODAL EDIT IDENTITAS & PROFIL PELETON (LENGKAP & BEBAS)
           ======================================================== */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-xs"
+          onClick={() => !isSaving && setIsEditModalOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-xl bg-white border border-slate-200 rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 sm:px-6 border-b border-slate-100 bg-slate-50/70 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+                <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
                   <Edit3 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900">Edit Profil Peleton</h3>
-                  <p className="text-xs text-slate-500">Perbarui identitas &amp; kontak resmi tim</p>
+                  <h3 className="text-base font-black text-slate-900">Edit Identitas Peleton</h3>
+                  <p className="text-xs text-slate-500">
+                    Ubah bebas sekolah, jenjang, tipe pasukan (homogen/heterogen), alamat &amp; kontak
+                  </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveProfile} className="space-y-3.5">
+            <form onSubmit={handleSaveProfile} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+              {/* 1. Jenjang Sekolah */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Kabupaten / Kota Asal Sekolah
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Jenjang Sekolah
                 </label>
-                <select
-                  value={editForm.city || editForm.schoolRegion || 'Kota Yogyakarta'}
-                  onChange={e =>
-                    setEditForm(prev => ({
-                      ...prev,
-                      city: e.target.value,
-                      schoolRegion: e.target.value,
-                    }))
-                  }
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 cursor-pointer font-medium"
-                >
-                  <option value="Kota Yogyakarta">Kota Yogyakarta</option>
-                  <option value="Kab. Bantul">Kab. Bantul</option>
-                  <option value="Kab. Sleman">Kab. Sleman</option>
-                  <option value="Kab. Kulon Progo">Kab. Kulon Progo</option>
-                  <option value="Kab. Gunungkidul">Kab. Gunungkidul</option>
-                </select>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { id: 'SD', label: 'SD / MI Sederajat', activeCls: 'bg-red-700 border-red-700 text-white' },
+                    { id: 'SMP', label: 'SMP / MTs Sederajat', activeCls: 'bg-blue-700 border-blue-700 text-white' },
+                  ].map(j => {
+                    const active = editForm.jenjang === j.id;
+                    return (
+                      <button
+                        key={j.id}
+                        type="button"
+                        onClick={() => setEditForm(prev => ({ ...prev, jenjang: j.id }))}
+                        className={`py-2.5 px-3 rounded-xl border text-xs font-black uppercase tracking-wide transition-all cursor-pointer ${
+                          active
+                            ? `${j.activeCls} shadow-xs`
+                            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        {j.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
+              {/* 2. Nama Sekolah & Pembeda Unit */}
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                      Nama Resmi Sekolah <span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.schoolBaseName}
+                      onChange={e =>
+                        setEditForm(prev => ({ ...prev, schoolBaseName: e.target.value.toUpperCase() }))
+                      }
+                      placeholder="CONTOH: MTS MU'ALLIMIN YOGYAKARTA"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-bold uppercase"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                      Unit Peleton
+                    </label>
+                    <select
+                      value={editForm.teamUnit}
+                      onChange={e => setEditForm(prev => ({ ...prev, teamUnit: e.target.value }))}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 cursor-pointer font-bold"
+                    >
+                      <option value="Tunggal">Peleton Tunggal</option>
+                      <option value="Tim A">Peleton A</option>
+                      <option value="Tim B">Peleton B</option>
+                    </select>
+                  </div>
+                </div>
+                {editForm.schoolBaseName.trim() && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-50/80 border border-red-100 text-[11px]">
+                    <span className="text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded bg-red-700 text-white shrink-0">
+                      Tampil Resmi
+                    </span>
+                    <span className="font-bold text-red-950 truncate">
+                      {buildFullSchoolName(editForm.schoolBaseName, editForm.teamUnit)}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Nama Peleton / Julukan (Opsional) */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Nama Official / Pendamping Utama
+                  Nama Peleton / Julukan Tim (Opsional)
                 </label>
                 <input
                   type="text"
-                  value={editForm.officialName}
-                  onChange={e => setEditForm(prev => ({ ...prev, officialName: e.target.value }))}
-                  placeholder="Nama lengkap pendamping/pembina"
+                  value={editForm.platoonName}
+                  onChange={e => setEditForm(prev => ({ ...prev, platoonName: e.target.value }))}
+                  placeholder="Contoh: Peleton Garuda Muda (kosongkan jika sama dengan nama sekolah)"
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  No. WhatsApp Aktif (Official/Danton)
+              {/* 4. Tipe Pasukan: Homogen vs Heterogen */}
+              <div className="space-y-2.5">
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                  Tipe Pasukan (Homogen / Heterogen)
                 </label>
-                <input
-                  type="tel"
-                  value={editForm.waNumber}
-                  onChange={e => setEditForm(prev => ({ ...prev, waNumber: e.target.value }))}
-                  placeholder="Contoh: 081234567890"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-mono font-medium"
-                />
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    {
+                      id: 'Homogen',
+                      title: 'Homogen',
+                      desc: 'Seluruh personel sejenis (Putra saja / Putri saja)',
+                    },
+                    {
+                      id: 'Heterogen',
+                      title: 'Heterogen',
+                      desc: 'Personel campuran (Kombinasi Putra & Putri)',
+                    },
+                  ].map(t => {
+                    const active = editForm.teamType === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setEditForm(prev => ({ ...prev, teamType: t.id }))}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                          active
+                            ? 'bg-slate-900 border-slate-900 text-white shadow-xs'
+                            : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <span className="text-xs font-black uppercase block">{t.title}</span>
+                        <span
+                          className={`text-[10.5px] mt-0.5 block leading-snug ${
+                            active ? 'text-slate-300' : 'text-slate-500'
+                          }`}
+                        >
+                          {t.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {editForm.teamType === 'Homogen' && (
+                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-700 block">
+                      Komposisi Pasukan Homogen
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {['Putra', 'Putri'].map(g => {
+                        const isGenderActive = editForm.homogenGender === g;
+                        return (
+                          <button
+                            key={g}
+                            type="button"
+                            onClick={() => setEditForm(prev => ({ ...prev, homogenGender: g }))}
+                            className={`py-2 px-3 rounded-xl border text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                              isGenderActive
+                                ? g === 'Putri'
+                                  ? 'bg-red-700 border-red-700 text-white shadow-xs'
+                                  : 'bg-slate-900 border-slate-900 text-white shadow-xs'
+                                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                            }`}
+                          >
+                            {isGenderActive && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            <span>Pasukan {g}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2.5">
+              {/* 5. Alamat Sekolah & Kabupaten / Kota */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Alamat Lengkap Sekolah
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.schoolAddress}
+                    onChange={e => setEditForm(prev => ({ ...prev, schoolAddress: e.target.value }))}
+                    placeholder="Contoh: Jl. Letjen S. Parman No. 68, Wirobrajan"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Kabupaten / Kota
+                  </label>
+                  <select
+                    value={editForm.city || 'Kota Yogyakarta'}
+                    onChange={e =>
+                      setEditForm(prev => ({
+                        ...prev,
+                        city: e.target.value,
+                      }))
+                    }
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 cursor-pointer font-medium"
+                  >
+                    <option value="Kota Yogyakarta">Kota Yogyakarta</option>
+                    <option value="Kab. Bantul">Kab. Bantul</option>
+                    <option value="Kab. Sleman">Kab. Sleman</option>
+                    <option value="Kab. Kulon Progo">Kab. Kulon Progo</option>
+                    <option value="Kab. Gunungkidul">Kab. Gunungkidul</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* 6. Official & WhatsApp */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Nama Official / Pendamping Utama
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.officialName}
+                    onChange={e => setEditForm(prev => ({ ...prev, officialName: e.target.value }))}
+                    placeholder="Nama lengkap pendamping/pembina"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    No. WhatsApp Aktif
+                  </label>
+                  <input
+                    type="tel"
+                    value={editForm.waNumber}
+                    onChange={e => setEditForm(prev => ({ ...prev, waNumber: e.target.value }))}
+                    placeholder="Contoh: 081234567890"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-mono font-medium"
+                  />
+                </div>
+              </div>
+
+              {/* Shortcut ke Ganti Danton Mandiri */}
+              {onOpenReplaceDanton && !isRosterLocked && (
+                <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-red-50/70 border border-red-200/80">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-black text-red-950">Ingin mengganti Komandan Peleton (Danton)?</p>
+                    <p className="text-[10.5px] text-red-700 truncate">Saat ini: {dantonName}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditModalOpen(false);
+                      onOpenReplaceDanton();
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-[11px] font-extrabold shrink-0 cursor-pointer transition-colors"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Ganti Danton</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
                   disabled={isSaving}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold shadow-xs hover:shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-black shadow-xs hover:shadow-sm transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>

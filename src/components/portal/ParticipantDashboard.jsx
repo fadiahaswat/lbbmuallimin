@@ -994,6 +994,10 @@ export default function ParticipantDashboard() {
               updateTeamProfile={updateTeamProfile}
               isRosterLocked={isRosterLocked}
               onOpenReplaceDanton={() => setIsReplaceDantonOpen(true)}
+              onProfileSaved={(msg) => {
+                setUploadToast(msg || 'Identitas peleton berhasil diperbarui!');
+                setTimeout(() => setUploadToast(''), 4000);
+              }}
             />
           </div>
         )}

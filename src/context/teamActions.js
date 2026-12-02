@@ -320,35 +320,103 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
     const nowIso = new Date().toISOString();
 
     const applyProfileUpdate = (team) => {
-      const nextCity = profileData.city !== undefined ? profileData.city : (profileData.schoolRegion !== undefined ? profileData.schoolRegion : team.city);
-      const nextRegion = profileData.schoolRegion !== undefined ? profileData.schoolRegion : (profileData.city !== undefined ? profileData.city : team.schoolRegion);
-      const nextOfficialName = profileData.officialName !== undefined ? profileData.officialName : team.officialName;
+      const nextCity =
+        profileData.city !== undefined
+          ? profileData.city
+          : profileData.schoolRegion !== undefined
+            ? profileData.schoolRegion
+            : team.city;
+      const nextRegion =
+        profileData.schoolRegion !== undefined
+          ? profileData.schoolRegion
+          : profileData.city !== undefined
+            ? profileData.city
+            : team.schoolRegion;
+      const nextOfficialName =
+        profileData.officialName !== undefined ? profileData.officialName : team.officialName;
       const nextWa = profileData.waNumber !== undefined ? profileData.waNumber : team.waNumber;
-      const nextAddress = profileData.address !== undefined ? profileData.address : (profileData.schoolAddress !== undefined ? profileData.schoolAddress : team.address);
+      const nextSchoolAddress =
+        profileData.schoolAddress !== undefined
+          ? profileData.schoolAddress
+          : profileData.address !== undefined
+            ? profileData.address
+            : team.schoolAddress || team.address || '';
+      const nextFullAddress =
+        profileData.address !== undefined
+          ? profileData.address
+          : nextSchoolAddress
+            ? (nextRegion && !nextSchoolAddress.toLowerCase().includes(nextRegion.toLowerCase())
+                ? `${nextSchoolAddress}, ${nextRegion}`
+                : nextSchoolAddress)
+            : team.address || '';
+
+      const nextSchoolName =
+        profileData.schoolName !== undefined ? profileData.schoolName : team.schoolName;
+      const nextSchoolBaseName =
+        profileData.schoolBaseName !== undefined
+          ? profileData.schoolBaseName
+          : team.schoolBaseName || nextSchoolName;
+      const nextTeamUnit =
+        profileData.teamUnit !== undefined ? profileData.teamUnit : team.teamUnit || 'Tunggal';
+      const nextJenjang =
+        profileData.jenjang !== undefined ? profileData.jenjang : team.jenjang || 'SMP';
+      const nextTeamType =
+        profileData.teamType !== undefined ? profileData.teamType : team.teamType;
+      const nextHomogenGender =
+        profileData.homogenGender !== undefined ? profileData.homogenGender : team.homogenGender;
+      const nextCategory =
+        profileData.category !== undefined ? profileData.category : team.category;
+      const nextPlatoonName =
+        profileData.platoonName !== undefined ? profileData.platoonName : team.platoonName;
+      const nextDantonName =
+        profileData.dantonName !== undefined ? profileData.dantonName : team.dantonName;
 
       let nextRoster = team.roster;
-      if (team.roster && Array.isArray(team.roster.officials) && team.roster.officials.length > 0) {
-        const updatedOfficials = [...team.roster.officials];
-        updatedOfficials[0] = {
-          ...updatedOfficials[0],
-          name: nextOfficialName || updatedOfficials[0].name || '',
-          phone: nextWa || updatedOfficials[0].phone || '',
+      if (team.roster) {
+        const updatedOfficials =
+          Array.isArray(team.roster.officials) && team.roster.officials.length > 0
+            ? team.roster.officials.map((off, idx) =>
+                idx === 0
+                  ? {
+                      ...off,
+                      name: nextOfficialName || off.name || '',
+                      phone: nextWa || off.phone || '',
+                    }
+                  : off
+              )
+            : team.roster.officials;
+
+        const updatedDanton =
+          profileData.dantonName !== undefined && team.roster.danton
+            ? { ...team.roster.danton, name: nextDantonName || team.roster.danton.name || '' }
+            : team.roster.danton;
+
+        nextRoster = {
+          ...team.roster,
+          ...(updatedOfficials ? { officials: updatedOfficials } : {}),
+          ...(updatedDanton ? { danton: updatedDanton } : {}),
         };
-        nextRoster = { ...team.roster, officials: updatedOfficials };
       }
 
       return {
         ...team,
         ...profileData,
-        schoolName: profileData.schoolName !== undefined ? profileData.schoolName : team.schoolName,
+        schoolName: nextSchoolName,
+        schoolBaseName: nextSchoolBaseName,
+        teamUnit: nextTeamUnit,
+        jenjang: nextJenjang,
+        teamType: nextTeamType,
+        homogenGender: nextHomogenGender,
+        category: nextCategory,
         city: nextCity,
         schoolRegion: nextRegion,
         province: profileData.province !== undefined ? profileData.province : team.province,
-        address: nextAddress,
-        schoolAddress: nextAddress,
+        address: nextFullAddress,
+        schoolAddress: nextSchoolAddress,
         waNumber: nextWa,
         officialName: nextOfficialName,
-        platoonName: profileData.platoonName !== undefined ? profileData.platoonName : team.platoonName,
+        dantonName: nextDantonName,
+        platoonName: nextPlatoonName,
         roster: nextRoster,
         updatedAt: nowIso,
       };
@@ -367,12 +435,23 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
     const fallbackTeam = teams.find(t => t.id === teamId);
     const toSave = updatedTeam || (fallbackTeam ? applyProfileUpdate(fallbackTeam) : null);
 
+    if (toSave && setCurrentUser) {
+      setCurrentUser(prev => {
+        if (!prev || prev.teamId !== teamId) return prev;
+        return {
+          ...prev,
+          schoolName: toSave.schoolName || prev.schoolName,
+          name: toSave.officialName || toSave.schoolName || prev.name,
+        };
+      });
+    }
+
     if (toSave) {
       saveRecordToSheet('teams', toSave).catch(err =>
         console.warn('[CompetitionContext] Sync updateTeamProfile failed:', err)
       );
     }
-    return { success: true };
+    return { success: true, team: toSave };
   }
 
   function updateTeamVehicleSurvey(teamId, agendaKey, surveyData) {
