@@ -514,7 +514,7 @@ export default function TimeLocation({ onOpenPeta3D }) {
                 </div>
 
                 {/* Clean Action Footer Below Map */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <div className="space-y-3 pt-1">
                   <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                     <span>
@@ -525,14 +525,20 @@ export default function TimeLocation({ onOpenPeta3D }) {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    className={`grid gap-2.5 ${
+                      activeCampus === 'sedayu' && onOpenPeta3D
+                        ? 'grid-cols-1 sm:grid-cols-2'
+                        : 'grid-cols-1'
+                    }`}
+                  >
                     {activeCampus === 'sedayu' && onOpenPeta3D && (
                       <button
                         type="button"
                         onClick={onOpenPeta3D}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all active:scale-[0.99] cursor-pointer"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                        <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                         <span>Jelajahi Peta 3D Kampus</span>
                       </button>
                     )}
@@ -541,10 +547,10 @@ export default function TimeLocation({ onOpenPeta3D }) {
                       href={currentVenue.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition-all active:scale-[0.99] ${currentVenue.btnClass}`}
+                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition-all active:scale-[0.99] ${currentVenue.btnClass}`}
                     >
                       <span>Petunjuk Arah Google Maps</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     </a>
                   </div>
                 </div>
