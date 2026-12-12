@@ -77,6 +77,30 @@ function MainApp() {
       return false;
     }
   });
+
+  const handleOpenPeta3D = () => {
+    setIsPeta3DOpen(true);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('view', 'peta3d');
+      window.history.pushState({}, '', url.pathname + url.search);
+    } catch {}
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        setIsPeta3DOpen(
+          params.get('view') === 'peta3d' || window.location.pathname.replace(/\/+$/, '') === '/peta-3d'
+        );
+      } catch {
+        setIsPeta3DOpen(false);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [scannedRegCode, setScannedRegCode] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -242,7 +266,7 @@ function MainApp() {
           <main>
             <Hero />
             <About />
-            <TimeLocation />
+            <TimeLocation onOpenPeta3D={handleOpenPeta3D} />
             <Registration />
             <Rules />
             <MateriLomba />

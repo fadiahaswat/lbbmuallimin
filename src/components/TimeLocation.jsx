@@ -19,7 +19,7 @@ import {
 import { EVENT, VENUE, VENUE_INDUK } from '../config.js';
 import { useCompetition } from '../context/CompetitionContext.jsx';
 
-export default function TimeLocation() {
+export default function TimeLocation({ onOpenPeta3D }) {
   const { settings, setActiveView } = useCompetition();
   const eventDates = settings?.eventDates || {};
 
@@ -525,15 +525,28 @@ export default function TimeLocation() {
                     </span>
                   </div>
 
-                  <a
-                    href={currentVenue.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition-all active:scale-[0.99] ${currentVenue.btnClass}`}
-                  >
-                    <span>Petunjuk Arah Google Maps</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {activeCampus === 'sedayu' && onOpenPeta3D && (
+                      <button
+                        type="button"
+                        onClick={onOpenPeta3D}
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Jelajahi Peta 3D Kampus</span>
+                      </button>
+                    )}
+
+                    <a
+                      href={currentVenue.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition-all active:scale-[0.99] ${currentVenue.btnClass}`}
+                    >
+                      <span>Petunjuk Arah Google Maps</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
                 </div>
 
                 {/* Practical Venue Highlights Grid */}
