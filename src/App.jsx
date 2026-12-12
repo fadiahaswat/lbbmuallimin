@@ -48,6 +48,7 @@ const BasecampCheckOutView = React.lazy(() => import('./components/staging/Basec
 // Full SaaS Modules: RAB & Rundown
 const RabFinanceView = React.lazy(() => import('./components/finance/RabFinanceView.jsx'));
 const RundownView = React.lazy(() => import('./components/docs/RundownView.jsx'));
+const Kampus3DPrototype = React.lazy(() => import('./components/map3d/Kampus3DPrototype.jsx'));
 
 function ViewLoader() {
   return (
@@ -68,6 +69,14 @@ function MainApp() {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showStickyCta, setShowStickyCta] = useState(false);
+  const [isPeta3DOpen, setIsPeta3DOpen] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('view') === 'peta3d' || window.location.pathname.replace(/\/+$/, '') === '/peta-3d';
+    } catch {
+      return false;
+    }
+  });
   const [scannedRegCode, setScannedRegCode] = useState(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -202,8 +211,30 @@ function MainApp() {
         </React.Suspense>
       )}
 
+      {/* 0. Standalone Prototype: Peta 3D Kampus Terpadu Mu'allimin (?view=peta3d atau /peta-3d) */}
+      {isPeta3DOpen && (
+        <React.Suspense fallback={<ViewLoader />}>
+          <Kampus3DPrototype
+            onBack={() => {
+              setIsPeta3DOpen(false);
+              try {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('view');
+                if (url.pathname.replace(/\/+$/, '') === '/peta-3d') {
+                  url.pathname = '/';
+                }
+                window.history.replaceState({}, '', url.toString());
+              } catch {
+                // ignore
+              }
+              setActiveView('landing');
+            }}
+          />
+        </React.Suspense>
+      )}
+
       {/* 1. Public Landing Page */}
-      {!scannedRegCode && activeView === 'landing' && (
+      {!isPeta3DOpen && !scannedRegCode && activeView === 'landing' && (
         <>
           <Navbar onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
           <MobileMenu isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
@@ -229,7 +260,7 @@ function MainApp() {
       )}
 
       {/* 2. Secondary Full Pages & Backoffice (Lazy-Loaded in Suspense) */}
-      {!scannedRegCode && (
+      {!isPeta3DOpen && !scannedRegCode && (
         <React.Suspense fallback={<ViewLoader />}>
           {activeView === 'register' && <RegistrationWizard />}
           {activeView === 'status_check' && <RegistrationStatusModal />}
