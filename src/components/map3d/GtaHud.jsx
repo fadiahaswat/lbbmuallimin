@@ -128,11 +128,11 @@ export function GtaRadar({ x = 0, z = 0, yaw = 0, camYaw = 0, zones = [], size =
 export function GtaClock({ clock = '17:50', label = 'Senja', visited = 0, total = 13 }) {
   return (
     <div className="text-right select-none pointer-events-none" style={{ textShadow: TEXT_SHADOW }}>
-      <div className="text-3xl sm:text-4xl font-black italic tracking-tight text-white leading-none">{clock}</div>
-      <div className="text-[11px] font-black uppercase tracking-[0.28em] text-amber-300 mt-1">{label}</div>
-      <div className="mt-2 flex items-center justify-end gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">Zona</span>
-        <div className="w-24 h-1.5 rounded-full bg-white/25 overflow-hidden">
+      <div className="text-2xl sm:text-4xl font-black italic tracking-tight text-white leading-none">{clock}</div>
+      <div className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.24em] sm:tracking-[0.28em] text-amber-300 mt-0.5 sm:mt-1">{label}</div>
+      <div className="mt-1 sm:mt-2 flex items-center justify-end gap-1.5 sm:gap-2">
+        <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-white/80">Zona</span>
+        <div className="w-14 sm:w-24 h-1.5 rounded-full bg-white/25 overflow-hidden">
           <div
             className="h-full rounded-full"
             style={{
@@ -142,7 +142,7 @@ export function GtaClock({ clock = '17:50', label = 'Senja', visited = 0, total 
             }}
           />
         </div>
-        <span className="text-[11px] font-black text-white tabular-nums">{visited}/{total}</span>
+        <span className="text-[10px] sm:text-[11px] font-black text-white tabular-nums">{visited}/{total}</span>
       </div>
     </div>
   );

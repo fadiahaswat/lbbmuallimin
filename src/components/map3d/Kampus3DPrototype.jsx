@@ -665,31 +665,43 @@ export default function Kampus3DPrototype({ onBack }) {
       {/* ===== HUD RINGAN & BERSIH ===== */}
       {inGame && (
         <div>
-          {/* Radar bundar */}
-          <div className={`fixed z-20 ${isMobile ? 'top-16 right-3' : 'bottom-6 left-6'}`}>
-            <GtaRadar
-              x={live.x}
-              z={live.z}
-              yaw={live.yaw}
-              camYaw={live.camYaw}
-              zones={CAMPUS_ZONES}
-              size={isMobile ? 104 : 150}
-            />
-          </div>
-
-          {/* Jam & progres zona */}
-          <div className="fixed top-4 right-4 z-20">
+          {/* Kanan atas: Jam & progres zona (+ Radar bundar tersusun rapi di bawahnya khusus mobile agar tidak bertumpuk!) */}
+          <div className={`fixed z-20 flex flex-col items-end gap-2.5 ${isMobile ? 'top-3 right-3' : 'top-4 right-4'}`}>
             <GtaClock
               clock={clockInfo.clock}
               label={clockInfo.label}
               visited={visited.size}
               total={CAMPUS_ZONES.length}
             />
+            {isMobile && (
+              <GtaRadar
+                x={live.x}
+                z={live.z}
+                yaw={live.yaw}
+                camYaw={live.camYaw}
+                zones={CAMPUS_ZONES}
+                size={92}
+              />
+            )}
           </div>
+
+          {/* Radar bundar (desktop: pojok kiri bawah) */}
+          {!isMobile && (
+            <div className="fixed bottom-6 left-6 z-20">
+              <GtaRadar
+                x={live.x}
+                z={live.z}
+                yaw={live.yaw}
+                camYaw={live.camYaw}
+                zones={CAMPUS_ZONES}
+                size={150}
+              />
+            </div>
+          )}
 
           {/* Toast nama lokasi */}
           {!selectedZone && (
-            <div className={`fixed z-20 ${isMobile ? 'top-16 left-4' : 'bottom-10 left-[196px]'}`}>
+            <div className={`fixed z-20 ${isMobile ? 'top-16 left-3 max-w-[56vw]' : 'bottom-10 left-[196px]'}`}>
               <GtaZoneToast toast={zoneToast} />
             </div>
           )}
@@ -705,24 +717,24 @@ export default function Kampus3DPrototype({ onBack }) {
 
       {/* 5 TOMBOL IKON KIRI ATAS */}
       {inGame && (
-        <div className="fixed top-3 left-3 z-30 flex items-center gap-2">
+        <div className="fixed top-3 left-3 z-30 flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setShowMenu((v) => !v)}
-            className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
               showMenu
                 ? 'bg-white text-slate-950 border-white'
                 : 'bg-black/55 hover:bg-black/75 text-white border-white/15'
             }`}
             title="Menu & Teleport"
           >
-            {showMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {showMenu ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
           </button>
 
           <button
             type="button"
             onClick={() => setShowMinimap((v) => !v)}
-            className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
               showMinimap
                 ? 'bg-amber-400 text-slate-950 border-amber-300'
                 : 'bg-black/55 hover:bg-black/75 text-white border-white/15'
@@ -735,7 +747,7 @@ export default function Kampus3DPrototype({ onBack }) {
           <button
             type="button"
             onClick={cycleTime}
-            className="w-10 h-10 rounded-full flex items-center justify-center bg-black/55 hover:bg-black/75 text-amber-300 border border-white/15 backdrop-blur-md shadow-lg transition active:scale-95 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-black/55 hover:bg-black/75 text-amber-300 border border-white/15 backdrop-blur-md shadow-lg transition active:scale-95 cursor-pointer"
             title={`Waktu: ${timeMode} (klik untuk ganti)`}
           >
             <TimeIcon className="w-4 h-4" />
@@ -744,7 +756,7 @@ export default function Kampus3DPrototype({ onBack }) {
           <button
             type="button"
             onClick={cycleCamera}
-            className="w-10 h-10 rounded-full flex items-center justify-center bg-black/55 hover:bg-black/75 text-white border border-white/15 backdrop-blur-md shadow-lg transition active:scale-95 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-black/55 hover:bg-black/75 text-white border border-white/15 backdrop-blur-md shadow-lg transition active:scale-95 cursor-pointer"
             title={`Kamera: ${cameraMode} (klik untuk ganti)`}
           >
             <Video className="w-4 h-4" />
@@ -753,7 +765,7 @@ export default function Kampus3DPrototype({ onBack }) {
           <button
             type="button"
             onClick={() => setShowFloorDrawer((v) => !v)}
-            className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
               basecampFloor !== 'all' || showFloorDrawer
                 ? 'bg-emerald-500 text-slate-950 border-emerald-300'
                 : 'bg-black/55 hover:bg-black/75 text-white border-white/15'
