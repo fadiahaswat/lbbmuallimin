@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { appConfirm } from '../../../utils/appDialog.js';
 import { ExternalLink, FileText, AlertTriangle, Upload, Trash2 } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../services/sheetService.js';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function DocumentFileCard({
   title,
@@ -132,7 +133,7 @@ export default function DocumentFileCard({
             {title}
           </span>
           {file?.type === 'online' && (
-            <span className="text-[9.5px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded shrink-0">
+            <span className="text-[9.5px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded-sm shrink-0">
               TTD Online
             </span>
           )}
@@ -164,7 +165,7 @@ export default function DocumentFileCard({
       </div>
 
       {/* Preview Stage */}
-      <div className="h-40 bg-slate-50/80 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:14px_14px] flex flex-col items-center justify-center overflow-hidden p-3 relative">
+      <div className="h-40 bg-slate-50/80 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[14px_14px] flex flex-col items-center justify-center overflow-hidden p-3 relative">
         {hasFile ? (
           isImageCandidate && !imgFailed ? (
             <a
@@ -210,13 +211,14 @@ export default function DocumentFileCard({
             <AlertTriangle className="w-5 h-5 text-amber-400/80 mb-1" />
             <span className="text-[11px] font-medium text-slate-400 mb-1.5">Belum diunggah</span>
             {onUpload && (
-              <button
-                type="button"
+              <GlassButton
+                size="sm"
+                material="tinted"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-slate-400 text-[11px] font-bold text-slate-700 transition-colors cursor-pointer shadow-2xs"
+                className="rounded-lg bg-white border border-slate-200 hover:border-slate-400 text-[11px] font-bold text-slate-700 shadow-2xs"
               >
                 + Pilih File
-              </button>
+              </GlassButton>
             )}
           </div>
         )}

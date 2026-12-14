@@ -192,7 +192,7 @@ export function GtaControlsHint() {
       {rows.map(([k, v]) => (
         <div key={k} className="flex items-center justify-end gap-2">
           <span className="text-[11px] font-bold text-white/85">{v}</span>
-          <span className="min-w-[46px] text-center px-1.5 py-0.5 rounded bg-white/90 text-slate-900 text-[10px] font-black">{k}</span>
+          <span className="min-w-[46px] text-center px-1.5 py-0.5 rounded-sm bg-white/90 text-slate-900 text-[10px] font-black">{k}</span>
         </div>
       ))}
     </div>

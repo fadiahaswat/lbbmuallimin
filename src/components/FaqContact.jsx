@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import {
   ChevronDown,
   Headset,
@@ -10,7 +12,6 @@ import {
   FileCheck2,
   ShieldAlert,
   ArrowRight,
-  X,
   Mail,
   Check,
   Copy,
@@ -307,14 +308,14 @@ export default function FaqContact() {
       className="relative py-20 lg:py-28 bg-slate-50 overflow-hidden text-slate-800 border-t border-slate-200 font-sans"
     >
       {/* Subtle Architectural Grid & Ambient Glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-45 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] bg-size-[20px_20px] opacity-45 pointer-events-none" />
       <div className="absolute -top-24 right-0 w-[480px] h-[480px] bg-red-100/45 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-0 -left-24 w-[420px] h-[420px] bg-amber-100/40 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="container mx-auto px-4 sm:px-6 relative z-10 max-w-7xl">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 lg:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold uppercase tracking-wider mb-4 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold uppercase tracking-wider mb-4 shadow-xs">
             <HelpCircle className="w-3.5 h-3.5 text-red-700" />
             <span>Klarifikasi Teknis &amp; Pusat Bantuan</span>
           </div>
@@ -333,28 +334,17 @@ export default function FaqContact() {
           {/* LEFT COLUMN: Unified Search, Category Tabs & Editorial FAQ Accordion (8 Cols) */}
           <div className="lg:col-span-8 space-y-5 min-w-0">
             {/* Unified Command Bar (Search + Category Filter) */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
               {/* Search Field */}
-              <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Cari kasus teknis (misal: pingsan, pines, checkout, sanggah, bus, revisi, tie-breaker)..."
-                  className="w-full pl-10 pr-20 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:bg-white focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 transition-all"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-900 px-2.5 py-1 bg-slate-200/70 hover:bg-slate-200 rounded-lg cursor-pointer transition-colors"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Hapus</span>
-                  </button>
-                )}
-              </div>
+              <GlassInput
+                size="md"
+                start={<Search />}
+                clearLabel="Hapus pencarian"
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                placeholder="Cari kasus teknis (misal: pingsan, pines, checkout, sanggah, bus, revisi, tie-breaker)..."
+                className="w-full"
+              />
 
               {/* Category Filter Pills + Expand/Collapse Control */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
@@ -368,7 +358,7 @@ export default function FaqContact() {
                         onClick={() => setSelectedCategory(cat.id)}
                         className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                           isActive
-                            ? 'bg-slate-900 text-white shadow-sm'
+                            ? 'bg-slate-900 text-white shadow-xs'
                             : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
                         }`}
                       >
@@ -419,7 +409,7 @@ export default function FaqContact() {
 
             {/* Accordion List */}
             {filteredFaqs.length === 0 ? (
-              <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center shadow-sm">
+              <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center shadow-xs">
                 <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
                   <AlertTriangle className="w-6 h-6" />
                 </div>
@@ -430,25 +420,34 @@ export default function FaqContact() {
                   Kata kunci "{searchQuery}" belum tercatat di sini. Untuk kasus khusus peleton Anda, langsung konfirmasi ke Helpdesk Panitia.
                 </p>
                 <div className="flex items-center justify-center gap-2.5 flex-wrap">
-                  <button
+                  <GlassButton
                     type="button"
+                    size="md"
+                    material="tinted"
                     onClick={() => {
                       setSearchQuery('');
                       setSelectedCategory('Semua');
                     }}
-                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
+                    className="bg-slate-100 text-slate-800 text-xs font-bold"
                   >
                     Reset Pencarian
-                  </button>
-                  <a
-                    href={CONTACT.HELPDESK.WA_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm"
+                  </GlassButton>
+                  <GlassButton
+                    asChild
+                    size="md"
+                    material="tinted"
+                    className="bg-emerald-600 text-white text-xs font-bold"
+                    icon={<MessageCircle className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    <span>Tanya Panitia via WhatsApp</span>
-                  </a>
+                    <a
+                      href={CONTACT.HELPDESK.WA_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Tanya Panitia via WhatsApp
+                    </a>
+                  </GlassButton>
                 </div>
               </div>
             ) : (
@@ -464,7 +463,7 @@ export default function FaqContact() {
                       className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
                         isOpen
                           ? 'bg-white border-red-200 shadow-md ring-1 ring-red-100/80'
-                          : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-sm'
+                          : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-xs'
                       }`}
                     >
                       <button
@@ -500,7 +499,7 @@ export default function FaqContact() {
 
                             {/* Question Title */}
                             <h3
-                              className={`text-sm sm:text-[15px] leading-snug transition-colors break-words ${
+                              className={`text-sm sm:text-[15px] leading-snug transition-colors wrap-break-word ${
                                 isOpen
                                   ? 'font-extrabold text-slate-950'
                                   : 'font-bold text-slate-800 group-hover:text-slate-950'
@@ -558,11 +557,13 @@ export default function FaqContact() {
           {/* RIGHT COLUMN: Sticky Dark Helpdesk + Unified Campus Map Switcher + Quick Links (4 Cols) */}
           <div className="lg:col-span-4 space-y-5 min-w-0 lg:sticky lg:top-24">
             {/* 1. Premium Dark Helpdesk Card */}
-            <div className="bg-slate-950 text-white rounded-3xl p-6 border border-slate-800 shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-700 via-amber-400 to-red-700" />
-              <div className="absolute -top-12 -right-12 w-36 h-36 bg-red-700/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="dark">
+              <GlassCard material="tinted" className="relative rounded-3xl bg-slate-950 text-white shadow-xl">
+                <div className="relative overflow-hidden rounded-[inherit] p-5 sm:p-6">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-red-700 via-amber-400 to-red-700" />
+                  <div className="absolute -top-12 -right-12 w-36 h-36 bg-red-700/20 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="relative z-10 space-y-4">
+                  <div className="relative z-10 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -590,7 +591,7 @@ export default function FaqContact() {
                       href={person.WA_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-white/[0.06] hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/50 transition-all duration-200 cursor-pointer"
+                      className="group flex items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-white/6 hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/50 transition-all duration-200 cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
@@ -614,7 +615,7 @@ export default function FaqContact() {
                 </div>
 
                 {/* Official Email Copy Row */}
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/4 border border-white/10">
                   <div className="flex items-center gap-2 min-w-0">
                     <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <a
@@ -643,10 +644,12 @@ export default function FaqContact() {
                   </button>
                 </div>
               </div>
+                </div>
+              </GlassCard>
             </div>
 
             {/* 2. Unified Interactive Dual-Campus Location Card */}
-            <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-xs space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-red-700" />
@@ -658,30 +661,18 @@ export default function FaqContact() {
               </div>
 
               {/* Campus Switcher Tabs */}
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
-                <button
-                  type="button"
-                  onClick={() => setActiveCampus('sedayu')}
-                  className={`py-2 px-2.5 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
-                    activeCampus === 'sedayu'
-                      ? 'bg-red-700 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Sedayu (Hari-H &amp; UCL)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveCampus('induk')}
-                  className={`py-2 px-2.5 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer ${
-                    activeCampus === 'induk'
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Wirobrajan (TM)
-                </button>
-              </div>
+              <GlassTabs
+                aria-label="Pilih Kampus Lokasi"
+                size="sm"
+                value={activeCampus}
+                onValueChange={setActiveCampus}
+                className="w-full justify-between bg-slate-100 border border-slate-200/80"
+                highlightClassName="bg-white"
+                options={[
+                  { value: 'sedayu', label: 'Sedayu (Hari-H & UCL)' },
+                  { value: 'induk', label: 'Wirobrajan (TM)' },
+                ]}
+              />
 
               {/* Active Venue Details */}
               <div className="space-y-2.5">
@@ -728,7 +719,7 @@ export default function FaqContact() {
             </div>
 
             {/* 3. Compact Quick Reference Links */}
-            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+            <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1 block">
                 Rujukan Dokumen Terkait
               </span>

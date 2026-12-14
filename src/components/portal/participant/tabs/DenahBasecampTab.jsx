@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import {
   Building2,
   Map,
@@ -127,7 +128,7 @@ export default function DenahBasecampTab({ currentTeam, allTeams = [], staging =
                 <button
                   type="button"
                   onClick={() => setActiveSubTab('outdoor')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-2xs cursor-pointer active:scale-95"
                 >
                   <Map className="w-3.5 h-3.5 text-amber-400" />
                   <span>Lihat Peta Kawasan &amp; Arena</span>
@@ -167,7 +168,7 @@ export default function DenahBasecampTab({ currentTeam, allTeams = [], staging =
                           basecampRatifiedAt: new Date().toISOString()
                         });
                       }}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs shrink-0 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-2xs shrink-0 cursor-pointer"
                     >
                       Sahkan &amp; Terbitkan Sekarang
                     </button>
@@ -187,14 +188,21 @@ export default function DenahBasecampTab({ currentTeam, allTeams = [], staging =
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-end">
-            <a
-              href="/denah-perlombaan.png"
-              download="DENAH-PERLOMBAAN-LBB-MUALLIMIN-2027.png"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+            <GlassButton
+              asChild
+              size="sm"
+              material="tinted"
+              className="bg-slate-900 text-white text-xs font-bold"
+              icon={<Download className="w-3.5 h-3.5 text-amber-400" />}
+              iconPosition="start"
             >
-              <Download className="w-3.5 h-3.5 text-amber-400" />
-              <span>Unduh Gambar HD</span>
-            </a>
+              <a
+                href="/denah-perlombaan.png"
+                download="DENAH-PERLOMBAAN-LBB-MUALLIMIN-2027.png"
+              >
+                Unduh Gambar HD
+              </a>
+            </GlassButton>
           </div>
 
           <div
@@ -266,7 +274,7 @@ export default function DenahBasecampTab({ currentTeam, allTeams = [], staging =
 
       {/* Modal Zoom Denah Gambar */}
       {isZoomOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-3 sm:p-6 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-3 sm:p-6 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="relative flex max-h-[95vh] w-full max-w-6xl flex-col rounded-3xl bg-white shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div className="flex items-center gap-2.5">

@@ -20,6 +20,7 @@ import {
   LogOut,
   Search
 } from 'lucide-react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { FLOORS_CONFIG, getAllRoomsFlat } from '../../../data/basecampFloorplanData.js';
 import { formatImageUrl } from '../../../services/sheetService.js';
 
@@ -237,7 +238,7 @@ export default function InteractiveBasecampMap({
           title={`${room.code ? `[${room.code}] ` : ''}${room.name}${room.lbbRole ? ` — ${room.lbbRole}` : ''}`}
           className={`w-full px-2.5 py-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-2 min-w-0 select-none ${
             isSelected
-              ? 'bg-slate-800 text-white border border-slate-700 shadow-sm'
+              ? 'bg-slate-800 text-white border border-slate-700 shadow-xs'
               : isMatch
               ? 'bg-amber-50 text-amber-950 border border-amber-400 ring-1 ring-amber-300'
               : isSteril
@@ -291,7 +292,7 @@ export default function InteractiveBasecampMap({
       cardTone = 'bg-slate-900 border-slate-900 text-white shadow-md ring-2 ring-slate-900/20';
       codeTone = 'bg-white/15 text-white border-white/20';
     } else if (isMatch) {
-      cardTone = 'bg-amber-50 border-amber-400 ring-2 ring-amber-300/70 text-amber-950 shadow-xs';
+      cardTone = 'bg-amber-50 border-amber-400 ring-2 ring-amber-300/70 text-amber-950 shadow-2xs';
       codeTone = 'bg-amber-500 text-white border-amber-500';
     } else if (roomMeta.status === 'occupied') {
       cardTone = 'bg-emerald-50/70 hover:bg-emerald-50 border-emerald-300/90 text-emerald-950';
@@ -381,7 +382,7 @@ export default function InteractiveBasecampMap({
                   e.target.src = getFallbackAvatar(team);
                 }}
               />
-              <div className={`text-[10.5px] sm:text-[11px] font-bold leading-snug break-words w-full ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+              <div className={`text-[10.5px] sm:text-[11px] font-bold leading-snug wrap-break-word w-full ${isSelected ? 'text-white' : 'text-slate-900'}`}>
                 {displaySchoolName}
               </div>
             </div>
@@ -502,30 +503,18 @@ export default function InteractiveBasecampMap({
             </span>
           </div>
 
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200/80 text-[11px] font-semibold shrink-0">
-            <button
-              type="button"
-              onClick={() => setBasecampOnly(false)}
-              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                !basecampOnly
-                  ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Semua
-            </button>
-            <button
-              type="button"
-              onClick={() => setBasecampOnly(true)}
-              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                basecampOnly
-                  ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                  : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Basecamp
-            </button>
-          </div>
+          <GlassTabs
+            aria-label="Filter Ruangan Peta Basecamp"
+            size="sm"
+            value={basecampOnly ? 'basecamp' : 'all'}
+            onValueChange={(val) => setBasecampOnly(val === 'basecamp')}
+            className="bg-slate-100 border border-slate-200/80 shrink-0"
+            highlightClassName="bg-white shadow-2xs"
+            options={[
+              { value: 'all', label: 'Semua' },
+              { value: 'basecamp', label: 'Basecamp' },
+            ]}
+          />
         </div>
       </div>
 
@@ -536,16 +525,18 @@ export default function InteractiveBasecampMap({
             <Search className="w-3.5 h-3.5 text-amber-600" />
             <span>Hasil pencarian ditemukan di lantai lain:</span>
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {matchedFloors.map(fl => (
-              <button
+              <GlassButton
                 key={fl}
                 type="button"
+                material="tinted"
+                size="sm"
                 onClick={() => setSelectedFloorNum(fl)}
-                className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer transition-colors"
+                className="px-2.5 py-1 h-auto rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold"
               >
                 Lompat ke Lt. {fl}
-              </button>
+              </GlassButton>
             ))}
           </div>
         </div>
@@ -668,7 +659,7 @@ export default function InteractiveBasecampMap({
         const selectedTeams = selectedRoom.teams || (selectedRoom.team ? [selectedRoom.team] : []);
         const primaryTeam = selectedTeams[0] || null;
         return (
-          <div className="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-300 shadow-sm space-y-3 animate-in fade-in duration-150">
+          <div className="p-3.5 sm:p-4 rounded-xl bg-white border border-slate-300 shadow-xs space-y-3 animate-in fade-in duration-150">
             <div className="flex items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {primaryTeam ? (
@@ -740,7 +731,7 @@ export default function InteractiveBasecampMap({
                     <div key={t.id} className="py-2 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap text-xs">
                         {t.chestNumber && (
-                          <span className="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                          <span className="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded-sm bg-slate-100 text-slate-700 border border-slate-200">
                             #{t.chestNumber}
                           </span>
                         )}
@@ -754,18 +745,21 @@ export default function InteractiveBasecampMap({
                       </div>
 
                       {!isPublicView && onActionTeam && !tOut && (
-                        <button
+                        <GlassButton
                           type="button"
+                          material="tinted"
+                          size="sm"
+                          icon={tIn ? <LogOut className="w-3.5 h-3.5" /> : <LogIn className="w-3.5 h-3.5" />}
+                          iconPosition="start"
                           onClick={() => onActionTeam(t, tIn ? 'checkout' : 'checkin')}
-                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 text-white cursor-pointer transition-all active:scale-95 self-start sm:self-auto ${
+                          className={`px-3 py-1.5 h-auto rounded-lg text-[11px] font-bold text-white self-start sm:self-auto ${
                             tIn
                               ? 'bg-rose-600 hover:bg-rose-700'
                               : 'bg-emerald-600 hover:bg-emerald-700'
                           }`}
                         >
-                          {tIn ? <LogOut className="w-3.5 h-3.5" /> : <LogIn className="w-3.5 h-3.5" />}
-                          <span>{tIn ? 'Check-Out' : 'Check-In'}</span>
-                        </button>
+                          {tIn ? 'Check-Out' : 'Check-In'}
+                        </GlassButton>
                       )}
                     </div>
                   );

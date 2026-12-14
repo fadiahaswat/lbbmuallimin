@@ -1,5 +1,6 @@
 import React from 'react';
 import { Lock, Unlock, Printer, Save, CheckCircle2 } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function ScrutineeringActionsBar({
   existingScore,
@@ -73,7 +74,7 @@ export default function ScrutineeringActionsBar({
             value={juryNotes}
             onChange={e => setJuryNotes(e.target.value)}
             placeholder="Tuliskan evaluasi gerakan, kerapian, atau instruksi danton..."
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 rounded-xl text-xs text-slate-800 focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed resize-none"
+            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 rounded-xl text-xs text-slate-800 focus:outline-hidden transition-colors disabled:opacity-60 disabled:cursor-not-allowed resize-none"
           />
         </div>
 
@@ -83,74 +84,94 @@ export default function ScrutineeringActionsBar({
             <>
               {isSuperadmin && (
                 <>
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    icon={<Unlock className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                     onClick={handleUnlockScoreAction}
-                    className="px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                    className="px-3.5 py-2.5 h-auto bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl text-xs font-bold"
                   >
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>Buka Kunci</span>
-                  </button>
-                  <button
+                    Buka Kunci
+                  </GlassButton>
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
+                    icon={<Save className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                     onClick={handleSaveDraft}
-                    className="px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                    className="px-3.5 py-2.5 h-auto bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold"
                   >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Simpan Perubahan</span>
-                  </button>
+                    Simpan Perubahan
+                  </GlassButton>
                 </>
               )}
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                icon={<Printer className="w-3.5 h-3.5" />}
+                iconPosition="start"
                 onClick={() => setIsRecapModalOpen(true)}
-                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                className="px-4 py-2.5 h-auto bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold"
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Berita Acara</span>
-              </button>
+                Berita Acara
+              </GlassButton>
             </>
           ) : (
             <>
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                icon={<Save className="w-3.5 h-3.5 text-amber-400" />}
+                iconPosition="start"
                 onClick={handleSaveDraft}
-                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                className="px-4 py-2.5 h-auto bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-2xs"
               >
-                <Save className="w-3.5 h-3.5 text-amber-400" />
-                <span>Simpan Hasil Nilai</span>
-              </button>
+                Simpan Hasil Nilai
+              </GlassButton>
 
               {existingScore && existingScore.status === 'draft' && canVerify && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  icon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                  iconPosition="start"
                   onClick={() => handleVerifyScoreAction(true)}
-                  className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                  className="px-4 py-2.5 h-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-2xs"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Verifikasi Sah</span>
-                </button>
+                  Verifikasi Sah
+                </GlassButton>
               )}
 
               {isVerified && canVerify && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
                   onClick={() => handleVerifyScoreAction(false)}
-                  className="px-3.5 py-2.5 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs rounded-xl border border-slate-200 transition-all cursor-pointer"
+                  className="px-3.5 py-2.5 h-auto bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs rounded-xl border border-slate-200"
                 >
                   Batal Verifikasi
-                </button>
+                </GlassButton>
               )}
 
               {isVerified && canFinalize && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  icon={<Lock className="w-3.5 h-3.5" />}
+                  iconPosition="start"
                   onClick={handleFinalizeScoreAction}
-                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                  className="px-4 py-2.5 h-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-2xs"
                 >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Kunci &amp; Sahkan</span>
-                </button>
+                  Kunci &amp; Sahkan
+                </GlassButton>
               )}
             </>
           )}

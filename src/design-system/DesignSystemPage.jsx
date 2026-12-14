@@ -110,7 +110,7 @@ const COLOR_TOKENS = [
     rgb: 'rgb(161, 98, 7)',
     cmyk: 'C:20 M:60 Y:100 K:25',
     usage: 'Teks aksen emas di atas latar terang agar memenuhi WCAG 2.2 Level AA (4.6:1).',
-    badgeClass: 'bg-[#a16207] text-white',
+    badgeClass: 'bg-lbb-gold-700 text-white',
     textLight: true
   },
   {
@@ -140,7 +140,7 @@ const COLOR_TOKENS = [
     rgb: 'rgb(15, 23, 42)',
     cmyk: 'C:64 M:45 Y:0 K:84',
     usage: 'Teks judul utama, isi paragraf formal, skor data peleton.',
-    badgeClass: 'bg-[#0f172a] text-white',
+    badgeClass: 'bg-lbb-dark-surface text-white',
     textLight: true
   },
   {
@@ -325,11 +325,11 @@ export default function DesignSystemPage() {
   // Dynamic Button Code Generator
   const generatedBtnCode = useMemo(() => {
     let classes = [];
-    if (btnVariant === 'primary') classes.push('bg-[#8B0000] hover:bg-[#6d0a0a] text-white shadow-xs');
-    if (btnVariant === 'gold') classes.push('bg-[#FFD700] hover:bg-[#eab308] text-slate-950 font-bold shadow-xs');
-    if (btnVariant === 'outline') classes.push('border border-slate-300 hover:bg-slate-100 text-slate-700 bg-white');
+    if (btnVariant === 'primary') classes.push('bg-[#8B0000] hover:bg-lbb-red-900 text-white shadow-2xs');
+    if (btnVariant === 'gold') classes.push('bg-[#FFD700] hover:bg-lbb-gold-500 text-slate-950 font-bold shadow-2xs');
+    if (btnVariant === 'outline-solid') classes.push('border border-slate-300 hover:bg-slate-100 text-slate-700 bg-white');
     if (btnVariant === 'subtle') classes.push('bg-slate-100 hover:bg-slate-200 text-slate-700');
-    if (btnVariant === 'danger') classes.push('bg-rose-600 hover:bg-rose-700 text-white shadow-xs');
+    if (btnVariant === 'danger') classes.push('bg-rose-600 hover:bg-rose-700 text-white shadow-2xs');
 
     if (btnSize === 'xs') classes.push('px-2.5 py-1 text-xs rounded-lg');
     if (btnSize === 'sm') classes.push('px-3.5 py-1.5 text-xs font-semibold rounded-xl');
@@ -351,7 +351,7 @@ export default function DesignSystemPage() {
       {/* Toast Notifikasi */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-slate-950 text-white font-medium text-xs px-4 py-3 rounded-2xl shadow-xl shadow-slate-900/20 border border-slate-800 animate-fade">
-          <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
+          <Check className="w-4 h-4 text-emerald-400 stroke-3" />
           <span>{toastMsg}</span>
         </div>
       )}
@@ -361,8 +361,8 @@ export default function DesignSystemPage() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#8B0000] p-1.5 flex items-center justify-center shadow-xs">
-              <img src={logoLbb} alt="Logo" className="w-full h-full object-contain filter drop-shadow" />
+            <div className="w-10 h-10 rounded-xl bg-[#8B0000] p-1.5 flex items-center justify-center shadow-2xs">
+              <img src={logoLbb} alt="Logo" className="w-full h-full object-contain filter drop-shadow-sm" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -437,7 +437,7 @@ export default function DesignSystemPage() {
           
           {/* PRD NAVIGATION SIDEBAR */}
           <aside className="lg:col-span-3 sticky top-24 space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2">
+            <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs space-y-2">
               <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
                 Navigasi Dokumen PRD
               </div>
@@ -456,7 +456,7 @@ export default function DesignSystemPage() {
                       }}
                       className={`w-full text-left p-3 rounded-xl transition-all cursor-pointer flex items-start gap-2.5 ${
                         isActive
-                          ? 'bg-red-50 text-[#8B0000] border border-red-200/90 shadow-xs'
+                          ? 'bg-red-50 text-[#8B0000] border border-red-200/90 shadow-2xs'
                           : 'text-slate-700 hover:bg-slate-50 border border-transparent'
                       }`}
                     >
@@ -510,9 +510,9 @@ export default function DesignSystemPage() {
                     { num: '4.5', title: 'Scalability', desc: 'Sistem mudah dikembangkan untuk kebutuhan regenerasi panitia dan perlombaan tahun-tahun mendatang.' },
                     { num: '4.6', title: 'Accessibility', desc: 'Kepatuhan kontras rasio WCAG 2.2 Level AA untuk keterbacaan teks peserta dan juri di bawah terik matahari.' }
                   ].map((p) => (
-                    <div key={p.num} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-2">
+                    <div key={p.num} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-[#8B0000] bg-red-50 border border-red-100 px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-mono font-bold text-[#8B0000] bg-red-50 border border-red-100 px-2 py-0.5 rounded-sm">
                           Prinsip {p.num}
                         </span>
                         <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -524,7 +524,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* Scope Coverage Table */}
-                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
                   <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                       Matriks 6 Area Ruang Lingkup PRD
@@ -543,32 +543,32 @@ export default function DesignSystemPage() {
                       <tr>
                         <td className="py-3 px-4 font-bold text-slate-900">Brand Identity</td>
                         <td className="py-3 px-4 text-slate-600">Logo, warna almamater, identitas karakter disiplin & kompetitif</td>
-                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
+                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded-sm bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-bold text-slate-900">Design Tokens</td>
                         <td className="py-3 px-4 text-slate-600">Palet HEX/RGB/CMYK, tipografi Inter, spacing kelipatan 4px, elevation</td>
-                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
+                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded-sm bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-bold text-slate-900">Components</td>
                         <td className="py-3 px-4 text-slate-600">Tombol 8 state, input form, modal dialog, checklist rubrik juri, data table</td>
-                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
+                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded-sm bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-bold text-slate-900">Templates Media</td>
                         <td className="py-3 px-4 text-slate-600">Poster publikasi, IG Feed 1:1, Story 9:16, sertifikat juara, piagam penghargaan</td>
-                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
+                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded-sm bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-bold text-slate-900">Digital Interface</td>
                         <td className="py-3 px-4 text-slate-600">Website publik, portal peserta, dashboard panitia, timer & scoring juri</td>
-                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold font-mono">P1</span></td>
+                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded-sm bg-blue-50 text-blue-700 font-bold font-mono">P1</span></td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-bold text-slate-900">Guidelines & Governance</td>
                         <td className="py-3 px-4 text-slate-600">Aturan do & don't, clear space logo, semantic versioning, audit konsistensi</td>
-                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
+                        <td className="py-3 px-4 text-center"><span className="px-2 py-0.5 rounded-sm bg-red-50 text-red-700 font-bold font-mono">P0</span></td>
                       </tr>
                     </tbody>
                   </table>
@@ -599,7 +599,7 @@ export default function DesignSystemPage() {
                     { title: 'Integritas', desc: 'Transparansi rekapitulasi nilai dan kredibilitas juri.' },
                     { title: 'Modernitas', desc: 'Pendekatan Clean SaaS kontemporer dan sistem digital.' }
                   ].map((b, i) => (
-                    <div key={i} className="bg-white border border-slate-200 rounded-2xl p-4 text-center space-y-1 shadow-xs">
+                    <div key={i} className="bg-white border border-slate-200 rounded-2xl p-4 text-center space-y-1 shadow-2xs">
                       <div className="w-8 h-8 rounded-full bg-red-50 text-[#8B0000] font-black text-xs flex items-center justify-center mx-auto">
                         0{i + 1}
                       </div>
@@ -618,7 +618,7 @@ export default function DesignSystemPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Primary */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3 shadow-xs">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3 shadow-2xs">
                       <div className="h-20 flex items-center justify-center">
                         <img src={logoLbb} alt="Primary" className="max-h-16 object-contain" />
                       </div>
@@ -629,7 +629,7 @@ export default function DesignSystemPage() {
                     </div>
 
                     {/* Secondary / Peleton Tonti */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3 shadow-xs">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3 shadow-2xs">
                       <div className="h-20 flex items-center justify-center">
                         <img src={logoTonti} alt="Secondary" className="max-h-16 object-contain" />
                       </div>
@@ -640,7 +640,7 @@ export default function DesignSystemPage() {
                     </div>
 
                     {/* Almamater Mu'allimin */}
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3 shadow-xs">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center space-y-3 shadow-2xs">
                       <div className="h-20 flex items-center justify-center">
                         <img src={logoMuallimin} alt="Institution" className="max-h-16 object-contain" />
                       </div>
@@ -652,7 +652,7 @@ export default function DesignSystemPage() {
                   </div>
 
                   {/* Horizontal Banner Variant */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <div className="h-12 flex items-center">
                         <img src={titleLogoImg} alt="Horizontal" className="max-h-10 object-contain" />
@@ -669,12 +669,12 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* Aturan Do & Don't Logo (Section 5.3) */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-4">
                   <h4 className="font-bold text-slate-900 text-sm">Ketentuan Penggunaan Logo (Do & Don't)</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                     <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
                       <div className="font-bold text-emerald-900 flex items-center gap-1.5">
-                        <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
+                        <Check className="w-4 h-4 text-emerald-600 stroke-3" />
                         Ketentuan yang Diizinkan (DO):
                       </div>
                       <ul className="list-disc list-inside text-emerald-800 space-y-1 text-[11px]">
@@ -686,7 +686,7 @@ export default function DesignSystemPage() {
 
                     <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-1.5">
                       <div className="font-bold text-rose-900 flex items-center gap-1.5">
-                        <X className="w-4 h-4 text-rose-600 stroke-[3]" />
+                        <X className="w-4 h-4 text-rose-600 stroke-3" />
                         Larangan Keras (DON'T):
                       </div>
                       <ul className="list-disc list-inside text-rose-800 space-y-1 text-[11px]">
@@ -715,7 +715,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* Color Tokens Master Table */}
-                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
                   <table className="w-full text-xs text-left">
                     <thead className="bg-slate-100 text-slate-600 uppercase font-mono text-[10px]">
                       <tr>
@@ -732,7 +732,7 @@ export default function DesignSystemPage() {
                         <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
                           <td className="py-3 px-4 font-bold text-slate-900">{c.role}</td>
                           <td className="py-3 px-3">
-                            <div className="w-6 h-6 rounded-lg border border-black/10 shadow-xs" style={{ backgroundColor: c.hex }} />
+                            <div className="w-6 h-6 rounded-lg border border-black/10 shadow-2xs" style={{ backgroundColor: c.hex }} />
                           </td>
                           <td className="py-3 px-3 font-mono font-bold text-slate-800">
                             <button
@@ -754,7 +754,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* Spacing 4px System Grid */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="font-bold text-slate-900 text-sm">Spacing System Berbasis Kelipatan 4px (Section 6.3)</h4>
@@ -777,7 +777,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* Typography Hierarchy Table */}
-                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs">
                   <div className="p-4 bg-slate-50 border-b border-slate-200 font-bold text-xs uppercase text-slate-800">
                     Hierarki Tipografi Inter (Heading, Body & Tabular Numerics)
                   </div>
@@ -822,13 +822,13 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* 1. BUTTONS & INTERACTIVE PROPS PLAYGROUND */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
                       <h4 className="font-extrabold text-slate-900 text-sm">Interactive Props Control Panel (Button)</h4>
                       <p className="text-xs text-slate-500">Uji variasi state dan salin sintaksis JSX instan.</p>
                     </div>
-                    <span className="text-xs font-mono text-[#8B0000] bg-red-50 px-2 py-0.5 rounded font-bold">
+                    <span className="text-xs font-mono text-[#8B0000] bg-red-50 px-2 py-0.5 rounded-sm font-bold">
                       Section 7.1 & 7.5
                     </span>
                   </div>
@@ -838,11 +838,11 @@ export default function DesignSystemPage() {
                     <button
                       disabled={btnState === 'disabled' || btnState === 'loading'}
                       className={`inline-flex items-center justify-center gap-2 transition-all active:scale-95 ${
-                        btnVariant === 'primary' ? 'bg-[#8B0000] hover:bg-[#6d0a0a] text-white shadow-xs' :
-                        btnVariant === 'gold' ? 'bg-[#FFD700] hover:bg-[#eab308] text-slate-950 font-bold shadow-xs' :
-                        btnVariant === 'outline' ? 'border border-slate-300 hover:bg-slate-100 text-slate-700 bg-white' :
+                        btnVariant === 'primary' ? 'bg-[#8B0000] hover:bg-lbb-red-900 text-white shadow-2xs' :
+                        btnVariant === 'gold' ? 'bg-[#FFD700] hover:bg-lbb-gold-500 text-slate-950 font-bold shadow-2xs' :
+                        btnVariant === 'outline-solid' ? 'border border-slate-300 hover:bg-slate-100 text-slate-700 bg-white' :
                         btnVariant === 'subtle' ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' :
-                        'bg-rose-600 hover:bg-rose-700 text-white shadow-xs'
+                        'bg-rose-600 hover:bg-rose-700 text-white shadow-2xs'
                       } ${
                         btnSize === 'xs' ? 'px-2.5 py-1 text-xs rounded-lg' :
                         btnSize === 'sm' ? 'px-3.5 py-1.5 text-xs font-semibold rounded-xl' :
@@ -888,7 +888,7 @@ export default function DesignSystemPage() {
                           <button
                             key={sz}
                             onClick={() => setBtnSize(sz)}
-                            className={`py-1 text-xs font-bold uppercase rounded-lg ${btnSize === sz ? 'bg-white shadow-xs text-slate-900' : 'text-slate-500'}`}
+                            className={`py-1 text-xs font-bold uppercase rounded-lg ${btnSize === sz ? 'bg-white shadow-2xs text-slate-900' : 'text-slate-500'}`}
                           >
                             {sz}
                           </button>
@@ -939,7 +939,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* 2. FORM COMPONENTS (SECTION 7.2) */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
                   <div className="border-b border-slate-100 pb-3">
                     <h4 className="font-extrabold text-slate-900 text-sm">Form Components (Section 7.2)</h4>
                     <p className="text-xs text-slate-500">Text Input, Select, Checkbox, Radio Cards, dan Dropzone Berkas.</p>
@@ -955,7 +955,7 @@ export default function DesignSystemPage() {
                         type="text"
                         value={formText}
                         onChange={(e) => setFormText(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-[#8B0000] focus:ring-2 focus:ring-red-100 shadow-xs"
+                        className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:border-[#8B0000] focus:ring-2 focus:ring-red-100 shadow-2xs"
                       />
                     </div>
 
@@ -964,7 +964,7 @@ export default function DesignSystemPage() {
                       <select
                         value={formSelect}
                         onChange={(e) => setFormSelect(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-[#8B0000] shadow-xs"
+                        className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-hidden focus:border-[#8B0000] shadow-2xs"
                       >
                         <option value="sd">Tingkat SD / MI Se-DIY (Maks. 8 Menit)</option>
                         <option value="smp">Tingkat SMP / MTs Se-DIY (Maks. 10 Menit)</option>
@@ -999,7 +999,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* ARENA STOPWATCH TIMER BAR */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
                       <span className="text-[10px] font-bold uppercase text-[#8B0000]">PENGUKUR WAKTU ARENA 18M X 22M</span>
@@ -1050,7 +1050,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* MATRIKS RUBRIK JURI TOUCH & PENALTY ENGINE */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
                       <h4 className="font-extrabold text-slate-900 text-sm">Lembar Penilaian Juri Lapangan</h4>
@@ -1085,7 +1085,7 @@ export default function DesignSystemPage() {
                               onClick={() => setScores({ ...scores, [m.id]: btn.val })}
                               className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                                 scores[m.id] === btn.val
-                                  ? 'bg-[#8B0000] text-white shadow-xs scale-105'
+                                  ? 'bg-[#8B0000] text-white shadow-2xs scale-105'
                                   : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
                               }`}
                             >
@@ -1142,8 +1142,8 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* KARTU ID CARD PELETON DENGAN QR CODE */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs">
-                  <div className="max-w-md mx-auto bg-gradient-to-b from-white to-slate-50 border-2 border-slate-300 rounded-3xl p-6 shadow-md space-y-4 relative overflow-hidden">
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xs">
+                  <div className="max-w-md mx-auto bg-linear-to-b from-white to-slate-50 border-2 border-slate-300 rounded-3xl p-6 shadow-md space-y-4 relative overflow-hidden">
                     <div className="absolute top-0 inset-x-0 h-2 bg-[#8B0000]" />
                     <div className="flex items-center justify-between pt-1">
                       <div className="flex items-center gap-2">
@@ -1187,7 +1187,7 @@ export default function DesignSystemPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Website Publik */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-xl bg-red-50 text-[#8B0000] flex items-center justify-center font-bold">
                         8.1
@@ -1205,7 +1205,7 @@ export default function DesignSystemPage() {
                   </div>
 
                   {/* Portal Peserta */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
                         8.2
@@ -1223,7 +1223,7 @@ export default function DesignSystemPage() {
                   </div>
 
                   {/* Dashboard Panitia */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
                         8.3
@@ -1241,7 +1241,7 @@ export default function DesignSystemPage() {
                   </div>
 
                   {/* Dashboard Juri */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
                         8.4
@@ -1277,7 +1277,7 @@ export default function DesignSystemPage() {
 
                 <div className="space-y-6">
                   {/* Media Sosial Specs */}
-                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                     <h4 className="font-bold text-slate-900 text-sm">9.1 Template Media Sosial Wajib</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
                       <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center space-y-1">
@@ -1305,7 +1305,7 @@ export default function DesignSystemPage() {
 
                   {/* Dokumen Resmi & Media Lapangan */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                       <h4 className="font-bold text-slate-900 text-sm">9.3 Dokumen Administrasi Resmi</h4>
                       <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
                         <li>Surat Undangan & Rekomendasi Kepala Sekolah (A4, Bleed 3mm).</li>
@@ -1315,7 +1315,7 @@ export default function DesignSystemPage() {
                       </ul>
                     </div>
 
-                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                       <h4 className="font-bold text-slate-900 text-sm">9.4 Media Fisik Lapangan</h4>
                       <ul className="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
                         <li>Backdrop Utama Panggung (6m x 3m, 300 DPI CMYK).</li>
@@ -1343,7 +1343,7 @@ export default function DesignSystemPage() {
                   </h2>
                 </div>
 
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-4">
                   <h4 className="font-bold text-slate-900 text-sm">13.3 Semantic Versioning (SemVer) Spesifikasi</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
@@ -1362,7 +1362,7 @@ export default function DesignSystemPage() {
                 </div>
 
                 {/* Acceptance Criteria Status (Section 15) */}
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3">
+                <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs space-y-3">
                   <h4 className="font-bold text-slate-900 text-sm">Status Kriteria Penerimaan (Acceptance Criteria)</h4>
                   <div className="space-y-2 text-xs">
                     {[

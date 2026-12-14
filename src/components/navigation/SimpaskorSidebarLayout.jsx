@@ -321,7 +321,7 @@ export default function SimpaskorSidebarLayout({
       case 'idcard':
       case 'unduhan':
         return { 
-          bg: 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-blue-50 text-blue-800',
           kicker: 'PUSAT DOKUMEN & UNDUHAN RESMI',
@@ -329,7 +329,7 @@ export default function SimpaskorSidebarLayout({
         };
       case 'baca_perpang':
         return { 
-          bg: 'bg-gradient-to-br from-red-600 to-rose-600 text-white shadow-md shadow-red-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-red-600 to-rose-600 text-white shadow-md shadow-red-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-red-50 text-red-800',
           kicker: 'REGULASI RESMI PERPANG TNI',
@@ -337,7 +337,7 @@ export default function SimpaskorSidebarLayout({
         };
       case 'tm':
         return { 
-          bg: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-amber-50 text-amber-800',
           kicker: 'TECHNICAL MEETING & UNDIAN',
@@ -346,7 +346,7 @@ export default function SimpaskorSidebarLayout({
       case 'uji_coba':
       case 'field_trial':
         return { 
-          bg: 'bg-gradient-to-br from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-cyan-600 to-teal-600 text-white shadow-md shadow-cyan-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-teal-50 text-teal-800',
           kicker: 'JADWAL UJI COBA LAPANGAN (UCL)',
@@ -354,7 +354,7 @@ export default function SimpaskorSidebarLayout({
         };
       case 'roster':
         return { 
-          bg: 'bg-gradient-to-br from-teal-700 to-emerald-600 text-white shadow-md shadow-teal-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-teal-700 to-emerald-600 text-white shadow-md shadow-teal-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-teal-50 text-teal-800',
           kicker: 'STRUKTUR PERSONEL PELETON',
@@ -362,7 +362,7 @@ export default function SimpaskorSidebarLayout({
         };
       case 'documents':
         return { 
-          bg: 'bg-gradient-to-br from-purple-600 to-violet-600 text-white shadow-md shadow-purple-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-purple-600 to-violet-600 text-white shadow-md shadow-purple-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-purple-50 text-purple-800',
           kicker: 'BERKAS ADMINISTRASI PELETON',
@@ -373,7 +373,7 @@ export default function SimpaskorSidebarLayout({
       case 'basecamp':
       case 'denah_basecamp':
         return { 
-          bg: 'bg-gradient-to-br from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-teal-600 to-emerald-600 text-white shadow-md shadow-teal-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-teal-50 text-teal-800',
           kicker: 'LOKASI & AKOMODASI BASECAMP',
@@ -381,7 +381,7 @@ export default function SimpaskorSidebarLayout({
         };
       case 'dp':
         return { 
-          bg: 'bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-orange-50 text-orange-800',
           kicker: 'DAERAH PERSIAPAN (DP)',
@@ -390,7 +390,7 @@ export default function SimpaskorSidebarLayout({
       case 'penjurian':
       case 'juri':
         return { 
-          bg: 'bg-gradient-to-br from-rose-600 to-red-600 text-white shadow-md shadow-rose-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-rose-600 to-red-600 text-white shadow-md shadow-rose-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-rose-50 text-rose-800',
           kicker: 'PENJURIAN RESMI LAPANGAN',
@@ -399,7 +399,7 @@ export default function SimpaskorSidebarLayout({
       case 'rekap_nilai':
       case 'recap':
         return { 
-          bg: 'bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-indigo-50 text-indigo-800',
           kicker: 'REKAPITULASI HASIL PENILAIAN',
@@ -407,7 +407,7 @@ export default function SimpaskorSidebarLayout({
         };
       case 'scores':
         return { 
-          bg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-amber-50 text-amber-800',
           kicker: 'REKAP NILAI PELETON',
@@ -417,7 +417,7 @@ export default function SimpaskorSidebarLayout({
       case 'leaderboard':
       case 'live_leaderboard':
         return { 
-          bg: 'bg-gradient-to-br from-amber-500 via-orange-500 to-red-600 text-white shadow-md shadow-amber-500/25 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-amber-500 via-orange-500 to-red-600 text-white shadow-md shadow-amber-500/25 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-amber-50 text-amber-800',
           kicker: 'PAPAN PERINGKAT RESMI DEWAN JURI',
@@ -426,7 +426,7 @@ export default function SimpaskorSidebarLayout({
       case 'materi_tema':
       case 'rundown':
         return { 
-          bg: 'bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-amber-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-amber-50 text-amber-800',
           kicker: 'REGULASI & MATERI LOMBA',
@@ -434,7 +434,7 @@ export default function SimpaskorSidebarLayout({
         };
       case 'superadmin':
         return { 
-          bg: 'bg-gradient-to-br from-purple-700 to-indigo-700 text-white shadow-md shadow-purple-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-purple-700 to-indigo-700 text-white shadow-md shadow-purple-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-purple-50 text-purple-800',
           kicker: 'SISTEM KONTROL PUSAT SUPERADMIN',
@@ -443,7 +443,7 @@ export default function SimpaskorSidebarLayout({
       case 'overview':
       case 'dashboard':
         return { 
-          bg: 'bg-gradient-to-br from-red-600 to-rose-700 text-white shadow-md shadow-red-600/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-red-600 to-rose-700 text-white shadow-md shadow-red-600/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-red-50 text-red-800',
           kicker: 'PORTAL RESMI PELETON',
@@ -451,7 +451,7 @@ export default function SimpaskorSidebarLayout({
         };
       default:
         return { 
-          bg: 'bg-gradient-to-br from-slate-700 to-slate-900 text-white shadow-md shadow-slate-500/20 ring-1 ring-white/20', 
+          bg: 'bg-linear-to-br from-slate-700 to-slate-900 text-white shadow-md shadow-slate-500/20 ring-1 ring-white/20', 
           iconColor: 'text-white', 
           badgeColor: 'bg-slate-100 text-slate-800',
           kicker: 'SIMPASKOR OFFICIAL 2027',
@@ -468,7 +468,7 @@ export default function SimpaskorSidebarLayout({
       label: 'Beranda', 
       icon: Home, 
       view: 'peserta_dashboard',
-      activeBg: 'bg-gradient-to-r from-red-600 to-rose-600',
+      activeBg: 'bg-linear-to-r from-red-600 to-rose-600',
       activeShadow: 'shadow-red-600/30'
     },
     { 
@@ -476,7 +476,7 @@ export default function SimpaskorSidebarLayout({
       label: 'Personel', 
       icon: Users, 
       view: 'peserta_dashboard',
-      activeBg: 'bg-gradient-to-r from-teal-700 to-emerald-600',
+      activeBg: 'bg-linear-to-r from-teal-700 to-emerald-600',
       activeShadow: 'shadow-emerald-600/30'
     },
     { 
@@ -484,7 +484,7 @@ export default function SimpaskorSidebarLayout({
       label: 'Berkas', 
       icon: FileText, 
       view: 'peserta_dashboard',
-      activeBg: 'bg-gradient-to-r from-purple-600 to-violet-600',
+      activeBg: 'bg-linear-to-r from-purple-600 to-violet-600',
       activeShadow: 'shadow-purple-600/30'
     },
     { 
@@ -492,7 +492,7 @@ export default function SimpaskorSidebarLayout({
       label: 'Materi', 
       icon: BookOpen, 
       view: 'peserta_dashboard',
-      activeBg: 'bg-gradient-to-r from-amber-500 to-orange-500',
+      activeBg: 'bg-linear-to-r from-amber-500 to-orange-500',
       activeShadow: 'shadow-amber-500/30'
     },
     { 
@@ -500,7 +500,7 @@ export default function SimpaskorSidebarLayout({
       label: 'Rekap', 
       icon: Trophy, 
       view: 'peserta_dashboard',
-      activeBg: 'bg-gradient-to-r from-amber-500 to-orange-500',
+      activeBg: 'bg-linear-to-r from-amber-500 to-orange-500',
       activeShadow: 'shadow-amber-500/30'
     }
   ], []);
@@ -650,7 +650,7 @@ export default function SimpaskorSidebarLayout({
                   <span className="h-3.5 w-1 rounded-full bg-red-600 shrink-0" /> {section.title}
                 </p>
               ) : (
-                idx > 0 && <div className="my-1.5 border-t border-white/[0.08]" title={section.title} />
+                idx > 0 && <div className="my-1.5 border-t border-white/8" title={section.title} />
               )}
               <nav className="mt-1.5 space-y-1">
                 {section.items.map((item) => {
@@ -664,7 +664,7 @@ export default function SimpaskorSidebarLayout({
                       onClick={() => handleNavClick(item)}
                       title={item.label}
                       className={`nav-item ${active ? 'nav-item-active' : ''} ${
-                        isCollapsed ? '!justify-center !px-0 !gap-0' : ''
+                        isCollapsed ? 'justify-center! px-0! gap-0!' : ''
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
@@ -715,7 +715,7 @@ export default function SimpaskorSidebarLayout({
                     }}
                   />
                 ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-red-800 text-[11px] font-black text-white shadow-md">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-red-600 to-red-800 text-[11px] font-black text-white shadow-md">
                     <span>{teamInitials}</span>
                   </div>
                 )}
@@ -730,7 +730,7 @@ export default function SimpaskorSidebarLayout({
               </button>
             </div>
           ) : (
-            <div className="rounded-2xl border border-white/[.08] bg-white/[.035] p-3">
+            <div className="rounded-2xl border border-white/8 bg-white/[.035] p-3">
               <div className="flex items-center gap-3">
                 <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                   {isSchoolLogo && schoolLogoFormatted && !sidebarLogoFailed ? (
@@ -755,7 +755,7 @@ export default function SimpaskorSidebarLayout({
                       }}
                     />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-red-800 text-[11px] font-black text-white shadow-md">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-red-600 to-red-800 text-[11px] font-black text-white shadow-md">
                       <span>{teamInitials}</span>
                     </div>
                   )}
@@ -786,7 +786,7 @@ export default function SimpaskorSidebarLayout({
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs transition-opacity"
             onClick={() => setIsMobileMenuOpen(false)}
           />
           <div className="relative w-[285px] max-w-[85vw] bg-[#0d1421] text-white h-full shadow-2xl flex flex-col border-r border-white/10 z-10 justify-between animate-in slide-in-from-left duration-200">
@@ -865,7 +865,7 @@ export default function SimpaskorSidebarLayout({
 
             {/* Mobile Drawer Bottom Account Card */}
             <div className="shrink-0 border-t border-white/[.07] p-3.5 bg-[#090e17]/80">
-              <div className="rounded-2xl border border-white/[.08] bg-white/[.035] p-3">
+              <div className="rounded-2xl border border-white/8 bg-white/[.035] p-3">
                 <div className="flex items-center gap-3">
                   <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                     {isSchoolLogo && schoolLogoFormatted && !sidebarLogoFailed ? (
@@ -890,7 +890,7 @@ export default function SimpaskorSidebarLayout({
                         }}
                       />
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-red-800 text-[11px] font-black text-white shadow-md">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-red-600 to-red-800 text-[11px] font-black text-white shadow-md">
                         <span>{teamInitials}</span>
                       </div>
                     )}
@@ -926,7 +926,7 @@ export default function SimpaskorSidebarLayout({
         isCollapsed ? 'lg:pl-[76px]' : 'lg:pl-[280px]'
       }`}>
         {/* Top Sticky Header Bar (Dark Obsidian — Menyatu dengan Sidebar) */}
-        <header className="sticky top-0 z-20 flex h-16 sm:h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#0d1421]/95 px-3 sm:px-6 lg:px-8 backdrop-blur-xl gap-3 text-white">
+        <header className="sticky top-0 z-20 flex h-16 sm:h-[68px] items-center justify-between border-b border-white/8 bg-[#0d1421]/95 px-3 sm:px-6 lg:px-8 backdrop-blur-xl gap-3 text-white">
           {/* Sisi Kiri: Mobile Menu + Logo (Mobile) / Breadcrumb Modul Aktif (Desktop) */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
@@ -1091,7 +1091,7 @@ export default function SimpaskorSidebarLayout({
             }`}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-sm">
+                  <span className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-xs">
                     {React.createElement(getModuleIcon(activeMenu), { className: 'w-5 h-5 text-amber-400' })}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -1153,7 +1153,7 @@ export default function SimpaskorSidebarLayout({
                 title={item.label}
                 className={`flex items-center gap-1.5 transition-all duration-300 cursor-pointer select-none active:scale-95 shrink-0 ${
                   isActive
-                    ? `${item.activeBg || 'bg-gradient-to-r from-red-600 to-rose-600'} text-white px-3.5 py-2 rounded-full shadow-lg ${item.activeShadow || 'shadow-red-600/30'} font-bold text-xs ring-1 ring-white/20`
+                    ? `${item.activeBg || 'bg-linear-to-r from-red-600 to-rose-600'} text-white px-3.5 py-2 rounded-full shadow-lg ${item.activeShadow || 'shadow-red-600/30'} font-bold text-xs ring-1 ring-white/20`
                     : 'text-slate-400 hover:text-white p-2.5 rounded-full hover:bg-white/10'
                 }`}
               >
@@ -1173,14 +1173,14 @@ export default function SimpaskorSidebarLayout({
       {showLogoutConfirmModal && (
         <div 
           onClick={() => setShowLogoutConfirmModal(false)}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-in fade-in duration-200 cursor-pointer"
+          className="fixed inset-0 z-9999 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-in fade-in duration-200 cursor-pointer"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-7 space-y-5 animate-in zoom-in-95 duration-200 cursor-default"
           >
             <div className="flex items-start gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 shadow-2xs">
                 <LogOut className="w-6 h-6 stroke-[2.2]" />
               </div>
               <div className="min-w-0 flex-1">
@@ -1217,7 +1217,7 @@ export default function SimpaskorSidebarLayout({
                   e.stopPropagation();
                   confirmLogout(e);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-red-600/25 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                className="px-4 py-2.5 rounded-xl bg-linear-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-red-600/25 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{isPeserta ? 'Ya, Ganti Akun' : 'Ya, Keluar'}</span>

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import viteCompression from 'vite-plugin-compression';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   plugins: [
@@ -17,6 +18,9 @@ export default defineConfig({
     }),
   ],
   base: './',
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   esbuild: {
     drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [],
   },
@@ -43,7 +47,16 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
   },
   optimizeDeps: {
-    include: ['react', 'react-dom', 'lucide-react', 'html5-qrcode'],
+    include: [
+      'react',
+      'react-dom',
+      'lucide-react',
+      'html5-qrcode',
+      '@ui-sdk/react/field',
+      '@ui-sdk/react/input',
+      '@ui-sdk/react/toast',
+      '@ui-sdk/react/segmented-control',
+    ],
   },
   server: {
     host: true,

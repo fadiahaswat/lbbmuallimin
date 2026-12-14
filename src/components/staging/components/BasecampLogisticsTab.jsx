@@ -9,6 +9,7 @@ import {
   Droplets,
   Trash2
 } from 'lucide-react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function BasecampLogisticsTab({
   teams,
@@ -117,10 +118,10 @@ export default function BasecampLogisticsTab({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-6">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-6">
         <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded border border-teal-200">
+            <span className="text-[10px] font-black uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-sm border border-teal-200">
               Pos Meja Registrasi Basecamp
             </span>
             <h2 className="text-xl font-black uppercase text-slate-900 mt-1">
@@ -132,24 +133,18 @@ export default function BasecampLogisticsTab({
           </div>
 
           {/* Mode Checkin vs Checkout Switcher */}
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-            <button
-              onClick={() => setBasecampActionType('checkin')}
-              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                basecampActionType === 'checkin' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              1. Check-in (Tiba)
-            </button>
-            <button
-              onClick={() => setBasecampActionType('checkout')}
-              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                basecampActionType === 'checkout' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              2. Check-out (Pulang)
-            </button>
-          </div>
+          <GlassTabs
+            aria-label="Mode Check-in dan Check-out Basecamp"
+            size="md"
+            value={basecampActionType}
+            onValueChange={setBasecampActionType}
+            className="bg-slate-100 border border-slate-200 shrink-0"
+            highlightClassName="bg-white shadow-2xs"
+            options={[
+              { value: 'checkin', label: '1. Check-in (Tiba)' },
+              { value: 'checkout', label: '2. Check-out (Pulang)' },
+            ]}
+          />
         </div>
 
         {/* QR Code Scanner / Input Bar */}
@@ -161,16 +156,19 @@ export default function BasecampLogisticsTab({
               value={qrInput}
               onChange={(e) => setQrInput(e.target.value)}
               placeholder="Scan QR Tiket Registrasi Peleton atau ketik Kode Registrasi (cth: LBB27-SMP-001)..."
-              className="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-2xl text-slate-900 text-sm font-mono focus:border-teal-500 focus:outline-none placeholder:text-slate-400"
+              className="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-2xl text-slate-900 text-sm font-mono focus:border-teal-500 focus:outline-hidden placeholder:text-slate-400"
             />
           </div>
-          <button
+          <GlassButton
             type="submit"
-            className="px-6 py-3 bg-teal-600 hover:bg-teal-500 text-white font-black text-xs uppercase tracking-wider rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+            material="tinted"
+            size="md"
+            icon={<Search className="w-4 h-4" />}
+            iconPosition="start"
+            className="px-6 py-3 h-auto bg-teal-600 hover:bg-teal-500 text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-xs"
           >
-            <Search className="w-4 h-4" />
-            <span>Cari / Scan</span>
-          </button>
+            Cari / Scan
+          </GlassButton>
         </form>
 
         {basecampToast && (
@@ -187,7 +185,7 @@ export default function BasecampLogisticsTab({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  <span className="font-mono text-xs font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm border border-amber-200">
                     {selectedBasecampTeam.regCode}
                   </span>
                   <span className="text-xs text-slate-500 font-medium">
@@ -202,7 +200,7 @@ export default function BasecampLogisticsTab({
                 </h3>
               </div>
 
-              <div className="bg-white border border-slate-200 p-3 rounded-2xl text-right shadow-xs">
+              <div className="bg-white border border-slate-200 p-3 rounded-2xl text-right shadow-2xs">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Ruang Basecamp</span>
                 <span className="text-lg font-black text-amber-600 font-mono">
                   {selectedBasecampTeam.basecampNumber ? `Ruang ${selectedBasecampTeam.basecampNumber}` : 'Belum Ditentukan'}
@@ -225,7 +223,7 @@ export default function BasecampLogisticsTab({
 
                 <div className="grid sm:grid-cols-2 gap-6">
                   {/* Identitas KTP/SIM Fisik */}
-                  <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                  <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
                     <label className="text-xs font-black uppercase text-slate-800 flex items-center gap-1.5">
                       <CreditCard className="w-4 h-4 text-amber-500" />
                       <span>Jaminan Identitas Fisik (Titip 1 KTP / SIM)</span>
@@ -238,7 +236,7 @@ export default function BasecampLogisticsTab({
                           value={ktpOfficialName}
                           onChange={(e) => setKtpOfficialName(e.target.value)}
                           placeholder="Nama Official / Pembina..."
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500"
+                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-teal-500"
                         />
                       </div>
                       <div>
@@ -246,7 +244,7 @@ export default function BasecampLogisticsTab({
                         <select
                           value={ktpType}
                           onChange={(e) => setKtpType(e.target.value)}
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-teal-500 cursor-pointer"
+                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-hidden focus:border-teal-500 cursor-pointer"
                         >
                           <option value="KTP Fisik">KTP Fisik Asli</option>
                           <option value="SIM Fisik">SIM Fisik Asli</option>
@@ -256,7 +254,7 @@ export default function BasecampLogisticsTab({
                   </div>
 
                   {/* Serah Terima Paket Logistik */}
-                  <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                  <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
                     <label className="text-xs font-black uppercase text-slate-800 flex items-center gap-1.5">
                       <Droplets className="w-4 h-4 text-cyan-600" />
                       <span>Serah Terima Logistik Resmi Panitia</span>
@@ -267,7 +265,7 @@ export default function BasecampLogisticsTab({
                           type="checkbox"
                           checked={logisticsChecklist.waterBox}
                           onChange={(e) => setLogisticsChecklist({ ...logisticsChecklist, waterBox: e.target.checked })}
-                          className="w-4 h-4 rounded accent-teal-600 cursor-pointer"
+                          className="w-4 h-4 rounded-sm accent-teal-600 cursor-pointer"
                         />
                         <span>1 Dus Air Minum Kemasan Botol</span>
                       </label>
@@ -277,7 +275,7 @@ export default function BasecampLogisticsTab({
                           type="checkbox"
                           checked={logisticsChecklist.chestNumber}
                           onChange={(e) => setLogisticsChecklist({ ...logisticsChecklist, chestNumber: e.target.checked })}
-                          className="w-4 h-4 rounded accent-teal-600 cursor-pointer"
+                          className="w-4 h-4 rounded-sm accent-teal-600 cursor-pointer"
                         />
                         <span>1 Nomor Dada Peleton (S2B1, Hak Milik / Souvenir)</span>
                       </label>
@@ -287,7 +285,7 @@ export default function BasecampLogisticsTab({
                           type="checkbox"
                           checked={logisticsChecklist.cocardOfficial}
                           onChange={(e) => setLogisticsChecklist({ ...logisticsChecklist, cocardOfficial: e.target.checked })}
-                          className="w-4 h-4 rounded accent-teal-600 cursor-pointer"
+                          className="w-4 h-4 rounded-sm accent-teal-600 cursor-pointer"
                         />
                         <span>3 ID Card Resmi (1 Official + 2 Pendukung Resmi)</span>
                       </label>
@@ -297,7 +295,7 @@ export default function BasecampLogisticsTab({
                           type="checkbox"
                           checked={logisticsChecklist.trashBag}
                           onChange={(e) => setLogisticsChecklist({ ...logisticsChecklist, trashBag: e.target.checked })}
-                          className="w-4 h-4 rounded accent-teal-600 cursor-pointer"
+                          className="w-4 h-4 rounded-sm accent-teal-600 cursor-pointer"
                         />
                         <span>2 Kantong Sampah Terpilah (Organik &amp; Anorganik)</span>
                       </label>
@@ -306,14 +304,17 @@ export default function BasecampLogisticsTab({
                 </div>
 
                 <div className="flex justify-end pt-3 border-t border-slate-200">
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    icon={<CheckCircle2 className="w-4 h-4" />}
+                    iconPosition="start"
                     onClick={handleSubmitCheckin}
-                    className="px-6 py-3 bg-teal-600 hover:bg-teal-500 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-3 h-auto bg-teal-600 hover:bg-teal-500 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Selesaikan Check-in & Masuk Basecamp</span>
-                  </button>
+                    Selesaikan Check-in & Masuk Basecamp
+                  </GlassButton>
                 </div>
               </div>
             )}
@@ -331,14 +332,14 @@ export default function BasecampLogisticsTab({
                   </p>
                 </div>
 
-                <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4 shadow-xs">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4 shadow-2xs">
                   <div className="space-y-2.5 text-xs">
                     <label className="flex items-center gap-2.5 cursor-pointer text-slate-700 hover:text-slate-900">
                       <input
                         type="checkbox"
                         checked={checkoutChecklist.roomCleanChecked}
                         onChange={(e) => setCheckoutChecklist({ ...checkoutChecklist, roomCleanChecked: e.target.checked })}
-                        className="w-4 h-4 rounded accent-amber-600 cursor-pointer"
+                        className="w-4 h-4 rounded-sm accent-amber-600 cursor-pointer"
                       />
                       <span className="font-bold">1. Kebersihan, Kerapian &amp; Keutuhan Inventaris Basecamp Lolos Inspeksi</span>
                     </label>
@@ -348,7 +349,7 @@ export default function BasecampLogisticsTab({
                         type="checkbox"
                         checked={checkoutChecklist.sortedTrashReturned}
                         onChange={(e) => setCheckoutChecklist({ ...checkoutChecklist, sortedTrashReturned: e.target.checked })}
-                        className="w-4 h-4 rounded accent-amber-600 cursor-pointer"
+                        className="w-4 h-4 rounded-sm accent-amber-600 cursor-pointer"
                       />
                       <span className="font-bold">2. 2 Kantong Sampah Terpilah (Organik &amp; Anorganik) Diserahkan ke Pos Checkout</span>
                     </label>
@@ -358,7 +359,7 @@ export default function BasecampLogisticsTab({
                         type="checkbox"
                         checked={checkoutChecklist.ktpReturned}
                         onChange={(e) => setCheckoutChecklist({ ...checkoutChecklist, ktpReturned: e.target.checked })}
-                        className="w-4 h-4 rounded accent-amber-600 cursor-pointer"
+                        className="w-4 h-4 rounded-sm accent-amber-600 cursor-pointer"
                       />
                       <span className="font-bold">3. KTP/SIM Fisik Official Diserahkan Kembali</span>
                     </label>
@@ -366,14 +367,17 @@ export default function BasecampLogisticsTab({
                 </div>
 
                 <div className="flex justify-end pt-3 border-t border-slate-200">
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="md"
+                    icon={<CheckCircle2 className="w-4 h-4" />}
+                    iconPosition="start"
                     onClick={handleSubmitCheckout}
-                    className="px-6 py-3 bg-amber-600 hover:bg-amber-500 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+                    className="px-6 py-3 h-auto bg-amber-600 hover:bg-amber-500 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs"
                   >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Konfirmasi Check-out & Kembalikan KTP</span>
-                  </button>
+                    Konfirmasi Check-out & Kembalikan KTP
+                  </GlassButton>
                 </div>
               </div>
             )}

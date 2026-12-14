@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Trophy, Printer, Award, User, ShieldCheck, Info } from 'lucide-react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import RankMedal from '../../common/RankMedal.jsx';
 
 export default function LeaderboardView({
@@ -12,7 +13,7 @@ export default function LeaderboardView({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
         
         {/* Header Rekapitulasi */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
@@ -26,56 +27,33 @@ export default function LeaderboardView({
             </p>
           </div>
 
-          <button
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="md"
+            icon={<Printer className="w-4 h-4" />}
+            iconPosition="start"
             onClick={() => setIsRecapModalOpen(true)}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-black uppercase tracking-wider rounded-xl flex items-center gap-2 transition-all shrink-0 cursor-pointer shadow-sm"
+            className="px-5 py-2.5 h-auto bg-blue-600 hover:bg-blue-500 text-white text-xs font-black uppercase tracking-wider rounded-xl shrink-0 shadow-xs"
           >
-            <Printer className="w-4 h-4" />
-            <span>Cetak Berita Acara Rekap Nilai</span>
-          </button>
+            Cetak Berita Acara Rekap Nilai
+          </GlassButton>
         </div>
 
         {/* Kategori Tab Klasemen: Juara Umum, Juara Peleton, Komandan Terbaik */}
-        <div className="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
-          <button
-            type="button"
-            onClick={() => setStandingType('umum')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wide transition-all cursor-pointer flex items-center gap-2 ${
-              standingType === 'umum'
-                ? 'bg-amber-500 text-slate-950 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            <Trophy className="w-4 h-4" />
-            <span>1. Juara Umum (Piala Bergilir)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStandingType('peleton')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wide transition-all cursor-pointer flex items-center gap-2 ${
-              standingType === 'peleton'
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>2. Juara Peleton (PBB Murni)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStandingType('danton')}
-            className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wide transition-all cursor-pointer flex items-center gap-2 ${
-              standingType === 'danton'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-            }`}
-          >
-            <User className="w-4 h-4" />
-            <span>3. Komandan Terbaik (Danton)</span>
-          </button>
-        </div>
+        <GlassTabs
+          aria-label="Kategori Klasemen Kejuaraan"
+          size="lg"
+          value={standingType}
+          onValueChange={setStandingType}
+          className="bg-slate-100 border border-slate-200 max-w-full overflow-x-auto"
+          highlightClassName="bg-white shadow-xs"
+          options={[
+            { value: 'umum', label: '1. Juara Umum (Piala Bergilir)', icon: <Trophy className="w-4 h-4 text-amber-500" /> },
+            { value: 'peleton', label: '2. Juara Peleton (PBB Murni)', icon: <ShieldCheck className="w-4 h-4 text-emerald-600" /> },
+            { value: 'danton', label: '3. Komandan Terbaik (Danton)', icon: <User className="w-4 h-4 text-blue-600" /> },
+          ]}
+        />
 
         {/* Box Penjelasan Formula Juknis Resmi */}
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-700 space-y-1.5">
@@ -323,9 +301,9 @@ export default function LeaderboardView({
                           key={team.id}
                           className={`p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
                             idx === 0
-                              ? 'bg-amber-50/70 border-amber-300 shadow-xs ring-1 ring-amber-400/30'
+                              ? 'bg-amber-50/70 border-amber-300 shadow-2xs ring-1 ring-amber-400/30'
                               : idx === 1
-                              ? 'bg-white border-slate-300 shadow-xs'
+                              ? 'bg-white border-slate-300 shadow-2xs'
                               : idx === 2
                               ? 'bg-orange-50/30 border-orange-200'
                               : 'bg-white border-slate-200'
@@ -337,7 +315,7 @@ export default function LeaderboardView({
                                 <RankMedal rank={idx + 1} className="w-10 h-10" />
                               </div>
                             ) : (
-                              <div className="w-9 h-9 rounded-xl font-mono font-black text-sm flex items-center justify-center shrink-0 shadow-xs bg-slate-100 text-slate-600 border border-slate-200">
+                              <div className="w-9 h-9 rounded-xl font-mono font-black text-sm flex items-center justify-center shrink-0 shadow-2xs bg-slate-100 text-slate-600 border border-slate-200">
                                 #{idx + 1}
                               </div>
                             )}

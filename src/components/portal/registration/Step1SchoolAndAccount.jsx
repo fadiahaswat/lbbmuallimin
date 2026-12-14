@@ -1,3 +1,4 @@
+import { GlassButton } from '@/components/liquid-glass';
 import React, { useState } from 'react';
 import {
   School,
@@ -123,7 +124,7 @@ export default function Step1SchoolAndAccount({
   };
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-sm hover:shadow-md transition-shadow space-y-6 animate-fade">
+    <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-xs hover:shadow-md transition-shadow space-y-6 animate-fade">
       <div className="border-b border-slate-100 pb-4 flex items-start gap-3.5">
         <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-700 shrink-0">
           <School className="w-5 h-5" />
@@ -272,7 +273,7 @@ export default function Step1SchoolAndAccount({
                 badge: isSDFull ? 'KUOTA PENUH' : `Sisa ${Math.max(0, quotaSD - registeredSD)} Slot`,
                 isFull: isSDFull,
                 icon: School,
-                activeClass: 'bg-red-700 border-red-700 text-white shadow-xs',
+                activeClass: 'bg-red-700 border-red-700 text-white shadow-2xs',
                 activeBadge: isSDFull ? 'bg-red-200 text-red-800' : 'bg-white/20 text-white border border-white/20',
                 hoverBorder: 'hover:border-red-300 hover:text-red-700',
               },
@@ -282,7 +283,7 @@ export default function Step1SchoolAndAccount({
                 badge: isSMPFull ? 'KUOTA PENUH' : `Sisa ${Math.max(0, quotaSMP - registeredSMP)} Slot`,
                 isFull: isSMPFull,
                 icon: Building2,
-                activeClass: 'bg-blue-700 border-blue-700 text-white shadow-xs',
+                activeClass: 'bg-blue-700 border-blue-700 text-white shadow-2xs',
                 activeBadge: isSMPFull ? 'bg-rose-200 text-rose-900' : 'bg-white/20 text-white border border-white/20',
                 hoverBorder: 'hover:border-blue-300 hover:text-blue-700',
               },
@@ -340,7 +341,7 @@ export default function Step1SchoolAndAccount({
                 placeholder="CONTOH: MTS MU'ALLIMIN YOGYAKARTA"
                 value={formData.schoolName}
                 onChange={e => setFormData({ ...formData, schoolName: e.target.value.toUpperCase() })}
-                className="w-full px-4 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-none font-medium uppercase"
+                className="w-full px-4 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-hidden font-medium uppercase"
               />
             </div>
 
@@ -353,7 +354,7 @@ export default function Step1SchoolAndAccount({
                 <select
                   value={formData.teamUnit}
                   onChange={e => setFormData({ ...formData, teamUnit: e.target.value })}
-                  className="w-full px-3.5 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm font-bold text-slate-900 transition-all outline-none cursor-pointer appearance-none uppercase"
+                  className="w-full px-3.5 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm font-bold text-slate-900 transition-all outline-hidden cursor-pointer appearance-none uppercase"
                 >
                   <option value="Tunggal">Peleton Tunggal</option>
                   <option value="Tim A">Peleton A</option>
@@ -389,7 +390,7 @@ export default function Step1SchoolAndAccount({
                 placeholder="Contoh: Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan"
                 value={formData.schoolAddress}
                 onChange={e => setFormData({ ...formData, schoolAddress: e.target.value })}
-                className="w-full px-4 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-none"
+                className="w-full px-4 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-hidden"
               />
             </div>
 
@@ -401,7 +402,7 @@ export default function Step1SchoolAndAccount({
                 <select
                   value={formData.schoolRegion}
                   onChange={e => setFormData({ ...formData, schoolRegion: e.target.value })}
-                  className="w-full px-3.5 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm font-bold text-slate-900 transition-all outline-none cursor-pointer appearance-none"
+                  className="w-full px-3.5 py-3 bg-slate-50 hover:bg-white border border-slate-200 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm font-bold text-slate-900 transition-all outline-hidden cursor-pointer appearance-none"
                 >
                   <option value="Kota Yogyakarta">Kota Yogyakarta</option>
                   <option value="Kab. Bantul">Kab. Bantul</option>
@@ -425,7 +426,7 @@ export default function Step1SchoolAndAccount({
           </label>
           <div className="p-4 bg-slate-50/70 border-2 border-dashed border-slate-200 hover:border-red-400 rounded-2xl transition-all text-center group">
             {files.schoolLogo ? (
-              <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+              <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
                 <div className="flex items-center gap-3.5">
                   <img
                     src={files.schoolLogo.url}
@@ -435,7 +436,7 @@ export default function Step1SchoolAndAccount({
                   <div className="text-left">
                     <p className="text-xs font-bold text-slate-900 truncate max-w-xs">{files.schoolLogo.name}</p>
                     <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
-                      <Check className="w-3 h-3 text-emerald-600 stroke-[3]" />
+                      <Check className="w-3 h-3 text-emerald-600 stroke-3" />
                       <span>Logo siap diunggah ({files.schoolLogo.size})</span>
                     </span>
                   </div>
@@ -486,7 +487,7 @@ export default function Step1SchoolAndAccount({
                   onClick={() => setFormData({ ...formData, teamType: t.id })}
                   className={`p-4 rounded-2xl border text-left transition-all duration-200 ${
                     isSelected
-                      ? 'bg-slate-900 border border-slate-900 text-white shadow-xs'
+                      ? 'bg-slate-900 border border-slate-900 text-white shadow-2xs'
                       : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'
                   }`}
                 >
@@ -501,10 +502,10 @@ export default function Step1SchoolAndAccount({
 
           {/* Pilihan Khusus Pasukan Homogen: Putra atau Putri */}
           {formData.teamType === 'Homogen' && (
-            <div className="mt-3.5 p-4 sm:p-5 bg-gradient-to-b from-slate-50 to-white rounded-2xl border border-slate-200/90 shadow-xs animate-fade">
+            <div className="mt-3.5 p-4 sm:p-5 bg-linear-to-b from-slate-50 to-white rounded-2xl border border-slate-200/90 shadow-2xs animate-fade">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-red-100/80 flex items-center justify-center text-red-700 shrink-0 shadow-xs">
+                  <div className="w-7 h-7 rounded-lg bg-red-100/80 flex items-center justify-center text-red-700 shrink-0 shadow-2xs">
                     <Users className="w-4 h-4" />
                   </div>
                   <div>
@@ -556,12 +557,12 @@ export default function Step1SchoolAndAccount({
                       onClick={() => setFormData({ ...formData, homogenGender: g.id })}
                       className={`p-4 rounded-2xl border text-left transition-all duration-200 relative group flex items-start gap-3.5 ${
                         isGenderActive
-                          ? 'bg-slate-900 border border-slate-900 text-white shadow-xs'
+                          ? 'bg-slate-900 border border-slate-900 text-white shadow-2xs'
                           : 'bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 hover:border-slate-300'
                       }`}
                     >
                       <div
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-xs ${
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 shadow-2xs ${
                           isGenderActive
                             ? g.avatarBg
                             : 'bg-slate-100 text-slate-500'
@@ -600,11 +601,11 @@ export default function Step1SchoolAndAccount({
                         <div
                           className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
                             isGenderActive
-                              ? 'border-red-700 bg-red-700 text-white shadow-xs'
+                              ? 'border-red-700 bg-red-700 text-white shadow-2xs'
                               : 'border-slate-300 bg-white'
                           }`}
                         >
-                          {isGenderActive && <Check className="w-3 h-3 stroke-[3]" />}
+                          {isGenderActive && <Check className="w-3 h-3 stroke-3" />}
                         </div>
                       </div>
                     </button>
@@ -617,14 +618,9 @@ export default function Step1SchoolAndAccount({
       </div>
 
       <div className="pt-4 flex justify-end border-t border-slate-100">
-        <button
-          type="button"
-          onClick={handleNext}
-          className="px-7 py-3 bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-black rounded-xl shadow-md text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 active:scale-95 transition-all"
-        >
-          <span>Lanjut ke Danton & Official</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        <GlassButton type="button" size="md" material="tinted" onClick={handleNext} className="bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider" icon={<ArrowRight className="w-4 h-4" />}>
+          Lanjut ke Danton & Official
+        </GlassButton>
       </div>
     </div>
   );

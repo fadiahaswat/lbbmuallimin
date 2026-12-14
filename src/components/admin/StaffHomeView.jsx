@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import {
   RefreshCw,
   ClipboardList,
@@ -515,62 +516,68 @@ export default function StaffHomeView() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Global Jenjang Filter Pill (Uniform h-10) */}
-            <div className="inline-flex h-10 items-center rounded-full bg-[#F6F7F9] p-1 border border-slate-200/70 text-xs font-semibold">
-              {[
+            {/* Global Jenjang Filter Pill */}
+            <GlassTabs
+              aria-label="Filter Jenjang Overview"
+              size="md"
+              value={jenjangFilter}
+              onValueChange={setJenjangFilter}
+              className="bg-[#F6F7F9] border border-slate-200/70"
+              highlightClassName="bg-[#0d1421] shadow-2xs"
+              options={[
                 { id: 'ALL', label: 'Semua', count: metrics.countSD + metrics.countSMP },
                 { id: 'SD', label: 'SD', count: metrics.countSD },
                 { id: 'SMP', label: 'SMP', count: metrics.countSMP },
               ].map(opt => {
                 const isActive = jenjangFilter === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setJenjangFilter(opt.id)}
-                    className={`h-8 px-3 rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                      isActive
-                        ? 'bg-[#0d1421] text-white shadow-2xs'
-                        : 'text-slate-500 hover:text-slate-900'
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    <span className={`font-mono text-[10px] tabular-nums ${isActive ? 'text-[#FFD700]' : 'text-slate-400'}`}>
-                      {opt.count}
+                return {
+                  value: opt.id,
+                  label: (
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${isActive ? 'text-white' : 'text-slate-600'}`}>
+                      <span>{opt.label}</span>
+                      <span className={`font-mono text-[10px] tabular-nums ${isActive ? 'text-[#FFD700]' : 'text-slate-400'}`}>
+                        {opt.count}
+                      </span>
                     </span>
-                  </button>
-                );
+                  ),
+                };
               })}
-            </div>
+            />
 
             {exportTeamsCSV && (
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 onClick={exportTeamsCSV}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#F6F7F9] hover:bg-slate-100 px-4 text-xs font-semibold text-slate-700 border border-slate-200/70 transition-all cursor-pointer active:scale-95"
+                className="bg-slate-100 text-slate-700 text-xs font-semibold"
+                icon={<Download className="w-3.5 h-3.5 text-slate-500" />}
+                iconPosition="start"
               >
-                <Download className="w-3.5 h-3.5 text-slate-500" />
-                <span>Ekspor</span>
-              </button>
+                Ekspor
+              </GlassButton>
             )}
 
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={handleRefresh}
               disabled={isRefreshing}
               title={`Terakhir sinkron pukul ${formatSyncTime(lastSyncAt)} WIB`}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0d1421] hover:bg-[#8B0000] px-4 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(13,20,33,0.14)] transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+              className="bg-[#0d1421] text-white text-xs font-semibold"
+              icon={<RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#FFD700]' : 'text-[#FFD700]'}`} />}
+              iconPosition="start"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#FFD700]' : 'text-[#FFD700]'}`} />
-              <span>Segarkan</span>
-            </button>
+              Segarkan
+            </GlassButton>
           </div>
         </header>
 
         {/* 2. ROW 1: 3-COLUMN HERO BENTO */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
           {/* COL 1 (4 cols): Penerimaan Dana & Kuota Wallet */}
-          <div className="lg:col-span-4 rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_2px_16px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col justify-between gap-4">
+          <GlassCard blur={6} tint={0.88} className="lg:col-span-4 rounded-[24px] p-5 sm:p-6 border border-slate-100 flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-500">Penerimaan Dana</span>
@@ -596,7 +603,7 @@ export default function StaffHomeView() {
                 <button
                   type="button"
                   onClick={() => canAccess('pendaftaran') && goStage('pendaftaran', 'admin')}
-                  className="rounded-full bg-[#8B0000] hover:bg-[#6d0a0a] text-white py-2.5 px-3 text-xs font-semibold transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(139,0,0,0.22)]"
+                  className="rounded-full bg-[#8B0000] hover:bg-lbb-red-900 text-white py-2.5 px-3 text-xs font-semibold transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(139,0,0,0.22)]"
                 >
                   <ClipboardList className="w-3.5 h-3.5" />
                   <span>Cek Berkas</span>
@@ -666,7 +673,7 @@ export default function StaffHomeView() {
                   }}
                 >
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#8B0000] via-[#b91c1c] to-[#dc2626] transition-all duration-500"
+                    className="h-full rounded-full bg-linear-to-r from-[#8B0000] via-lbb-red-700 to-[#dc2626] transition-all duration-500"
                     style={{ width: `${metrics.quotaPct}%` }}
                   />
                 </div>
@@ -678,15 +685,15 @@ export default function StaffHomeView() {
                 </div>
               </div>
             </div>
-          </div>
+          </GlassCard>
 
           {/* COL 2 (4 cols): 2x2 Metric Cluster */}
-          <div className="lg:col-span-4 rounded-[24px] bg-white p-4 sm:p-5 shadow-[0_2px_16px_rgba(15,23,42,0.04)] border border-slate-100 grid grid-cols-2 gap-3">
+          <GlassCard blur={6} tint={0.88} className="lg:col-span-4 rounded-[24px] p-4 sm:p-5 border border-slate-100 grid grid-cols-2 gap-3">
             {/* Tile 1: Brand Crimson Hero Tile */}
             <button
               type="button"
               onClick={() => canAccess('pendaftaran') && goStage('pendaftaran', 'admin')}
-              className="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#8B0000] via-[#a30c0c] to-[#6d0a0a] p-4 text-left text-white flex flex-col justify-between shadow-[0_12px_28px_rgba(139,0,0,0.28)] hover:brightness-110 transition-all cursor-pointer active:scale-[0.98]"
+              className="relative overflow-hidden rounded-[20px] bg-linear-to-br from-[#8B0000] via-[#a30c0c] to-lbb-red-900 p-4 text-left text-white flex flex-col justify-between shadow-[0_12px_28px_rgba(139,0,0,0.28)] hover:brightness-110 transition-all cursor-pointer active:scale-[0.98]"
             >
               <div className="pointer-events-none absolute -right-5 -bottom-5 h-20 w-20 rounded-full bg-[#FFD700]/10" />
               <div className="flex items-center justify-between gap-2 relative">
@@ -699,7 +706,7 @@ export default function StaffHomeView() {
                 <p className="text-3xl font-bold tracking-tight tabular-nums leading-none">
                   {metrics.totalPending}
                 </p>
-                <p className="mt-2 inline-flex items-center rounded-full bg-black/20 border border-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#fef08a]">
+                <p className="mt-2 inline-flex items-center rounded-full bg-black/20 border border-white/10 px-2 py-0.5 text-[10px] font-semibold text-lbb-gold-200">
                   {metrics.stage1Pending} daftar · {metrics.stage2Pending} Daftar Personel
                 </p>
               </div>
@@ -773,10 +780,10 @@ export default function StaffHomeView() {
                 </p>
               </div>
             </button>
-          </div>
+          </GlassCard>
 
           {/* COL 3 (4 cols): Interactive Bar Chart with Toggle */}
-          <div className="lg:col-span-4 rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_2px_16px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col justify-between">
+          <GlassCard blur={6} tint={0.88} className="lg:col-span-4 rounded-[24px] p-5 sm:p-6 border border-slate-100 flex flex-col justify-between">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-base font-bold text-slate-900">
@@ -834,7 +841,7 @@ export default function StaffHomeView() {
                     <span
                       className={`text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded-md transition-all ${
                         isFocused
-                          ? 'bg-[#0d1421] text-[#FFD700] shadow-xs'
+                          ? 'bg-[#0d1421] text-[#FFD700] shadow-2xs'
                           : 'text-slate-500'
                       }`}
                     >
@@ -849,7 +856,7 @@ export default function StaffHomeView() {
                       <div
                         className={`w-full rounded-[10px] transition-all duration-500 ${
                           isFocused
-                            ? 'bg-gradient-to-t from-[#8B0000] to-[#dc2626]'
+                            ? 'bg-linear-to-t from-[#8B0000] to-[#dc2626]'
                             : 'bg-[#0d1421]/85 group-hover:bg-[#0d1421]'
                         }`}
                         style={{ height: `${barHeight}%` }}
@@ -862,7 +869,7 @@ export default function StaffHomeView() {
                 );
               })}
             </div>
-          </div>
+          </GlassCard>
         </section>
 
         {/* 3. ROW 2: 3-COLUMN OPERATIONAL INSIGHTS */}
@@ -870,7 +877,7 @@ export default function StaffHomeView() {
           {/* COL 1 (4 cols): Interactive Dark Target Countdown Gauge */}
           <div className="lg:col-span-4 rounded-[24px] bg-white p-3.5 shadow-[0_2px_16px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col justify-between gap-3">
             <div className="rounded-[20px] bg-[#0d1421] p-5 text-white relative overflow-hidden">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#FFD700]/40 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#FFD700]/40 to-transparent" />
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-slate-200 truncate">
                   {activeMilestone.label}
@@ -959,7 +966,7 @@ export default function StaffHomeView() {
                   <h2 className="text-base font-bold text-slate-900">Fokus Tindakan</h2>
                 </div>
                 {actionItems.length > 0 && (
-                  <span className="rounded-full bg-[#fff1f2] border border-[#fecdd3] px-2.5 py-0.5 text-[11px] font-semibold text-[#8B0000]">
+                  <span className="rounded-full bg-lbb-red-50 border border-lbb-red-200 px-2.5 py-0.5 text-[11px] font-semibold text-[#8B0000]">
                     {actionItems.length} item
                   </span>
                 )}
@@ -1037,26 +1044,32 @@ export default function StaffHomeView() {
                 </h2>
               </div>
 
-              <div className="inline-flex items-center rounded-full bg-[#F6F7F9] p-0.5 text-[10px] font-semibold shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setOpsModeOverride('pra_lomba')}
-                  className={`px-2 py-1 rounded-full transition-all cursor-pointer ${
-                    effectiveOpsMode === 'pra_lomba' ? 'bg-[#0d1421] text-white' : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  Pra-Lomba
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOpsModeOverride('hari_h')}
-                  className={`px-2 py-1 rounded-full transition-all cursor-pointer ${
-                    effectiveOpsMode === 'hari_h' ? 'bg-[#0d1421] text-white' : 'text-slate-500 hover:text-slate-900'
-                  }`}
-                >
-                  Hari-H
-                </button>
-              </div>
+              <GlassTabs
+                aria-label="Mode Operasional"
+                size="sm"
+                value={effectiveOpsMode}
+                onValueChange={setOpsModeOverride}
+                className="bg-[#F6F7F9] shrink-0"
+                highlightClassName="bg-[#0d1421] shadow-2xs"
+                options={[
+                  {
+                    value: 'pra_lomba',
+                    label: (
+                      <span className={`text-[11px] font-semibold ${effectiveOpsMode === 'pra_lomba' ? 'text-white' : 'text-slate-600'}`}>
+                        Pra-Lomba
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'hari_h',
+                    label: (
+                      <span className={`text-[11px] font-semibold ${effectiveOpsMode === 'hari_h' ? 'text-white' : 'text-slate-600'}`}>
+                        Hari-H
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </div>
 
             {effectiveOpsMode === 'pra_lomba' ? (
@@ -1215,30 +1228,30 @@ export default function StaffHomeView() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari sekolah atau kode..."
-                  className="w-full rounded-full bg-[#F6F7F9] pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  className="w-full rounded-full bg-[#F6F7F9] pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-900/10"
                 />
               </div>
 
-              <div className="inline-flex items-center rounded-full bg-[#F6F7F9] p-0.5 text-[11px] font-semibold">
-                {[
+              <GlassTabs
+                aria-label="Filter Status Peleton"
+                size="sm"
+                value={statusFilter}
+                onValueChange={setStatusFilter}
+                className="bg-[#F6F7F9]"
+                highlightClassName="bg-[#0d1421] shadow-2xs"
+                options={[
                   { id: 'ALL', label: 'Semua' },
                   { id: 'PENDING', label: 'Antrean' },
                   { id: 'SAH', label: 'Sah' },
-                ].map(tab => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setStatusFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
-                      statusFilter === tab.id
-                        ? 'bg-[#0d1421] text-white shadow-2xs'
-                        : 'text-slate-500 hover:text-slate-900'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+                ].map(tab => ({
+                  value: tab.id,
+                  label: (
+                    <span className={`text-[11px] font-semibold ${statusFilter === tab.id ? 'text-white' : 'text-slate-600'}`}>
+                      {tab.label}
+                    </span>
+                  ),
+                }))}
+              />
             </div>
           </div>
 
@@ -1289,7 +1302,7 @@ export default function StaffHomeView() {
                               </span>
                             )}
                             <div className="min-w-0">
-                              <p className="font-semibold text-slate-900 leading-snug break-words">
+                              <p className="font-semibold text-slate-900 leading-snug wrap-break-word">
                                 {team.schoolName}
                               </p>
                               <p className="text-[10.5px] font-mono text-slate-400">

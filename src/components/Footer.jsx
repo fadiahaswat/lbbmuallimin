@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import {
   MapPin,
   Mail,
@@ -40,10 +41,10 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-slate-950 text-slate-400 pt-16 sm:pt-20 pb-28 lg:pb-12 border-t border-white/[0.06] relative overflow-hidden font-sans">
+    <footer className="bg-slate-950 text-slate-400 pt-16 sm:pt-20 pb-28 lg:pb-12 border-t border-white/6 relative overflow-hidden font-sans">
       {/* Top Crimson-Gold Accent Line */}
-      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-red-800 via-amber-400 to-red-800" />
-      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
+      <div className="absolute top-0 inset-x-0 h-1 bg-linear-to-r from-red-800 via-amber-400 to-red-800" />
+      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.035)_1px,transparent_1px)] bg-size-[24px_24px] opacity-40 pointer-events-none" />
 
       <div className="container mx-auto px-4 sm:px-6 max-w-7xl relative z-10">
         {/* Main Editorial 12-Col Grid */}
@@ -89,7 +90,7 @@ export default function Footer() {
                 href={SOCIAL.INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 inline-flex items-center gap-2 text-slate-300 hover:text-white transition-all text-xs font-semibold"
+                className="px-3.5 py-2 rounded-xl bg-white/4 hover:bg-white/9 border border-white/10 hover:border-white/20 inline-flex items-center gap-2 text-slate-300 hover:text-white transition-all text-xs font-semibold"
                 aria-label="Instagram Resmi LBB"
               >
                 <Instagram className="w-3.5 h-3.5 text-pink-400" />
@@ -99,7 +100,7 @@ export default function Footer() {
                 href={SOCIAL.TIKTOK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 inline-flex items-center gap-2 text-slate-300 hover:text-white transition-all text-xs font-semibold"
+                className="px-3.5 py-2 rounded-xl bg-white/4 hover:bg-white/9 border border-white/10 hover:border-white/20 inline-flex items-center gap-2 text-slate-300 hover:text-white transition-all text-xs font-semibold"
                 aria-label="TikTok Resmi Tonti"
               >
                 <Video className="w-3.5 h-3.5 text-cyan-400" />
@@ -204,19 +205,20 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar (Extra right padding on desktop so floating WA mascot never overlaps) */}
-        <div className="border-t border-white/[0.08] pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] sm:text-xs text-slate-500 sm:pr-20">
+        <div className="border-t border-white/8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] sm:text-xs text-slate-500 sm:pr-20">
           <p className="text-center sm:text-left">
             © {SITE.YEAR} Madrasah Mu&apos;allimin Muhammadiyah Yogyakarta · Panitia LBB {SITE.YEAR}
           </p>
 
-          <button
+          <GlassButton
             type="button"
+            size="sm"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-slate-300 hover:text-amber-300 font-bold text-[11px] transition-all group cursor-pointer shrink-0"
+            className="text-slate-200 font-bold text-[11px] shrink-0"
+            icon={<ArrowUp className="w-3.5 h-3.5" />}
           >
-            <span>Kembali ke Atas</span>
-            <ArrowUp className="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform" />
-          </button>
+            Kembali ke Atas
+          </GlassButton>
         </div>
       </div>
 

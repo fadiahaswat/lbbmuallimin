@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Download, X } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function PwaInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -92,14 +93,9 @@ export default function PwaInstallPrompt() {
           >
             Nanti
           </button>
-          <button
-            type="button"
-            onClick={handleInstall}
-            className="text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 px-3 py-1.5 rounded-md shadow-xs transition-colors flex items-center gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Pasang</span>
-          </button>
+          <GlassButton type="button" size="sm" material="tinted" onClick={handleInstall} className="bg-slate-900 text-white text-xs font-semibold" icon={<Download className="w-3.5 h-3.5" />} iconPosition="start">
+            Pasang
+          </GlassButton>
           <button
             type="button"
             onClick={handleDismiss}

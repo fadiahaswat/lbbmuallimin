@@ -53,7 +53,7 @@ export default function EvidenceSection({
             alt="Bukti Blangko Kertas Fisik Dewan Juri"
             className="w-full max-h-[420px] object-contain mx-auto"
           />
-          <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-slate-900/80 backdrop-blur-sm rounded-lg text-[10px] text-white font-semibold inline-flex items-center gap-1">
+          <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 bg-slate-900/80 backdrop-blur-xs rounded-lg text-[10px] text-white font-semibold inline-flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3 text-emerald-400" />
             <span>Bukti Fisik Terunggah</span>
           </div>

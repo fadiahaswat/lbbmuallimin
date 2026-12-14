@@ -19,6 +19,7 @@ import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { PRIZES, VENUE, EVENT } from '../../config.js';
 import OfficialScoreRecapModal from '../scoring/OfficialScoreRecapModal.jsx';
 import RankMedal from '../common/RankMedal.jsx';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 
 export default function AnnouncementPortal() {
   const { teams, scores, settings, setActiveView } = useCompetition();
@@ -29,29 +30,34 @@ export default function AnnouncementPortal() {
   // Jika pengumuman belum dibuka resmi oleh superadmin
   if (!settings.announcementPublished) {
     return (
-      <div className="min-h-screen bg-slate-950 py-16 px-4 sm:px-6 lg:px-8 font-sans text-white flex items-center justify-center">
-        <div className="max-w-md w-full text-center space-y-6 bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 mx-auto flex items-center justify-center">
-            <Shield className="w-8 h-8" />
+      <div className="dark min-h-screen bg-slate-950 py-16 px-4 sm:px-6 lg:px-8 font-sans text-white flex items-center justify-center">
+        <GlassCard blur={6} tint={0.55} className="max-w-md w-full text-center p-8 rounded-3xl">
+          <div className="overflow-hidden rounded-[inherit] space-y-6">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 mx-auto flex items-center justify-center">
+              <Shield className="w-8 h-8" />
+            </div>
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-sm border border-amber-400/20">
+                Kerahasiaan Penjurian
+              </span>
+              <h2 className="text-xl font-black uppercase tracking-tight text-white">
+                Hasil Lomba Belum Diumumkan
+              </h2>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Dewan Juri sedang melakukan rekapitulasi dan verifikasi nilai. Pengumuman resmi juara dan perolehan trofi akan dipublikasikan sesuai jadwal acara LBB Mu'allimin 2027.
+              </p>
+            </div>
+            <GlassButton
+              type="button"
+              material="tinted"
+              size="md"
+              onClick={() => setActiveView('landing')}
+              className="w-full bg-slate-800 text-white font-bold text-xs uppercase tracking-wider"
+            >
+              Kembali ke Beranda
+            </GlassButton>
           </div>
-          <div className="space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded border border-amber-400/20">
-              Kerahasiaan Penjurian
-            </span>
-            <h2 className="text-xl font-black uppercase tracking-tight text-white">
-              Hasil Lomba Belum Diumumkan
-            </h2>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Dewan Juri sedang melakukan rekapitulasi dan verifikasi nilai. Pengumuman resmi juara dan perolehan trofi akan dipublikasikan sesuai jadwal acara LBB Mu'allimin 2027.
-            </p>
-          </div>
-          <button
-            onClick={() => setActiveView('landing')}
-            className="w-full py-3 bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all"
-          >
-            Kembali ke Beranda
-          </button>
-        </div>
+        </GlassCard>
       </div>
     );
   }
@@ -221,13 +227,17 @@ export default function AnnouncementPortal() {
         
         {/* Navigation Bar */}
         <div className="flex items-center justify-between">
-          <button
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="sm"
             onClick={() => setActiveView('landing')}
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-xs hover:border-slate-300 transition-all"
+            icon={<ArrowLeft className="w-4 h-4" />}
+            iconPosition="start"
+            className="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white px-4 rounded-xl border border-slate-200 shadow-2xs hover:border-slate-300"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Beranda LBB</span>
-          </button>
+            Kembali ke Beranda LBB
+          </GlassButton>
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
@@ -237,7 +247,7 @@ export default function AnnouncementPortal() {
         </div>
 
         {/* Hero Banner Pengumuman */}
-        <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-red-950 text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-800 text-center relative overflow-hidden">
+        <div className="bg-linear-to-r from-slate-950 via-slate-900 to-red-950 text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-800 text-center relative overflow-hidden">
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl pointer-events-none"></div>
           <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-red-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -256,21 +266,24 @@ export default function AnnouncementPortal() {
             </p>
 
             <div className="pt-2 flex flex-wrap justify-center gap-3">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="lg"
                 onClick={() => setIsRecapModalOpen(true)}
-                className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-500/20 flex items-center gap-2 transition-all cursor-pointer"
+                icon={<Printer className="w-4 h-4" />}
+                iconPosition="start"
+                className="px-6 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-500/20"
               >
-                <Printer className="w-4 h-4" />
-                <span>Cetak / Unduh Berita Acara Rekapitulasi (PDF)</span>
-              </button>
+                Cetak / Unduh Berita Acara Rekapitulasi (PDF)
+              </GlassButton>
             </div>
           </div>
         </div>
 
         {/* Juara Umum Spotlight Card */}
         {grandChampion && (
-          <div className="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 rounded-3xl p-1 shadow-xl">
+          <div className="bg-linear-to-r from-amber-500 via-yellow-400 to-amber-500 rounded-3xl p-1 shadow-xl">
             <div className="bg-slate-950 text-white rounded-[22px] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
               <div className="flex items-center gap-5 text-left">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center shrink-0">
@@ -293,45 +306,55 @@ export default function AnnouncementPortal() {
                 </div>
               </div>
 
-              <div className="bg-white/10 rounded-2xl p-4 text-center shrink-0 border border-white/10">
-                <span className="text-[10px] uppercase font-bold text-yellow-300 block">Piala Bergilir 2027</span>
-                <span className="text-2xl font-black text-white font-mono">{grandChampion.totalPoints}</span>
-                <span className="text-[10px] text-slate-300 block">Poin Prestasi</span>
+              <div className="dark shrink-0">
+                <GlassCard blur={6} tint={0.55} className="rounded-2xl p-4 text-center">
+                  <div className="overflow-hidden rounded-[inherit]">
+                    <span className="text-[10px] uppercase font-bold text-yellow-300 block">Piala Bergilir 2027</span>
+                    <span className="text-2xl font-black text-white font-mono">{grandChampion.totalPoints}</span>
+                    <span className="text-[10px] text-slate-300 block">Poin Prestasi</span>
+                  </div>
+                </GlassCard>
               </div>
             </div>
           </div>
         )}
 
         {/* Jenjang Switcher */}
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={() => setActiveJenjang('SMP')}
-            className={`px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
-              activeJenjang === 'SMP'
-                ? 'bg-red-700 text-white shadow-lg shadow-red-950/30 ring-2 ring-red-300'
-                : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
-            }`}
-          >
-            <Award className="w-4 h-4" />
-            <span>Tingkat SMP / MTs Se-DIY</span>
-          </button>
-          <button
-            onClick={() => setActiveJenjang('SD')}
-            className={`px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
-              activeJenjang === 'SD'
-                ? 'bg-red-700 text-white shadow-lg shadow-red-950/30 ring-2 ring-red-300'
-                : 'bg-white text-slate-700 hover:bg-slate-200 border border-slate-200'
-            }`}
-          >
-            <Award className="w-4 h-4" />
-            <span>Tingkat SD / MI Se-DIY</span>
-          </button>
+        <div className="flex justify-center">
+          <GlassTabs
+            aria-label="Pilih Jenjang Pengumuman"
+            size="lg"
+            value={activeJenjang}
+            onValueChange={setActiveJenjang}
+            className="bg-white border border-slate-200 shadow-xs max-w-full overflow-x-auto"
+            highlightClassName="bg-red-700 shadow-md"
+            options={[
+              {
+                value: 'SMP',
+                label: (
+                  <span className={`text-xs font-black uppercase tracking-wider ${activeJenjang === 'SMP' ? 'text-white' : 'text-slate-700'}`}>
+                    Tingkat SMP / MTs Se-DIY
+                  </span>
+                ),
+                icon: <Award className={`w-4 h-4 ${activeJenjang === 'SMP' ? 'text-white' : 'text-slate-700'}`} />,
+              },
+              {
+                value: 'SD',
+                label: (
+                  <span className={`text-xs font-black uppercase tracking-wider ${activeJenjang === 'SD' ? 'text-white' : 'text-slate-700'}`}>
+                    Tingkat SD / MI Se-DIY
+                  </span>
+                ),
+                icon: <Award className={`w-4 h-4 ${activeJenjang === 'SD' ? 'text-white' : 'text-slate-700'}`} />,
+              },
+            ]}
+          />
         </div>
 
         {/* Podium Juara 1, 2, 3 */}
         <div className="grid md:grid-cols-3 gap-6 items-end">
           {/* Juara 2 */}
-          <div className="order-2 md:order-1 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center space-y-3 relative overflow-hidden">
+          <div className="order-2 md:order-1 bg-white rounded-3xl p-6 border border-slate-200 shadow-xs text-center space-y-3 relative overflow-hidden">
             <div className="flex justify-center">
               <RankMedal rank={2} className="w-14 h-14 sm:w-16 sm:h-16" title={`Juara 2 Utama ${activeJenjang}`} />
             </div>
@@ -350,11 +373,11 @@ export default function AnnouncementPortal() {
           </div>
 
           {/* Juara 1 (Pusat / Lebih Tinggi) */}
-          <div className="order-1 md:order-2 bg-gradient-to-b from-amber-50 to-yellow-50/50 rounded-3xl p-7 border-2 border-yellow-400 shadow-xl text-center space-y-4 relative overflow-hidden transform md:-translate-y-4">
+          <div className="order-1 md:order-2 bg-linear-to-b from-amber-50 to-yellow-50/50 rounded-3xl p-7 border-2 border-yellow-400 shadow-xl text-center space-y-4 relative overflow-hidden transform md:-translate-y-4">
             <div className="flex justify-center">
               <RankMedal rank={1} className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_6px_14px_rgba(245,158,11,0.35)]" title={`Juara 1 Utama ${activeJenjang}`} />
             </div>
-            <span className="text-xs font-black uppercase tracking-widest text-slate-950 bg-yellow-400 px-3 py-1 rounded-full inline-block shadow-sm">
+            <span className="text-xs font-black uppercase tracking-widest text-slate-950 bg-yellow-400 px-3 py-1 rounded-full inline-block shadow-xs">
               JUARA 1 UTAMA {activeJenjang}
             </span>
             <h4 className="font-black text-xl text-slate-900 leading-tight">
@@ -369,7 +392,7 @@ export default function AnnouncementPortal() {
           </div>
 
           {/* Juara 3 */}
-          <div className="order-3 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center space-y-3 relative overflow-hidden">
+          <div className="order-3 bg-white rounded-3xl p-6 border border-slate-200 shadow-xs text-center space-y-3 relative overflow-hidden">
             <div className="flex justify-center">
               <RankMedal rank={3} className="w-14 h-14 sm:w-16 sm:h-16" title={`Juara 3 Utama ${activeJenjang}`} />
             </div>
@@ -391,12 +414,12 @@ export default function AnnouncementPortal() {
         {/* Kategori Khusus: Danton Terbaik & Pasukan Terbaik */}
         <div className="grid sm:grid-cols-2 gap-4">
           {/* Best Danton */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center shrink-0 shadow-sm">
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center shrink-0 shadow-xs">
               <Medal className="w-8 h-8" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-red-700 bg-red-50 px-2 py-0.5 rounded">
+              <span className="text-[10px] font-black uppercase tracking-wider text-red-700 bg-red-50 px-2 py-0.5 rounded-sm">
                 Danton Terbaik {activeJenjang}
               </span>
               <h5 className="font-black text-base text-slate-900 mt-1">
@@ -409,12 +432,12 @@ export default function AnnouncementPortal() {
           </div>
 
           {/* Best Pasukan */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 shadow-sm">
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-2xs flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 shadow-xs">
               <Users className="w-8 h-8" />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+              <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm">
                 Pasukan Terbaik {activeJenjang}
               </span>
               <h5 className="font-black text-base text-slate-900 mt-1">
@@ -428,7 +451,7 @@ export default function AnnouncementPortal() {
         </div>
 
         {/* Tabel Lengkap Rekap Nilai Juri */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-4">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
             <div>
               <h4 className="font-black text-lg text-slate-900 uppercase">
@@ -438,14 +461,17 @@ export default function AnnouncementPortal() {
                 Daftar lengkap akumulasi nilai seluruh kontingen peserta yang telah tampil.
               </p>
             </div>
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="sm"
               onClick={() => setIsRecapModalOpen(true)}
-              className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+              icon={<Printer className="w-3.5 h-3.5" />}
+              iconPosition="start"
+              className="px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Cetak Rekap</span>
-            </button>
+              Cetak Rekap
+            </GlassButton>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-slate-200">

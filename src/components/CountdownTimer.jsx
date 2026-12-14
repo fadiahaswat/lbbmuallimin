@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GlassCard } from '@/components/liquid-glass';
 import { EVENT, COMPETITION, PAYMENT } from '../config.js';
 import { useCompetition } from '../context/CompetitionContext.jsx';
 import { isTestingTeam } from '../context/competitionHelpers.js';
@@ -141,13 +142,19 @@ export default function CountdownTimer() {
 
   if (timerState.phase === 'full') {
     return (
-      <div className="flex flex-col items-center gap-2 p-3 bg-amber-950/70 border border-amber-500/50 rounded-2xl shadow-xl">
-        <span className="text-xs font-black uppercase tracking-widest text-amber-300">
-          KUOTA TELAH TERPENUHI
-        </span>
-        <span className="text-[11px] font-bold text-amber-100/90 text-center">
-          Pendaftaran otomatis ditutup karena seluruh kuota (SD & SMP) telah terisi penuh.
-        </span>
+      <div className="dark">
+        <GlassCard
+          blur={4}
+          tint={0.45}
+          className="flex flex-col items-center gap-2 p-3 border border-amber-500/50 rounded-2xl shadow-xl"
+        >
+          <span className="text-xs font-black uppercase tracking-widest text-amber-300">
+            KUOTA TELAH TERPENUHI
+          </span>
+          <span className="text-[11px] font-bold text-amber-100/90 text-center">
+            Pendaftaran otomatis ditutup karena seluruh kuota (SD & SMP) telah terisi penuh.
+          </span>
+        </GlassCard>
       </div>
     );
   }
@@ -200,13 +207,19 @@ export default function CountdownTimer() {
 
   if (timerState.phase === 'expired') {
     return (
-      <div className="flex flex-col items-center gap-1.5 text-red-400 font-bold bg-black/70 px-5 py-3 rounded-2xl border border-red-500/40 shadow-lg text-center">
-        <span className="text-xs uppercase tracking-widest font-black text-red-300">
-          {timerState.label}
-        </span>
-        <span className="text-[11px] text-slate-300">
-          Masa penerimaan berkas pendaftaran telah berakhir.
-        </span>
+      <div className="dark">
+        <GlassCard
+          blur={4}
+          tint={0.45}
+          className="flex flex-col items-center gap-1.5 text-red-400 font-bold px-5 py-3 rounded-2xl border border-red-500/40 shadow-lg text-center"
+        >
+          <span className="text-xs uppercase tracking-widest font-black text-red-300">
+            {timerState.label}
+          </span>
+          <span className="text-[11px] text-slate-300">
+            Masa penerimaan berkas pendaftaran telah berakhir.
+          </span>
+        </GlassCard>
       </div>
     );
   }
@@ -219,7 +232,7 @@ export default function CountdownTimer() {
   ];
 
   return (
-    <div className="flex flex-col items-center gap-2.5">
+    <div className="dark flex flex-col items-center gap-2.5">
       <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-yellow-200/80">
         {timerState.label}
       </span>
@@ -227,11 +240,15 @@ export default function CountdownTimer() {
         {items.map((item, idx) => (
           <React.Fragment key={idx}>
             <div className="flex flex-col items-center">
-              <div className="w-13 sm:w-16 h-13 sm:h-16 px-2 rounded-xl bg-black/40 border border-white/10 shadow-sm flex items-center justify-center">
+              <GlassCard
+                blur={4}
+                tint={0.45}
+                className="w-13 sm:w-16 h-13 sm:h-16 px-2 rounded-xl border border-white/10 shadow-xs flex items-center justify-center"
+              >
                 <span className="font-mono text-xl sm:text-2xl md:text-3xl font-bold text-amber-400 tracking-tight">
                   {item.value}
                 </span>
-              </div>
+              </GlassCard>
               <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-yellow-100/70 mt-1.5">
                 {item.label}
               </span>

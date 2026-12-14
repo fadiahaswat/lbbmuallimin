@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appConfirm, appToast, appAlert } from '../../utils/appDialog.js';
 import {
   CalendarCheck,
@@ -468,55 +469,56 @@ export default function TechnicalMeetingView() {
               </div>
 
               {canManageLottery && totalUnassignedAll > 0 && (
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={handleRandomizeAllJenjang}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 text-xs font-black transition-all active:scale-95 cursor-pointer"
+                  className="bg-amber-50 border border-amber-300/80 text-amber-900 text-xs font-black whitespace-nowrap"
+                  icon={<Dice5 className="w-3.5 h-3.5 text-amber-600" />}
+                  iconPosition="start"
                   title="Undi acak otomatis sekaligus untuk seluruh peleton SD & SMP yang belum terpasang"
                 >
-                  <Dice5 className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Undi Acak SD &amp; SMP ({totalUnassignedAll})</span>
-                </button>
+                  Undi Acak SD &amp; SMP ({totalUnassignedAll})
+                </GlassButton>
               )}
 
               {canManageLottery && drawnCount > 0 && (
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={handleClearCurrentJenjang}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-rose-200 hover:bg-rose-50 text-slate-700 hover:text-rose-700 text-xs font-bold transition-all active:scale-95 cursor-pointer"
+                  className="bg-white border border-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap"
+                  icon={<RotateCcw className="w-3.5 h-3.5" />}
+                  iconPosition="start"
                   title="Kosongkan seluruh nomor undian peleton"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Reset</span>
-                </button>
+                </GlassButton>
               )}
 
               {/* Dropdown Ekspor PDF Hasil Undian (Kop A4) */}
               <div className="relative" ref={exportMenuRef}>
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   disabled={isExportingPdf}
                   onClick={() => setIsExportMenuOpen((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all shadow-2xs active:scale-95 cursor-pointer whitespace-nowrap ${
-                    isExportingPdf
-                      ? 'bg-slate-100 text-slate-500 border-slate-200 cursor-wait'
-                      : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900'
-                  }`}
+                  className="bg-slate-900 text-white text-xs font-bold whitespace-nowrap"
+                  icon={
+                    isExportingPdf ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                    ) : (
+                      <FileDown className="w-3.5 h-3.5 text-amber-400" />
+                    )
+                  }
+                  iconPosition="start"
                   title="Ekspor PDF Hasil Pengundian Nomor Urut Tampil & Nomor Dada (Kop A4)"
                 >
-                  {isExportingPdf ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
-                      <span>{exportProgressText || 'Memproses PDF...'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileDown className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Ekspor PDF</span>
-                      <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
-                    </>
-                  )}
-                </button>
+                  {isExportingPdf ? (exportProgressText || 'Memproses PDF...') : 'Ekspor PDF'}
+                </GlassButton>
 
                 {isExportMenuOpen && !isExportingPdf && (
                   <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200/95 shadow-[0_16px_40px_rgba(15,23,42,0.14)] p-1.5 z-40 animate-in fade-in slide-in-from-top-1 duration-150">
@@ -577,57 +579,59 @@ export default function TechnicalMeetingView() {
                 )}
               </div>
 
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={handleExportExcel}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
+                className="bg-emerald-700 text-white text-xs font-bold whitespace-nowrap"
+                icon={<FileSpreadsheet className="w-3.5 h-3.5 text-emerald-200" />}
+                iconPosition="start"
                 title="Cetak dan unduh rekapitulasi hasil undian TM ke file Excel (.csv)"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-200" />
-                <span>Cetak Excel</span>
-              </button>
+                Cetak Excel
+              </GlassButton>
             </div>
           </div>
 
-          {/* Dark Obsidian Division Stage Switcher: SD / MI vs SMP / MTs */}
-          <div className="grid grid-cols-2 border-t border-slate-800 bg-slate-950 text-white rounded-b-2xl overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setSelectedJenjang('SD')}
-              className={`relative py-3 px-4 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer border-r border-slate-800 ${
-                selectedJenjang === 'SD'
-                  ? 'bg-slate-900 text-white font-black'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900/60 font-bold'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full shrink-0 ${selectedJenjang === 'SD' ? 'bg-rose-500' : 'bg-slate-600'}`} />
-              <span>SD / MI</span>
-              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
-                selectedJenjang === 'SD' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-slate-800 text-slate-400'
-              }`}>
-                {eligibleTeams.filter(t => t.jenjang === 'SD').length} Peleton
-              </span>
-              {selectedJenjang === 'SD' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-rose-500" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSelectedJenjang('SMP')}
-              className={`relative py-3 px-4 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                selectedJenjang === 'SMP'
-                  ? 'bg-slate-900 text-white font-black'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900/60 font-bold'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full shrink-0 ${selectedJenjang === 'SMP' ? 'bg-blue-500' : 'bg-slate-600'}`} />
-              <span>SMP / MTs</span>
-              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
-                selectedJenjang === 'SMP' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-slate-800 text-slate-400'
-              }`}>
-                {eligibleTeams.filter(t => t.jenjang === 'SMP').length} Peleton
-              </span>
-              {selectedJenjang === 'SMP' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
-            </button>
+          {/* Division Stage Switcher: SD / MI vs SMP / MTs */}
+          <div className="px-4 sm:px-6 py-2.5 border-t border-slate-200/80 bg-slate-50/70 rounded-b-2xl overflow-x-auto">
+            <GlassTabs
+              aria-label="Pilih Jenjang Undian Technical Meeting"
+              size="md"
+              value={selectedJenjang}
+              onValueChange={setSelectedJenjang}
+              options={[
+                {
+                  value: 'SD',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${selectedJenjang === 'SD' ? 'bg-rose-500' : 'bg-slate-400'}`} />
+                      <span>SD / MI</span>
+                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
+                        selectedJenjang === 'SD' ? 'bg-rose-100 text-rose-700' : 'bg-slate-200/80 text-slate-600'
+                      }`}>
+                        {eligibleTeams.filter(t => t.jenjang === 'SD').length} Peleton
+                      </span>
+                    </span>
+                  ),
+                },
+                {
+                  value: 'SMP',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${selectedJenjang === 'SMP' ? 'bg-blue-500' : 'bg-slate-400'}`} />
+                      <span>SMP / MTs</span>
+                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
+                        selectedJenjang === 'SMP' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200/80 text-slate-600'
+                      }`}>
+                        {eligibleTeams.filter(t => t.jenjang === 'SMP').length} Peleton
+                      </span>
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
 
@@ -642,7 +646,7 @@ export default function TechnicalMeetingView() {
               <button
                 type="button"
                 onClick={() => setLotSuccessMsg('')}
-                className="text-slate-400 hover:text-white p-0.5 rounded cursor-pointer"
+                className="text-slate-400 hover:text-white p-0.5 rounded-sm cursor-pointer"
                 title="Tutup"
               >
                 <X className="w-3.5 h-3.5" />
@@ -689,36 +693,31 @@ export default function TechnicalMeetingView() {
             </div>
 
             {/* Sub-Tabs Filter */}
-            <div className="grid grid-cols-3 gap-1 p-1 bg-[#F6F7F9] rounded-xl border border-slate-200/60 text-xs font-semibold">
-              {[
-                { id: 'unassigned', label: 'Belum', fullLabel: 'Belum Diundi', count: unassignedTeams.length },
-                { id: 'all', label: 'Semua', fullLabel: 'Semua', count: totalCount },
-                { id: 'drawn', label: 'Sudah', fullLabel: 'Sudah Diundi', count: drawnCount },
-              ].map((tab) => {
-                const active = teamFilterTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setTeamFilterTab(tab.id)}
-                    className={`py-1.5 px-2 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap ${
-                      active
-                        ? 'bg-white text-slate-950 font-bold shadow-2xs'
-                        : 'text-slate-500 hover:text-slate-900'
-                    }`}
-                  >
-                    <span className="sm:hidden">{tab.label}</span>
-                    <span className="hidden sm:inline">{tab.fullLabel}</span>
-                    <span
-                      className={`font-mono text-[10px] tabular-nums ${
-                        active ? 'text-slate-900 font-black' : 'text-slate-400'
-                      }`}
-                    >
-                      {tab.count}
+            <div className="overflow-x-auto">
+              <GlassTabs
+                aria-label="Filter Daftar Peleton"
+                size="sm"
+                value={teamFilterTab}
+                onValueChange={setTeamFilterTab}
+                options={[
+                  { id: 'unassigned', label: 'Belum', fullLabel: 'Belum Diundi', count: unassignedTeams.length },
+                  { id: 'all', label: 'Semua', fullLabel: 'Semua', count: totalCount },
+                  { id: 'drawn', label: 'Sudah', fullLabel: 'Sudah Diundi', count: drawnCount },
+                ].map((tab) => ({
+                  value: tab.id,
+                  label: (
+                    <span className="inline-flex items-center gap-1">
+                      <span className="sm:hidden">{tab.label}</span>
+                      <span className="hidden sm:inline">{tab.fullLabel}</span>
+                      <span className={`font-mono text-[10px] tabular-nums ${
+                        teamFilterTab === tab.id ? 'text-slate-900 font-black' : 'text-slate-500'
+                      }`}>
+                        {tab.count}
+                      </span>
                     </span>
-                  </button>
-                );
-              })}
+                  ),
+                }))}
+              />
             </div>
 
             {/* Quick Search Field */}
@@ -729,7 +728,7 @@ export default function TechnicalMeetingView() {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Cari sekolah, danton, atau kode registrasi..."
-                className="w-full pl-9 pr-8 py-2 bg-[#F6F7F9] border border-slate-200/70 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-400 outline-none transition-colors"
+                className="w-full pl-9 pr-8 py-2 bg-[#F6F7F9] border border-slate-200/70 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-400 outline-hidden transition-colors"
               />
               {searchQuery && (
                 <button
@@ -956,32 +955,27 @@ export default function TechnicalMeetingView() {
 
               {/* Slot Filter Bar + Quick Status */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="inline-flex items-center gap-1 p-1 bg-[#F6F7F9] rounded-xl border border-slate-200/60 text-[11px] font-semibold">
-                  {[
+                <GlassTabs
+                  aria-label="Filter Slot Urutan Tampil"
+                  size="sm"
+                  value={slotFilter}
+                  onValueChange={setSlotFilter}
+                  options={[
                     { id: 'all', label: 'Semua', count: slots.length },
                     { id: 'empty', label: 'Kosong', count: emptySlots.length },
                     { id: 'filled', label: 'Terisi', count: filledSlots.length },
-                  ].map((f) => {
-                    const active = slotFilter === f.id;
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setSlotFilter(f.id)}
-                        className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer inline-flex items-center gap-1 ${
-                          active
-                            ? 'bg-white text-slate-950 font-bold shadow-2xs'
-                            : 'text-slate-500 hover:text-slate-900'
-                        }`}
-                      >
+                  ].map((f) => ({
+                    value: f.id,
+                    label: (
+                      <span className="inline-flex items-center gap-1">
                         <span>{f.label}</span>
-                        <span className={`font-mono text-[10px] tabular-nums ${active ? 'text-slate-900' : 'text-slate-400'}`}>
+                        <span className={`font-mono text-[10px] tabular-nums ${slotFilter === f.id ? 'text-slate-900 font-black' : 'text-slate-500'}`}>
                           {f.count}
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                      </span>
+                    ),
+                  }))}
+                />
 
                 <span className="text-[11px] text-slate-400 hidden sm:inline">
                   Seret slot terisi ke slot lain untuk menukar urutan
@@ -1135,7 +1129,7 @@ export default function TechnicalMeetingView() {
                                   </h3>
                                   {isCeremonySlot && (
                                     <span
-                                      className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80 shrink-0 whitespace-nowrap"
+                                      className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded-sm border border-amber-200/80 shrink-0 whitespace-nowrap"
                                       title="Wajib Mengikuti Upacara Pembukaan"
                                     >
                                       ★ Upacara
@@ -1179,7 +1173,7 @@ export default function TechnicalMeetingView() {
                               </div>
 
                               {isCeremonySlot && (
-                                <span className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80 shrink-0 whitespace-nowrap">
+                                <span className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded-sm border border-amber-200/80 shrink-0 whitespace-nowrap">
                                   ★ Upacara
                                 </span>
                               )}
@@ -1259,7 +1253,7 @@ export default function TechnicalMeetingView() {
                     JENJANG {selectedJenjang}
                   </span>
                 </div>
-                <h3 className="font-black text-sm sm:text-base text-slate-900 mt-0.5 leading-snug break-words">
+                <h3 className="font-black text-sm sm:text-base text-slate-900 mt-0.5 leading-snug wrap-break-word">
                   {activeSlotPickerTeam.schoolName}
                 </h3>
               </div>
@@ -1297,13 +1291,13 @@ export default function TechnicalMeetingView() {
                         key={s.lotNumber}
                         type="button"
                         onClick={() => handlePairTeamToLot(activeSlotPickerTeam.id, s.lotNumber)}
-                        className="p-3 rounded-xl border border-slate-200 hover:border-slate-400 bg-white hover:bg-slate-50/80 text-left transition-all cursor-pointer group shadow-2xs hover:shadow-xs active:scale-95 flex flex-col justify-between"
+                        className="p-3 rounded-xl border border-slate-200 hover:border-slate-400 bg-white hover:bg-slate-50/80 text-left transition-all cursor-pointer group shadow-2xs hover:shadow-2xs active:scale-95 flex flex-col justify-between"
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-bold text-slate-400 uppercase font-mono">
                             URUTAN
                           </span>
-                          <span className="text-[10px] font-mono font-bold text-slate-700 px-1.5 py-0.2 rounded bg-slate-100 border border-slate-200">
+                          <span className="text-[10px] font-mono font-bold text-slate-700 px-1.5 py-0.2 rounded-sm bg-slate-100 border border-slate-200">
                             BIB: {s.chestNumber}
                           </span>
                         </div>
@@ -1313,7 +1307,7 @@ export default function TechnicalMeetingView() {
                             #{String(s.lotNumber).padStart(2, '0')}
                           </span>
                           {isCeremony && (
-                            <span className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">
+                            <span className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded-sm border border-amber-200/80">
                               ★ Upacara
                             </span>
                           )}
@@ -1393,7 +1387,7 @@ export default function TechnicalMeetingView() {
                   onChange={(e) => setModalSearch(e.target.value)}
                   placeholder="Ketik nama sekolah, danton, atau no registrasi..."
                   autoFocus
-                  className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-xs outline-none focus:border-slate-400 text-slate-900"
+                  className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-xs outline-hidden focus:border-slate-400 text-slate-900"
                 />
               </div>
             </div>
@@ -1433,7 +1427,7 @@ export default function TechnicalMeetingView() {
                           </span>
                         )}
                         <div className="min-w-0 flex-1">
-                          <h4 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug break-words">{team.schoolName}</h4>
+                          <h4 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug wrap-break-word">{team.schoolName}</h4>
                           <p className="text-[10px] text-slate-500 font-mono mt-0.5">
                             {team.regCode} • Danton: <span className="font-semibold text-slate-700">{team.dantonName || '-'}</span>
                           </p>

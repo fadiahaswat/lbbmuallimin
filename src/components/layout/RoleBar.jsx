@@ -64,7 +64,7 @@ export default function RoleBar() {
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-2">
           {/* Left Info */}
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px] text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+            <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px] text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-sm border border-amber-400/20">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
               Sistem Terpadu LBB 2027
             </span>
@@ -72,12 +72,12 @@ export default function RoleBar() {
               Mode Akses: <strong className="text-white uppercase tracking-wide">{role}</strong>
             </span>
             {role === 'peserta' && currentTeam && (
-              <span className="bg-slate-800 text-slate-200 px-2 py-0.5 rounded border border-slate-700 text-[10px] font-bold">
+              <span className="bg-slate-800 text-slate-200 px-2 py-0.5 rounded-sm border border-slate-700 text-[10px] font-bold">
                 {currentTeam.schoolName} ({currentTeam.regCode})
               </span>
             )}
             {pendingCount > 0 && (role === 'admin' || role === 'superadmin') && (
-              <span className="bg-red-950/60 text-red-300 px-2 py-0.5 rounded border border-red-700/50 text-[10px] font-bold">
+              <span className="bg-red-950/60 text-red-300 px-2 py-0.5 rounded-sm border border-red-700/50 text-[10px] font-bold">
                 {pendingCount} Verifikasi Pending
               </span>
             )}
@@ -94,7 +94,7 @@ export default function RoleBar() {
                   onClick={() => handleRoleClick(item.id, item.needsPin)}
                   className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-red-700 text-white shadow-xs border border-red-600'
+                      ? 'bg-red-700 text-white shadow-2xs border border-red-600'
                       : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800'
                   }`}
                   title={`Beralih ke mode ${item.label}`}
@@ -113,7 +113,7 @@ export default function RoleBar() {
               onClick={() => setActiveView(activeView === 'announcement' ? 'landing' : 'announcement')}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-all whitespace-nowrap ${
                 activeView === 'announcement'
-                  ? 'bg-slate-800 text-white border border-slate-600 shadow-xs'
+                  ? 'bg-slate-800 text-white border border-slate-600 shadow-2xs'
                   : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-800'
               }`}
             >

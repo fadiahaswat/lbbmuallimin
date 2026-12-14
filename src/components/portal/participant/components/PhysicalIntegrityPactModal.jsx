@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import { X, Printer, Shield, AlertCircle } from 'lucide-react';
 
 export default function PhysicalIntegrityPactModal({
@@ -79,14 +80,17 @@ export default function PhysicalIntegrityPactModal({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="tinted"
               onClick={handlePrint}
-              className="px-4 py-2 bg-red-700 hover:bg-red-600 text-white rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-md cursor-pointer active:scale-95"
+              className="bg-red-700 text-white text-xs font-black uppercase tracking-wider"
+              icon={<Printer className="w-4 h-4" />}
+              iconPosition="start"
             >
-              <Printer className="w-4 h-4" />
-              <span>Cetak / Print A4</span>
-            </button>
+              Cetak / Print A4
+            </GlassButton>
             <button
               type="button"
               onClick={onClose}

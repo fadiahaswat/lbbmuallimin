@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import { appAlert } from '../../../../utils/appDialog.js';
 import {
   Camera,
@@ -387,9 +388,9 @@ export default function TeamProfileHeader({
       `pleton ${currentTeam.schoolName?.trim().toLowerCase()}`;
 
   return (
-    <div className="relative rounded-3xl bg-white border border-slate-200/90 shadow-sm overflow-hidden font-sans">
+    <div className="relative rounded-3xl bg-white border border-slate-200/90 shadow-xs overflow-hidden font-sans">
       {/* Subtle Top Brand Accent */}
-      <div className="h-1 w-full bg-gradient-to-r from-red-700 via-amber-400 to-slate-900" />
+      <div className="h-1 w-full bg-linear-to-r from-red-700 via-amber-400 to-slate-900" />
 
       {/* ========================================================
           UPPER CREDENTIAL BAND (IDENTITY LEFT + INTEGRATED PASS STUB RIGHT)
@@ -401,7 +402,7 @@ export default function TeamProfileHeader({
             {/* School Logo + Camera Upload Trigger */}
             <div className="relative shrink-0">
               {hasLogo && !logoLoadFailed ? (
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center shadow-xs">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center shadow-2xs">
                   <img
                     src={logoFormattedUrl}
                     alt="Logo Sekolah"
@@ -418,7 +419,7 @@ export default function TeamProfileHeader({
                   />
                 </div>
               ) : (
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center bg-gradient-to-br from-red-700 to-red-900 text-white font-black text-xl sm:text-2xl shadow-sm">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center bg-linear-to-br from-red-700 to-red-900 text-white font-black text-xl sm:text-2xl shadow-xs">
                   <span>{teamInitials}</span>
                 </div>
               )}
@@ -432,7 +433,7 @@ export default function TeamProfileHeader({
                     handleOpenEdit();
                   }
                 }}
-                className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-slate-900 hover:bg-red-700 text-white flex items-center justify-center shadow-sm ring-2 ring-white transition-colors cursor-pointer active:scale-95"
+                className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-slate-900 hover:bg-red-700 text-white flex items-center justify-center shadow-xs ring-2 ring-white transition-colors cursor-pointer active:scale-95"
                 title="Ganti Logo Sekolah"
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -540,25 +541,29 @@ export default function TeamProfileHeader({
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
                 onClick={handleDownloadQR}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-white transition-all cursor-pointer active:scale-95"
+                className="text-[11px] font-bold text-white"
+                icon={<Download className="w-3.5 h-3.5 text-amber-400" />}
+                iconPosition="start"
                 title="Unduh QR Code Peleton"
               >
-                <Download className="w-3.5 h-3.5 text-amber-400" />
-                <span>Unduh QR</span>
-              </button>
+                Unduh QR
+              </GlassButton>
 
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
                 onClick={() => setIsQrModalOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-300 hover:text-white transition-all cursor-pointer active:scale-95"
+                className="text-[11px] font-semibold text-slate-200"
+                icon={<Maximize2 className="w-3 h-3" />}
+                iconPosition="start"
                 title="Perbesar QR Code"
               >
-                <Maximize2 className="w-3 h-3" />
-                <span>Zoom</span>
-              </button>
+                Zoom
+              </GlassButton>
             </div>
           </div>
 
@@ -703,7 +708,7 @@ export default function TeamProfileHeader({
                         onClick={() => setEditForm(prev => ({ ...prev, jenjang: j.id }))}
                         className={`py-2.5 px-3 rounded-xl border text-xs font-black uppercase tracking-wide transition-all cursor-pointer ${
                           active
-                            ? `${j.activeCls} shadow-xs`
+                            ? `${j.activeCls} shadow-2xs`
                             : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white hover:border-slate-300'
                         }`}
                       >
@@ -729,7 +734,7 @@ export default function TeamProfileHeader({
                         setEditForm(prev => ({ ...prev, schoolBaseName: e.target.value.toUpperCase() }))
                       }
                       placeholder="CONTOH: MTS MU'ALLIMIN YOGYAKARTA"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-bold uppercase"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-bold uppercase"
                     />
                   </div>
                   <div>
@@ -739,7 +744,7 @@ export default function TeamProfileHeader({
                     <select
                       value={editForm.teamUnit}
                       onChange={e => setEditForm(prev => ({ ...prev, teamUnit: e.target.value }))}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 cursor-pointer font-bold"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 cursor-pointer font-bold"
                     >
                       <option value="Tunggal">Peleton Tunggal</option>
                       <option value="Tim A">Peleton A</option>
@@ -749,7 +754,7 @@ export default function TeamProfileHeader({
                 </div>
                 {editForm.schoolBaseName.trim() && (
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-50/80 border border-red-100 text-[11px]">
-                    <span className="text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded bg-red-700 text-white shrink-0">
+                    <span className="text-[9.5px] font-black uppercase px-1.5 py-0.5 rounded-sm bg-red-700 text-white shrink-0">
                       Tampil Resmi
                     </span>
                     <span className="font-bold text-red-950 truncate">
@@ -769,7 +774,7 @@ export default function TeamProfileHeader({
                   value={editForm.platoonName}
                   onChange={e => setEditForm(prev => ({ ...prev, platoonName: e.target.value }))}
                   placeholder="Contoh: Peleton Garuda Muda (kosongkan jika sama dengan nama sekolah)"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
                 />
               </div>
 
@@ -799,7 +804,7 @@ export default function TeamProfileHeader({
                         onClick={() => setEditForm(prev => ({ ...prev, teamType: t.id }))}
                         className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                           active
-                            ? 'bg-slate-900 border-slate-900 text-white shadow-xs'
+                            ? 'bg-slate-900 border-slate-900 text-white shadow-2xs'
                             : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300'
                         }`}
                       >
@@ -832,12 +837,12 @@ export default function TeamProfileHeader({
                             className={`py-2 px-3 rounded-xl border text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                               isGenderActive
                                 ? g === 'Putri'
-                                  ? 'bg-red-700 border-red-700 text-white shadow-xs'
-                                  : 'bg-slate-900 border-slate-900 text-white shadow-xs'
+                                  ? 'bg-red-700 border-red-700 text-white shadow-2xs'
+                                  : 'bg-slate-900 border-slate-900 text-white shadow-2xs'
                                 : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
                             }`}
                           >
-                            {isGenderActive && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                            {isGenderActive && <Check className="w-3.5 h-3.5 stroke-3" />}
                             <span>Pasukan {g}</span>
                           </button>
                         );
@@ -858,7 +863,7 @@ export default function TeamProfileHeader({
                     value={editForm.schoolAddress}
                     onChange={e => setEditForm(prev => ({ ...prev, schoolAddress: e.target.value }))}
                     placeholder="Contoh: Jl. Letjen S. Parman No. 68, Wirobrajan"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
                   />
                 </div>
                 <div>
@@ -873,7 +878,7 @@ export default function TeamProfileHeader({
                         city: e.target.value,
                       }))
                     }
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 cursor-pointer font-medium"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-hidden focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 cursor-pointer font-medium"
                   >
                     <option value="Kota Yogyakarta">Kota Yogyakarta</option>
                     <option value="Kab. Bantul">Kab. Bantul</option>
@@ -895,7 +900,7 @@ export default function TeamProfileHeader({
                     value={editForm.officialName}
                     onChange={e => setEditForm(prev => ({ ...prev, officialName: e.target.value }))}
                     placeholder="Nama lengkap pendamping/pembina"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-medium"
                   />
                 </div>
                 <div>
@@ -907,7 +912,7 @@ export default function TeamProfileHeader({
                     value={editForm.waNumber}
                     onChange={e => setEditForm(prev => ({ ...prev, waNumber: e.target.value }))}
                     placeholder="Contoh: 081234567890"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-mono font-medium"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-red-600 focus:bg-white focus:ring-1 focus:ring-red-600 font-mono font-medium"
                   />
                 </div>
               </div>
@@ -945,7 +950,7 @@ export default function TeamProfileHeader({
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-black shadow-xs hover:shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-black shadow-2xs hover:shadow-xs transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>

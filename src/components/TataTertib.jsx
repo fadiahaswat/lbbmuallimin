@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import {
   Scale,
   ShieldCheck,
   AlertTriangle,
   ChevronDown,
   Search,
-  X,
   BadgeCheck
 } from 'lucide-react';
 import { TATA_TERTIB_ARTICLES } from '../data/tataTertibArticles.js';
@@ -69,8 +70,8 @@ export default function TataTertib() {
       className="py-24 lg:py-32 bg-slate-50 relative overflow-hidden font-sans border-t border-slate-200"
     >
       {/* Subtle Dot Grid & Top Accent */}
-      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:18px_18px] opacity-60 pointer-events-none" />
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-600/80 to-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[18px_18px] opacity-60 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-red-600/80 to-transparent" />
 
       <div className="container mx-auto px-6 relative z-10">
         {/* Section Header */}
@@ -137,53 +138,37 @@ export default function TataTertib() {
           {/* Unified Search & Accordion Toolbar */}
           <div className="space-y-2.5">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <div className="relative group flex-1">
-                <div className="relative flex items-center bg-white border border-slate-200 focus-within:border-red-600 focus-within:ring-4 focus-within:ring-red-600/10 shadow-xs rounded-xl transition-all duration-200">
-                  <div className="pl-3.5 pr-2 text-slate-400 group-focus-within:text-red-600 transition-colors">
-                    <Search className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari pasal (seragam, basecamp, ktp, sampah, suporter)..."
-                    className="w-full py-2.5 pr-10 text-slate-800 placeholder-slate-400 font-medium text-sm bg-transparent focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-                      title="Hapus pencarian"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
+              <div className="flex-1">
+                <GlassInput
+                  size="md"
+                  start={<Search />}
+                  clearLabel="Hapus pencarian"
+                  value={searchQuery}
+                  onValueChange={setSearchQuery}
+                  placeholder="Cari pasal (seragam, basecamp, ktp, sampah, suporter)..."
+                  className="w-full"
+                />
               </div>
 
-              <div className="inline-grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 border border-slate-200/90 shrink-0">
-                <button
-                  type="button"
+              <GlassButtonGroup aria-label="Kontrol pasal tata tertib" size="sm" className="bg-white text-slate-700 shrink-0">
+                <GlassButtonGroupItem
                   onClick={() => {
                     const allOpen = articles.reduce((acc, a) => ({ ...acc, [a.pasal]: true }), {});
                     setOpenAccordions(allOpen);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 font-bold transition-all shadow-2xs cursor-pointer text-xs text-center whitespace-nowrap"
                 >
                   Buka Semua
-                </button>
-                <button
-                  type="button"
+                </GlassButtonGroupItem>
+                <GlassButtonGroupSeparator />
+                <GlassButtonGroupItem
                   onClick={() => {
                     const allClosed = articles.reduce((acc, a) => ({ ...acc, [a.pasal]: false }), {});
                     setOpenAccordions(allClosed);
                   }}
-                  className="px-3 py-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 font-bold transition-all cursor-pointer text-xs text-center whitespace-nowrap"
                 >
                   Tutup Semua
-                </button>
-              </div>
+                </GlassButtonGroupItem>
+              </GlassButtonGroup>
             </div>
 
             {isSearching && (
@@ -229,7 +214,7 @@ export default function TataTertib() {
                     className={`group rounded-2xl overflow-hidden bg-white border transition-all duration-200 ${
                       isOpen
                         ? 'border-red-600/35 shadow-md ring-1 ring-red-600/10'
-                        : 'border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
+                        : 'border-slate-200/90 hover:border-slate-300 hover:shadow-2xs'
                     }`}
                   >
                     <button
@@ -243,7 +228,7 @@ export default function TataTertib() {
                         <span
                           className={`w-9 h-9 rounded-xl font-black flex items-center justify-center text-xs font-mono shrink-0 transition-colors ${
                             isOpen
-                              ? 'bg-red-700 text-white shadow-xs'
+                              ? 'bg-red-700 text-white shadow-2xs'
                               : 'bg-slate-100 text-slate-700 group-hover:bg-red-50 group-hover:text-red-700 border border-slate-200/80'
                           }`}
                         >

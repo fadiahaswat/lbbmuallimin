@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import {
   Shield,
   ShieldCheck,
@@ -96,14 +97,14 @@ export default function TopAppNavigationBar({
           <img
             src={logoImg}
             alt="Logo LBB Mu'allimin"
-            className="w-10 h-10 object-contain drop-shadow group-hover:scale-105 transition-transform"
+            className="w-10 h-10 object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
           />
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-black uppercase tracking-widest text-yellow-400">
                 LBB MU'ALLIMIN 2027
               </span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">
+              <span className="text-[9px] px-1.5 py-0.2 rounded-sm bg-slate-800 text-slate-400 font-mono">
                 v2.0
               </span>
             </div>
@@ -157,14 +158,17 @@ export default function TopAppNavigationBar({
       <div className="flex items-center gap-2 justify-end shrink-0">
         {extraActions}
 
-        <button
+        <GlassButton
           type="button"
+          size="sm"
+          material="tinted"
           onClick={() => setActiveView('landing')}
-          className="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition-all border border-slate-700 flex items-center gap-1.5 cursor-pointer"
+          className="bg-slate-800 text-slate-200 text-xs font-bold"
+          icon={<Home className="w-3.5 h-3.5" />}
+          iconPosition="start"
         >
-          <Home className="w-3.5 h-3.5" />
-          <span>Beranda</span>
-        </button>
+          Beranda
+        </GlassButton>
       </div>
     </div>
   );

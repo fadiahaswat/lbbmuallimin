@@ -9,6 +9,8 @@ import {
   Check,
 } from 'lucide-react';
 import { registerDialogHost, registerToastHost } from '../../utils/appDialog';
+import { GlassButton } from '@/components/liquid-glass';
+import { GlassToaster, toast as glassToast } from '@/components/liquid-glass/glass-toast';
 
 const VARIANT_CONFIG = {
   info: {
@@ -50,8 +52,6 @@ export default function AppDialogHost() {
   const [promptValue, setPromptValue] = useState('');
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
-  const [toast, setToast] = useState(null);
-  const toastTimerRef = useRef(null);
   const inputRef = useRef(null);
 
   const active = queue[0] || null;
@@ -61,18 +61,19 @@ export default function AppDialogHost() {
       setQueue((prev) => [...prev, item]);
     });
     const unregisterToast = registerToastHost((payload) => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      setToast(payload);
-      toastTimerRef.current = setTimeout(() => {
-        setToast(null);
-        toastTimerRef.current = null;
-      }, payload.duration || 3200);
+      const msg = payload?.message || '';
+      if (!msg) return;
+      const opts = { duration: payload?.duration || 3600 };
+      const v = payload?.variant || 'success';
+      if (v === 'danger' || v === 'error') glassToast.error(msg, opts);
+      else if (v === 'warning') glassToast.warning(msg, opts);
+      else if (v === 'info') glassToast.info(msg, opts);
+      else glassToast.success(msg, opts);
     });
 
     return () => {
       unregisterDialog();
       unregisterToast();
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
 
@@ -135,15 +136,12 @@ export default function AppDialogHost() {
     active?.title ||
     (active?.type === 'alert' ? cfg.alertTitle : active?.type === 'prompt' ? 'Input Data' : cfg.defaultTitle);
 
-  const toastCfg = toast ? (VARIANT_CONFIG[toast.variant] || VARIANT_CONFIG.success) : VARIANT_CONFIG.success;
-  const ToastIcon = toastCfg.icon;
-
   return (
     <>
       {/* Custom Global Modal Dialog */}
       {active && (
         <div
-          className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[2px] animate-in fade-in duration-150"
+          className="fixed inset-0 z-120 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[2px] animate-in fade-in duration-150"
           role="dialog"
           aria-modal="true"
           onClick={() => {
@@ -204,26 +202,19 @@ export default function AppDialogHost() {
                       readOnly={active.readOnly}
                       onChange={(e) => setPromptValue(e.target.value)}
                       placeholder={active.placeholder}
-                      className="flex-1 px-3 py-2 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-slate-900 outline-none transition-all"
+                      className="flex-1 px-3 py-2 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-slate-900 outline-hidden transition-all"
                     />
                     {active.readOnly && (
-                      <button
-                        type="button"
+                      <GlassButton
+                        size="sm"
+                        material="tinted"
+                        icon={copiedPrompt ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        iconPosition="start"
                         onClick={handleCopyPromptValue}
-                        className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                        className="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0"
                       >
-                        {copiedPrompt ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Disalin</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Salin</span>
-                          </>
-                        )}
-                      </button>
+                        {copiedPrompt ? 'Disalin' : 'Salin'}
+                      </GlassButton>
                     )}
                   </div>
                 </form>
@@ -233,53 +224,40 @@ export default function AppDialogHost() {
             {/* Footer */}
             <div className="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2">
               {active.type !== 'alert' && (
-                <button
-                  type="button"
+                <GlassButton
+                  size="sm"
+                  material="tinted"
                   onClick={() => closeCurrent(active.type === 'confirm' ? false : null)}
-                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-colors cursor-pointer active:scale-95"
+                  className="rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold"
                 >
                   {active.cancelText || 'Batal'}
-                </button>
+                </GlassButton>
               )}
-              <button
-                type="button"
+              <GlassButton
+                size="sm"
+                material="tinted"
                 onClick={() => {
                   if (active.type === 'alert') closeCurrent(undefined);
                   else if (active.type === 'confirm') closeCurrent(true);
                   else closeCurrent(promptValue);
                 }}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-2xs ${cfg.confirmBtn}`}
+                className={`rounded-xl text-xs font-bold shadow-2xs ${cfg.confirmBtn}`}
               >
                 {active.confirmText || 'OK'}
-              </button>
+              </GlassButton>
             </div>
           </div>
         </div>
       )}
 
-      {/* Global Floating Toast */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-[110] max-w-sm w-[calc(100vw-2.5rem)] sm:w-auto bg-white text-slate-800 pl-3 pr-2.5 py-2.5 rounded-xl border border-slate-200/90 shadow-[0_12px_32px_rgba(15,23,42,0.12)] flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-2 duration-200"
-        >
-          <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${toastCfg.toastIconWrap}`}>
-            <ToastIcon className="w-4 h-4" />
-          </div>
-          <span className="text-xs font-semibold text-slate-700 leading-snug pr-1">
-            {toast.message}
-          </span>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            aria-label="Tutup notifikasi"
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+      {/* Global Liquid Glass Toast Region */}
+      <GlassToaster
+        side="bottom"
+        align="end"
+        gather={false}
+        title="Notifikasi"
+        labels={{ less: 'Ringkas', clear: 'Hapus Semua' }}
+      />
     </>
   );
 }

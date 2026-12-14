@@ -26,6 +26,7 @@ import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { SITE, EVENT, VENUE, VENUE_INDUK, DOWNLOADS } from '../../config.js';
 import { RUNDOWN_DATA } from '../../data/juknisDocsData.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function RundownView({ embedded = false }) {
   const { setActiveView } = useCompetition();
@@ -112,53 +113,56 @@ export default function RundownView({ embedded = false }) {
             TAB SELECTOR & SEARCH BAR (Web Only)
             Clean, authoritative segmented control
             ======================================================== */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-xs print:hidden space-y-3">
+        <div className="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-2xs print:hidden space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             
             {/* 3 Main Segmented Tabs */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 p-1 bg-slate-100/90 rounded-xl w-full md:w-auto">
-              {/* Tab 1: Hari-H */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('competition')}
-                className={`flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
-                  activeTab === 'competition'
-                    ? 'bg-red-700 text-white shadow-sm font-black'
-                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-                }`}
-              >
-                <Swords className="w-3.5 h-3.5 shrink-0" />
-                <span>Hari-H Perlombaan (24 Jan)</span>
-              </button>
-
-              {/* Tab 2: TM */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('tm')}
-                className={`flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
-                  activeTab === 'tm'
-                    ? 'bg-amber-600 text-white shadow-sm font-black'
-                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-                }`}
-              >
-                <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
-                <span>Technical Meeting (9 Jan)</span>
-              </button>
-
-              {/* Tab 3: Uji Coba */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('trial')}
-                className={`flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
-                  activeTab === 'trial'
-                    ? 'bg-teal-700 text-white shadow-sm font-black'
-                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
-                }`}
-              >
-                <Compass className="w-3.5 h-3.5 shrink-0" />
-                <span>Uji Coba Lapangan (16 Jan)</span>
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="Pilih Agenda Rundown"
+              size="md"
+              value={activeTab}
+              onValueChange={setActiveTab}
+              className="w-full md:w-auto bg-slate-100/90 border border-slate-200/70 [&>[role=radio]]:flex-1 md:[&>[role=radio]]:flex-initial"
+              highlightClassName={
+                activeTab === 'competition'
+                  ? 'bg-red-700 shadow-xs'
+                  : activeTab === 'tm'
+                  ? 'bg-amber-600 shadow-xs'
+                  : 'bg-teal-700 shadow-xs'
+              }
+              options={[
+                {
+                  value: 'competition',
+                  label: (
+                    <span className={`text-xs ${activeTab === 'competition' ? 'text-white font-black' : 'text-slate-700 font-bold'}`}>
+                      <span className="sm:hidden">Hari-H (24 Jan)</span>
+                      <span className="hidden sm:inline">Hari-H Perlombaan (24 Jan)</span>
+                    </span>
+                  ),
+                  icon: <Swords className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'competition' ? 'text-white' : 'text-slate-700'}`} />,
+                },
+                {
+                  value: 'tm',
+                  label: (
+                    <span className={`text-xs ${activeTab === 'tm' ? 'text-white font-black' : 'text-slate-700 font-bold'}`}>
+                      <span className="sm:hidden">TM (9 Jan)</span>
+                      <span className="hidden sm:inline">Technical Meeting (9 Jan)</span>
+                    </span>
+                  ),
+                  icon: <CalendarCheck className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'tm' ? 'text-white' : 'text-slate-700'}`} />,
+                },
+                {
+                  value: 'trial',
+                  label: (
+                    <span className={`text-xs ${activeTab === 'trial' ? 'text-white font-black' : 'text-slate-700 font-bold'}`}>
+                      <span className="sm:hidden">UCL (16 Jan)</span>
+                      <span className="hidden sm:inline">Uji Coba Lapangan (16 Jan)</span>
+                    </span>
+                  ),
+                  icon: <Compass className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'trial' ? 'text-white' : 'text-slate-700'}`} />,
+                },
+              ]}
+            />
 
             {/* Live Search */}
             <div className="relative w-full md:w-64">
@@ -168,7 +172,7 @@ export default function RundownView({ embedded = false }) {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Cari agenda, waktu, atau lokasi..."
-                className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:bg-white focus:border-red-600 transition-all"
+                className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-hidden focus:bg-white focus:border-red-600 transition-all"
               />
               {searchQuery && (
                 <button
@@ -190,10 +194,10 @@ export default function RundownView({ embedded = false }) {
           <div className="space-y-4">
 
             {/* Document Metadata Strip */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-sm bg-red-100 text-red-800 font-bold text-[10px] uppercase tracking-wider">
                     Bagian C Juknis
                   </span>
                   <h3 className="text-sm sm:text-base font-black text-slate-900 uppercase">
@@ -217,31 +221,24 @@ export default function RundownView({ embedded = false }) {
               </div>
 
               {/* Sesi Filter Pill */}
-              <div className="flex flex-wrap items-center gap-1.5 print:hidden">
-                {[
-                  { id: 'all', label: 'Semua (13 Sesi)' },
-                  { id: 'pagi', label: 'Sesi I (Pagi)' },
-                  { id: 'siang', label: 'Sesi II (Siang)' },
-                  { id: 'upacara', label: 'Protokoler' },
-                ].map(filter => (
-                  <button
-                    key={filter.id}
-                    type="button"
-                    onClick={() => setFilterSession(filter.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      filterSession === filter.id
-                        ? 'bg-slate-900 text-white shadow-2xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
-                    {filter.label}
-                  </button>
-                ))}
-              </div>
+              <GlassTabs
+                aria-label="Filter Sesi Rundown Hari-H"
+                size="sm"
+                value={filterSession}
+                onValueChange={setFilterSession}
+                className="print:hidden bg-slate-100 border border-slate-200/80 max-w-full overflow-x-auto"
+                highlightClassName="bg-slate-900 shadow-2xs"
+                options={[
+                  { value: 'all', label: <span className={`text-xs font-semibold ${filterSession === 'all' ? 'text-white' : 'text-slate-600'}`}>Semua (13 Sesi)</span> },
+                  { value: 'pagi', label: <span className={`text-xs font-semibold ${filterSession === 'pagi' ? 'text-white' : 'text-slate-600'}`}>Sesi I (Pagi)</span> },
+                  { value: 'siang', label: <span className={`text-xs font-semibold ${filterSession === 'siang' ? 'text-white' : 'text-slate-600'}`}>Sesi II (Siang)</span> },
+                  { value: 'upacara', label: <span className={`text-xs font-semibold ${filterSession === 'upacara' ? 'text-white' : 'text-slate-600'}`}>Protokoler</span> },
+                ]}
+              />
             </div>
 
             {/* OFFICIAL TABLE HARI-H */}
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
@@ -289,7 +286,7 @@ export default function RundownView({ embedded = false }) {
                             {item.desc}
                           </td>
                           <td className="py-3 px-4 text-slate-700 font-medium text-[11px]">
-                            <span className="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                            <span className="inline-flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-sm border border-slate-200">
                               <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
                               <span>{item.location}</span>
                             </span>
@@ -334,10 +331,10 @@ export default function RundownView({ embedded = false }) {
           <div className="space-y-4">
 
             {/* Document Metadata Strip */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-sm bg-amber-100 text-amber-800 font-bold text-[10px] uppercase tracking-wider">
                     Bagian A Juknis
                   </span>
                   <h3 className="text-sm sm:text-base font-black text-slate-900 uppercase">
@@ -361,21 +358,28 @@ export default function RundownView({ embedded = false }) {
               </div>
 
               <div className="print:hidden">
-                <a
-                  href={VENUE_INDUK.MAPS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold rounded-xl border border-amber-200 transition-all flex items-center gap-1.5"
+                <GlassButton
+                  asChild
+                  material="tinted"
+                  size="sm"
+                  icon={<MapPin className="w-3.5 h-3.5 text-amber-600" />}
+                  iconPosition="start"
+                  className="px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold rounded-xl border border-amber-200"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Google Maps Wirobrajan</span>
-                  <ExternalLink className="w-3 h-3 opacity-60" />
-                </a>
+                  <a
+                    href={VENUE_INDUK.MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>Google Maps Wirobrajan</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </a>
+                </GlassButton>
               </div>
             </div>
 
             {/* OFFICIAL TABLE TM */}
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
@@ -441,10 +445,10 @@ export default function RundownView({ embedded = false }) {
           <div className="space-y-4">
 
             {/* Document Metadata Strip */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-bold text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-sm bg-teal-100 text-teal-800 font-bold text-[10px] uppercase tracking-wider">
                     Bagian B Juknis
                   </span>
                   <h3 className="text-sm sm:text-base font-black text-slate-900 uppercase">
@@ -468,21 +472,28 @@ export default function RundownView({ embedded = false }) {
               </div>
 
               <div className="print:hidden">
-                <a
-                  href={VENUE.MAPS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold rounded-xl border border-teal-200 transition-all flex items-center gap-1.5"
+                <GlassButton
+                  asChild
+                  material="tinted"
+                  size="sm"
+                  icon={<MapPin className="w-3.5 h-3.5 text-teal-600" />}
+                  iconPosition="start"
+                  className="px-3 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-bold rounded-xl border border-teal-200"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-teal-600" />
-                  <span>Google Maps Sedayu</span>
-                  <ExternalLink className="w-3 h-3 opacity-60" />
-                </a>
+                  <a
+                    href={VENUE.MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>Google Maps Sedayu</span>
+                    <ExternalLink className="w-3 h-3 opacity-60" />
+                  </a>
+                </GlassButton>
               </div>
             </div>
 
             {/* OFFICIAL PARALLEL TABLE */}
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
@@ -587,25 +598,35 @@ export default function RundownView({ embedded = false }) {
       subtitle="Jadwal definitif kronologis: Hari-H Perlombaan (24 Jan), Technical Meeting (9 Jan), dan Uji Coba Lapangan 2 Arena (16 Jan)"
       rightActions={
         <div className="flex items-center gap-2">
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
             onClick={handlePrint}
-            className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
+            icon={<Printer className="w-3.5 h-3.5" />}
+            iconPosition="start"
+            className="px-3.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-2xs"
             title="Cetak atau Simpan sebagai PDF"
           >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Cetak / PDF</span>
-          </button>
-          <a
-            href={DOWNLOADS[0]?.url || "https://docs.google.com/document/d/1BN1RuwDcEiuibVvoBG4-5R7Rq8neV5st3nAZoISVQi0/edit?usp=sharing"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3.5 py-2 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all flex items-center gap-1.5 shadow-2xs"
+            Cetak / PDF
+          </GlassButton>
+          <GlassButton
+            asChild
+            material="tinted"
+            size="sm"
+            icon={<FileText className="w-3.5 h-3.5 text-red-600" />}
+            iconPosition="start"
+            className="px-3.5 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 shadow-2xs"
           >
-            <FileText className="w-3.5 h-3.5 text-red-600" />
-            <span className="hidden sm:inline">Google Docs</span>
-            <ExternalLink className="w-3 h-3 text-slate-400" />
-          </a>
+            <a
+              href={DOWNLOADS[0]?.url || "https://docs.google.com/document/d/1BN1RuwDcEiuibVvoBG4-5R7Rq8neV5st3nAZoISVQi0/edit?usp=sharing"}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="hidden sm:inline">Google Docs</span>
+              <ExternalLink className="w-3 h-3 text-slate-400" />
+            </a>
+          </GlassButton>
         </div>
       }
     >

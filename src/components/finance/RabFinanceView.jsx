@@ -28,6 +28,7 @@ import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { isPaidTeam, calculateRegistrationRevenue } from '../../context/competitionHelpers.js';
 import { COMPETITION, PAYMENT, OFFICIAL_RAB } from '../../config.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 
 export default function RabFinanceView() {
   const {
@@ -41,32 +42,35 @@ export default function RabFinanceView() {
   const userRole = currentUser?.role || role;
   if (userRole !== 'superadmin') {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 space-y-5 shadow-2xl">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
-            <Coins className="w-8 h-8" />
+      <div className="dark min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-6 text-center">
+        <GlassCard blur={6} tint={0.55} className="max-w-md w-full rounded-3xl p-8">
+          <div className="overflow-hidden rounded-[inherit] space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
+              <Coins className="w-8 h-8" />
+            </div>
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
+                Dokumen Keuangan Konfidensial
+              </span>
+              <h2 className="text-xl font-black uppercase tracking-tight text-white">
+                Akses RAB Khusus Superadmin
+              </h2>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Rencana Anggaran Biaya (RAB) dan rincian alokasi keuangan lomba hanya dapat dibuka oleh Akun Resmi Superadmin (Master Authority).
+              </p>
+            </div>
+            <div className="space-y-2.5 pt-2 w-full">
+              <GlassButton
+                size="md"
+                material="tinted"
+                onClick={() => setActiveView('landing')}
+                className="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-xs"
+              >
+                Kembali ke Beranda
+              </GlassButton>
+            </div>
           </div>
-          <div className="space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
-              Dokumen Keuangan Konfidensial
-            </span>
-            <h2 className="text-xl font-black uppercase tracking-tight text-white">
-              Akses RAB Khusus Superadmin
-            </h2>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Rencana Anggaran Biaya (RAB) dan rincian alokasi keuangan lomba hanya dapat dibuka oleh Akun Resmi Superadmin (Master Authority).
-            </p>
-          </div>
-          <div className="space-y-2.5 pt-2 w-full">
-            <button
-              type="button"
-              onClick={() => setActiveView('landing')}
-              className="w-full py-3 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-sm"
-            >
-              Kembali ke Beranda
-            </button>
-          </div>
-        </div>
+        </GlassCard>
       </div>
     );
   }
@@ -116,38 +120,46 @@ export default function RabFinanceView() {
       subtitle="Rencana Anggaran Biaya Resmi LBB Mu'allimin 2027 (12 Divisi, Total Rp 63.711.450, Saldo Rp 0)"
       rightActions={
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <GlassButton
+            size="sm"
+            material="tinted"
+            icon={<Crown className="w-4 h-4 text-rose-400" />}
+            iconPosition="start"
             onClick={() => setActiveView('superadmin')}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs"
             title="Kembali ke Panel Master System"
           >
-            <Crown className="w-4 h-4 text-rose-400" />
             <span className="hidden sm:inline">Kembali ke Master System</span>
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
+            size="sm"
+            material="tinted"
+            icon={<FileSpreadsheet className="w-4 h-4" />}
+            iconPosition="start"
             onClick={handleExportCSV}
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs"
             title="Ekspor Laporan RAB ke CSV"
           >
-            <FileSpreadsheet className="w-4 h-4" />
             <span className="hidden sm:inline">Ekspor CSV</span>
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
+            size="sm"
+            material="tinted"
+            icon={<Printer className="w-4 h-4" />}
+            iconPosition="start"
             onClick={handlePrintRAB}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            className="rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs"
             title="Cetak Rencana Anggaran Biaya"
           >
-            <Printer className="w-4 h-4" />
             <span className="hidden sm:inline">Cetak Dokumen RAB</span>
-          </button>
+          </GlassButton>
         </div>
       }
     >
       <div className="space-y-6">
 
         {/* Top Header Card */}
-        <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-teal-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-emerald-900/40 relative overflow-hidden">
+        <div className="bg-linear-to-r from-emerald-950 via-slate-900 to-teal-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-emerald-900/40 relative overflow-hidden">
           <div className="absolute -right-8 -bottom-8 w-60 h-60 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -164,24 +176,28 @@ export default function RabFinanceView() {
               </p>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 shrink-0 text-center min-w-[180px]">
-              <span className="text-[10px] uppercase font-bold text-emerald-300 block">Total Neraca Anggaran</span>
-              <span className="text-2xl sm:text-3xl font-black text-white font-mono">
-                Rp {OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID')}
-              </span>
-              <span className="text-[10px] text-emerald-300 font-bold block mt-1">
-                Saldo Neraca: Rp 0 (Berimbang)
-              </span>
+            <div className="dark shrink-0">
+              <GlassCard blur={6} tint={0.55} className="rounded-2xl p-5 text-center min-w-[180px]">
+                <div className="overflow-hidden rounded-[inherit]">
+                  <span className="text-[10px] uppercase font-bold text-emerald-300 block">Total Neraca Anggaran</span>
+                  <span className="text-2xl sm:text-3xl font-black text-white font-mono">
+                    Rp {OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID')}
+                  </span>
+                  <span className="text-[10px] text-emerald-300 font-bold block mt-1">
+                    Saldo Neraca: Rp 0 (Berimbang)
+                  </span>
+                </div>
+              </GlassCard>
             </div>
           </div>
         </div>
 
         {/* 4 Financial Key Metrics */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase">Total Rencana Pemasukan</span>
-              <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">RAB Resmi</span>
+              <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-sm">RAB Resmi</span>
             </div>
             <div className="text-2xl font-black text-emerald-700 font-mono">
               Rp {OFFICIAL_RAB.TOTAL_INCOME.toLocaleString('id-ID')}
@@ -191,10 +207,10 @@ export default function RabFinanceView() {
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase">Total Alokasi Belanja</span>
-              <span className="text-[10px] font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded">12 Divisi</span>
+              <span className="text-[10px] font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm">12 Divisi</span>
             </div>
             <div className="text-2xl font-black text-slate-900 font-mono">
               Rp {OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID')}
@@ -204,10 +220,10 @@ export default function RabFinanceView() {
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase">Uang Pembinaan Kejuaraan</span>
-              <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Tunai</span>
+              <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm">Tunai</span>
             </div>
             <div className="text-2xl font-black text-amber-700 font-mono">
               Rp 9.600.000
@@ -217,10 +233,10 @@ export default function RabFinanceView() {
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
             <div className="flex justify-between items-start mb-2">
               <span className="text-xs font-bold text-slate-500 uppercase">Saldo Akhir Proyeksi</span>
-              <span className="text-[10px] font-black text-purple-700 bg-purple-50 px-2 py-0.5 rounded">Balance</span>
+              <span className="text-[10px] font-black text-purple-700 bg-purple-50 px-2 py-0.5 rounded-sm">Balance</span>
             </div>
             <div className="text-2xl font-black text-slate-900 font-mono">
               Rp 0
@@ -232,34 +248,24 @@ export default function RabFinanceView() {
         </div>
 
         {/* Tab Switcher: Pengeluaran vs Pemasukan */}
-        <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl max-w-md">
-          <button
-            type="button"
-            onClick={() => setActiveTab('pengeluaran')}
-            className={`flex-1 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-              activeTab === 'pengeluaran'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Alokasi Pengeluaran (12 Divisi)
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('pemasukan')}
-            className={`flex-1 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
-              activeTab === 'pemasukan'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Sumber Pemasukan (5 Pos)
-          </button>
+        <div className="overflow-x-auto no-scrollbar">
+          <GlassTabs
+            aria-label="Kategori rincian RAB"
+            size="md"
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="rounded-2xl bg-slate-100"
+            highlightClassName="bg-white shadow-2xs"
+            options={[
+              { value: 'pengeluaran', label: 'Alokasi Pengeluaran (12 Divisi)' },
+              { value: 'pemasukan', label: 'Sumber Pemasukan (5 Pos)' },
+            ]}
+          />
         </div>
 
         {/* Tab 1: Alokasi Pengeluaran 12 Divisi */}
         {activeTab === 'pengeluaran' && (
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-black text-slate-900 uppercase">
@@ -368,7 +374,7 @@ export default function RabFinanceView() {
 
         {/* Tab 2: Sumber Pemasukan 5 Pos */}
         {activeTab === 'pemasukan' && (
-          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+          <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div>
                 <h3 className="text-base font-black text-slate-900 uppercase">

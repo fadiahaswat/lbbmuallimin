@@ -32,6 +32,7 @@ import { useCompetition, checkTeamVerificationEligibility } from '../../../conte
 import { formatImageUrl, getFallbackImageUrl } from '../../../services/sheetService.js';
 import { generateParticipantQRCode, downloadDataUrl, OFFICIAL_BASE_URL } from '../../../utils/qrGenerator.js';
 import DocumentFileCard from '../components/DocumentFileCard.jsx';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 function isValidPhoto(url) {
   return Boolean(
@@ -221,7 +222,7 @@ export default function TeamInspectionPage({
         <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500 blur-3xl opacity-10" />
 
         {/* Slim Top Navigation Bar inside Dark Banner */}
-        <div className="relative z-10 px-5 sm:px-6 py-2.5 border-b border-white/[0.08] flex items-center justify-between gap-3 bg-white/[0.02]">
+        <div className="relative z-10 px-5 sm:px-6 py-2.5 border-b border-white/8 flex items-center justify-between gap-3 bg-white/2">
           <div className="flex items-center gap-2 text-xs min-w-0">
             <button
               type="button"
@@ -282,7 +283,7 @@ export default function TeamInspectionPage({
             )}
 
             <div className="min-w-0 flex-1 space-y-1.5">
-              <h1 className="text-base sm:text-2xl font-black text-white uppercase tracking-tight leading-snug break-words">
+              <h1 className="text-base sm:text-2xl font-black text-white uppercase tracking-tight leading-snug wrap-break-word">
                 {team.schoolName}
               </h1>
               <div className="flex items-center gap-2 flex-wrap">
@@ -313,32 +314,38 @@ export default function TeamInspectionPage({
 
           {/* Primary Decision Actions */}
           <div className="flex flex-wrap items-center gap-2.5 shrink-0 pt-3 xl:pt-0 border-t xl:border-t-0 border-white/10">
-            <button
-              type="button"
+            <GlassButton
+              size="sm"
+              material={showRevisionBox ? 'tinted' : 'clear'}
               onClick={() => setShowRevisionBox(prev => !prev)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+              className={`rounded-xl text-xs font-bold ${
                 showRevisionBox
                   ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md shadow-amber-500/20'
-                  : 'bg-white/5 hover:bg-white/10 text-amber-300 border-amber-400/30'
+                  : '!text-amber-300 border-amber-400/30'
               }`}
             >
               Minta Revisi
-            </button>
+            </GlassButton>
 
             {team.status === 'pending' && (
-              <button
-                type="button"
+              <GlassButton
+                size="sm"
+                material="tinted"
+                icon={<CheckCircle2 className="w-4 h-4" />}
+                iconPosition="start"
                 onClick={() => onVerify(team.id, 'registered')}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl shadow-lg shadow-blue-600/25 transition-all inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl shadow-lg shadow-blue-600/25"
               >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>ACC Daftar</span>
-              </button>
+                ACC Daftar
+              </GlassButton>
             )}
 
             {(team.status === 'registered' || team.status === 'revision') && (
-              <button
-                type="button"
+              <GlassButton
+                size="sm"
+                material={eligibility.isEligible ? 'tinted' : 'clear'}
+                icon={<ShieldCheck className="w-4 h-4" />}
+                iconPosition="start"
                 onClick={() => {
                   if (!eligibility.isEligible) {
                     appAlert(`Peleton belum dapat diverifikasi sah karena:\n\n• ${eligibility.issues.join('\n• ')}`, { title: 'Berkas Belum Lengkap', variant: 'warning' });
@@ -346,10 +353,10 @@ export default function TeamInspectionPage({
                   }
                   onVerify(team.id, 'verified');
                 }}
-                className={`px-5 py-2.5 text-xs font-black rounded-xl transition-all inline-flex items-center gap-1.5 ${
+                className={`text-xs font-black rounded-xl ${
                   eligibility.isEligible
-                    ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25 cursor-pointer active:scale-95'
-                    : 'bg-white/5 text-slate-500 border border-white/10 cursor-not-allowed'
+                    ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/25'
+                    : '!text-slate-400 border-white/10 !cursor-not-allowed'
                 }`}
                 title={
                   eligibility.isEligible
@@ -357,19 +364,19 @@ export default function TeamInspectionPage({
                     : `Belum memenuhi syarat:\n- ${eligibility.issues.join('\n- ')}`
                 }
               >
-                <ShieldCheck className="w-4 h-4" />
-                <span>Verifikasi Sah</span>
-              </button>
+                Verifikasi Sah
+              </GlassButton>
             )}
 
             {(team.status === 'verified' || team.status === 'drawn') && (
-              <button
-                type="button"
+              <GlassButton
+                size="sm"
+                material="clear"
                 onClick={() => onVerify(team.id, 'registered')}
-                className="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                className="text-slate-300 text-xs font-bold rounded-xl"
               >
                 Batal Sah
-              </button>
+              </GlassButton>
             )}
           </div>
         </div>
@@ -450,7 +457,7 @@ export default function TeamInspectionPage({
             value={revisionNoteInput}
             onChange={e => setRevisionNoteInput(e.target.value)}
             placeholder="Tulis catatan revisi yang akan langsung muncul di portal peserta..."
-            className="w-full p-3 bg-white border border-amber-300/80 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="w-full p-3 bg-white border border-amber-300/80 rounded-xl text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -471,16 +478,17 @@ export default function TeamInspectionPage({
               ))}
             </div>
 
-            <button
-              type="button"
+            <GlassButton
+              size="sm"
+              material="tinted"
               onClick={() => {
                 onVerify(team.id, 'revision', revisionNoteInput);
                 setShowRevisionBox(false);
               }}
-              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl"
             >
               Kirim Revisi
-            </button>
+            </GlassButton>
           </div>
         </section>
       )}
@@ -543,7 +551,7 @@ export default function TeamInspectionPage({
                     <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
                       item.ok ? 'bg-emerald-500 text-white' : 'bg-slate-100 border border-slate-300 text-transparent'
                     }`}>
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      <Check className="w-2.5 h-2.5 stroke-3" />
                     </span>
                     <span className={`text-xs truncate ${item.ok ? 'text-slate-700 font-semibold' : 'text-slate-500 font-medium'}`}>
                       {item.label}
@@ -596,7 +604,7 @@ export default function TeamInspectionPage({
                       <button
                         type="button"
                         onClick={() => handleCopy('email', team.email)}
-                        className="p-1 text-slate-400 hover:text-slate-900 rounded cursor-pointer shrink-0"
+                        className="p-1 text-slate-400 hover:text-slate-900 rounded-sm cursor-pointer shrink-0"
                         title="Salin email"
                       >
                         {copiedField === 'email' ? (
@@ -642,15 +650,22 @@ export default function TeamInspectionPage({
             </div>
 
             {team.waNumber && (
-              <a
-                href={`https://wa.me/${String(team.waNumber).replace(/[^0-9]/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-xs"
+              <GlassButton
+                asChild
+                size="sm"
+                material="tinted"
+                icon={<MessageCircle className="w-4 h-4" />}
+                iconPosition="start"
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-2xs"
               >
-                <MessageCircle className="w-4 h-4" />
-                <span>WhatsApp · {team.waNumber}</span>
-              </a>
+                <a
+                  href={`https://wa.me/${String(team.waNumber).replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp · {team.waNumber}
+                </a>
+              </GlassButton>
             )}
           </div>
         </aside>
@@ -659,56 +674,48 @@ export default function TeamInspectionPage({
         <div className="min-w-0 space-y-4">
           {/* Sleek Tab Switcher Bar */}
           <div className="bg-white rounded-2xl border border-slate-200/90 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
-            <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70">
-              <button
-                type="button"
-                onClick={() => setCurrentStageTab('registration')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                  currentStageTab === 'registration'
-                    ? 'bg-slate-950 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-950'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>Berkas Persyaratan ({uploadedDocsCount}/5)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrentStageTab('verification')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
-                  currentStageTab === 'verification'
-                    ? 'bg-slate-950 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-950'
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" />
-                <span>Formasi 25 Personel</span>
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="Tahap inspeksi peleton"
+              size="sm"
+              value={currentStageTab}
+              onValueChange={setCurrentStageTab}
+              className="rounded-xl bg-slate-100 border border-slate-200/70"
+              highlightClassName="bg-white shadow-2xs"
+              options={[
+                {
+                  value: 'registration',
+                  label: `Berkas Persyaratan (${uploadedDocsCount}/5)`,
+                  icon: <FileText className="w-3.5 h-3.5" />,
+                },
+                {
+                  value: 'verification',
+                  label: 'Formasi 25 Personel',
+                  icon: <Users className="w-3.5 h-3.5" />,
+                },
+              ]}
+            />
 
             {currentStageTab === 'verification' && (
-              <div className="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200/70">
-                <button
-                  type="button"
-                  onClick={() => setRosterView('grid')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer ${
-                    rosterView === 'grid' ? 'bg-white text-slate-950 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  <LayoutGrid className="w-3.5 h-3.5" />
-                  <span>Formasi</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRosterView('table')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer ${
-                    rosterView === 'table' ? 'bg-white text-slate-950 shadow-2xs' : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  <LayoutList className="w-3.5 h-3.5" />
-                  <span>Tabel Audit</span>
-                </button>
-              </div>
+              <GlassTabs
+                aria-label="Tampilan formasi personel"
+                size="sm"
+                value={rosterView}
+                onValueChange={setRosterView}
+                className="rounded-xl bg-slate-100 border border-slate-200/70"
+                highlightClassName="bg-white shadow-2xs"
+                options={[
+                  {
+                    value: 'grid',
+                    label: 'Formasi',
+                    icon: <LayoutGrid className="w-3.5 h-3.5" />,
+                  },
+                  {
+                    value: 'table',
+                    label: 'Tabel Audit',
+                    icon: <LayoutList className="w-3.5 h-3.5" />,
+                  },
+                ]}
+              />
             )}
           </div>
 
@@ -758,7 +765,7 @@ export default function TeamInspectionPage({
               />
 
               {/* CARD 06: DARK OBSIDIAN QR PASS PELETON (DOWNLOADABLE & SHAREABLE) */}
-              <div className="bg-slate-950 text-white border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm relative group/qr">
+              <div className="bg-slate-950 text-white border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xs relative group/qr">
                 <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-emerald-500/20 blur-2xl" />
 
                 {/* Header */}
@@ -813,16 +820,18 @@ export default function TeamInspectionPage({
                 </div>
 
                 {/* Action Footer */}
-                <div className="relative z-10 px-4 py-2.5 bg-white/[0.03] border-t border-white/10 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
+                <div className="relative z-10 px-4 py-2.5 bg-white/3 border-t border-white/10 flex items-center justify-between gap-2">
+                  <GlassButton
+                    size="sm"
+                    material="tinted"
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                     disabled={!qrDataUrl}
                     onClick={handleDownloadTeamQR}
-                    className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-[11px] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="flex-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px]"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Unduh PNG</span>
-                  </button>
+                    Unduh PNG
+                  </GlassButton>
 
                   <button
                     type="button"
@@ -882,7 +891,7 @@ export default function TeamInspectionPage({
                         return (
                           <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
                             <td className="py-2.5 px-4 whitespace-nowrap">
-                              <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-black ${row.badgeCls}`}>
+                              <span className={`px-2 py-0.5 rounded-sm font-mono text-[10px] font-black ${row.badgeCls}`}>
                                 {row.code}
                               </span>
                             </td>
@@ -956,10 +965,10 @@ export default function TeamInspectionPage({
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {/* Danton Card */}
-                    <div className="group bg-slate-950 text-white rounded-2xl border border-slate-800 overflow-hidden flex flex-col shadow-sm">
+                    <div className="group bg-slate-950 text-white rounded-2xl border border-slate-800 overflow-hidden flex flex-col shadow-xs">
                       <div
                         onClick={() => isValidPhoto(danton?.photo) && setZoomedPerson({ name: danton?.name || team.dantonName, photo: danton.photo, role: 'Komandan Peleton' })}
-                        className={`aspect-[3/4] w-full bg-slate-900 relative overflow-hidden flex items-center justify-center ${
+                        className={`aspect-3/4 w-full bg-slate-900 relative overflow-hidden flex items-center justify-center ${
                           isValidPhoto(danton?.photo) ? 'cursor-zoom-in' : ''
                         }`}
                       >
@@ -981,7 +990,7 @@ export default function TeamInspectionPage({
                             <span className="text-[9px] font-mono font-bold tracking-wider">DANTON</span>
                           </div>
                         )}
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-black uppercase tracking-wider shadow-sm">
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[9px] font-black uppercase tracking-wider shadow-xs">
                           Danton
                         </span>
                         {isValidPhoto(danton?.photo) && (
@@ -1010,7 +1019,7 @@ export default function TeamInspectionPage({
                         <div key={o.id || i} className="group bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:border-slate-300 transition-colors">
                           <div
                             onClick={() => hasOPhoto && setZoomedPerson({ name: o.name, photo: o.photo, role: displayRole })}
-                            className={`aspect-[3/4] w-full bg-slate-100 relative overflow-hidden flex items-center justify-center ${
+                            className={`aspect-3/4 w-full bg-slate-100 relative overflow-hidden flex items-center justify-center ${
                               hasOPhoto ? 'cursor-zoom-in' : ''
                             }`}
                           >
@@ -1078,7 +1087,7 @@ export default function TeamInspectionPage({
                             >
                               <div
                                 onClick={() => hasPPhoto && setZoomedPerson({ name: p.name, photo: p.photo, role: `Saf ${saf} · Banjar ${p.banjarNumber}` })}
-                                className={`aspect-[3/4] w-full bg-slate-100 relative overflow-hidden flex items-center justify-center ${
+                                className={`aspect-3/4 w-full bg-slate-100 relative overflow-hidden flex items-center justify-center ${
                                   hasPPhoto ? 'cursor-zoom-in' : ''
                                 }`}
                               >
@@ -1100,7 +1109,7 @@ export default function TeamInspectionPage({
                                     <span className="text-[9px] font-mono font-bold">B{p.banjarNumber}</span>
                                   </div>
                                 )}
-                                <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[9px] font-mono font-bold">
+                                <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-sm bg-slate-950/80 text-white text-[9px] font-mono font-bold">
                                   B{p.banjarNumber}
                                 </span>
                               </div>
@@ -1146,7 +1155,7 @@ export default function TeamInspectionPage({
                           <div key={c.id || i} className="group bg-white rounded-xl border border-slate-200 hover:border-amber-400 overflow-hidden flex flex-col transition-all">
                             <div
                               onClick={() => hasCPhoto && setZoomedPerson({ name: c.name, photo: c.photo, role: `Cadangan ${i + 1}` })}
-                              className={`aspect-[3/4] w-full bg-slate-100 relative overflow-hidden flex items-center justify-center ${
+                              className={`aspect-3/4 w-full bg-slate-100 relative overflow-hidden flex items-center justify-center ${
                                 hasCPhoto ? 'cursor-zoom-in' : ''
                               }`}
                             >
@@ -1163,7 +1172,7 @@ export default function TeamInspectionPage({
                                   <span className="text-[9px] font-mono font-bold">C{i + 1}</span>
                                 </div>
                               )}
-                              <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-mono font-black">
+                              <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-sm bg-amber-400 text-slate-950 text-[9px] font-mono font-black">
                                 C{i + 1}
                               </span>
                             </div>
@@ -1191,7 +1200,7 @@ export default function TeamInspectionPage({
       {zoomedPerson && (
         <div
           onClick={() => setZoomedPerson(null)}
-          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             onClick={e => e.stopPropagation()}

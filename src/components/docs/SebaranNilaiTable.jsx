@@ -22,7 +22,7 @@ export default function SebaranNilaiTable({ className = '', showSectionHeader = 
           a. Sebaran Nilai Materi Peleton:
         </h5>
 
-        <div className="overflow-x-auto rounded-xl border border-black shadow-xs bg-white">
+        <div className="overflow-x-auto rounded-xl border border-black shadow-2xs bg-white">
           <table className="w-full border-collapse text-[11px] sm:text-xs text-center min-w-[620px]">
             <thead>
               <tr className="border-b border-black font-black text-black">
@@ -115,7 +115,7 @@ export default function SebaranNilaiTable({ className = '', showSectionHeader = 
           b. Sebaran Nilai Komandan Peleton (Danton):
         </h5>
 
-        <div className="overflow-x-auto rounded-xl border border-black shadow-xs bg-white">
+        <div className="overflow-x-auto rounded-xl border border-black shadow-2xs bg-white">
           <table className="w-full border-collapse text-[11px] sm:text-xs text-center min-w-[650px]">
             <thead>
               <tr className="border-b border-black font-black text-black">

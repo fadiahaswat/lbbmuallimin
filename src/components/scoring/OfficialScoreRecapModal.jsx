@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   X,
   Printer,
@@ -262,7 +263,7 @@ export default function OfficialScoreRecapModal({ isOpen, onClose, initialJenjan
   }
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static">
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-5xl overflow-hidden print:border-none print:shadow-none print:rounded-none">
         
         {/* Top Action Bar (Hidden when printing) */}
@@ -277,77 +278,48 @@ export default function OfficialScoreRecapModal({ isOpen, onClose, initialJenjan
             </div>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="dark flex items-center gap-3 flex-wrap">
             {/* Filter Kategori Juara */}
-            <div className="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700">
-              <button
-                type="button"
-                onClick={() => setAwardCategory('peleton')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  awardCategory === 'peleton' ? 'bg-blue-600 text-white font-black' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Peleton
-              </button>
-              <button
-                type="button"
-                onClick={() => setAwardCategory('danton')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  awardCategory === 'danton' ? 'bg-red-600 text-white font-black' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Komandan
-              </button>
-              <button
-                type="button"
-                onClick={() => setAwardCategory('umum')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  awardCategory === 'umum' ? 'bg-amber-500 text-slate-950 font-black' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Juara Umum
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="Kategori Juara"
+              size="sm"
+              value={awardCategory}
+              onValueChange={setAwardCategory}
+              className="bg-slate-800 border border-slate-700"
+              highlightClassName="bg-amber-400"
+              options={[
+                { value: 'peleton', label: <span className={awardCategory === 'peleton' ? 'text-slate-950' : ''}>Peleton</span> },
+                { value: 'danton', label: <span className={awardCategory === 'danton' ? 'text-slate-950' : ''}>Komandan</span> },
+                { value: 'umum', label: <span className={awardCategory === 'umum' ? 'text-slate-950' : ''}>Juara Umum</span> },
+              ]}
+            />
 
             {/* Filter Jenjang */}
-            <div className="flex items-center bg-slate-800 rounded-xl p-1 border border-slate-700">
-              <button
-                type="button"
-                onClick={() => setSelectedJenjang('ALL')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  selectedJenjang === 'ALL' ? 'bg-white text-slate-950 font-black' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Semua
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedJenjang('SMP')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  selectedJenjang === 'SMP' ? 'bg-white text-slate-950 font-black' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                SMP/MTs
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedJenjang('SD')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  selectedJenjang === 'SD' ? 'bg-white text-slate-950 font-black' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                SD/MI
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="Filter Jenjang"
+              size="sm"
+              value={selectedJenjang}
+              onValueChange={setSelectedJenjang}
+              className="bg-slate-800 border border-slate-700"
+              highlightClassName="bg-white"
+              options={[
+                { value: 'ALL', label: <span className={selectedJenjang === 'ALL' ? 'text-slate-950' : ''}>Semua</span> },
+                { value: 'SMP', label: <span className={selectedJenjang === 'SMP' ? 'text-slate-950' : ''}>SMP/MTs</span> },
+                { value: 'SD', label: <span className={selectedJenjang === 'SD' ? 'text-slate-950' : ''}>SD/MI</span> },
+              ]}
+            />
 
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="tinted"
               onClick={handlePrint}
-              className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow transition-all active:scale-95 cursor-pointer"
+              className="bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider"
+              icon={<Printer className="w-4 h-4" />}
+              iconPosition="start"
             >
-              <Printer className="w-4 h-4" />
-              <span>Cetak / PDF</span>
-            </button>
+              Cetak / PDF
+            </GlassButton>
 
             <button
               type="button"
@@ -588,7 +560,7 @@ export default function OfficialScoreRecapModal({ isOpen, onClose, initialJenjan
                           {item.achievements.length > 0 ? (
                             <div className="space-y-0.5">
                               {item.achievements.map((ach, aIdx) => (
-                                <span key={aIdx} className="inline-block text-[10px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded mr-1.5 mb-1 font-semibold border border-slate-200">
+                                <span key={aIdx} className="inline-block text-[10px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded-sm mr-1.5 mb-1 font-semibold border border-slate-200">
                                   {ach}
                                 </span>
                               ))}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   BookOpen,
   Sparkles,
@@ -146,22 +147,16 @@ export default function MateriTemaTab({ currentTeam, initialSubTab = 'materi' })
                   {isSD ? 'SD / MI · 26 Gerakan' : 'SMP / MTs · 28 Gerakan'}
                 </span>
               ) : (
-                <div className="inline-flex items-center p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedLevel('SD')}
-                    className={`px-2 py-0.5 rounded-md transition cursor-pointer ${isSD ? 'bg-rose-600 text-white' : 'text-slate-600 hover:text-slate-950'}`}
-                  >
-                    SD / MI
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedLevel('SMP')}
-                    className={`px-2 py-0.5 rounded-md transition cursor-pointer ${!isSD ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-950'}`}
-                  >
-                    SMP / MTs
-                  </button>
-                </div>
+                <GlassTabs
+                  aria-label="Pilih Jenjang Materi"
+                  size="sm"
+                  value={selectedLevel}
+                  onValueChange={setSelectedLevel}
+                  options={[
+                    { value: 'SD', label: 'SD / MI' },
+                    { value: 'SMP', label: 'SMP / MTs' },
+                  ]}
+                />
               )}
             </div>
             <p className="text-[11.5px] text-slate-500 truncate mt-0.5">
@@ -171,52 +166,46 @@ export default function MateriTemaTab({ currentTeam, initialSubTab = 'materi' })
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80">
-            <button
-              type="button"
-              onClick={() => setActiveSubTab('materi')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                activeSubTab === 'materi'
-                  ? 'bg-slate-950 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              <BookOpen className={`w-3.5 h-3.5 ${activeSubTab === 'materi' ? 'text-amber-400' : 'text-slate-400'}`} />
-              <span>Materi &amp; Tema</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubTab('perpang')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                activeSubTab === 'perpang'
-                  ? 'bg-slate-950 text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-950'
-              }`}
-            >
-              <Scale className={`w-3.5 h-3.5 ${activeSubTab === 'perpang' ? 'text-rose-400' : 'text-slate-400'}`} />
-              <span>Dokumen Perpang</span>
-            </button>
-          </div>
+          <GlassTabs
+            aria-label="Sub-tab Materi dan Regulasi"
+            size="md"
+            value={activeSubTab}
+            onValueChange={setActiveSubTab}
+            options={[
+              {
+                value: 'materi',
+                label: 'Materi & Tema',
+                icon: <BookOpen className={`w-3.5 h-3.5 ${activeSubTab === 'materi' ? 'text-amber-600' : 'text-slate-400'}`} />,
+              },
+              {
+                value: 'perpang',
+                label: 'Dokumen Perpang',
+                icon: <Scale className={`w-3.5 h-3.5 ${activeSubTab === 'perpang' ? 'text-rose-600' : 'text-slate-400'}`} />,
+              },
+            ]}
+          />
 
           {activeSubTab === 'materi' && (
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="tinted"
               onClick={() => handleCopy(selectedLevel)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-950 text-xs font-bold transition shadow-2xs cursor-pointer active:scale-95"
+              className={`text-xs font-bold ${
+                copiedLevel === selectedLevel ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-slate-700'
+              }`}
+              icon={
+                copiedLevel === selectedLevel ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-slate-500" />
+                )
+              }
+              iconPosition="start"
               title="Salin Daftar Materi Gerakan ke Clipboard"
             >
-              {copiedLevel === selectedLevel ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">Tersalin</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="hidden sm:inline">Salin Materi</span>
-                </>
-              )}
-            </button>
+              {copiedLevel === selectedLevel ? 'Tersalin' : 'Salin Materi'}
+            </GlassButton>
           )}
         </div>
       </div>
@@ -233,7 +222,7 @@ export default function MateriTemaTab({ currentTeam, initialSubTab = 'materi' })
           {/* Unified 2-Tier Dark Obsidian Theme & Specs Card */}
           <div className="rounded-3xl bg-slate-950 border border-slate-800/90 text-white shadow-[0_16px_40px_rgba(15,23,42,0.14)] overflow-hidden">
             {/* Tier 1: Theme Hero + Amanat Danton */}
-            <div className="relative px-5 sm:px-7 py-5 sm:py-6 border-b border-slate-800/90 bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/60 overflow-hidden">
+            <div className="relative px-5 sm:px-7 py-5 sm:py-6 border-b border-slate-800/90 bg-linear-to-br from-slate-950 via-slate-900 to-amber-950/60 overflow-hidden">
               <div className="absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
               <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                 <div className="space-y-2 max-w-2xl">
@@ -246,7 +235,7 @@ export default function MateriTemaTab({ currentTeam, initialSubTab = 'materi' })
                   </h3>
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 lg:max-w-sm shrink-0 space-y-2">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 lg:max-w-sm shrink-0 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-black uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
                       <Award className="w-3.5 h-3.5" />
@@ -325,26 +314,17 @@ export default function MateriTemaTab({ currentTeam, initialSubTab = 'materi' })
 
               <div className="flex items-center gap-2 flex-wrap">
                 {/* Quick Filter Pills */}
-                <div className="inline-flex items-center p-0.5 rounded-xl bg-slate-200/70 border border-slate-200/80 text-[11px] font-bold">
-                  {[
-                    { id: 'all', label: `Semua (${list.length})` },
-                    { id: 'berangkai', label: `Berangkai (${berantaiCount})` },
-                    { id: 'khusus', label: 'Titik Khusus' },
-                  ].map(f => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setMovementFilter(f.id)}
-                      className={`px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ${
-                        movementFilter === f.id
-                          ? 'bg-slate-900 text-white shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
+                <GlassTabs
+                  aria-label="Filter Jenis Gerakan"
+                  size="sm"
+                  value={movementFilter}
+                  onValueChange={setMovementFilter}
+                  options={[
+                    { value: 'all', label: `Semua (${list.length})` },
+                    { value: 'berangkai', label: `Berangkai (${berantaiCount})` },
+                    { value: 'khusus', label: 'Titik Khusus' },
+                  ]}
+                />
 
                 {/* Search Input */}
                 <div className="relative flex-1 sm:flex-initial">
@@ -354,7 +334,7 @@ export default function MateriTemaTab({ currentTeam, initialSubTab = 'materi' })
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari gerakan / nomor..."
-                    className="pl-8 pr-7 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all w-full sm:w-48"
+                    className="pl-8 pr-7 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all w-full sm:w-48"
                   />
                   {searchQuery && (
                     <button

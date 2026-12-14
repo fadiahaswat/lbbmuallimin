@@ -68,7 +68,7 @@ export default function PbbScoringTable({
               isInputDisabled ? 'cursor-default' : 'cursor-pointer active:scale-95'
             } ${
               isChosen
-                ? `${activeClass} shadow-xs scale-[1.04]`
+                ? `${activeClass} shadow-2xs scale-[1.04]`
                 : `bg-white text-slate-700 border border-slate-200/90 ${hoverClass}`
             }`}
           >
@@ -206,7 +206,7 @@ export default function PbbScoringTable({
                           isInputDisabled ? 'cursor-default' : 'cursor-pointer active:scale-95'
                         } ${
                           isZero
-                            ? 'bg-rose-600 text-white shadow-xs scale-[1.04]'
+                            ? 'bg-rose-600 text-white shadow-2xs scale-[1.04]'
                             : 'bg-white text-rose-600 border border-rose-200/80 hover:bg-rose-50 hover:border-rose-300'
                         }`}
                       >

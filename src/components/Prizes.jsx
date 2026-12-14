@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GlassCard, GlassTabs } from '@/components/liquid-glass';
 import {
   Crown,
   Trophy,
@@ -52,7 +53,7 @@ const MAIN_PODIUM = [
     rewards: ['Piala Tetap', 'Uang Pembinaan', 'E-Sertifikat'],
     orderClass: 'md:order-2 md:-mt-5',
     cardClass:
-      'bg-gradient-to-b from-amber-500/[0.14] via-slate-900/95 to-slate-950 border-amber-400/45 shadow-2xl shadow-amber-950/30',
+      'bg-linear-to-b from-amber-500/[0.14] via-slate-900/95 to-slate-950 border-amber-400/45 shadow-2xl shadow-amber-950/30',
     topBarClass: 'from-amber-300 via-yellow-400 to-amber-500',
     medalSize: 'w-16 h-16 sm:w-20 sm:h-20',
     badgeClass: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
@@ -66,7 +67,7 @@ const MAIN_PODIUM = [
     rewards: ['Piala Tetap', 'Uang Pembinaan', 'E-Sertifikat'],
     orderClass: 'md:order-1',
     cardClass:
-      'bg-gradient-to-b from-slate-300/[0.08] via-slate-900/90 to-slate-950 border-slate-400/25 shadow-xl',
+      'bg-linear-to-b from-slate-300/8 via-slate-900/90 to-slate-950 border-slate-400/25 shadow-xl',
     topBarClass: 'from-slate-300 via-slate-100 to-slate-400',
     medalSize: 'w-14 h-14 sm:w-16 sm:h-16',
     badgeClass: 'bg-slate-400/15 text-slate-200 border-slate-400/30',
@@ -80,7 +81,7 @@ const MAIN_PODIUM = [
     rewards: ['Piala Tetap', 'Uang Pembinaan', 'E-Sertifikat'],
     orderClass: 'md:order-3',
     cardClass:
-      'bg-gradient-to-b from-orange-500/[0.08] via-slate-900/90 to-slate-950 border-orange-400/25 shadow-xl',
+      'bg-linear-to-b from-orange-500/8 via-slate-900/90 to-slate-950 border-orange-400/25 shadow-xl',
     topBarClass: 'from-orange-400 via-amber-600 to-orange-500',
     medalSize: 'w-14 h-14 sm:w-16 sm:h-16',
     badgeClass: 'bg-orange-400/15 text-orange-300 border-orange-400/30',
@@ -135,7 +136,7 @@ export default function Prizes() {
       className="py-20 lg:py-28 bg-slate-950 relative overflow-hidden font-sans border-t border-slate-900 text-white"
     >
       {/* Ambient Lighting & Subtle Grid */}
-      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:24px_24px] opacity-35 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] bg-size-[24px_24px] opacity-35 pointer-events-none" />
       <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[680px] h-[420px] bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
       <div
         className={`absolute bottom-16 right-0 w-[420px] h-[420px] rounded-full blur-[130px] pointer-events-none transition-colors duration-500 ${division.glowClass}`}
@@ -146,7 +147,7 @@ export default function Prizes() {
             1. SECTION HEADER + SUMMARY METRICS
             ======================================================== */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-[10px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-wider mb-4 max-w-full">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 rounded-full bg-white/6 border border-white/10 text-slate-300 text-[10px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-wider mb-4 max-w-full">
             <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="sm:hidden">Trofi, Uang Pembinaan &amp; Piagam</span>
             <span className="hidden sm:inline">{PRIZES.TOTAL_LABEL}</span>
@@ -168,9 +169,9 @@ export default function Prizes() {
             return (
               <div
                 key={idx}
-                className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-4 flex items-center gap-3.5 backdrop-blur-sm"
+                className="rounded-2xl bg-white/3 border border-white/8 p-4 flex items-center gap-3.5 backdrop-blur-xs"
               >
-                <div className="w-10 h-10 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
                   <Icon className={`w-5 h-5 ${item.color}`} />
                 </div>
                 <div className="min-w-0">
@@ -189,17 +190,19 @@ export default function Prizes() {
         {/* ========================================================
             2. SUPREME SHOWCASE: PIALA BERGILIR JUARA UMUM + SKEMA POIN
             ======================================================== */}
-        <div className="relative rounded-3xl bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 border border-amber-400/25 shadow-2xl overflow-hidden mb-12 sm:mb-16">
-          {/* Top Gold Shimmer Bar */}
-          <div className="h-1 w-full bg-gradient-to-r from-red-700 via-amber-400 to-red-700" />
-          <div className="absolute -top-24 left-1/4 w-72 h-72 bg-amber-400/10 rounded-full blur-[100px] pointer-events-none" />
+        <div className="dark mb-12 sm:mb-16">
+          <GlassCard blur={6} tint={0.55} className="relative rounded-3xl shadow-2xl">
+            <div className="relative overflow-hidden rounded-[inherit]">
+              {/* Top Gold Shimmer Bar */}
+              <div className="h-1 w-full bg-linear-to-r from-red-700 via-amber-400 to-red-700" />
+              <div className="absolute -top-24 left-1/4 w-72 h-72 bg-amber-400/10 rounded-full blur-[100px] pointer-events-none" />
 
-          <div className="p-6 sm:p-8 lg:p-10 relative z-10">
+              <div className="p-6 sm:p-8 lg:p-10 relative z-10">
             <div className="grid lg:grid-cols-12 gap-8 items-center">
               {/* Left: Rolling Trophy Showcase (7 Cols) */}
               <div className="lg:col-span-7 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
+                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-900/80 border border-amber-400/25 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
                     <RankMedal
                       rank={1}
                       className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_6px_18px_rgba(245,158,11,0.45)]"
@@ -222,7 +225,7 @@ export default function Prizes() {
 
                 {/* Dual Division Badges */}
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-red-500/20 flex items-center gap-3">
+                  <div className="p-3.5 rounded-xl bg-white/4 border border-red-500/20 flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
                       <School className="w-4 h-4" />
                     </div>
@@ -236,7 +239,7 @@ export default function Prizes() {
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-blue-500/20 flex items-center gap-3">
+                  <div className="p-3.5 rounded-xl bg-white/4 border border-blue-500/20 flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
                       <GraduationCap className="w-4 h-4" />
                     </div>
@@ -253,7 +256,7 @@ export default function Prizes() {
               </div>
 
               {/* Right: Official Championship Points Matrix (5 Cols) */}
-              <div className="lg:col-span-5 rounded-2xl bg-white/[0.04] border border-white/10 p-5 space-y-3.5">
+              <div className="lg:col-span-5 rounded-2xl bg-white/4 border border-white/10 p-5 space-y-3.5">
                 <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
                   <div className="flex items-center gap-2">
                     <Star className="w-4 h-4 text-amber-400" />
@@ -292,13 +295,15 @@ export default function Prizes() {
             </div>
 
             {/* Pasal 11 Footnote */}
-            <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-start gap-2.5 text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+            <div className="mt-6 pt-4 border-t border-white/8 flex items-start gap-2.5 text-[11px] sm:text-xs text-slate-400 leading-relaxed">
               <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <p>
                 <strong className="text-amber-300">Ketentuan Piala Bergilir (Pasal 11 Ayat 1.a.3):</strong> Penerima Piala Bergilir berkewajiban merawat dan menjaga piala dengan baik, serta siap mengembalikannya kepada panitia untuk penyelenggaraan kejuaraan berikutnya.
               </p>
             </div>
-          </div>
+              </div>
+            </div>
+          </GlassCard>
         </div>
 
         {/* ========================================================
@@ -317,28 +322,30 @@ export default function Prizes() {
             </div>
 
             {/* Segmented Control */}
-            <div className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex p-1.5 rounded-2xl bg-slate-900 border border-white/10 shadow-inner gap-1">
-              {Object.values(DIVISIONS).map(div => {
-                const Icon = div.icon;
-                const isActive = activeDivision === div.id;
-                const mobileName = div.id === 'sd' ? 'SD / MI' : 'SMP / MTs';
-                return (
-                  <button
-                    key={div.id}
-                    type="button"
-                    onClick={() => setActiveDivision(div.id)}
-                    className={`px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? div.accentPill
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span className="sm:hidden">{mobileName}</span>
-                    <span className="hidden sm:inline">{div.label}</span>
-                  </button>
-                );
-              })}
+            <div className="dark">
+              <GlassTabs
+                aria-label="Pilih Jenjang Podium"
+                size="lg"
+                value={activeDivision}
+                onValueChange={setActiveDivision}
+                className="bg-slate-900 border border-white/10"
+                highlightClassName="bg-amber-400"
+                options={Object.values(DIVISIONS).map(div => {
+                  const Icon = div.icon;
+                  const mobileName = div.id === 'sd' ? 'SD / MI' : 'SMP / MTs';
+                  const isActive = activeDivision === div.id;
+                  return {
+                    value: div.id,
+                    icon: <Icon className={`w-4 h-4 ${isActive ? 'text-slate-950' : ''}`} />,
+                    label: (
+                      <span className={isActive ? 'text-slate-950' : ''}>
+                        <span className="sm:hidden">{mobileName}</span>
+                        <span className="hidden sm:inline">{div.label}</span>
+                      </span>
+                    ),
+                  };
+                })}
+              />
             </div>
           </div>
 
@@ -356,72 +363,76 @@ export default function Prizes() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 md:items-end pt-2">
+            <div className="dark grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 md:items-end pt-2">
               {MAIN_PODIUM.map(item => (
-                <div
+                <GlassCard
                   key={item.rank}
-                  className={`relative rounded-3xl border overflow-hidden transition-all duration-300 ${item.cardClass} ${item.orderClass}`}
+                  blur={6}
+                  tint={0.55}
+                  className={`relative rounded-3xl transition-all duration-300 ${item.orderClass}`}
                 >
-                  {/* Top Metallic Accent Bar */}
-                  <div className={`h-1.5 w-full bg-gradient-to-r ${item.topBarClass}`} />
+                  <div className="overflow-hidden rounded-[inherit]">
+                    {/* Top Metallic Accent Bar */}
+                    <div className={`h-1.5 w-full bg-linear-to-r ${item.topBarClass}`} />
 
-                  <div className="p-6 text-center space-y-4">
-                    {/* Points Badge */}
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        {item.subtitle}
-                      </span>
-                      <span
-                        className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${item.badgeClass}`}
-                      >
-                        +{item.points} Poin
-                      </span>
-                    </div>
-
-                    {/* Medal Emblem */}
-                    <div className="flex justify-center py-1">
-                      <RankMedal
-                        rank={item.rank}
-                        className={`${item.medalSize} drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]`}
-                        title={item.title}
-                      />
-                    </div>
-
-                    {/* Title */}
-                    <div>
-                      <h5 className="text-lg sm:text-xl font-black text-white uppercase tracking-tight">
-                        {item.title}
-                      </h5>
-                      <span className={`text-[11px] font-bold ${division.accentText}`}>
-                        {division.label}
-                      </span>
-                    </div>
-
-                    {/* Reward Chips */}
-                    <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-1.5">
-                      {item.rewards.map((reward, rIdx) => (
-                        <span
-                          key={rIdx}
-                          className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
-                            reward === 'Uang Pembinaan'
-                              ? 'bg-amber-400/15 text-amber-300 border-amber-400/35'
-                              : 'bg-white/[0.05] text-slate-200 border-white/10'
-                          }`}
-                        >
-                          {reward}
+                    <div className="p-6 text-center space-y-4">
+                      {/* Points Badge */}
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                          {item.subtitle}
                         </span>
-                      ))}
+                        <span
+                          className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${item.badgeClass}`}
+                        >
+                          +{item.points} Poin
+                        </span>
+                      </div>
+
+                      {/* Medal Emblem */}
+                      <div className="flex justify-center py-1">
+                        <RankMedal
+                          rank={item.rank}
+                          className={`${item.medalSize} drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]`}
+                          title={item.title}
+                        />
+                      </div>
+
+                      {/* Title */}
+                      <div>
+                        <h5 className="text-lg sm:text-xl font-black text-white uppercase tracking-tight">
+                          {item.title}
+                        </h5>
+                        <span className={`text-[11px] font-bold ${division.accentText}`}>
+                          {division.label}
+                        </span>
+                      </div>
+
+                      {/* Reward Chips */}
+                      <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-1.5">
+                        {item.rewards.map((reward, rIdx) => (
+                          <span
+                            key={rIdx}
+                            className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border ${
+                              reward === 'Uang Pembinaan'
+                                ? 'bg-amber-400/15 text-amber-300 border-amber-400/35'
+                                : 'bg-white/5 text-slate-200 border-white/10'
+                            }`}
+                          >
+                            {reward}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
+                </GlassCard>
               ))}
             </div>
           </div>
 
           {/* B. BOTTOM SPLIT: JUARA HARAPAN (5 Cols) + DANTON TERBAIK (7 Cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          <div className="dark grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
             {/* Juara Harapan Peleton */}
-            <div className="lg:col-span-5 rounded-3xl bg-slate-900/80 border border-white/[0.08] p-5 sm:p-6 flex flex-col justify-between space-y-4">
+            <GlassCard blur={6} tint={0.55} className="lg:col-span-5 rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
               <div>
                 <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/10">
                   <div className="flex items-center gap-2">
@@ -439,7 +450,7 @@ export default function Prizes() {
                   {HARAPAN_LIST.map(item => (
                     <div
                       key={item.rank}
-                      className="p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-between gap-3"
+                      className="p-3 rounded-2xl bg-white/3 border border-white/6 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <RankMedal rank={item.rank} className="w-9 h-9" title={item.label} />
@@ -452,7 +463,7 @@ export default function Prizes() {
                           </span>
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold text-slate-400 bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 rounded-lg shrink-0">
+                      <span className="text-[10px] font-bold text-slate-400 bg-white/4 border border-white/8 px-2.5 py-1 rounded-lg shrink-0">
                         Piala Tetap
                       </span>
                     </div>
@@ -463,10 +474,10 @@ export default function Prizes() {
               <p className="text-[11px] text-slate-500 pt-1">
                 Berlaku identik untuk kedua jenjang (SD/MI &amp; SMP/MTs).
               </p>
-            </div>
+            </GlassCard>
 
             {/* Komandan Peleton (Danton) Terbaik */}
-            <div className="lg:col-span-7 rounded-3xl bg-slate-900/80 border border-white/[0.08] p-5 sm:p-6 flex flex-col justify-between space-y-4">
+            <GlassCard blur={6} tint={0.55} className="lg:col-span-7 rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
               <div>
                 <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-white/10">
                   <div className="flex items-center gap-2">
@@ -487,8 +498,8 @@ export default function Prizes() {
                       key={item.rank}
                       className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                         item.hasCash
-                          ? 'bg-amber-500/[0.09] border-amber-400/35'
-                          : 'bg-white/[0.03] border-white/[0.06]'
+                          ? 'bg-amber-500/9 border-amber-400/35'
+                          : 'bg-white/3 border-white/6'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -512,7 +523,7 @@ export default function Prizes() {
                         className={`self-start sm:self-center text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-lg border shrink-0 whitespace-nowrap ${
                           item.hasCash
                             ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
-                            : 'bg-white/[0.05] text-slate-300 border-white/10'
+                            : 'bg-white/5 text-slate-300 border-white/10'
                         }`}
                       >
                         {item.hasCash ? '+ Uang Pembinaan' : 'Piala Tetap'}
@@ -525,7 +536,7 @@ export default function Prizes() {
               <p className="text-[11px] text-slate-400 pt-1">
                 Dinilai dari 4 aspek resmi: Penguasaan Materi (35%), Vokal (25%), Sikap &amp; Pelaporan (20%), dan Penguasaan Lapangan (20%).
               </p>
-            </div>
+            </GlassCard>
           </div>
         </div>
 

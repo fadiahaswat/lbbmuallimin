@@ -39,6 +39,7 @@ import { EVENT, VENUE, DOWNLOADS } from '../../../../config.js';
 import { HARI_H_SCHEDULE, UJI_COBA_SCHEDULE } from '../../../../data/scheduleMatrices.js';
 import { calculateDynamicTrialSchedule } from '../../../../context/competitionHelpers.js';
 import { generateSmartTrialPlan, TRIAL_TIME_SLOTS } from '../../../trial/trialPlanGenerator.js';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function OverviewTab({
   currentTeam,
@@ -396,16 +397,16 @@ export default function OverviewTab({
       )}
 
       {/* 0. COUNTDOWN BATAS ROSTER & BERKAS (H-1 TM) */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-gradient-to-br from-slate-950 via-[#0d1323] to-slate-950 px-4 py-4 sm:px-6 text-white shadow-[0_12px_32px_rgba(2,6,23,0.18)] ring-1 ring-inset ring-white/[0.05]">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-linear-to-br from-slate-950 via-[#0d1323] to-slate-950 px-4 py-4 sm:px-6 text-white shadow-[0_12px_32px_rgba(2,6,23,0.18)] ring-1 ring-inset ring-white/5">
         {/* Ambient Glow & Top Hairline */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-amber-400/40 to-transparent" />
         <div className="pointer-events-none absolute -top-12 -left-10 h-32 w-48 rounded-full bg-amber-500/12 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-14 -right-8 h-32 w-56 rounded-full bg-rose-600/12 blur-2xl" />
 
         <div className="relative flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
           {/* Kiri: Ikon + Judul + Jadwal */}
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-gradient-to-br from-amber-400/20 to-amber-500/5 text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-linear-to-br from-amber-400/20 to-amber-500/5 text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
               <Timer className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -435,8 +436,8 @@ export default function OverviewTab({
                 key={unit.label}
                 className={`flex sm:min-w-[64px] flex-col items-center justify-center rounded-xl border py-2 px-2.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${
                   unit.accent
-                    ? 'border-amber-400/25 bg-gradient-to-b from-amber-400/15 to-slate-900/90'
-                    : 'border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-slate-900/90'
+                    ? 'border-amber-400/25 bg-linear-to-b from-amber-400/15 to-slate-900/90'
+                    : 'border-white/8 bg-linear-to-b from-white/6 to-slate-900/90'
                 }`}
               >
                 <span
@@ -518,7 +519,7 @@ export default function OverviewTab({
         const isVerified = currentTeam.status === 'verified';
 
         return (
-          <section className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
+          <section className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
             {/* Header Bar */}
             <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div className="flex items-center gap-3">
@@ -628,7 +629,7 @@ export default function OverviewTab({
           {/* Header Section */}
           <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="flex items-center gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-white shadow-sm">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-white shadow-xs">
                 <Calendar className="w-4.5 h-4.5" />
               </span>
               <div>
@@ -646,61 +647,59 @@ export default function OverviewTab({
             </span>
           </div>
 
-          {/* Flush 3-Stage Step Bar */}
-          <div className="grid grid-cols-3 divide-x divide-slate-100 border-b border-slate-100 bg-slate-50/60">
-            {[
-              { key: 'tm', num: '01', label: 'Technical Meeting', date: `${phaseConfig.tm.day} Jan 2027` },
-              { key: 'trial', num: '02', label: 'Uji Coba (UCL)', date: `${phaseConfig.trial.day} Jan 2027` },
-              { key: 'competition', num: '03', label: 'Hari Perlombaan', date: `${phaseConfig.competition.day} Jan 2027` },
-            ].map(item => {
-              const isActive = currentTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setScheduleTab(item.key)}
-                  className={`group relative flex flex-col items-center gap-1 px-2.5 py-3.5 text-center transition sm:flex-row sm:items-center sm:gap-3 sm:px-5 sm:text-left cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-slate-950'
-                      : 'text-slate-500 hover:bg-white/70 hover:text-slate-800'
-                  }`}
-                >
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-black transition ${
-                      isActive
-                        ? 'bg-red-700 text-white shadow-xs'
-                        : 'bg-slate-200/70 text-slate-500 group-hover:bg-slate-200'
-                    }`}
-                  >
-                    {item.num}
-                  </span>
-                  <span className="min-w-0">
-                    <span className={`block truncate text-[11px] sm:text-xs font-extrabold ${isActive ? 'text-slate-950' : 'text-slate-600'}`}>
-                      {item.label}
+          {/* 3-Stage Schedule Tab Bar */}
+          <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3 sm:px-6 overflow-x-auto no-scrollbar">
+            <GlassTabs
+              aria-label="Tahap Jadwal Kontingen 2027"
+              size="md"
+              value={currentTab}
+              onValueChange={setScheduleTab}
+              options={[
+                {
+                  value: 'tm',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="font-mono text-[10px] font-black opacity-60">01</span>
+                      <span>Technical Meeting</span>
+                      <span className="hidden sm:inline text-[10px] opacity-60">· {phaseConfig.tm.day} Jan</span>
                     </span>
-                    <span className="mt-0.5 block text-[10px] font-medium text-slate-400 tabular-nums">
-                      {item.date}
+                  ),
+                },
+                {
+                  value: 'trial',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="font-mono text-[10px] font-black opacity-60">02</span>
+                      <span>Uji Coba (UCL)</span>
+                      <span className="hidden sm:inline text-[10px] opacity-60">· {phaseConfig.trial.day} Jan</span>
                     </span>
-                  </span>
-                  {isActive && (
-                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-red-700" />
-                  )}
-                </button>
-              );
-            })}
+                  ),
+                },
+                {
+                  value: 'competition',
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="font-mono text-[10px] font-black opacity-60">03</span>
+                      <span>Hari Perlombaan</span>
+                      <span className="hidden sm:inline text-[10px] opacity-60">· {phaseConfig.competition.day} Jan</span>
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </div>
 
           {/* Stage Body */}
           <div className="p-4 sm:p-6 space-y-4">
             {/* Unified Dark Obsidian Stage Hero */}
-            <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-950 via-[#0d1323] to-slate-950 text-white shadow-[0_14px_32px_rgba(2,6,23,0.18)]">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-500/45 to-transparent" />
+            <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-linear-to-br from-slate-950 via-[#0d1323] to-slate-950 text-white shadow-[0_14px_32px_rgba(2,6,23,0.18)]">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-red-500/45 to-transparent" />
               <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-red-600/15 blur-3xl" />
 
               <div className="relative flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
                 {/* Date Calendar Block */}
                 <div className="flex items-center gap-3 sm:block sm:w-20 sm:shrink-0 sm:border-r sm:border-white/10 sm:pr-5 sm:text-center">
-                  <div className="flex h-12 w-12 sm:h-auto sm:w-auto flex-col items-center justify-center rounded-xl bg-white/[0.06] border border-white/10 sm:border-0 sm:bg-transparent">
+                  <div className="flex h-12 w-12 sm:h-auto sm:w-auto flex-col items-center justify-center rounded-xl bg-white/6 border border-white/10 sm:border-0 sm:bg-transparent">
                     <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-amber-300 sm:text-[10px]">
                       {activePhase.month}
                     </span>
@@ -727,7 +726,7 @@ export default function OverviewTab({
                     <span className="inline-flex items-center rounded-md bg-red-500/15 border border-red-400/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-200">
                       Tahap {activePhase.number} · {activePhase.label}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-slate-300 tabular-nums">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300 tabular-nums">
                       <Clock className="w-3 h-3 text-slate-400" />
                       {activePhase.time}
                     </span>
@@ -741,15 +740,22 @@ export default function OverviewTab({
                 </div>
 
                 {/* Primary Maps Action */}
-                <a
-                  href={activePhase.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 self-start sm:self-center rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-slate-100 active:scale-95"
+                <GlassButton
+                  asChild
+                  material="tinted"
+                  size="md"
+                  icon={<Navigation className="w-3.5 h-3.5 text-red-700" />}
+                  iconPosition="start"
+                  className="shrink-0 self-start sm:self-center rounded-xl bg-white px-4 text-xs font-extrabold text-slate-950 shadow-xs hover:bg-slate-100"
                 >
-                  <Navigation className="w-3.5 h-3.5 text-red-700" />
-                  <span>Buka Rute Maps</span>
-                </a>
+                  <a
+                    href={activePhase.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Buka Rute Maps
+                  </a>
+                </GlassButton>
               </div>
             </div>
 
@@ -759,7 +765,7 @@ export default function OverviewTab({
                 <div className="grid gap-3.5 md:grid-cols-2">
                   {/* Hasil Undian Tampil */}
                   <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 font-mono text-sm font-black text-white shadow-xs">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950 font-mono text-sm font-black text-white shadow-2xs">
                       {currentTeam.lotNumber ? `#${String(currentTeam.lotNumber).padStart(2, '0')}` : '#'}
                     </span>
                     <div className="min-w-0">
@@ -813,24 +819,18 @@ export default function OverviewTab({
                     </div>
                   </div>
                   {onOpenPactModal && (
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="md"
                       onClick={onOpenPactModal}
                       disabled={isDownloadingPact}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-red-800 active:scale-95 cursor-pointer disabled:opacity-50"
+                      icon={isDownloadingPact ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                      iconPosition="start"
+                      className="shrink-0 rounded-xl bg-red-700 px-4 text-xs font-extrabold text-white shadow-2xs hover:bg-red-800"
                     >
-                      {isDownloadingPact ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Mengunduh...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-3.5 h-3.5" />
-                          <span>Unduh Pakta A4</span>
-                        </>
-                      )}
-                    </button>
+                      {isDownloadingPact ? 'Mengunduh...' : 'Unduh Pakta A4'}
+                    </GlassButton>
                   )}
                 </div>
               </div>
@@ -869,31 +869,34 @@ export default function OverviewTab({
                     Konfirmasi maksimal <strong className="text-slate-800">10 Januari 2027, 23.59 WIB</strong> demi efisiensi alokasi slot arena.
                   </p>
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="md"
                       onClick={() => handleConfirmTrialAttendance(true)}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition cursor-pointer ${
+                      icon={currentTeam.vehicleSurveys?.trialAttendance?.status === 'confirmed' ? <Check className="w-3.5 h-3.5 stroke-3" /> : undefined}
+                      iconPosition="start"
+                      className={`w-full rounded-xl px-3.5 text-xs font-extrabold ${
                         currentTeam.vehicleSurveys?.trialAttendance?.status === 'confirmed'
-                          ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white'
+                          ? 'bg-emerald-600 text-white shadow-2xs'
+                          : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
                       }`}
                     >
-                      {currentTeam.vehicleSurveys?.trialAttendance?.status === 'confirmed' && (
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      )}
-                      <span>Hadir</span>
-                    </button>
-                    <button
+                      Hadir
+                    </GlassButton>
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="md"
                       onClick={() => handleConfirmTrialAttendance(false)}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition cursor-pointer ${
+                      className={`w-full rounded-xl px-3.5 text-xs font-extrabold ${
                         currentTeam.vehicleSurveys?.trialAttendance?.status === 'declined'
-                          ? 'bg-red-700 text-white shadow-xs'
-                          : 'border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white'
+                          ? 'bg-red-700 text-white shadow-2xs'
+                          : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-white'
                       }`}
                     >
-                      <span>Tidak Hadir</span>
-                    </button>
+                      Tidak Hadir
+                    </GlassButton>
                   </div>
                 </div>
 
@@ -1084,21 +1087,28 @@ export default function OverviewTab({
                 className="block h-full w-full border-0"
                 loading="lazy"
               />
-              <div className="pointer-events-none absolute left-3 top-3 rounded-xl border border-white/80 bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur">
+              <div className="pointer-events-none absolute left-3 top-3 rounded-xl border border-white/80 bg-white/95 px-3 py-1.5 shadow-xs backdrop-blur-sm">
                 <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
                   Peta Lokasi
                 </p>
                 <p className="text-xs font-black text-slate-950">{activePhase.mapLabel}</p>
               </div>
-              <a
-                href={activePhase.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-slate-950/95 px-3.5 py-2 text-[11px] font-bold text-white shadow-lg transition hover:bg-red-700"
+              <GlassButton
+                asChild
+                material="tinted"
+                size="sm"
+                icon={<Navigation className="w-3.5 h-3.5" />}
+                iconPosition="start"
+                className="absolute bottom-3 right-3 rounded-xl bg-slate-950 px-3.5 text-[11px] font-bold text-white shadow-lg hover:bg-red-700"
               >
-                <Navigation className="w-3.5 h-3.5" />
-                <span>Mulai Navigasi</span>
-              </a>
+                <a
+                  href={activePhase.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Mulai Navigasi
+                </a>
+              </GlassButton>
             </div>
           </div>
         </section>
@@ -1110,7 +1120,7 @@ export default function OverviewTab({
           <article className="overflow-hidden rounded-[24px] border border-slate-200/90 bg-white shadow-[0_16px_38px_rgba(15,23,42,0.06)]">
             {/* Header: Clean & Calm Dark Obsidian */}
             <div className="relative overflow-hidden bg-slate-950 p-5 text-white">
-              <div className="absolute -right-14 -top-20 h-44 w-44 rounded-full border-[28px] border-white/[0.035] pointer-events-none" />
+              <div className="absolute -right-14 -top-20 h-44 w-44 rounded-full border-28 border-white/[0.035] pointer-events-none" />
               <div className="relative flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[9px] font-black uppercase tracking-[0.16em] text-red-400">
@@ -1165,7 +1175,7 @@ export default function OverviewTab({
                   }`}
                   title={hasDanton ? 'Siap' : 'Belum diisi'}
                 >
-                  <Check className="w-3 h-3 stroke-[3]" />
+                  <Check className="w-3 h-3 stroke-3" />
                 </span>
               </div>
 
@@ -1181,7 +1191,7 @@ export default function OverviewTab({
                   </p>
                   {filledPasukan >= 21 ? (
                     <span className="mt-1 inline-flex items-center gap-0.5 text-[8.5px] font-bold text-emerald-600">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      <Check className="w-2.5 h-2.5 stroke-3" />
                       <span>Lengkap</span>
                     </span>
                   ) : (
@@ -1201,7 +1211,7 @@ export default function OverviewTab({
                   </p>
                   {filledCadangan >= 3 ? (
                     <span className="mt-1 inline-flex items-center gap-0.5 text-[8.5px] font-bold text-emerald-600">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      <Check className="w-2.5 h-2.5 stroke-3" />
                       <span>Lengkap</span>
                     </span>
                   ) : (
@@ -1221,7 +1231,7 @@ export default function OverviewTab({
                   </p>
                   {filledDocs >= 4 ? (
                     <span className="mt-1 inline-flex items-center gap-0.5 text-[8.5px] font-bold text-emerald-600">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      <Check className="w-2.5 h-2.5 stroke-3" />
                       <span>Lengkap</span>
                     </span>
                   ) : (
@@ -1235,21 +1245,26 @@ export default function OverviewTab({
 
             {/* Action Buttons: Clean & Elegant */}
             <div className="grid grid-cols-2 gap-2 border-t border-slate-100 px-4 py-3 bg-white">
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
                 onClick={() => setActiveTab('roster')}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-red-700 px-3 py-2.5 text-[9.5px] font-black text-white shadow-2xs transition hover:bg-red-800 active:scale-95 cursor-pointer"
+                icon={<ArrowRight className="w-3 h-3" />}
+                iconPosition="end"
+                className="w-full rounded-xl bg-red-700 px-3 text-[9.5px] font-black text-white shadow-2xs hover:bg-red-800"
               >
-                <span>Kelola Personel</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-              <button
+                Kelola Personel
+              </GlassButton>
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
                 onClick={() => setActiveTab('documents')}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[9.5px] font-black text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 active:scale-95 cursor-pointer text-center"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 text-[9.5px] font-black text-slate-700 hover:border-slate-300 hover:bg-slate-50"
               >
                 Lihat Berkas
-              </button>
+              </GlassButton>
             </div>
           </article>
 
@@ -1286,7 +1301,7 @@ export default function OverviewTab({
                         }}
                       />
                     ) : (
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 font-mono text-sm font-black text-white shadow-xs ring-1 ring-slate-950/10">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-slate-900 to-slate-800 font-mono text-sm font-black text-white shadow-2xs ring-1 ring-slate-950/10">
                         {loInitials}
                       </span>
                     )}

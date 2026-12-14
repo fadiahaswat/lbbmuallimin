@@ -31,6 +31,7 @@ import {
 import { calculatePeletonScoreFromRubric } from '../../../../context/scoringActions.js';
 import { useCompetition } from '../../../../context/CompetitionContext.jsx';
 import { formatImageUrl } from '../../../../services/sheetService.js';
+import { GlassTabs } from '@/components/liquid-glass';
 
 export default function ScoresTab({ teamScore: propTeamScore, currentTeam, scoreReleaseInfo = null, canShowRank = false }) {
   const { isLocalhost } = useCompetition();
@@ -517,7 +518,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     Peleton
                   </span>
                   {teamScore.rank && (
-                    <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300">
+                    <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-sm bg-amber-400/15 text-amber-300">
                       #{teamScore.rank}
                     </span>
                   )}
@@ -546,7 +547,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     Komandan
                   </span>
                   {(teamScore.dantonRank || teamScore.rank) && (
-                    <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300">
+                    <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-sm bg-amber-400/15 text-amber-300">
                       #{teamScore.dantonRank || teamScore.rank}
                     </span>
                   )}
@@ -676,28 +677,33 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                 {/* Unified Compact Toolbar: Jury Selector + Search */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   {/* Segmented Control: Rekap 3 Juri + Juri 1, 2, 3 */}
-                  <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80 overflow-x-auto shrink-0">
-                    {[
-                      { id: 'rekap', label: 'Rekap 3 Juri' },
-                      { id: 'pos1', label: 'Juri 1' },
-                      { id: 'pos2', label: 'Juri 2' },
-                      { id: 'pos3', label: 'Juri 3' },
-                    ].map(opt => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setActiveJuryPost(opt.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                          activeJuryPost === opt.id
-                            ? 'bg-slate-900 text-white shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-950 hover:bg-white/70'
-                        }`}
-                      >
-                        {opt.id === 'rekap' && <FileSpreadsheet className="w-3.5 h-3.5" />}
-                        <span>{opt.label}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <GlassTabs
+                    aria-label="Pilih Dewan Juri Peleton"
+                    size="sm"
+                    value={activeJuryPost}
+                    onValueChange={setActiveJuryPost}
+                    className="bg-slate-100 border border-slate-200/80 overflow-x-auto max-w-full shrink-0"
+                    highlightClassName="bg-slate-900 shadow-2xs"
+                    options={[
+                      {
+                        value: 'rekap',
+                        label: <span className={`text-xs font-bold ${activeJuryPost === 'rekap' ? 'text-white' : 'text-slate-600'}`}>Rekap 3 Juri</span>,
+                        icon: <FileSpreadsheet className={`w-3.5 h-3.5 ${activeJuryPost === 'rekap' ? 'text-white' : 'text-slate-600'}`} />,
+                      },
+                      {
+                        value: 'pos1',
+                        label: <span className={`text-xs font-bold ${activeJuryPost === 'pos1' ? 'text-white' : 'text-slate-600'}`}>Juri 1</span>,
+                      },
+                      {
+                        value: 'pos2',
+                        label: <span className={`text-xs font-bold ${activeJuryPost === 'pos2' ? 'text-white' : 'text-slate-600'}`}>Juri 2</span>,
+                      },
+                      {
+                        value: 'pos3',
+                        label: <span className={`text-xs font-bold ${activeJuryPost === 'pos3' ? 'text-white' : 'text-slate-600'}`}>Juri 3</span>,
+                      },
+                    ]}
+                  />
 
                   {/* Search Input */}
                   <div className="relative">
@@ -707,7 +713,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                       value={searchMovement}
                       onChange={(e) => setSearchMovement(e.target.value)}
                       placeholder="Cari materi gerakan..."
-                      className="pl-8 pr-7 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white focus:bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all w-full sm:w-60"
+                      className="pl-8 pr-7 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white focus:bg-white text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all w-full sm:w-60"
                     />
                     {searchMovement && (
                       <button
@@ -725,7 +731,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
             {activeJuryPost !== 'rekap' ? (
               <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs max-h-[640px] overflow-y-auto">
                 <table className="w-full text-xs text-left border-collapse">
-                  <thead className="sticky top-0 z-20 bg-slate-100 shadow-xs">
+                  <thead className="sticky top-0 z-20 bg-slate-100 shadow-2xs">
                     {/* Header Predikat Baku */}
                     <tr className="border-b border-slate-200 text-xs font-black uppercase text-center">
                       <th className="py-2.5 px-3 w-8 text-center text-slate-600 bg-slate-100 border-r border-slate-200 text-xs">No</th>
@@ -769,7 +775,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                             <span
                               className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                 isZero
-                                  ? 'bg-rose-700 text-white shadow-xs ring-2 ring-rose-400 scale-105 font-black'
+                                  ? 'bg-rose-700 text-white shadow-2xs ring-2 ring-rose-400 scale-105 font-black'
                                   : 'bg-white text-slate-300 border border-slate-200 opacity-60'
                               }`}
                             >
@@ -787,7 +793,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                     key={oIdx}
                                     className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                       isChosen
-                                        ? 'bg-slate-800 text-white shadow-xs ring-2 ring-slate-400 scale-105 font-black'
+                                        ? 'bg-slate-800 text-white shadow-2xs ring-2 ring-slate-400 scale-105 font-black'
                                         : 'bg-white text-slate-400 border border-slate-200/80'
                                     }`}
                                   >
@@ -808,7 +814,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                     key={oIdx}
                                     className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                       isChosen
-                                        ? 'bg-red-600 text-white shadow-xs ring-2 ring-red-400 scale-105 font-black'
+                                        ? 'bg-red-600 text-white shadow-2xs ring-2 ring-red-400 scale-105 font-black'
                                         : 'bg-white text-slate-400 border border-slate-200/80'
                                     }`}
                                   >
@@ -829,7 +835,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                     key={oIdx}
                                     className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                       isChosen
-                                        ? 'bg-amber-500 text-slate-950 shadow-xs ring-2 ring-amber-300 scale-105 font-black'
+                                        ? 'bg-amber-500 text-slate-950 shadow-2xs ring-2 ring-amber-300 scale-105 font-black'
                                         : 'bg-white text-slate-400 border border-slate-200/80'
                                     }`}
                                   >
@@ -850,7 +856,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                     key={oIdx}
                                     className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                       isChosen
-                                        ? 'bg-emerald-600 text-white shadow-xs ring-2 ring-emerald-400 scale-105 font-black'
+                                        ? 'bg-emerald-600 text-white shadow-2xs ring-2 ring-emerald-400 scale-105 font-black'
                                         : 'bg-white text-slate-400 border border-slate-200/80'
                                     }`}
                                   >
@@ -871,7 +877,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                     key={oIdx}
                                     className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                       isChosen
-                                        ? 'bg-blue-600 text-white shadow-xs ring-2 ring-blue-400 scale-105 font-black'
+                                        ? 'bg-blue-600 text-white shadow-2xs ring-2 ring-blue-400 scale-105 font-black'
                                         : 'bg-white text-slate-400 border border-slate-200/80'
                                     }`}
                                   >
@@ -985,28 +991,33 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
               <div className="p-4 sm:p-6 space-y-4">
                 {/* Compact Toolbar: Jury Selector + Danton Identity */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/80 overflow-x-auto shrink-0">
-                    {[
-                      { id: 'rekap', label: 'Rekap 3 Juri' },
-                      { id: 'pos1', label: 'Juri 1' },
-                      { id: 'pos2', label: 'Juri 2' },
-                      { id: 'pos3', label: 'Juri 3' },
-                    ].map(opt => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setActiveDantonTab(opt.id)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                          activeDantonTab === opt.id
-                            ? 'bg-slate-900 text-white shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-950 hover:bg-white/70'
-                        }`}
-                      >
-                        {opt.id === 'rekap' && <FileSpreadsheet className="w-3.5 h-3.5" />}
-                        <span>{opt.label}</span>
-                      </button>
-                    ))}
-                  </div>
+                  <GlassTabs
+                    aria-label="Pilih Dewan Juri Komandan"
+                    size="sm"
+                    value={activeDantonTab}
+                    onValueChange={setActiveDantonTab}
+                    className="bg-slate-100 border border-slate-200/80 overflow-x-auto max-w-full shrink-0"
+                    highlightClassName="bg-slate-900 shadow-2xs"
+                    options={[
+                      {
+                        value: 'rekap',
+                        label: <span className={`text-xs font-bold ${activeDantonTab === 'rekap' ? 'text-white' : 'text-slate-600'}`}>Rekap 3 Juri</span>,
+                        icon: <FileSpreadsheet className={`w-3.5 h-3.5 ${activeDantonTab === 'rekap' ? 'text-white' : 'text-slate-600'}`} />,
+                      },
+                      {
+                        value: 'pos1',
+                        label: <span className={`text-xs font-bold ${activeDantonTab === 'pos1' ? 'text-white' : 'text-slate-600'}`}>Juri 1</span>,
+                      },
+                      {
+                        value: 'pos2',
+                        label: <span className={`text-xs font-bold ${activeDantonTab === 'pos2' ? 'text-white' : 'text-slate-600'}`}>Juri 2</span>,
+                      },
+                      {
+                        value: 'pos3',
+                        label: <span className={`text-xs font-bold ${activeDantonTab === 'pos3' ? 'text-white' : 'text-slate-600'}`}>Juri 3</span>,
+                      },
+                    ]}
+                  />
 
                   {(currentTeam?.dantonName || currentTeam?.roster?.danton?.name) && (
                     <span className="text-xs font-bold text-slate-600 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl truncate">
@@ -1019,7 +1030,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
             {activeDantonTab !== 'rekap' ? (
               <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
                 <table className="w-full text-xs text-left border-collapse">
-                  <thead className="bg-slate-100 shadow-xs">
+                  <thead className="bg-slate-100 shadow-2xs">
                     <tr className="border-b border-slate-200 text-xs font-black uppercase text-center">
                       <th className="py-2.5 px-3 w-8 text-center text-slate-600 bg-slate-100 border-r border-slate-200 text-xs">No</th>
                       <th className="py-2.5 px-2 text-left text-slate-800 bg-slate-100 border-r border-slate-200 min-w-[120px] max-w-[170px]">Aspek Penilaian</th>
@@ -1056,7 +1067,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                   key={oIdx}
                                   className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                     selectedVal === opt.val
-                                      ? 'bg-slate-800 text-white shadow-xs ring-2 ring-slate-400 scale-105 font-black'
+                                      ? 'bg-slate-800 text-white shadow-2xs ring-2 ring-slate-400 scale-105 font-black'
                                       : 'bg-white text-slate-400 border border-slate-200/80'
                                   }`}
                                 >
@@ -1074,7 +1085,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                   key={oIdx}
                                   className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                     selectedVal === opt.val
-                                      ? 'bg-red-600 text-white shadow-xs ring-2 ring-red-400 scale-105 font-black'
+                                      ? 'bg-red-600 text-white shadow-2xs ring-2 ring-red-400 scale-105 font-black'
                                       : 'bg-white text-slate-400 border border-slate-200/80'
                                   }`}
                                 >
@@ -1092,7 +1103,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                   key={oIdx}
                                   className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                     selectedVal === opt.val
-                                      ? 'bg-amber-500 text-slate-950 shadow-xs ring-2 ring-amber-300 scale-105 font-black'
+                                      ? 'bg-amber-500 text-slate-950 shadow-2xs ring-2 ring-amber-300 scale-105 font-black'
                                       : 'bg-white text-slate-400 border border-slate-200/80'
                                   }`}
                                 >
@@ -1110,7 +1121,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                   key={oIdx}
                                   className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                     selectedVal === opt.val
-                                      ? 'bg-emerald-600 text-white shadow-xs ring-2 ring-emerald-400 scale-105 font-black'
+                                      ? 'bg-emerald-600 text-white shadow-2xs ring-2 ring-emerald-400 scale-105 font-black'
                                       : 'bg-white text-slate-400 border border-slate-200/80'
                                   }`}
                                 >
@@ -1128,7 +1139,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                                   key={oIdx}
                                   className={`inline-flex items-center justify-center min-w-[24px] sm:min-w-[28px] h-6 sm:h-7 px-0.5 rounded-md text-[10px] sm:text-[11px] font-mono font-bold transition-all ${
                                     selectedVal === opt.val
-                                      ? 'bg-blue-600 text-white shadow-xs ring-2 ring-blue-400 scale-105 font-black'
+                                      ? 'bg-blue-600 text-white shadow-2xs ring-2 ring-blue-400 scale-105 font-black'
                                       : 'bg-white text-slate-400 border border-slate-200/80'
                                   }`}
                                 >
@@ -1268,7 +1279,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-slate-900">Injak / Keluar Garis</span>
-                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
+                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-200">
                           -50 / kejadian
                         </span>
                       </div>
@@ -1288,7 +1299,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-slate-900">Kelebihan Durasi Waktu</span>
-                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
+                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-200">
                           -20 / 30 detik
                         </span>
                       </div>
@@ -1308,7 +1319,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-slate-900">Keluar Kotak Danton</span>
-                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
+                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-200">
                           -50 / kejadian
                         </span>
                       </div>
@@ -1328,7 +1339,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-slate-900">Personel Kurang</span>
-                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
+                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-200">
                           -75 Poin
                         </span>
                       </div>
@@ -1348,7 +1359,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-slate-900">Terlambat DP 1</span>
-                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
+                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-200">
                           -100 Poin
                         </span>
                       </div>
@@ -1368,7 +1379,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     <div>
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-slate-900">Basecamp / Upacara / Suporter</span>
-                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">
+                        <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-200">
                           Regulasi
                         </span>
                       </div>
@@ -1402,7 +1413,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                 <h4 className="font-black text-base text-slate-900 uppercase">
                   Rilis Otomatis Dalam
                 </h4>
-                <div className="inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-slate-950 text-amber-300 font-mono text-2xl sm:text-3xl font-black tracking-wider shadow-xs">
+                <div className="inline-flex items-center justify-center px-5 py-2.5 rounded-2xl bg-slate-950 text-amber-300 font-mono text-2xl sm:text-3xl font-black tracking-wider shadow-2xs">
                   {formatCountdownMs(scoreReleaseInfo.remainingMs)}
                 </div>
                 <p className="text-xs text-slate-500 leading-relaxed pt-1">

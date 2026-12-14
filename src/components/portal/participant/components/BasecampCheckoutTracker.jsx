@@ -18,7 +18,7 @@ export default function BasecampCheckoutTracker({ currentTeam, stagingInfo }) {
   const isCheckedOut = Boolean(stagingInfo?.stage === 'checkout' || logistics.roomCleanChecked);
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-xs space-y-4 sm:space-y-5">
+    <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4 sm:space-y-5">
       {/* Header Widget */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2.5">
@@ -86,7 +86,7 @@ export default function BasecampCheckoutTracker({ currentTeam, stagingInfo }) {
               <Clock className="w-3.5 h-3.5 text-rose-600" />
               <span>Tenggat Maksimal</span>
             </span>
-            <span className="text-[10px] font-black text-rose-800 bg-rose-200/80 px-2 py-0.5 rounded font-mono">
+            <span className="text-[10px] font-black text-rose-800 bg-rose-200/80 px-2 py-0.5 rounded-sm font-mono">
               Pukul 15.00 WIB
             </span>
           </div>

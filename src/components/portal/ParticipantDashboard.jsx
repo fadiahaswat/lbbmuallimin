@@ -31,6 +31,7 @@ import TeamProfileHeader from './participant/components/TeamProfileHeader.jsx';
 import PhysicalIntegrityPactModal from './participant/components/PhysicalIntegrityPactModal.jsx';
 import ReplaceDantonModal from './participant/components/ReplaceDantonModal.jsx';
 import { downloadIntegrityPactPDF } from '../../utils/downloadIntegrityPactPDF.js';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function ParticipantDashboard() {
   const {
@@ -238,7 +239,7 @@ export default function ParticipantDashboard() {
   if (!currentTeam) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-24 h-24 rounded-full bg-red-50 border border-red-200 flex items-center justify-center p-2 mb-4 shadow-sm overflow-hidden">
+        <div className="w-24 h-24 rounded-full bg-red-50 border border-red-200 flex items-center justify-center p-2 mb-4 shadow-xs overflow-hidden">
           <picture>
             <source srcSet="/fotoslide/5.webp" type="image/webp" />
             <img
@@ -255,24 +256,33 @@ export default function ParticipantDashboard() {
           Akun Anda belum memiliki peleton yang didaftarkan. Daftarkan peleton sekolah Anda sekarang untuk mengikuti perlombaan.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <button
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="md"
             onClick={() => openModal('auth')}
-            className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
+            className="px-6 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md"
           >
             Masuk Akun Peleton
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="md"
             onClick={() => setActiveView('register')}
-            className="px-6 py-2.5 bg-red-700 hover:bg-red-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
+            className="px-6 bg-red-700 hover:bg-red-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md"
           >
             Daftar Peleton Sekarang
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="md"
             onClick={() => setActiveView('landing')}
-            className="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer"
+            className="px-6 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-wider"
           >
             Kembali ke Beranda
-          </button>
+          </GlassButton>
         </div>
       </div>
     );
@@ -944,14 +954,17 @@ export default function ParticipantDashboard() {
         logoutTeam();
       }}
       rightActions={
-        <button
+        <GlassButton
           type="button"
+          material="tinted"
+          size="sm"
           onClick={() => setShowStatusModal(true)}
-          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:text-emerald-700 text-xs font-bold transition-all shadow-2xs cursor-pointer active:scale-95 shrink-0"
+          icon={<Shield className="w-3.5 h-3.5 text-emerald-600" />}
+          iconPosition="start"
+          className="hidden sm:inline-flex px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:text-emerald-700 text-xs font-bold shadow-2xs shrink-0"
         >
-          <Shield className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Status Pendaftaran</span>
-        </button>
+          Status Pendaftaran
+        </GlassButton>
       }
     >
       <input
@@ -1006,12 +1019,12 @@ export default function ParticipantDashboard() {
 
         {/* Peringatan Revisi Dokumen jika status === 'revision' */}
         {currentTeam.status === 'revision' && (
-          <div className="bg-amber-50/80 border border-amber-300 p-3.5 sm:p-5 rounded-2xl shadow-xs flex items-start gap-3 sm:gap-4">
+          <div className="bg-amber-50/80 border border-amber-300 p-3.5 sm:p-5 rounded-2xl shadow-2xs flex items-start gap-3 sm:gap-4">
             <div className="p-2 sm:p-2.5 bg-amber-500 text-white rounded-xl shrink-0">
               <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded">
+              <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-sm">
                 Tindakan Diperlukan
               </span>
               <h4 className="font-black text-slate-900 text-sm sm:text-base mt-1 leading-snug">Perbaikan Berkas Administrasi</h4>
@@ -1019,12 +1032,15 @@ export default function ParticipantDashboard() {
                 <strong>Catatan Panitia:</strong> "{currentTeam.revisionNote || 'Mohon unggah ulang berkas yang kurang jelas atau belum lengkap.'}"
               </p>
               <div className="mt-2.5 sm:mt-3 flex">
-                <button
+                <GlassButton
+                  type="button"
+                  material="tinted"
+                  size="sm"
                   onClick={() => setActiveTab('documents')}
-                  className="w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl transition-all shadow-xs cursor-pointer active:scale-95 text-center"
+                  className="w-full sm:w-auto px-4 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-2xs"
                 >
                   Unggah Perbaikan Berkas Sekarang
-                </button>
+                </GlassButton>
               </div>
             </div>
           </div>
@@ -1194,8 +1210,8 @@ export default function ParticipantDashboard() {
               {/* Status Banner */}
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-                    <Check className="w-5 h-5 stroke-[3]" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-2xs">
+                    <Check className="w-5 h-5 stroke-3" />
                   </span>
                   <div>
                     <p className="text-xs sm:text-sm font-black text-emerald-950">
@@ -1230,7 +1246,7 @@ export default function ParticipantDashboard() {
                         step.done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'
                       }`}
                     >
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <Check className="w-3.5 h-3.5 stroke-3" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-slate-800 leading-tight">{step.label}</p>
@@ -1240,13 +1256,15 @@ export default function ParticipantDashboard() {
                 ))}
               </div>
 
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="md"
                 onClick={() => setShowStatusModal(false)}
-                className="w-full justify-center py-2.5 px-4 rounded-xl bg-red-700 hover:bg-red-800 active:scale-95 text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md"
+                className="w-full justify-center px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white font-black text-xs uppercase tracking-wider shadow-md"
               >
                 Kembali ke Portal
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
@@ -1256,7 +1274,7 @@ export default function ParticipantDashboard() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-in fade-in duration-200">
             <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-7 space-y-5 animate-in zoom-in-95 duration-200">
               <div className="flex items-start gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0 shadow-2xs">
                   <LogOut className="w-6 h-6 stroke-[2.2]" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -1273,24 +1291,29 @@ export default function ParticipantDashboard() {
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="md"
                   onClick={() => setShowLogoutModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+                  className="px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs"
                 >
                   Batal
-                </button>
-                <button
+                </GlassButton>
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="md"
                   onClick={() => {
                     setShowLogoutModal(false);
                     logoutTeam();
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-red-600/25 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  icon={<LogOut className="w-3.5 h-3.5" />}
+                  iconPosition="start"
+                  className="px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md shadow-red-600/25"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Ya, Ganti Akun</span>
-                </button>
+                  Ya, Ganti Akun
+                </GlassButton>
               </div>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { GlassButton } from '@/components/liquid-glass';
 import React from 'react';
 import {
   Users,
@@ -21,7 +22,7 @@ export default function Step2DantonAndOfficial({
   handleNext
 }) {
   return (
-    <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-sm hover:shadow-md transition-shadow space-y-6 animate-fade">
+    <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-9 shadow-xs hover:shadow-md transition-shadow space-y-6 animate-fade">
       <div className="border-b border-slate-100 pb-4 flex items-start gap-3.5">
         <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center text-red-700 shrink-0">
           <Users className="w-5 h-5" />
@@ -39,7 +40,7 @@ export default function Step2DantonAndOfficial({
       <div className="space-y-6">
         {/* Box Komandan (Danton) */}
         <div className="p-5 sm:p-6 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-4">
-          <div className="flex items-center gap-2 text-slate-800 font-black text-xs uppercase tracking-wider bg-white border border-slate-200 px-3 py-1.5 rounded-xl w-fit shadow-xs">
+          <div className="flex items-center gap-2 text-slate-800 font-black text-xs uppercase tracking-wider bg-white border border-slate-200 px-3 py-1.5 rounded-xl w-fit shadow-2xs">
             <UserCheck className="w-4 h-4 text-red-600" />
             <span>Data Komandan Peleton (Danton)</span>
           </div>
@@ -55,7 +56,7 @@ export default function Step2DantonAndOfficial({
               placeholder="NAMA LENGKAP KOMANDAN (DANTON)"
               value={formData.dantonName}
               onChange={e => setFormData({ ...formData, dantonName: e.target.value.toUpperCase() })}
-              className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-none uppercase font-medium"
+              className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-hidden uppercase font-medium"
             />
           </div>
 
@@ -81,7 +82,7 @@ export default function Step2DantonAndOfficial({
                       <img
                         src={files.dantonCard.url}
                         alt="Preview Kartu Pelajar / KIA / Surat Keterangan"
-                        className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg border border-slate-200 shadow-xs shrink-0 bg-white"
+                        className="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-lg border border-slate-200 shadow-2xs shrink-0 bg-white"
                       />
                     ) : (
                       <div className="w-12 h-12 rounded-lg bg-red-100 border border-red-200 flex items-center justify-center text-red-700 shrink-0">
@@ -93,7 +94,7 @@ export default function Step2DantonAndOfficial({
                         {files.dantonCard.name}
                       </span>
                       <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        <Check className="w-3.5 h-3.5 stroke-3" />
                         <span>Berhasil diunggah ({files.dantonCard.size})</span>
                       </span>
                     </div>
@@ -139,7 +140,7 @@ export default function Step2DantonAndOfficial({
 
         {/* Box Official / Pelatih */}
         <div className="p-5 sm:p-6 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-4">
-          <div className="flex items-center gap-2 text-slate-800 font-black text-xs uppercase tracking-wider bg-white border border-slate-200 px-3 py-1.5 rounded-xl w-fit shadow-xs">
+          <div className="flex items-center gap-2 text-slate-800 font-black text-xs uppercase tracking-wider bg-white border border-slate-200 px-3 py-1.5 rounded-xl w-fit shadow-2xs">
             <ShieldCheck className="w-4 h-4 text-red-600" />
             <span>Data Official / Pelatih Pendamping</span>
           </div>
@@ -155,7 +156,7 @@ export default function Step2DantonAndOfficial({
               placeholder="NAMA LENGKAP OFFICIAL / PELATIH"
               value={formData.officialName}
               onChange={e => setFormData({ ...formData, officialName: e.target.value.toUpperCase() })}
-              className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-none uppercase font-medium"
+              className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-hidden uppercase font-medium"
             />
           </div>
 
@@ -173,30 +174,20 @@ export default function Step2DantonAndOfficial({
               placeholder="Contoh: 081234567890"
               value={formData.waNumber}
               onChange={e => setFormData({ ...formData, waNumber: e.target.value })}
-              className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-none"
+              className="w-full px-4 py-3 bg-white border border-slate-200 focus:border-red-600 focus:ring-2 focus:ring-red-600/10 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 transition-all outline-hidden"
             />
           </div>
         </div>
       </div>
 
-      <div className="pt-4 flex justify-between items-center border-t border-slate-100">
-        <button
-          type="button"
-          onClick={handleBack}
-          className="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Kembali</span>
-        </button>
+      <div className="pt-4 flex justify-between items-center gap-2 border-t border-slate-100">
+        <GlassButton type="button" size="md" material="tinted" onClick={handleBack} className="bg-slate-100 text-slate-700 font-bold text-xs uppercase tracking-wider" icon={<ArrowLeft className="w-4 h-4" />} iconPosition="start">
+          Kembali
+        </GlassButton>
 
-        <button
-          type="button"
-          onClick={handleNext}
-          className="px-7 py-3 bg-gradient-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-black rounded-xl shadow-md text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 active:scale-95 transition-all"
-        >
-          <span>Lanjut ke Pembayaran & Pakta Integritas</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        <GlassButton type="button" size="md" material="tinted" onClick={handleNext} className="bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider" icon={<ArrowRight className="w-4 h-4" />}>
+          Lanjut ke Pembayaran & Pakta Integritas
+        </GlassButton>
       </div>
     </div>
   );

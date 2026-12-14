@@ -1,5 +1,7 @@
 import React from 'react';
 import { X, Search } from 'lucide-react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import { formatImageUrl } from '../../../services/sheetService.js';
 import { getChestNumberByLot } from '../../../context/competitionHelpers.js';
 
@@ -44,49 +46,38 @@ export default function TeamSelectorModal({
 
         {/* Filter Jenjang & Input Pencarian */}
         <div className="p-5 border-b border-slate-100 space-y-3 bg-slate-50">
-          <div className="flex items-center bg-slate-200/70 p-1 rounded-xl border border-slate-200 text-xs">
-            <button
-              type="button"
-              onClick={() => setSidebarJenjang('ALL')}
-              className={`flex-1 py-2 rounded-lg font-bold transition-all cursor-pointer ${
-                sidebarJenjang === 'ALL' ? 'bg-slate-900 text-white font-black shadow-xs' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Semua ({allTeamsCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSidebarJenjang('SD')}
-              className={`flex-1 py-2 rounded-lg font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                sidebarJenjang === 'SD' ? 'bg-red-600 text-white font-black shadow-xs' : 'text-slate-600 hover:text-red-700 hover:bg-red-50'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full ${sidebarJenjang === 'SD' ? 'bg-white' : 'bg-red-500'}`} />
-              <span>SD / MI ({sdTeamsCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSidebarJenjang('SMP')}
-              className={`flex-1 py-2 rounded-lg font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                sidebarJenjang === 'SMP' ? 'bg-blue-600 text-white font-black shadow-xs' : 'text-slate-600 hover:text-blue-700 hover:bg-blue-50'
-              }`}
-            >
-              <span className={`w-2 h-2 rounded-full ${sidebarJenjang === 'SMP' ? 'bg-white' : 'bg-blue-500'}`} />
-              <span>SMP / MTs ({smpTeamsCount})</span>
-            </button>
-          </div>
+          <GlassTabs
+            aria-label="Filter Jenjang Peleton"
+            size="md"
+            value={sidebarJenjang}
+            onValueChange={setSidebarJenjang}
+            className="w-full [&_[role=radio]]:flex-1 bg-slate-200/70 border border-slate-200"
+            highlightClassName="bg-white shadow-2xs"
+            options={[
+              { value: 'ALL', label: `Semua (${allTeamsCount})` },
+              {
+                value: 'SD',
+                label: `SD / MI (${sdTeamsCount})`,
+                icon: <span className="w-2 h-2 rounded-full bg-red-500" />,
+              },
+              {
+                value: 'SMP',
+                label: `SMP / MTs (${smpTeamsCount})`,
+                icon: <span className="w-2 h-2 rounded-full bg-blue-500" />,
+              },
+            ]}
+          />
 
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={sidebarSearch}
-              onChange={e => setSidebarSearch(e.target.value)}
-              placeholder="Ketik nama sekolah, no. undi, nomor dada, danton..."
-              autoFocus
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-hidden focus:border-emerald-500 transition-colors shadow-2xs"
-            />
-          </div>
+          <GlassInput
+            size="md"
+            start={<Search />}
+            clearLabel="Hapus pencarian"
+            value={sidebarSearch}
+            onValueChange={setSidebarSearch}
+            placeholder="Ketik nama sekolah, no. undi, nomor dada, danton..."
+            autoFocus
+            className="w-full"
+          />
         </div>
 
         {/* Daftar Peleton Scrollable */}
@@ -120,13 +111,13 @@ export default function TeamSelectorModal({
                   }}
                   className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3.5 ${
                     isSelected
-                      ? 'bg-emerald-50 border-emerald-500 shadow-sm ring-2 ring-emerald-500/20'
+                      ? 'bg-emerald-50 border-emerald-500 shadow-xs ring-2 ring-emerald-500/20'
                       : 'bg-white border-slate-200 hover:bg-slate-50 hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {/* Logo Sekolah + Nomor Dada */}
-                    <div className="relative w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden p-1 shadow-sm">
+                    <div className="relative w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden p-1 shadow-xs">
                       {(() => {
                         const rawLogo = team?.files?.schoolLogo?.url || team?.file_logo_sekolah || team?.logoUrl || team?.schoolLogo?.url || (typeof team?.schoolLogo === 'string' ? team.schoolLogo : null);
                         const logoSrc = rawLogo && rawLogo !== '#' && !rawLogo.startsWith('#') ? formatImageUrl(rawLogo) : null;
@@ -160,7 +151,7 @@ export default function TeamSelectorModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="font-black text-slate-900 text-sm truncate">{team.schoolName}</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
                           Undi: #{team.lotNumber ? String(team.lotNumber).padStart(2, '0') : '-'}
                         </span>
                         <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md border shrink-0 ${
@@ -231,13 +222,15 @@ export default function TeamSelectorModal({
         {/* Modal Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span>Klik baris peleton untuk langsung membuka lembar formulir penilaian.</span>
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
             onClick={onClose}
-            className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-bold cursor-pointer transition-colors"
+            className="px-4 py-2 h-auto bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl font-bold"
           >
             Tutup
-          </button>
+          </GlassButton>
         </div>
       </div>
     </div>

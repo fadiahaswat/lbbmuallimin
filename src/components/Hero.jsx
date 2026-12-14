@@ -7,6 +7,7 @@ import logoTonti from '../assets/logo-tonti-muallimin.png';
 import logoMuallimin from '../assets/logo-muallimin-white.png';
 import titleLogo from '../assets/title-logo.png';
 import titleLogoMobile from '../assets/logo-title-tabmobile.png';
+import { GlassButton } from '@/components/liquid-glass';
 
 const CADET_FIGURES = [
   {
@@ -114,7 +115,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative w-full min-h-screen supports-[height:100svh]:min-h-[100svh] flex flex-col justify-between bg-[#1a0406] text-white pt-24 sm:pt-28 lg:pt-24 pb-8 lg:pb-0 overflow-hidden font-sans"
+      className="relative w-full min-h-screen supports-[height:100svh]:min-h-svh flex flex-col justify-between bg-[#1a0406] text-white pt-24 sm:pt-28 lg:pt-24 pb-8 lg:pb-0 overflow-hidden font-sans"
     >
       {/* ========================================================
           ATMOSPHERIC CINEMATIC BACKDROP
@@ -130,13 +131,13 @@ export default function Hero() {
         />
 
         {/* Seamless Top Blend into Mobile Status Bar */}
-        <div className="absolute inset-x-0 top-0 h-20 sm:h-24 bg-gradient-to-b from-[#0d060e] via-[#0d060e]/55 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-20 sm:h-24 bg-linear-to-b from-[#0d060e] via-[#0d060e]/55 to-transparent" />
 
         {/* Subtle Architectural Dot Grid */}
-        <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:28px_28px] opacity-25" />
+        <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] bg-size-[28px_28px] opacity-25" />
 
         {/* Warm Gold Rim Glow Behind Subject */}
-        <div className="hidden lg:block absolute top-1/4 right-[12%] w-[460px] h-[460px] bg-amber-500/[0.08] rounded-full blur-[120px]" />
+        <div className="hidden lg:block absolute top-1/4 right-[12%] w-[460px] h-[460px] bg-amber-500/8 rounded-full blur-[120px]" />
 
         {/* Ornamental Milad Graphic Motif (Desktop Top Right) */}
         <div className="hidden lg:block absolute -top-20 -right-20 w-[640px] pointer-events-none">
@@ -150,7 +151,7 @@ export default function Hero() {
         </div>
 
         {/* Seamless Transition Floor into Slate-950 */}
-        <div className="absolute inset-x-0 bottom-0 h-56 sm:h-72 lg:h-96 bg-gradient-to-t from-slate-950 via-slate-950/85 via-40% to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-56 sm:h-72 lg:h-96 bg-linear-to-t from-slate-950 via-slate-950/85 via-40% to-transparent" />
       </div>
 
       {/* ========================================================
@@ -170,7 +171,7 @@ export default function Hero() {
                 height="120"
                 loading="eager"
               />
-              <div className="h-10 sm:h-12 w-px bg-gradient-to-b from-transparent via-white/25 to-transparent" />
+              <div className="h-10 sm:h-12 w-px bg-linear-to-b from-transparent via-white/25 to-transparent" />
               <img
                 src={logoTonti}
                 alt="Logo Korps Tonti Mu'allimin"
@@ -186,19 +187,21 @@ export default function Hero() {
             </div>
 
             {/* 2. Interactive Rotating Schedule Pill */}
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="clear"
               onClick={() => setScheduleIndex(prev => (prev + 1) % schedules.length)}
-              className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/15 backdrop-blur-md transition-colors cursor-pointer max-w-full"
+              className="group max-w-full px-3.5 text-[10.5px] sm:text-xs font-bold tracking-wider uppercase text-slate-200"
               title="Klik untuk melihat jadwal berikutnya"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
               <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0 hidden sm:block" />
-              <span className="text-[10.5px] sm:text-xs font-bold tracking-wider uppercase text-slate-200 truncate">
+              <span className="truncate min-w-0">
                 <span className="text-amber-300 mr-1.5">{currentSchedule.label}:</span>
                 <span className="text-white">{currentSchedule.date}</span>
               </span>
-            </button>
+            </GlassButton>
 
             {/* 3. Official Title Graphic */}
             <div className="select-none w-full flex justify-center lg:justify-start">
@@ -226,27 +229,30 @@ export default function Hero() {
 
             {/* 5. Primary & Secondary CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto pt-1">
-              <button
+              <GlassButton
                 type="button"
+                size="lg"
+                material="tinted"
+                className="bg-amber-400 text-slate-950 font-black uppercase tracking-wider"
+                icon={<ArrowRight />}
+                iconPosition="end"
                 onClick={() => openModal('regWizard')}
-                className="group px-7 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl shadow-[0_10px_30px_-8px_rgba(251,191,36,0.5)] hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-xs sm:text-sm tracking-wider uppercase cursor-pointer active:scale-[0.98]"
               >
-                <span>{canAccessRegistration ? 'Daftar Sekarang' : 'Daftar (Buka 26 Okt)'}</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </button>
+                {canAccessRegistration ? 'Daftar Sekarang' : 'Daftar (Buka 26 Okt)'}
+              </GlassButton>
 
-              <a
-                href={
-                  DOWNLOADS[0]?.url ||
-                  'https://drive.google.com/file/d/1owEDyb680TNB3TkFvZGVfjD_OCbagffQ/view?usp=sharing'
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group px-6 py-3.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-white/25 backdrop-blur-md text-white rounded-xl hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold tracking-wider uppercase cursor-pointer active:scale-[0.98]"
-              >
-                <span>Unduh Juknis</span>
-                <Download className="w-4 h-4 text-slate-300 transition-transform group-hover:translate-y-0.5" />
-              </a>
+              <GlassButton asChild size="lg" className="text-white font-bold uppercase tracking-wider" icon={<Download />} iconPosition="end">
+                <a
+                  href={
+                    DOWNLOADS[0]?.url ||
+                    'https://drive.google.com/file/d/1owEDyb680TNB3TkFvZGVfjD_OCbagffQ/view?usp=sharing'
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Unduh Juknis
+                </a>
+              </GlassButton>
             </div>
 
             {/* 6. Minimal Editorial Key-Facts Strip (Zero Box Clutter) */}
@@ -331,7 +337,7 @@ export default function Hero() {
 
               {/* Seamless Bottom Feathering into Slate-950 */}
               <div
-                className="absolute inset-x-0 bottom-0 h-28 sm:h-36 lg:h-44 bg-gradient-to-t from-slate-950 via-slate-950/70 to-transparent pointer-events-none z-20"
+                className="absolute inset-x-0 bottom-0 h-28 sm:h-36 lg:h-44 bg-linear-to-t from-slate-950 via-slate-950/70 to-transparent pointer-events-none z-20"
                 aria-hidden="true"
               />
             </div>

@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import {
   Award,
   Search,
-  X,
   ChevronDown,
   Scale,
   Shield,
@@ -83,7 +84,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
         {/* Section Header */}
         {!embedded && (
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-semibold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/6 border border-white/10 text-slate-300 text-xs font-semibold uppercase tracking-wider mb-4">
               <Award className="w-3.5 h-3.5 text-amber-400" />
               <span>Regulasi Penjurian Resmi</span>
             </div>
@@ -102,7 +103,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
 
         {/* Banner Status Khusus Superadmin */}
         {!isRatified && isSuperadmin && (
-          <div className="max-w-4xl mx-auto mb-8 p-4 sm:p-5 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+          <div className="max-w-4xl mx-auto mb-8 p-4 sm:p-5 rounded-2xl bg-amber-500/15 border-2 border-amber-500/50 backdrop-blur-xs flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
             <div className="flex items-start sm:items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center shrink-0 border border-amber-500/40">
                 <AlertTriangle className="w-5 h-5" />
@@ -133,7 +134,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
         )}
 
         {isRatified && isSuperadmin && (
-          <div className="max-w-4xl mx-auto mb-8 p-3.5 sm:p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+          <div className="max-w-4xl mx-auto mb-8 p-3.5 sm:p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 backdrop-blur-xs flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               <p className="text-xs text-emerald-200">
@@ -159,47 +160,36 @@ export default function JuknisPenilaianSection({ embedded = false }) {
           {/* Search Bar & Action Controls */}
           <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             {/* Search Input */}
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
+            <div className="dark flex-1">
+              <GlassInput
+                size="md"
+                start={<Search />}
+                clearLabel="Hapus pencarian"
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                onValueChange={setSearchQuery}
                 placeholder="Cari kata kunci penilaian (skor, danton, tie-breaker, penalti)..."
-                className="w-full pl-11 pr-10 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 transition-colors"
+                className="w-full"
               />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
             </div>
 
             {/* Toggle All Accordions & Unduh */}
-            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
-              <button
-                type="button"
+            <GlassButtonGroup aria-label="Kontrol bab penilaian" size="sm" className="bg-slate-800 text-slate-200 shrink-0">
+              <GlassButtonGroupItem
                 onClick={() => {
                   setOpenAccordions({ 'bab-a': true, 'bab-b': true, 'bab-c': true, 'bab-d': true });
                 }}
-                className="w-full text-center px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700/60 text-slate-300 hover:text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
               >
                 Buka Semua
-              </button>
-              <button
-                type="button"
+              </GlassButtonGroupItem>
+              <GlassButtonGroupSeparator />
+              <GlassButtonGroupItem
                 onClick={() => {
                   setOpenAccordions({ 'bab-a': false, 'bab-b': false, 'bab-c': false, 'bab-d': false });
                 }}
-                className="w-full text-center px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700/60 text-slate-300 hover:text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
               >
                 Tutup Semua
-              </button>
-            </div>
+              </GlassButtonGroupItem>
+            </GlassButtonGroup>
           </div>
 
           {/* Accordion Chapters List */}
@@ -213,7 +203,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
                   className="w-full flex justify-between items-center p-5 text-left bg-slate-800/40 hover:bg-slate-800/70 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-2xs shrink-0">
                       A
                     </span>
                     <div>
@@ -331,7 +321,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
                   className="w-full flex justify-between items-center p-5 text-left bg-slate-800/40 hover:bg-slate-800/70 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-2xs shrink-0">
                       B
                     </span>
                     <div>
@@ -380,7 +370,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
                   className="w-full flex justify-between items-center p-5 text-left bg-slate-800/40 hover:bg-slate-800/70 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-2xs shrink-0">
                       C
                     </span>
                     <div>
@@ -445,7 +435,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
                             <tr key={idx} className="hover:bg-slate-800/40 transition-colors">
                               <td className="py-3 px-4 font-bold text-white text-xs sm:text-sm">{p.label}</td>
                               <td className="py-3 px-4 text-center">
-                                <span className={`font-mono font-black px-2.5 py-1 rounded-lg text-xs inline-block shadow-xs ${
+                                <span className={`font-mono font-black px-2.5 py-1 rounded-lg text-xs inline-block shadow-2xs ${
                                   p.value.includes('0 Poin') ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/60' : 'bg-red-950/60 text-red-300 border border-red-800/60'
                                 }`}>
                                   {p.value}
@@ -479,7 +469,7 @@ export default function JuknisPenilaianSection({ embedded = false }) {
                   className="w-full flex justify-between items-center p-5 text-left bg-slate-800/40 hover:bg-slate-800/70 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5">
-                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center justify-center text-sm shadow-2xs shrink-0">
                       D
                     </span>
                     <div>

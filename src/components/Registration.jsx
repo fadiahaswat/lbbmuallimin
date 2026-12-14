@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GlassBadge, GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import { appPrompt } from '../utils/appDialog.js';
 import {
   AlertCircle,
@@ -162,7 +163,7 @@ export default function Registration() {
       className="py-20 lg:py-28 bg-slate-950 relative overflow-hidden font-sans border-t border-slate-900 text-white"
     >
       {/* Subtle Background Lighting */}
-      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.04)_1px,transparent_1px)] bg-size-[24px_24px] opacity-40 pointer-events-none" />
       <div className="absolute top-1/4 -left-24 w-96 h-96 bg-red-600/10 rounded-full blur-[130px] pointer-events-none" />
       <div className="absolute bottom-1/4 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-[130px] pointer-events-none" />
 
@@ -171,7 +172,7 @@ export default function Registration() {
             1. SECTION HEADER
             ======================================================== */}
         <div className="mb-10 sm:mb-12 text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-semibold uppercase tracking-wider mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/6 border border-white/10 text-slate-300 text-xs font-semibold uppercase tracking-wider mb-4">
             <span className="w-2 h-2 rounded-full bg-amber-400" />
             <span>Juknis &amp; Administrasi 2027</span>
           </div>
@@ -217,7 +218,7 @@ export default function Registration() {
                     isFull: isSDFull,
                     isLow: !isSDFull && remainingSD <= 5,
                     iconWrap: 'bg-red-500/15 border-red-500/30 text-red-400',
-                    barClass: 'bg-gradient-to-r from-red-600 via-red-500 to-amber-400',
+                    barClass: 'bg-linear-to-r from-red-600 via-red-500 to-amber-400',
                   },
                   {
                     key: 'SMP',
@@ -230,7 +231,7 @@ export default function Registration() {
                     isFull: isSMPFull,
                     isLow: !isSMPFull && remainingSMP <= 5,
                     iconWrap: 'bg-blue-500/15 border-blue-500/30 text-blue-400',
-                    barClass: 'bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400',
+                    barClass: 'bg-linear-to-r from-blue-600 via-blue-500 to-sky-400',
                   },
                 ];
 
@@ -277,8 +278,8 @@ export default function Registration() {
                             key={card.key}
                             className={`p-4 rounded-2xl border ${
                               card.isFull
-                                ? 'bg-white/[0.02] border-white/[0.06]'
-                                : 'bg-white/[0.04] border-white/10'
+                                ? 'bg-white/2 border-white/6'
+                                : 'bg-white/4 border-white/10'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 mb-3">
@@ -286,7 +287,7 @@ export default function Registration() {
                                 <div
                                   className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${
                                     card.isFull
-                                      ? 'bg-white/[0.04] border-white/10 text-slate-500'
+                                      ? 'bg-white/4 border-white/10 text-slate-500'
                                       : card.iconWrap
                                   }`}
                                 >
@@ -375,31 +376,33 @@ export default function Registration() {
             ======================================================== */}
         <div className="rounded-3xl bg-slate-900/80 border border-white/10 shadow-2xl overflow-hidden">
           {/* Top Accent Line */}
-          <div className="h-1 w-full bg-gradient-to-r from-red-700 via-amber-400 to-red-700" />
+          <div className="h-1 w-full bg-linear-to-r from-red-700 via-amber-400 to-red-700" />
 
           {/* Clean Segmented Tab Header */}
           <div className="px-4 sm:px-8 pt-5 sm:pt-6 pb-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto p-1 rounded-2xl bg-slate-950/90 border border-white/10 gap-1">
-              {TABS.map(tab => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`px-2.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? 'bg-white text-slate-950 shadow-sm'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-red-700' : ''}`} />
-                    <span className="sm:hidden">{tab.mobileLabel}</span>
-                    <span className="hidden sm:inline">{tab.label}</span>
-                  </button>
-                );
-              })}
+            <div className="dark">
+              <GlassTabs
+                aria-label="Informasi Pendaftaran"
+                size="md"
+                value={activeTab}
+                onValueChange={setActiveTab}
+                className="bg-slate-950/90 border border-white/10"
+                highlightClassName="bg-white"
+                options={TABS.map(tab => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+                  return {
+                    value: tab.id,
+                    icon: <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-slate-950' : ''}`} />,
+                    label: (
+                      <span className={isActive ? 'text-slate-950' : ''}>
+                        <span className="sm:hidden">{tab.mobileLabel}</span>
+                        <span className="hidden sm:inline">{tab.label}</span>
+                      </span>
+                    ),
+                  };
+                })}
+              />
             </div>
 
             <span className="text-[11px] text-slate-400 font-medium hidden md:inline">
@@ -419,9 +422,7 @@ export default function Registration() {
                       <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                         Gelombang 2 (s.d. Kuota Penuh)
                       </span>
-                      <span className="text-[9px] font-black uppercase bg-red-600 text-white px-2 py-0.5 rounded-full">
-                        Aktif
-                      </span>
+                      <GlassBadge className="bg-red-600 text-white text-[10px] font-black uppercase">Aktif</GlassBadge>
                     </div>
 
                     <div className="flex items-baseline gap-2">
@@ -435,21 +436,19 @@ export default function Registration() {
                   </div>
 
                   {/* 1 vs 2 Peleton Toggle */}
-                  <div className="inline-flex p-1 rounded-xl bg-slate-950 border border-white/10">
-                    {[1, 2].map(count => (
-                      <button
-                        key={count}
-                        type="button"
-                        onClick={() => setPlatoonCalc(count)}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                          platoonCalc === count
-                            ? 'bg-amber-400 text-slate-950'
-                            : 'text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        {count} Peleton
-                      </button>
-                    ))}
+                  <div className="dark inline-flex">
+                    <GlassTabs
+                      aria-label="Jumlah Peleton"
+                      size="sm"
+                      value={String(platoonCalc)}
+                      onValueChange={v => setPlatoonCalc(Number(v))}
+                      className="bg-slate-950 border border-white/10"
+                      highlightClassName="bg-amber-400"
+                      options={[
+                        { value: '1', label: <span className={platoonCalc === 1 ? 'text-slate-950' : ''}>1 Peleton</span> },
+                        { value: '2', label: <span className={platoonCalc === 2 ? 'text-slate-950' : ''}>2 Peleton</span> },
+                      ]}
+                    />
                   </div>
 
                   {/* Clean Key Rules List (No Heavy Boxes) */}
@@ -470,8 +469,9 @@ export default function Registration() {
                 </div>
 
                 {/* Right: Clean BSI Transfer Card (7 Cols) */}
-                <div className="lg:col-span-7 rounded-2xl bg-slate-950/90 border border-white/10 p-5 sm:p-6 space-y-5">
-                  <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+                <div className="dark lg:col-span-7">
+                  <GlassCard blur={6} tint={0.55} className="rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
                         Rekening Resmi Panitia
@@ -485,7 +485,7 @@ export default function Registration() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 bg-white/[0.04] border border-white/10 px-4 py-3.5 rounded-xl">
+                  <div className="flex items-center justify-between gap-3 bg-white/4 border border-white/10 px-4 py-3.5 rounded-xl">
                     <div className="min-w-0">
                       <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
                         Nomor Rekening
@@ -494,28 +494,20 @@ export default function Registration() {
                         {PAYMENT.ACCOUNT_NUMBER}
                       </span>
                     </div>
-                    <button
+                    <GlassButton
                       type="button"
+                      size="md"
+                      material="tinted"
                       onClick={handleCopyAccount}
-                      className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer ${
-                        copied
-                          ? 'bg-emerald-500 text-slate-950'
-                          : 'bg-white/10 hover:bg-amber-400 text-white hover:text-slate-950'
+                      className={`text-xs font-extrabold shrink-0 ${
+                        copied ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-white'
                       }`}
+                      icon={copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      iconPosition="start"
                       aria-label="Salin nomor rekening"
                     >
-                      {copied ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Tersalin</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Salin</span>
-                        </>
-                      )}
-                    </button>
+                      {copied ? 'Tersalin' : 'Salin'}
+                    </GlassButton>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4 text-xs pt-1">
@@ -530,6 +522,7 @@ export default function Registration() {
                       </span>
                     </div>
                   </div>
+                  </GlassCard>
                 </div>
               </div>
             )}
@@ -544,7 +537,7 @@ export default function Registration() {
                         className={`text-xs font-black font-mono px-2.5 py-1 rounded-lg ${
                           idx === STEPS.length - 1
                             ? 'bg-red-600 text-white'
-                            : 'bg-white/[0.08] text-amber-400'
+                            : 'bg-white/8 text-amber-400'
                         }`}
                       >
                         {step.num}
@@ -566,7 +559,7 @@ export default function Registration() {
             {activeTab === 'docs' && (
               <div className="space-y-6">
                 {/* Clean Divided List (No Nested Box Clutter) */}
-                <div className="divide-y divide-white/[0.08]">
+                <div className="divide-y divide-white/8">
                   {DIGITAL_DOCS.map((doc, idx) => (
                     <div
                       key={idx}
@@ -576,7 +569,7 @@ export default function Registration() {
                         <h4 className="text-xs sm:text-sm font-bold text-white">{doc.name}</h4>
                         <p className="text-[11px] text-slate-400 mt-0.5">{doc.note}</p>
                       </div>
-                      <span className="self-start sm:self-center text-[10px] font-mono font-bold text-slate-300 bg-white/[0.05] border border-white/10 px-2.5 py-1 rounded-lg shrink-0">
+                      <span className="self-start sm:self-center text-[10px] font-mono font-bold text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg shrink-0">
                         {doc.spec}
                       </span>
                     </div>
@@ -617,23 +610,28 @@ export default function Registration() {
             </div>
 
             {isRegistrationAvailable ? (
-              <button
+              <GlassButton
                 type="button"
+                size="lg"
+                material="tinted"
                 onClick={() => openModal('regWizard')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-red-900/35 shrink-0 cursor-pointer active:scale-[0.98]"
+                className="w-full sm:w-auto bg-red-600 text-white font-black text-xs uppercase tracking-wider shrink-0"
+                icon={<ArrowRight className="w-4 h-4" />}
               >
-                <span>Buka Formulir Pendaftaran</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                Buka Formulir Pendaftaran
+              </GlassButton>
             ) : !canAccessRegistration ? (
-              <button
+              <GlassButton
                 type="button"
+                size="lg"
+                material="tinted"
                 onClick={() => openModal('regWizard')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider transition-all shrink-0 cursor-pointer"
+                className="w-full sm:w-auto bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shrink-0"
+                icon={<Clock className="w-4 h-4 text-slate-950" />}
+                iconPosition="start"
               >
-                <Clock className="w-4 h-4 text-slate-950" />
-                <span>Dibuka 26 Okt 2026 (00.00 WIB)</span>
-              </button>
+                Dibuka 26 Okt 2026 (00.00 WIB)
+              </GlassButton>
             ) : (
               <div className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-slate-400 font-bold text-xs uppercase tracking-wider text-center shrink-0">
                 {isQuotaFull ? 'Pendaftaran Ditutup (Kuota Penuh)' : 'Pendaftaran Sedang Ditutup'}

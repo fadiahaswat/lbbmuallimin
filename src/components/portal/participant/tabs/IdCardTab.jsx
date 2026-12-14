@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import { Download, QrCode, Shield, CheckCircle2 } from 'lucide-react';
 import { EVENT } from '../../../../config.js';
 import { generateParticipantQRCode, downloadDataUrl, OFFICIAL_BASE_URL } from '../../../../utils/qrGenerator.js';
@@ -38,7 +39,7 @@ export default function IdCardTab({ currentTeam }) {
       {/* Panel Header */}
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-sm">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-xs">
             <QrCode className="w-5 h-5 text-amber-400" />
           </span>
           <div>
@@ -52,15 +53,18 @@ export default function IdCardTab({ currentTeam }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={handleDownloadQR}
             disabled={!qrDataUrl}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-700 px-3.5 py-2 text-[11px] font-black text-white shadow-md hover:bg-red-800 transition active:scale-95 cursor-pointer disabled:opacity-50"
+            className="bg-red-700 text-white text-[11px] font-black"
+            icon={<Download className="w-3.5 h-3.5 text-amber-300" />}
+            iconPosition="start"
           >
-            <Download className="w-3.5 h-3.5 text-amber-300" />
-            <span>Unduh QR</span>
-          </button>
+            Unduh QR
+          </GlassButton>
         </div>
       </div>
 
@@ -85,7 +89,7 @@ export default function IdCardTab({ currentTeam }) {
                 className="h-5 sm:h-7 w-auto object-contain max-w-[120px] sm:max-w-[170px]"
               />
             </div>
-            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 sm:px-3 py-1 sm:py-1.5 text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-emerald-400 whitespace-nowrap shadow-xs">
+            <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 sm:px-3 py-1 sm:py-1.5 text-[8px] sm:text-[9px] font-black uppercase tracking-wider text-emerald-400 whitespace-nowrap shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <span>Credential Aktif</span>
             </span>

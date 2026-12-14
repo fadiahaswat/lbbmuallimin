@@ -119,7 +119,7 @@ export default function PenaltiesSection({
                 ? 'bg-rose-600 border-rose-600 text-white'
                 : 'bg-white border-slate-300'
             }`}>
-              {checked && <Check className="w-3 h-3 stroke-[3]" />}
+              {checked && <Check className="w-3 h-3 stroke-3" />}
             </span>
             <div className="min-w-0">
               <div className="font-bold text-xs text-slate-900 leading-snug">{item.title}</div>
@@ -254,7 +254,7 @@ export default function PenaltiesSection({
               value={durationMinutes}
               onChange={(e) => onDurationChange?.(e.target.value, durationSecondsPart)}
               aria-label="Menit durasi tampil"
-              className="w-12 py-1 text-center font-mono font-black text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-slate-900 outline-none"
+              className="w-12 py-1 text-center font-mono font-black text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-slate-900 outline-hidden"
             />
             <span className="font-mono font-black text-slate-400 text-sm">:</span>
             <input
@@ -266,7 +266,7 @@ export default function PenaltiesSection({
               value={durationSecondsPart}
               onChange={(e) => onDurationChange?.(durationMinutes, e.target.value)}
               aria-label="Detik durasi tampil"
-              className="w-12 py-1 text-center font-mono font-black text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-slate-900 outline-none"
+              className="w-12 py-1 text-center font-mono font-black text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:border-slate-900 outline-hidden"
             />
             <span className="text-[10px] font-bold text-slate-400 px-1">mnt:dtk</span>
           </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   LogIn,
   LogOut,
@@ -883,30 +884,25 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
 
                   {/* Dropdown Ekspor PDF Lokasi Basecamp & Denah (Kop A4) */}
                   <div className="relative" ref={exportMenuRef}>
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       disabled={isExportingPdf}
                       onClick={() => setIsExportMenuOpen((prev) => !prev)}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
-                        isExportingPdf
-                          ? 'bg-slate-100 text-slate-500 border-slate-200 cursor-wait'
-                          : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 shadow-2xs'
-                      }`}
+                      className="bg-slate-900 text-white text-xs font-bold whitespace-nowrap"
+                      icon={
+                        isExportingPdf ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                        ) : (
+                          <FileDown className="w-3.5 h-3.5 text-amber-400" />
+                        )
+                      }
+                      iconPosition="start"
                       title="Ekspor PDF Daftar Lokasi Basecamp & Denah Lantai 1-4 dengan Kop A4"
                     >
-                      {isExportingPdf ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
-                          <span>{exportProgressText || 'Memproses PDF...'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <FileDown className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Ekspor PDF</span>
-                          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
-                        </>
-                      )}
-                    </button>
+                      {isExportingPdf ? (exportProgressText || 'Memproses PDF...') : 'Ekspor PDF'}
+                    </GlassButton>
 
                     {isExportMenuOpen && !isExportingPdf && (
                       <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white border border-slate-200/95 shadow-[0_16px_40px_rgba(15,23,42,0.14)] p-1.5 z-40 animate-in fade-in slide-in-from-top-1 duration-150">
@@ -974,27 +970,21 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                   </div>
 
                   {canManagePlacement && (
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={handleTogglePublishBasecamp}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 whitespace-nowrap ${
+                      icon={isBasecampPublished ? <Unlock className="w-3.5 h-3.5" /> : <FileCheck className="w-3.5 h-3.5" />}
+                      iconPosition="start"
+                      className={`rounded-xl text-xs font-bold whitespace-nowrap ${
                         isBasecampPublished
                           ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200'
                           : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs'
                       }`}
                     >
-                      {isBasecampPublished ? (
-                        <>
-                          <Unlock className="w-3.5 h-3.5" />
-                          <span>Buka Kunci</span>
-                        </>
-                      ) : (
-                        <>
-                          <FileCheck className="w-3.5 h-3.5" />
-                          <span>Sahkan Denah</span>
-                        </>
-                      )}
-                    </button>
+                      {isBasecampPublished ? 'Buka Kunci' : 'Sahkan Denah'}
+                    </GlassButton>
                   )}
                 </>
               ) : activeTab === 'checkin' ? (
@@ -1024,63 +1014,59 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
           </div>
 
           {/* 2. Dark Obsidian 3-Step Workflow Bar */}
-          <div className="grid grid-cols-3 bg-slate-950 text-white border-t border-b border-slate-800">
-            <button
-              type="button"
-              onClick={() => setActiveTab('placement')}
-              className={`relative py-3 px-2 sm:px-4 text-xs transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border-r border-slate-800 ${
-                activeTab === 'placement'
-                  ? 'bg-slate-900 text-white font-extrabold'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900/60 font-semibold'
-              }`}
-            >
-              <Building2 className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'placement' ? 'text-amber-400' : 'text-slate-500'}`} />
-              <span className="truncate">1. Penempatan<span className="hidden md:inline"> Basecamp</span></span>
-              <span className={`hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
-                activeTab === 'placement' ? 'bg-amber-400/15 text-amber-300 border border-amber-400/25' : 'bg-slate-800 text-slate-400'
-              }`}>
-                {globalStats.assigned}/{globalStats.total}
-              </span>
-              {activeTab === 'placement' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-amber-400" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('checkin')}
-              className={`relative py-3 px-2 sm:px-4 text-xs transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer border-r border-slate-800 ${
-                activeTab === 'checkin'
-                  ? 'bg-slate-900 text-white font-extrabold'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900/60 font-semibold'
-              }`}
-            >
-              <LogIn className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'checkin' ? 'text-emerald-400' : 'text-slate-500'}`} />
-              <span className="truncate">2. Check-In<span className="hidden md:inline"> Kedatangan</span></span>
-              <span className={`hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
-                activeTab === 'checkin' ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/25' : 'bg-slate-800 text-slate-400'
-              }`}>
-                {globalStats.checkedIn}/{globalStats.total}
-              </span>
-              {activeTab === 'checkin' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-400" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('checkout')}
-              className={`relative py-3 px-2 sm:px-4 text-xs transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
-                activeTab === 'checkout'
-                  ? 'bg-slate-900 text-white font-extrabold'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900/60 font-semibold'
-              }`}
-            >
-              <LogOut className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'checkout' ? 'text-rose-400' : 'text-slate-500'}`} />
-              <span className="truncate">3. Check-Out<span className="hidden md:inline"> Kepulangan</span></span>
-              <span className={`hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
-                activeTab === 'checkout' ? 'bg-rose-400/15 text-rose-300 border border-rose-400/25' : 'bg-slate-800 text-slate-400'
-              }`}>
-                {globalStats.checkedOut}/{globalStats.total}
-              </span>
-              {activeTab === 'checkout' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-rose-600" />}
-            </button>
+          <div className="dark bg-slate-950 text-white border-t border-b border-slate-800 px-3 sm:px-5 py-2.5 flex justify-center sm:justify-start overflow-x-auto no-scrollbar">
+            <GlassTabs
+              aria-label="Alur Kerja Basecamp"
+              size="md"
+              value={activeTab}
+              onValueChange={setActiveTab}
+              className="w-full sm:w-auto bg-slate-900 border border-slate-800 [&>[role=radio]]:flex-1 sm:[&>[role=radio]]:flex-initial"
+              highlightClassName="bg-slate-800 shadow-2xs"
+              options={[
+                {
+                  value: 'placement',
+                  icon: <Building2 className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'placement' ? 'text-amber-400' : 'text-slate-400'}`} />,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="truncate">1. Penempatan<span className="hidden md:inline"> Basecamp</span></span>
+                      <span className={`hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                        activeTab === 'placement' ? 'bg-amber-400/15 text-amber-300 border border-amber-400/25' : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {globalStats.assigned}/{globalStats.total}
+                      </span>
+                    </span>
+                  ),
+                },
+                {
+                  value: 'checkin',
+                  icon: <LogIn className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'checkin' ? 'text-emerald-400' : 'text-slate-400'}`} />,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="truncate">2. Check-In<span className="hidden md:inline"> Kedatangan</span></span>
+                      <span className={`hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                        activeTab === 'checkin' ? 'bg-emerald-400/15 text-emerald-300 border border-emerald-400/25' : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {globalStats.checkedIn}/{globalStats.total}
+                      </span>
+                    </span>
+                  ),
+                },
+                {
+                  value: 'checkout',
+                  icon: <LogOut className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'checkout' ? 'text-rose-400' : 'text-slate-400'}`} />,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="truncate">3. Check-Out<span className="hidden md:inline"> Kepulangan</span></span>
+                      <span className={`hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                        activeTab === 'checkout' ? 'bg-rose-400/15 text-rose-300 border border-rose-400/25' : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {globalStats.checkedOut}/{globalStats.total}
+                      </span>
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </div>
 
           {/* 3. Body Konten */}
@@ -1100,7 +1086,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                       ? 'Cari sekolah, danton, atau kode ruang...'
                       : 'Cari sekolah, danton, no. dada, atau kode reg...'
                   }
-                  className="w-full pl-9 pr-8 py-2 bg-slate-50/90 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-900 outline-none transition-all"
+                  className="w-full pl-9 pr-8 py-2 bg-slate-50/90 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-900 outline-hidden transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -1118,65 +1104,68 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                 {activeTab === 'placement' ? (
                   <>
                     {canManagePlacement && globalStats.unassigned > 0 && (
-                      <button
+                      <GlassButton
                         type="button"
+                        size="sm"
+                        material="tinted"
                         onClick={handleAutoAssignSmart}
-                        className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/90 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 whitespace-nowrap"
+                        icon={<Wand2 className="w-3.5 h-3.5 text-amber-600" />}
+                        iconPosition="start"
+                        className="rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/90 text-xs font-bold whitespace-nowrap"
                         title="Prioritas: 1) Sekolah dengan 2 peleton digabung 1 ruang, 2) Lantai bawah diprioritaskan SD, 3) Diurutkan berdasarkan No. Dada, 4) Lantai 4 terakhir"
                       >
-                        <Wand2 className="w-3.5 h-3.5 text-amber-600" />
-                        <span>Auto-Plot ({globalStats.unassigned})</span>
-                      </button>
+                        Auto-Plot ({globalStats.unassigned})
+                      </GlassButton>
                     )}
 
                     {canManagePlacement && globalStats.assigned > 0 && (
-                      <button
+                      <GlassButton
                         type="button"
+                        size="sm"
+                        material="tinted"
                         onClick={handleResetAllPlacement}
-                        className="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95 whitespace-nowrap"
+                        icon={<RotateCcw className="w-3.5 h-3.5" />}
+                        iconPosition="start"
+                        className="rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs font-semibold whitespace-nowrap"
                         title="Kosongkan semua plot ruang basecamp"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Reset</span>
-                      </button>
+                        Reset
+                      </GlassButton>
                     )}
 
-                    <div className="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200/90 text-xs font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => setPlacementViewMode('table')}
-                        className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                          placementViewMode === 'table'
-                            ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                            : 'text-slate-500 hover:text-slate-900'
-                        }`}
-                      >
-                        <Table2 className="w-3.5 h-3.5" />
-                        <span>Tabel</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPlacementViewMode('map')}
-                        className={`px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                          placementViewMode === 'map'
-                            ? 'bg-white text-slate-900 font-bold shadow-2xs'
-                            : 'text-slate-500 hover:text-slate-900'
-                        }`}
-                      >
-                        <MapIcon className="w-3.5 h-3.5" />
-                        <span>Peta Denah</span>
-                      </button>
-                    </div>
+                    <GlassTabs
+                      aria-label="Tampilan penempatan basecamp"
+                      size="sm"
+                      value={placementViewMode}
+                      onValueChange={setPlacementViewMode}
+                      className="rounded-xl bg-slate-100 border border-slate-200/90"
+                      highlightClassName="bg-white shadow-2xs"
+                      options={[
+                        {
+                          value: 'table',
+                          label: 'Tabel',
+                          icon: <Table2 className="w-3.5 h-3.5" />,
+                        },
+                        {
+                          value: 'map',
+                          label: 'Peta Denah',
+                          icon: <MapIcon className="w-3.5 h-3.5" />,
+                        },
+                      ]}
+                    />
                   </>
                 ) : (
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => setIsScannerOpen(true)}
-                    className="w-full sm:w-auto px-3.5 py-2 bg-slate-950 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all shadow-2xs cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
+                    icon={<Camera className="w-3.5 h-3.5 text-amber-400" />}
+                    iconPosition="start"
+                    className="w-full sm:w-auto bg-slate-950 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-2xs whitespace-nowrap"
                   >
-                    <Camera className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Scan QR Peleton</span>
-                  </button>
+                    Scan QR Peleton
+                  </GlassButton>
                 )}
               </div>
             </div>
@@ -1199,108 +1188,108 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                 {/* Bar Filter Jenjang (SD / SMP) + Status */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
                   {/* Switcher SD / SMP */}
-                  <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1 w-full sm:w-auto">
-                    <button
-                      type="button"
-                      onClick={() => setActiveJenjang('SD')}
-                      className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                        activeJenjang === 'SD'
-                          ? 'bg-red-600 text-white font-bold shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900 font-semibold'
-                      }`}
-                    >
-                      <span>SD / MI</span>
-                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
-                        activeJenjang === 'SD' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
-                      }`}>
-                        {globalStats.sdTotal}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveJenjang('SMP')}
-                      className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                        activeJenjang === 'SMP'
-                          ? 'bg-blue-600 text-white font-bold shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900 font-semibold'
-                      }`}
-                    >
-                      <span>SMP / MTs</span>
-                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
-                        activeJenjang === 'SMP' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
-                      }`}>
-                        {globalStats.smpTotal}
-                      </span>
-                    </button>
-                  </div>
+                  <GlassTabs
+                    aria-label="Filter Jenjang Basecamp"
+                    size="md"
+                    value={activeJenjang}
+                    onValueChange={setActiveJenjang}
+                    className="w-full sm:w-auto rounded-xl bg-slate-100 border border-slate-200/80 [&>[role=radio]]:flex-1 sm:[&>[role=radio]]:flex-initial"
+                    highlightClassName={activeJenjang === 'SD' ? 'bg-red-600 shadow-2xs' : 'bg-blue-600 shadow-2xs'}
+                    options={[
+                      {
+                        value: 'SD',
+                        label: (
+                          <span className={`inline-flex items-center gap-1.5 text-xs ${activeJenjang === 'SD' ? 'text-white font-bold' : 'text-slate-600 font-semibold'}`}>
+                            <span>SD / MI</span>
+                            <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                              activeJenjang === 'SD' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                            }`}>
+                              {globalStats.sdTotal}
+                            </span>
+                          </span>
+                        ),
+                      },
+                      {
+                        value: 'SMP',
+                        label: (
+                          <span className={`inline-flex items-center gap-1.5 text-xs ${activeJenjang === 'SMP' ? 'text-white font-bold' : 'text-slate-600 font-semibold'}`}>
+                            <span>SMP / MTs</span>
+                            <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                              activeJenjang === 'SMP' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'
+                            }`}>
+                              {globalStats.smpTotal}
+                            </span>
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
 
                   {/* Filter Status Sekunder */}
-                  <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-semibold">
-                    {activeTab === 'placement' ? (
-                      <>
-                        {[
-                          { id: 'all', label: `Semua (${jenjangStats.total})` },
-                          { id: 'unassigned', label: `Belum (${jenjangStats.unassigned})` },
-                          { id: 'assigned', label: `Terplot (${jenjangStats.assigned})` },
-                        ].map(f => (
-                          <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => setStatusFilterPlacement(f.id)}
-                            className={`px-2.5 py-1 rounded-full border transition-colors cursor-pointer whitespace-nowrap ${
-                              statusFilterPlacement === f.id
-                                ? 'bg-slate-900 text-white border-slate-900'
-                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                            }`}
-                          >
+                  {activeTab === 'placement' ? (
+                    <GlassTabs
+                      aria-label="Filter Status Penempatan Basecamp"
+                      size="sm"
+                      value={statusFilterPlacement}
+                      onValueChange={setStatusFilterPlacement}
+                      className="bg-slate-100 border border-slate-200/80 max-w-full overflow-x-auto"
+                      highlightClassName="bg-slate-900 shadow-2xs"
+                      options={[
+                        { id: 'all', label: `Semua (${jenjangStats.total})` },
+                        { id: 'unassigned', label: `Belum (${jenjangStats.unassigned})` },
+                        { id: 'assigned', label: `Terplot (${jenjangStats.assigned})` },
+                      ].map(f => ({
+                        value: f.id,
+                        label: (
+                          <span className={`text-[11px] font-semibold ${statusFilterPlacement === f.id ? 'text-white' : 'text-slate-600'}`}>
                             {f.label}
-                          </button>
-                        ))}
-                      </>
-                    ) : activeTab === 'checkin' ? (
-                      <>
-                        {[
-                          { id: 'all', label: `Semua (${jenjangStats.total})` },
-                          { id: 'pending', label: `Belum Tiba (${jenjangStats.pendingCheckIn})` },
-                          { id: 'checkedin', label: `Sudah Tiba (${jenjangStats.checkedIn})` },
-                        ].map(f => (
-                          <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => setStatusFilterCheckIn(f.id)}
-                            className={`px-2.5 py-1 rounded-full border transition-colors cursor-pointer whitespace-nowrap ${
-                              statusFilterCheckIn === f.id
-                                ? 'bg-slate-900 text-white border-slate-900'
-                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                            }`}
-                          >
+                          </span>
+                        ),
+                      }))}
+                    />
+                  ) : activeTab === 'checkin' ? (
+                    <GlassTabs
+                      aria-label="Filter Status Check-In Basecamp"
+                      size="sm"
+                      value={statusFilterCheckIn}
+                      onValueChange={setStatusFilterCheckIn}
+                      className="bg-slate-100 border border-slate-200/80 max-w-full overflow-x-auto"
+                      highlightClassName="bg-slate-900 shadow-2xs"
+                      options={[
+                        { id: 'all', label: `Semua (${jenjangStats.total})` },
+                        { id: 'pending', label: `Belum Tiba (${jenjangStats.pendingCheckIn})` },
+                        { id: 'checkedin', label: `Sudah Tiba (${jenjangStats.checkedIn})` },
+                      ].map(f => ({
+                        value: f.id,
+                        label: (
+                          <span className={`text-[11px] font-semibold ${statusFilterCheckIn === f.id ? 'text-white' : 'text-slate-600'}`}>
                             {f.label}
-                          </button>
-                        ))}
-                      </>
-                    ) : (
-                      <>
-                        {[
-                          { id: 'in_venue', label: `Di Lokasi (${jenjangStats.inVenue})` },
-                          { id: 'checkedout', label: `Sudah Pulang (${jenjangStats.checkedOut})` },
-                          { id: 'all', label: `Semua (${jenjangStats.total})` },
-                        ].map(f => (
-                          <button
-                            key={f.id}
-                            type="button"
-                            onClick={() => setStatusFilterCheckOut(f.id)}
-                            className={`px-2.5 py-1 rounded-full border transition-colors cursor-pointer whitespace-nowrap ${
-                              statusFilterCheckOut === f.id
-                                ? 'bg-slate-900 text-white border-slate-900'
-                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                            }`}
-                          >
+                          </span>
+                        ),
+                      }))}
+                    />
+                  ) : (
+                    <GlassTabs
+                      aria-label="Filter Status Check-Out Basecamp"
+                      size="sm"
+                      value={statusFilterCheckOut}
+                      onValueChange={setStatusFilterCheckOut}
+                      className="bg-slate-100 border border-slate-200/80 max-w-full overflow-x-auto"
+                      highlightClassName="bg-slate-900 shadow-2xs"
+                      options={[
+                        { id: 'in_venue', label: `Di Lokasi (${jenjangStats.inVenue})` },
+                        { id: 'checkedout', label: `Sudah Pulang (${jenjangStats.checkedOut})` },
+                        { id: 'all', label: `Semua (${jenjangStats.total})` },
+                      ].map(f => ({
+                        value: f.id,
+                        label: (
+                          <span className={`text-[11px] font-semibold ${statusFilterCheckOut === f.id ? 'text-white' : 'text-slate-600'}`}>
                             {f.label}
-                          </button>
-                        ))}
-                      </>
-                    )}
-                  </div>
+                          </span>
+                        ),
+                      }))}
+                    />
+                  )}
                 </div>
 
                 {/* Tabel Terstruktur By Content */}
@@ -1400,7 +1389,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                                       value={roomCode}
                                       disabled={!canManagePlacement}
                                       onChange={(e) => handleAssignRoom(team, e.target.value)}
-                                      className={`w-44 sm:w-52 max-w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold outline-none transition-all cursor-pointer ${
+                                      className={`w-44 sm:w-52 max-w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold outline-hidden transition-all cursor-pointer ${
                                         roomCode
                                           ? getFloorBadgeTone(roomMeta?.floor)
                                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300'
@@ -1543,8 +1532,8 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                 <div
                   className={`h-1 w-full shrink-0 ${
                     isCheckIn
-                      ? 'bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400'
-                      : 'bg-gradient-to-r from-rose-600 via-rose-500 to-amber-400'
+                      ? 'bg-linear-to-r from-emerald-500 via-emerald-400 to-teal-400'
+                      : 'bg-linear-to-r from-rose-600 via-rose-500 to-amber-400'
                   }`}
                 />
 
@@ -1554,7 +1543,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                     <img
                       src={getTeamLogo(modalTeam)}
                       alt={modalTeam.schoolName}
-                      className="w-11 h-11 object-contain shrink-0 drop-shadow-sm"
+                      className="w-11 h-11 object-contain shrink-0 drop-shadow-xs"
                       onError={(e) => {
                         e.target.onerror = null;
                         e.target.src = getFallbackAvatar(modalTeam);
@@ -1625,7 +1614,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                                 onChange={e => setKtpOfficialName(e.target.value)}
                                 placeholder="Contoh: Budi Santoso, S.Pd."
                                 required
-                                className="w-full px-3.5 py-2.5 bg-[#F6F7F9] border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15 outline-none transition-all"
+                                className="w-full px-3.5 py-2.5 bg-[#F6F7F9] border border-slate-200/90 rounded-xl text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15 outline-hidden transition-all"
                               />
                             </div>
 
@@ -1643,7 +1632,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                                       onClick={() => setKtpType(type)}
                                       className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                                         active
-                                          ? 'bg-emerald-600 text-white shadow-xs'
+                                          ? 'bg-emerald-600 text-white shadow-2xs'
                                           : 'text-slate-600 hover:text-slate-950'
                                       }`}
                                     >

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   Trophy,
   Medal,
@@ -204,9 +205,9 @@ function DantonAvatar({ team, dantonName, schoolName, size = 'card', rank = null
   if (size === 'podium-lg' || rank === 1) {
     ringClass = 'ring-3 sm:ring-4 ring-amber-400/90 shadow-md bg-amber-50 dark:bg-slate-800';
   } else if (rank === 2) {
-    ringClass = 'ring-2 sm:ring-3 ring-slate-300 shadow-sm bg-slate-100 dark:bg-slate-800';
+    ringClass = 'ring-2 sm:ring-3 ring-slate-300 shadow-xs bg-slate-100 dark:bg-slate-800';
   } else if (rank === 3) {
-    ringClass = 'ring-2 sm:ring-3 ring-amber-700/60 shadow-sm bg-amber-50/60 dark:bg-slate-800';
+    ringClass = 'ring-2 sm:ring-3 ring-amber-700/60 shadow-xs bg-amber-50/60 dark:bg-slate-800';
   }
 
   const hasPhoto = Boolean(photoSrc && !photoError);
@@ -904,7 +905,7 @@ export default function LiveLeaderboard() {
 
   const stageHeaderBanner = (
     <div
-      className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 transition-all ${
+      className={`rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 transition-all ${
         effectiveDark
           ? 'bg-slate-900 border-slate-800 text-white shadow-lg'
           : 'bg-white border-slate-200/90 text-slate-900 shadow-[0_1px_3px_rgba(0,0,0,0.04)]'
@@ -914,7 +915,7 @@ export default function LiveLeaderboard() {
         <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 ${
           effectiveDark
             ? 'bg-white/10 border-white/20 text-amber-300 shadow-inner'
-            : 'bg-amber-50 border-amber-200 text-amber-600 shadow-xs'
+            : 'bg-amber-50 border-amber-200 text-amber-600 shadow-2xs'
         }`}>
           <Trophy className="w-6 h-6 sm:w-9 sm:h-9" />
         </div>
@@ -948,7 +949,7 @@ export default function LiveLeaderboard() {
         <button
           type="button"
           onClick={toggleStageMode}
-          className="px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 transition-all shadow-xs cursor-pointer active:scale-95 bg-amber-400 text-slate-950 hover:bg-amber-300"
+          className="px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 transition-all shadow-2xs cursor-pointer active:scale-95 bg-amber-400 text-slate-950 hover:bg-amber-300"
         >
           <Minimize2 className="w-3.5 h-3.5" />
           <span>Keluar</span>
@@ -957,7 +958,7 @@ export default function LiveLeaderboard() {
         <button
           type="button"
           onClick={() => setShowJuknisInfo(!showJuknisInfo)}
-          className="px-3 py-1.5 sm:px-3.5 sm:py-2.5 border active:scale-95 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-xs bg-white/15 hover:bg-white/25 border-white/15 text-white"
+          className="px-3 py-1.5 sm:px-3.5 sm:py-2.5 border active:scale-95 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs bg-white/15 hover:bg-white/25 border-white/15 text-white"
         >
           <Info className="w-3.5 h-3.5 text-amber-300" />
           <span>Juknis</span>
@@ -975,7 +976,7 @@ export default function LiveLeaderboard() {
       {/* 2. Informasi Regulasi Resmi Juknis (Collapsible) */}
       {showJuknisInfo && (
         <div
-          className={`rounded-2xl p-5 border text-xs space-y-4 shadow-sm transition-all ${
+          className={`rounded-2xl p-5 border text-xs space-y-4 shadow-xs transition-all ${
             effectiveDark
               ? 'bg-slate-900 border-amber-500/30 text-slate-200'
               : 'bg-amber-50/90 border-amber-200/90 text-slate-800'
@@ -1087,103 +1088,97 @@ export default function LiveLeaderboard() {
         const isSD = selectedJenjang === 'SD';
 
         return (
-          <div className="rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-[0_14px_34px_rgba(15,23,42,0.16)] overflow-visible">
-            {/* Tier 1: Dark Flush Underline Category Tabs */}
-            <div className="grid grid-cols-3 border-b border-slate-800/90 bg-slate-900/60 rounded-t-2xl overflow-hidden">
-              {[
-                {
-                  id: 'peleton',
-                  label: 'Peleton',
-                  sub: 'PBB Murni',
-                  icon: Shield,
-                  activeIcon: isSD ? 'text-rose-400' : 'text-blue-400',
-                  activeBar: isSD ? 'bg-rose-500' : 'bg-blue-500',
-                },
-                {
-                  id: 'danton',
-                  label: 'Danton',
-                  sub: 'Komandan Terbaik',
-                  icon: Medal,
-                  activeIcon: 'text-amber-400',
-                  activeBar: 'bg-amber-400',
-                },
-                {
-                  id: 'juara_umum',
-                  label: 'Juara Umum',
-                  sub: 'Piala Bergilir',
-                  icon: Crown,
-                  activeIcon: 'text-amber-400',
-                  activeBar: 'bg-amber-400',
-                },
-              ].map((cat, idx) => {
-                const Icon = cat.icon;
-                const isActive = activeCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveCategory(cat.id)}
-                    className={`relative py-4 sm:py-5 px-2.5 sm:px-5 text-xs sm:text-[13px] transition-all flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap ${
-                      idx < 2 ? 'border-r border-slate-800/80' : ''
-                    } ${
-                      isActive
-                        ? 'bg-slate-950 text-white font-black'
-                        : 'text-slate-400 hover:text-white hover:bg-slate-900/80 font-semibold'
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? cat.activeIcon : 'text-slate-500'}`} />
-                    <span>{cat.label}</span>
-                    <span className={`hidden md:inline text-[10px] font-medium ${
-                      isActive ? 'text-slate-400' : 'text-slate-600'
-                    }`}>
-                      · {cat.sub}
-                    </span>
-                    {isActive && <span className={`absolute bottom-0 left-0 right-0 h-0.5 ${cat.activeBar}`} />}
-                  </button>
-                );
-              })}
+          <div className="dark rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-[0_14px_34px_rgba(15,23,42,0.16)] overflow-visible">
+            {/* Tier 1: Dark Category Tabs */}
+            <div className="border-b border-slate-800/90 bg-slate-900/60 rounded-t-2xl px-3.5 sm:px-6 py-3 flex items-center justify-center sm:justify-start overflow-x-auto no-scrollbar">
+              <GlassTabs
+                aria-label="Kategori Kejuaraan"
+                size="md"
+                value={activeCategory}
+                onValueChange={setActiveCategory}
+                highlightClassName="bg-slate-800"
+                className="bg-slate-950/80 border border-slate-800"
+                options={[
+                  {
+                    value: 'peleton',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>Peleton</span>
+                        <span className="hidden md:inline text-[10px] font-medium opacity-70">· PBB Murni</span>
+                      </span>
+                    ),
+                    icon: (
+                      <Shield
+                        className={`w-4 h-4 shrink-0 ${
+                          activeCategory === 'peleton' ? (isSD ? 'text-rose-400' : 'text-blue-400') : 'text-slate-400'
+                        }`}
+                      />
+                    ),
+                  },
+                  {
+                    value: 'danton',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>Danton</span>
+                        <span className="hidden md:inline text-[10px] font-medium opacity-70">· Komandan Terbaik</span>
+                      </span>
+                    ),
+                    icon: (
+                      <Medal
+                        className={`w-4 h-4 shrink-0 ${activeCategory === 'danton' ? 'text-amber-400' : 'text-slate-400'}`}
+                      />
+                    ),
+                  },
+                  {
+                    value: 'juara_umum',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>Juara Umum</span>
+                        <span className="hidden md:inline text-[10px] font-medium opacity-70">· Piala Bergilir</span>
+                      </span>
+                    ),
+                    icon: (
+                      <Crown
+                        className={`w-4 h-4 shrink-0 ${activeCategory === 'juara_umum' ? 'text-amber-400' : 'text-slate-400'}`}
+                      />
+                    ),
+                  },
+                ]}
+              />
             </div>
 
             {/* Tier 2: Balanced Dark Sub-Toolbar */}
             <div className="px-3.5 sm:px-6 py-3.5 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
               {/* Left Group: Jenjang Switcher + Live Telemetry */}
               <div className="flex items-center gap-2.5 w-full lg:w-auto">
-                <div className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-xl border border-slate-800 bg-slate-900 w-full sm:w-auto">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedJenjang('SD')}
-                    className={`justify-center px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                      selectedJenjang === 'SD'
-                        ? 'bg-rose-600 text-white shadow-2xs'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${selectedJenjang === 'SD' ? 'bg-white' : 'bg-rose-500'}`} />
-                    <span>SD / MI</span>
-                    <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md leading-none ${
-                      selectedJenjang === 'SD' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
-                    }`}>
-                      {sdAll.length}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedJenjang('SMP')}
-                    className={`justify-center px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                      selectedJenjang === 'SMP'
-                        ? 'bg-blue-600 text-white shadow-2xs'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${selectedJenjang === 'SMP' ? 'bg-white' : 'bg-blue-500'}`} />
-                    <span>SMP / MTs</span>
-                    <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md leading-none ${
-                      selectedJenjang === 'SMP' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
-                    }`}>
-                      {smpAll.length}
-                    </span>
-                  </button>
-                </div>
+                <GlassTabs
+                  aria-label="Filter Jenjang Lomba"
+                  size="md"
+                  value={selectedJenjang}
+                  onValueChange={setSelectedJenjang}
+                  highlightClassName={selectedJenjang === 'SD' ? 'bg-rose-600' : 'bg-blue-600'}
+                  className="border border-slate-800 bg-slate-900"
+                  options={[
+                    {
+                      value: 'SD',
+                      label: `SD / MI (${sdAll.length})`,
+                      icon: (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${selectedJenjang === 'SD' ? 'bg-white' : 'bg-rose-500'}`}
+                        />
+                      ),
+                    },
+                    {
+                      value: 'SMP',
+                      label: `SMP / MTs (${smpAll.length})`,
+                      icon: (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${selectedJenjang === 'SMP' ? 'bg-white' : 'bg-blue-500'}`}
+                        />
+                      ),
+                    },
+                  ]}
+                />
 
                 {/* Live Telemetry Chip */}
                 <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-800 bg-slate-900/80 text-[11px] font-semibold text-slate-300 shrink-0">
@@ -1206,52 +1201,57 @@ export default function LiveLeaderboard() {
               {/* Right Group: View Mode + Split Berita Acara */}
               <div className="flex items-center justify-between lg:justify-end gap-2 w-full lg:w-auto">
                 {/* View Mode Toggle: Podium vs Tabel */}
-                <div className="inline-flex items-center p-1 rounded-xl border border-slate-800 bg-slate-900">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('podium')}
-                    className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                      viewMode === 'podium'
-                        ? 'bg-white text-slate-950 shadow-2xs'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                    title="Tampilan Podium Juara & Peringkat"
-                  >
-                    <Trophy className={`w-3.5 h-3.5 shrink-0 ${viewMode === 'podium' ? 'text-amber-500' : 'text-slate-500'}`} />
-                    <span>Podium</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('table')}
-                    className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                      viewMode === 'table'
-                        ? 'bg-white text-slate-950 shadow-2xs'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                    title="Tampilan Tabel Juknis Lengkap"
-                  >
-                    <FileSpreadsheet className={`w-3.5 h-3.5 shrink-0 ${viewMode === 'table' ? 'text-blue-600' : 'text-slate-500'}`} />
-                    <span>Tabel</span>
-                  </button>
-                </div>
+                <GlassTabs
+                  aria-label="Mode Tampilan Klasemen"
+                  size="md"
+                  value={viewMode}
+                  onValueChange={setViewMode}
+                  highlightClassName="bg-slate-800"
+                  className="border border-slate-800 bg-slate-900"
+                  options={[
+                    {
+                      value: 'podium',
+                      label: 'Podium',
+                      icon: (
+                        <Trophy
+                          className={`w-3.5 h-3.5 shrink-0 ${viewMode === 'podium' ? 'text-amber-400' : 'text-slate-400'}`}
+                        />
+                      ),
+                    },
+                    {
+                      value: 'table',
+                      label: 'Tabel',
+                      icon: (
+                        <FileSpreadsheet
+                          className={`w-3.5 h-3.5 shrink-0 ${viewMode === 'table' ? 'text-blue-400' : 'text-slate-400'}`}
+                        />
+                      ),
+                    },
+                  ]}
+                />
 
                 {/* Unified Split Berita Acara Button (1-Klik PDF SD & SMP) */}
                 <div className="relative shrink-0" ref={beritaAcaraMenuRef}>
                   <div className="inline-flex items-center rounded-xl border border-slate-700 bg-slate-900 overflow-hidden divide-x divide-slate-800">
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={handleBeritaAcaraClick}
                       disabled={isExportingBeritaAcara}
-                      className="px-2.5 sm:px-3.5 py-2 text-xs font-bold text-slate-100 hover:bg-slate-800 disabled:opacity-60 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                      className="bg-slate-800 text-slate-100 text-xs font-bold whitespace-nowrap"
+                      icon={
+                        isExportingBeritaAcara ? (
+                          <Loader2 className="w-3.5 h-3.5 text-rose-400 animate-spin" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5 text-rose-400" />
+                        )
+                      }
+                      iconPosition="start"
                       title="Unduh Surat Keputusan (SK) Penetapan Pemenang format Word (.docx) dari template public/templates/06_SK_Penetapan_Pemenang.docx"
                     >
-                      {isExportingBeritaAcara ? (
-                        <Loader2 className="w-3.5 h-3.5 text-rose-400 animate-spin shrink-0" />
-                      ) : (
-                        <Download className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-                      )}
-                      <span>{isExportingBeritaAcara ? (beritaAcaraProgress || 'Menyusun...') : 'SK Pemenang (.docx)'}</span>
-                    </button>
+                      {isExportingBeritaAcara ? (beritaAcaraProgress || 'Menyusun...') : 'SK Pemenang (.docx)'}
+                    </GlassButton>
 
                     {isSuperOrAdmin && (
                       <button
@@ -1274,7 +1274,7 @@ export default function LiveLeaderboard() {
       {/* 4. Banner Kerahasiaan Jika Skor Belum Dipublikasikan Resmi */}
       {!isOfficialScoreVisible && (
         <div
-          className={`border rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-xs transition-colors ${
+          className={`border rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xs transition-colors ${
             effectiveDark
               ? 'bg-amber-950/20 border-amber-500/30 text-slate-200'
               : 'bg-amber-50 border-amber-200 text-slate-800'
@@ -1311,11 +1311,11 @@ export default function LiveLeaderboard() {
           {/* STAGE PODIUM JUARA */}
           <div className={`relative w-full rounded-[28px] border p-3 sm:p-7 md:p-9 overflow-hidden shadow-[0_20px_50px_rgba(15,23,42,0.06)] transition-all ${
             effectiveDark
-              ? 'bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-slate-800'
-              : 'bg-gradient-to-b from-amber-50/50 via-white to-slate-50 border-slate-200/90'
+              ? 'bg-linear-to-b from-slate-900 via-slate-900 to-slate-950 border-slate-800'
+              : 'bg-linear-to-b from-amber-50/50 via-white to-slate-50 border-slate-200/90'
           }`}>
             {/* Radial ambient glow */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-56 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-300/25 via-amber-100/10 to-transparent pointer-events-none" />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-56 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-amber-300/25 via-amber-100/10 to-transparent pointer-events-none" />
 
             {/* Efek Animasi Golden Confetti Hujan Khusus Wadah Podium Utama (15 Detik) */}
             <GoldConfetti
@@ -1387,21 +1387,21 @@ export default function LiveLeaderboard() {
                     <SchoolLogo team={currentRankingList[0].team} schoolName={currentRankingList[0].schoolName} size="podium-lg" isDark={effectiveDark} />
                   </div>
 
-                  <h4 className={`font-black text-base sm:text-xl md:text-2xl leading-tight w-full px-2 break-words ${
+                  <h4 className={`font-black text-base sm:text-xl md:text-2xl leading-tight w-full px-2 wrap-break-word ${
                     effectiveDark ? 'text-white' : 'text-slate-950'
                   }`} title={currentRankingList[0].mainTitle}>
                     {currentRankingList[0].mainTitle}
                   </h4>
 
-                  <div className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-950 text-white shadow-xs border border-amber-400/40">
+                  <div className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-950 text-white shadow-2xs border border-amber-400/40">
                     <span className="text-sm sm:text-base font-mono font-black text-amber-300">{currentRankingList[0].score}</span>
                     <span className="text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider text-slate-300">Poin</span>
                   </div>
                 </div>
 
                 {/* Single Architectural Pedestal for Juara Umum */}
-                <div className="w-full h-36 sm:h-52 rounded-t-2xl sm:rounded-t-3xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+                <div className="w-full h-36 sm:h-52 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                  <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                   <div className="flex flex-col items-center text-center">
                     <RankMedal rank={1} className="w-16 h-16 sm:w-20 sm:h-20 mb-2 drop-shadow-[0_6px_12px_rgba(120,53,15,0.45)]" />
                     <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-100 bg-amber-950/75 border border-amber-200/50 backdrop-blur-xs px-4 sm:px-6 py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(120,53,15,0.28)] whitespace-nowrap">
@@ -1437,7 +1437,7 @@ export default function LiveLeaderboard() {
                       )}
                     </div>
 
-                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 break-words ${
+                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 wrap-break-word ${
                       effectiveDark ? 'text-white' : 'text-slate-900'
                     }`} title={currentPodiumData[1].mainTitle}>
                       {currentPodiumData[1].mainTitle}
@@ -1446,15 +1446,15 @@ export default function LiveLeaderboard() {
                       {currentPodiumData[1].subTitle}
                     </p>
 
-                    <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900 text-white shadow-xs border border-slate-400/30">
+                    <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900 text-white shadow-2xs border border-slate-400/30">
                       <span className="text-[10.5px] sm:text-xs font-mono font-black text-slate-200">{currentPodiumData[1].score}</span>
                       <span className="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-slate-400">Poin</span>
                     </div>
                   </div>
 
                   {/* Architectural Pedestal #2 — Pure Brushed Metallic Silver */}
-                  <div className="w-full h-32 sm:h-48 rounded-t-2xl sm:rounded-t-3xl bg-gradient-to-b from-[#d9d9dd] via-[#b5b6bb] to-[#888a90] border-t-4 border-[#f4f4f5] shadow-[0_16px_36px_rgba(113,113,122,0.32)] flex flex-col items-center justify-center gap-1 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+                  <div className="w-full h-32 sm:h-48 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#d9d9dd] via-[#b5b6bb] to-[#888a90] border-t-4 border-[#f4f4f5] shadow-[0_16px_36px_rgba(113,113,122,0.32)] flex flex-col items-center justify-center gap-1 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                     <div className="flex flex-col items-center relative z-10">
                       <RankMedal rank={2} className="w-14 h-14 sm:w-20 sm:h-20 drop-shadow-[0_6px_12px_rgba(39,39,42,0.45)]" />
                       <span className="text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-zinc-100 bg-zinc-900/70 border border-white/40 backdrop-blur-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full mt-1 sm:mt-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(39,39,42,0.25)] whitespace-nowrap">
@@ -1485,7 +1485,7 @@ export default function LiveLeaderboard() {
                       )}
                     </div>
 
-                    <h4 className={`font-black text-xs sm:text-sm md:text-base line-clamp-2 leading-snug w-full px-1 break-words ${
+                    <h4 className={`font-black text-xs sm:text-sm md:text-base line-clamp-2 leading-snug w-full px-1 wrap-break-word ${
                       effectiveDark ? 'text-white' : 'text-slate-950'
                     }`} title={currentPodiumData[0].mainTitle}>
                       {currentPodiumData[0].mainTitle}
@@ -1502,8 +1502,8 @@ export default function LiveLeaderboard() {
                   </div>
 
                   {/* Architectural Pedestal #1 (Tertinggi) */}
-                  <div className="w-full h-44 sm:h-64 rounded-t-2xl sm:rounded-t-3xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.4)] flex flex-col items-center justify-center gap-1.5 sm:gap-2.5 p-2 sm:p-4 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+                  <div className="w-full h-44 sm:h-64 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.4)] flex flex-col items-center justify-center gap-1.5 sm:gap-2.5 p-2 sm:p-4 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                     <div className="flex flex-col items-center">
                       <RankMedal rank={1} className="w-16 h-16 sm:w-24 sm:h-24 drop-shadow-[0_8px_16px_rgba(120,53,15,0.45)]" />
                       <span className="text-[8px] sm:text-[11px] font-black uppercase tracking-wider text-amber-100 bg-amber-950/75 border border-amber-200/50 backdrop-blur-xs px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full mt-1.5 sm:mt-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(120,53,15,0.28)] whitespace-nowrap">
@@ -1534,7 +1534,7 @@ export default function LiveLeaderboard() {
                       )}
                     </div>
 
-                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 break-words ${
+                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 wrap-break-word ${
                       effectiveDark ? 'text-white' : 'text-slate-900'
                     }`} title={currentPodiumData[2].mainTitle}>
                       {currentPodiumData[2].mainTitle}
@@ -1543,15 +1543,15 @@ export default function LiveLeaderboard() {
                       {currentPodiumData[2].subTitle}
                     </p>
 
-                    <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900 text-white shadow-xs border border-amber-600/40">
+                    <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900 text-white shadow-2xs border border-amber-600/40">
                       <span className="text-[10.5px] sm:text-xs font-mono font-black text-amber-300">{currentPodiumData[2].score}</span>
                       <span className="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-slate-400">Poin</span>
                     </div>
                   </div>
 
                   {/* Architectural Pedestal #3 — Burnished Metallic Bronze */}
-                  <div className="w-full h-28 sm:h-40 rounded-t-2xl sm:rounded-t-3xl bg-gradient-to-b from-[#b88158] via-[#925c36] to-[#633b1f] border-t-4 border-[#e0b899]/90 shadow-[0_14px_35px_rgba(99,59,31,0.32)] flex flex-col items-center justify-center gap-1 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+                  <div className="w-full h-28 sm:h-40 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#b88158] via-[#925c36] to-[#633b1f] border-t-4 border-[#e0b899]/90 shadow-[0_14px_35px_rgba(99,59,31,0.32)] flex flex-col items-center justify-center gap-1 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
                     <div className="flex flex-col items-center relative z-10">
                       <RankMedal rank={3} className="w-12 h-12 sm:w-18 sm:h-18 drop-shadow-[0_6px_12px_rgba(45,22,8,0.5)]" />
                       <span className="text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-[#f7e2d0] bg-[#3a1f0e]/75 border border-[#e0b899]/45 backdrop-blur-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full mt-1 sm:mt-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(45,22,8,0.35)] whitespace-nowrap">
@@ -1565,10 +1565,10 @@ export default function LiveLeaderboard() {
             )}
 
             {/* Stage Base Plinth */}
-            <div className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-xs border-t ${
+            <div className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-2xs border-t ${
               effectiveDark
-                ? 'bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 border-slate-700/60'
-                : 'bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200 border-slate-300/60'
+                ? 'bg-linear-to-r from-slate-800 via-slate-700 to-slate-800 border-slate-700/60'
+                : 'bg-linear-to-r from-slate-200 via-slate-300 to-slate-200 border-slate-300/60'
             }`} />
           </div>
 
@@ -1576,13 +1576,13 @@ export default function LiveLeaderboard() {
           {/* STAGE PODIUM JUARA HARAPAN (HARAPAN 1, 2, 3 - RANK 4, 5, 6) */}
           {/* ======================================================== */}
           {isOfficialScoreVisible && currentHarapanPodiumData.length === 3 && viewMode === 'podium' && !searchQuery && (
-            <div className={`relative w-full rounded-[26px] border p-3.5 sm:p-6 md:p-8 overflow-hidden shadow-xs transition-all ${
+            <div className={`relative w-full rounded-[26px] border p-3.5 sm:p-6 md:p-8 overflow-hidden shadow-2xs transition-all ${
               effectiveDark
-                ? 'bg-gradient-to-b from-slate-900/90 via-slate-900 to-slate-950 border-slate-800'
-                : 'bg-gradient-to-b from-sky-50/40 via-white to-slate-50 border-slate-200/90'
+                ? 'bg-linear-to-b from-slate-900/90 via-slate-900 to-slate-950 border-slate-800'
+                : 'bg-linear-to-b from-sky-50/40 via-white to-slate-50 border-slate-200/90'
             }`}>
               {/* Radial ambient glow */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-40 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-sky-400/15 via-blue-200/5 to-transparent pointer-events-none" />
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-40 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-sky-400/15 via-blue-200/5 to-transparent pointer-events-none" />
 
               {/* Efek Animasi Silver Confetti Hujan Khusus Wadah Podium Harapan (15 Detik) */}
               <GoldConfetti
@@ -1622,7 +1622,7 @@ export default function LiveLeaderboard() {
                     <div className="w-14 h-14 sm:w-20 sm:h-20 mb-2 flex items-center justify-center hover:scale-105 transition-transform">
                       <SchoolLogo team={currentHarapanPodiumData[1].team} schoolName={currentHarapanPodiumData[1].schoolName} size="podium-md" isDark={effectiveDark} />
                     </div>
-                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 break-words ${
+                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 wrap-break-word ${
                       effectiveDark ? 'text-white' : 'text-slate-900'
                     }`} title={currentHarapanPodiumData[1].mainTitle}>
                       {currentHarapanPodiumData[1].mainTitle}
@@ -1637,8 +1637,8 @@ export default function LiveLeaderboard() {
                   </div>
 
                   {/* Pedestal Harapan 2 (#5) — Tema Besi / Forged Steel */}
-                  <div className="w-full h-28 sm:h-40 rounded-t-2xl sm:rounded-t-3xl bg-gradient-to-b from-slate-500 via-slate-700 to-slate-900 border-t-4 border-slate-400/80 shadow-[0_12px_28px_rgba(15,23,42,0.32)] flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-tr from-black/25 via-white/10 to-transparent pointer-events-none" />
+                  <div className="w-full h-28 sm:h-40 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-slate-500 via-slate-700 to-slate-900 border-t-4 border-slate-400/80 shadow-[0_12px_28px_rgba(15,23,42,0.32)] flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-linear-to-tr from-black/25 via-white/10 to-transparent pointer-events-none" />
                     <RankMedal rank={5} className="w-12 h-12 sm:w-18 sm:h-18 relative z-10 drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]" />
                     <span className="relative z-10 text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-slate-100 bg-slate-950/75 border border-slate-300/35 backdrop-blur-xs px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(15,23,42,0.4)] whitespace-nowrap">
                       HARAPAN 2
@@ -1652,7 +1652,7 @@ export default function LiveLeaderboard() {
                     <div className="w-18 h-18 sm:w-24 sm:h-24 mb-2 flex items-center justify-center hover:scale-105 transition-transform">
                       <SchoolLogo team={currentHarapanPodiumData[0].team} schoolName={currentHarapanPodiumData[0].schoolName} size="podium-lg" isDark={effectiveDark} />
                     </div>
-                    <h4 className={`font-black text-xs sm:text-sm md:text-base line-clamp-2 leading-snug w-full px-1 break-words ${
+                    <h4 className={`font-black text-xs sm:text-sm md:text-base line-clamp-2 leading-snug w-full px-1 wrap-break-word ${
                       effectiveDark ? 'text-white' : 'text-slate-950'
                     }`} title={currentHarapanPodiumData[0].mainTitle}>
                       {currentHarapanPodiumData[0].mainTitle}
@@ -1660,7 +1660,7 @@ export default function LiveLeaderboard() {
                     <p className="text-[10px] sm:text-xs text-slate-500 line-clamp-1 truncate w-full px-1 mt-0.5 font-medium">
                       {currentHarapanPodiumData[0].subTitle}
                     </p>
-                    <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-slate-950 text-white shadow-xs border border-white/25">
+                    <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-slate-950 text-white shadow-2xs border border-white/25">
                       <Award className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-200" />
                       <span className="text-[11px] sm:text-sm font-mono font-black text-white">{currentHarapanPodiumData[0].score}</span>
                       <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-300">Poin</span>
@@ -1668,8 +1668,8 @@ export default function LiveLeaderboard() {
                   </div>
 
                   {/* Pedestal Harapan 1 (#4) — Tema Kaca Kristal / Smoky Frosted Glass */}
-                  <div className="w-full h-36 sm:h-52 rounded-t-2xl sm:rounded-t-3xl bg-gradient-to-b from-[#d8e1ea] via-[#bcc9d6] to-[#98a9ba] border-t-4 border-white/95 border-x border-[#b2c0cf] shadow-[0_14px_34px_rgba(71,85,105,0.22),inset_0_1px_1px_rgba(255,255,255,0.9)] flex flex-col items-center justify-center gap-1.5 sm:gap-2.5 p-2 sm:p-3.5 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/35 to-white/10 pointer-events-none" />
+                  <div className="w-full h-36 sm:h-52 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#d8e1ea] via-[#bcc9d6] to-[#98a9ba] border-t-4 border-white/95 border-x border-[#b2c0cf] shadow-[0_14px_34px_rgba(71,85,105,0.22),inset_0_1px_1px_rgba(255,255,255,0.9)] flex flex-col items-center justify-center gap-1.5 sm:gap-2.5 p-2 sm:p-3.5 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-linear-to-tr from-transparent via-white/35 to-white/10 pointer-events-none" />
                     <div className="absolute -top-10 -left-10 w-36 h-36 bg-white/45 rounded-full blur-2xl pointer-events-none" />
                     <RankMedal rank={4} className="w-14 h-14 sm:w-22 sm:h-22 relative z-10 drop-shadow-[0_6px_14px_rgba(30,41,59,0.42)]" />
                     <span className="relative z-10 text-[8px] sm:text-[10.5px] font-black uppercase tracking-wider text-slate-100 bg-slate-900/70 border border-white/45 backdrop-blur-xs px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(30,41,59,0.25)] whitespace-nowrap">
@@ -1684,7 +1684,7 @@ export default function LiveLeaderboard() {
                     <div className="w-14 h-14 sm:w-20 sm:h-20 mb-2 flex items-center justify-center hover:scale-105 transition-transform">
                       <SchoolLogo team={currentHarapanPodiumData[2].team} schoolName={currentHarapanPodiumData[2].schoolName} size="podium-md" isDark={effectiveDark} />
                     </div>
-                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 break-words ${
+                    <h4 className={`font-black text-[11px] sm:text-xs md:text-sm line-clamp-2 leading-snug w-full px-1 wrap-break-word ${
                       effectiveDark ? 'text-white' : 'text-slate-900'
                     }`} title={currentHarapanPodiumData[2].mainTitle}>
                       {currentHarapanPodiumData[2].mainTitle}
@@ -1699,8 +1699,8 @@ export default function LiveLeaderboard() {
                   </div>
 
                   {/* Pedestal Harapan 3 (#6) — Tema Kayu / Warm Carved Wood */}
-                  <div className="w-full h-24 sm:h-36 rounded-t-2xl sm:rounded-t-3xl bg-gradient-to-b from-[#a46a3e] via-[#7c4926] to-[#4f2d16] border-t-4 border-[#d4a373]/90 shadow-[0_12px_26px_rgba(92,51,23,0.3)] flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/15 via-amber-200/10 to-black/20 pointer-events-none" />
+                  <div className="w-full h-24 sm:h-36 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#a46a3e] via-[#7c4926] to-[#4f2d16] border-t-4 border-[#d4a373]/90 shadow-[0_12px_26px_rgba(92,51,23,0.3)] flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-linear-to-r from-black/15 via-amber-200/10 to-black/20 pointer-events-none" />
                     <RankMedal rank={6} className="w-11 h-11 sm:w-16 sm:h-16 relative z-10 drop-shadow-[0_6px_12px_rgba(38,19,8,0.55)]" />
                     <span className="relative z-10 text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-amber-100 bg-[#2d180a]/75 border border-[#d4a373]/45 backdrop-blur-xs px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_2px_8px_rgba(38,19,8,0.4)] whitespace-nowrap">
                       HARAPAN 3
@@ -1710,7 +1710,7 @@ export default function LiveLeaderboard() {
               </div>
 
               {/* Base Deck for Harapan */}
-              <div className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-xs border-t ${
+              <div className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-2xs border-t ${
                 effectiveDark
                   ? 'bg-slate-800 border-slate-700'
                   : 'bg-slate-200 border-slate-300'
@@ -1769,9 +1769,9 @@ export default function LiveLeaderboard() {
                 return (
                   <div
                     key={item.team?.id || item.schoolName}
-                    className={`p-3 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-2.5 sm:gap-4 shadow-2xs hover:shadow-xs ${
+                    className={`p-3 sm:p-4 rounded-2xl border transition-all flex items-center justify-between gap-2.5 sm:gap-4 shadow-2xs hover:shadow-2xs ${
                       isMyTeam
-                        ? 'bg-emerald-50/90 border-emerald-400 ring-2 ring-emerald-400/40 shadow-xs'
+                        ? 'bg-emerald-50/90 border-emerald-400 ring-2 ring-emerald-400/40 shadow-2xs'
                         : effectiveDark
                         ? 'bg-slate-900/90 border-slate-800 hover:bg-slate-800/80'
                         : 'bg-white border-slate-200/90 hover:border-slate-300'
@@ -1830,7 +1830,7 @@ export default function LiveLeaderboard() {
                       {/* Info Tim & Sekolah */}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h4 className={`font-black text-xs sm:text-sm leading-snug break-words ${
+                          <h4 className={`font-black text-xs sm:text-sm leading-snug wrap-break-word ${
                             effectiveDark ? 'text-white' : 'text-slate-950'
                           }`}>
                             {item.mainTitle || item.team?.schoolName || item.schoolName}
@@ -1842,7 +1842,7 @@ export default function LiveLeaderboard() {
                           )}
                         </div>
                         {item.subTitle && (
-                          <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 font-medium leading-tight break-words">
+                          <p className="text-[10.5px] sm:text-[11px] text-slate-500 mt-0.5 font-medium leading-tight wrap-break-word">
                             {item.subTitle}
                           </p>
                         )}
@@ -2024,7 +2024,7 @@ export default function LiveLeaderboard() {
                               >
                                 <span className="truncate">{item.team.schoolName}</span>
                                 {isMyTeam && (
-                                  <span className="px-1.5 py-0.2 rounded text-[9px] bg-emerald-100 text-emerald-800 font-bold shrink-0">
+                                  <span className="px-1.5 py-0.2 rounded-sm text-[9px] bg-emerald-100 text-emerald-800 font-bold shrink-0">
                                     Peleton Anda
                                   </span>
                                 )}

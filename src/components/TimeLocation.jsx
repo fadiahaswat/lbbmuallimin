@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GlassButton, GlassCard } from '@/components/liquid-glass';
 import {
   CalendarDays,
   Clock,
@@ -193,8 +194,8 @@ export default function TimeLocation({ onOpenPeta3D }) {
       className="py-20 lg:py-28 bg-slate-50 relative overflow-hidden border-t border-slate-200 font-sans text-slate-800"
     >
       {/* Background Architectural Grid & Ambient Glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-45 pointer-events-none" />
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-600/80 to-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] bg-size-[20px_20px] opacity-45 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-red-600/80 to-transparent" />
       <div className="absolute -left-24 top-1/3 w-96 h-96 bg-red-100/50 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute -right-24 bottom-0 w-96 h-96 bg-amber-100/45 rounded-full blur-[120px] pointer-events-none" />
 
@@ -203,7 +204,7 @@ export default function TimeLocation({ onOpenPeta3D }) {
             SECTION HEADER
             ======================================================== */}
         <div className="mb-12 lg:mb-14 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold uppercase tracking-wider mb-4 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold uppercase tracking-wider mb-4 shadow-xs">
             <CalendarDays className="w-3.5 h-3.5 text-red-700" />
             <span>Jadwal &amp; Lokasi Kegiatan</span>
           </div>
@@ -237,7 +238,7 @@ export default function TimeLocation({ onOpenPeta3D }) {
           <div className="lg:col-span-5 relative">
             {/* Continuous Timeline Spine */}
             <div
-              className="hidden sm:block absolute left-5 top-6 bottom-6 w-px bg-gradient-to-b from-sky-300 via-slate-300 to-red-500 pointer-events-none"
+              className="hidden sm:block absolute left-5 top-6 bottom-6 w-px bg-linear-to-b from-sky-300 via-slate-300 to-red-500 pointer-events-none"
               aria-hidden="true"
             />
 
@@ -268,132 +269,150 @@ export default function TimeLocation({ onOpenPeta3D }) {
                   >
                     {/* Timeline Node Badge (Desktop/Tablet) */}
                     <div
-                      className={`hidden sm:flex absolute left-0 top-5 w-10 h-10 rounded-xl border-2 font-black text-xs font-mono items-center justify-center shadow-sm transition-transform ${
+                      className={`hidden sm:flex absolute left-0 top-5 w-10 h-10 rounded-xl border-2 font-black text-xs font-mono items-center justify-center shadow-xs transition-transform ${
                         item.accentNode
-                      } ${isLinkedToActiveCampus ? 'scale-105 ring-4 ring-red-100' : ''}`}
+                      } ${isLinkedToActiveCampus ? 'scale-105 shadow-md' : ''}`}
                     >
                       {item.step}
                     </div>
 
                     {/* Milestone Card */}
-                    <div
-                      className={`rounded-2xl border p-5 transition-all duration-200 overflow-hidden relative ${
-                        item.isHighlight
-                          ? 'bg-slate-950 text-white border-slate-800 shadow-xl'
-                          : isLinkedToActiveCampus
-                            ? 'bg-white border-slate-300 shadow-md ring-1 ring-slate-200/80'
-                            : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-sm'
-                      }`}
-                    >
-                      {item.isHighlight && (
-                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-700 via-amber-400 to-red-700" />
-                      )}
+                    {(() => {
+                      const cardContent = (
+                        <>
+                          {/* Top Meta Row */}
+                          <div className="flex items-start justify-between gap-2.5 mb-2.5">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`sm:hidden inline-flex w-7 h-7 rounded-lg font-black text-[11px] font-mono items-center justify-center shrink-0 ${item.accentNode}`}
+                              >
+                                {item.step}
+                              </span>
+                              <div className="min-w-0">
+                                <span
+                                  className={`text-[10px] font-bold uppercase tracking-wider block ${
+                                    item.isHighlight ? 'text-amber-400' : 'text-slate-400'
+                                  }`}
+                                >
+                                  {item.eyebrow}
+                                </span>
+                                <h3
+                                  className={`text-sm sm:text-base font-extrabold leading-tight ${
+                                    item.isHighlight ? 'text-white' : 'text-slate-900'
+                                  }`}
+                                >
+                                  {item.title}
+                                </h3>
+                              </div>
+                            </div>
 
-                      {/* Top Meta Row */}
-                      <div className="flex items-start justify-between gap-2.5 mb-2.5">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span
-                            className={`sm:hidden inline-flex w-7 h-7 rounded-lg font-black text-[11px] font-mono items-center justify-center shrink-0 ${item.accentNode}`}
-                          >
-                            {item.step}
-                          </span>
-                          <div className="min-w-0">
                             <span
-                              className={`text-[10px] font-bold uppercase tracking-wider block ${
-                                item.isHighlight ? 'text-amber-400' : 'text-slate-400'
-                              }`}
+                              className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md border shrink-0 ${item.badgeClass}`}
                             >
-                              {item.eyebrow}
+                              {item.badge}
                             </span>
-                            <h3
-                              className={`text-sm sm:text-base font-extrabold leading-tight ${
-                                item.isHighlight ? 'text-white' : 'text-slate-900'
+                          </div>
+
+                          {/* Date & Time */}
+                          <div className="space-y-1 mb-3">
+                            <p
+                              className={`text-base sm:text-lg font-black tracking-tight ${
+                                item.isHighlight ? 'text-white' : 'text-slate-950'
                               }`}
                             >
-                              {item.title}
-                            </h3>
+                              {item.date}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                              <span
+                                className={`inline-flex items-center gap-1.5 ${
+                                  item.isHighlight ? 'text-slate-300' : 'text-slate-500'
+                                }`}
+                              >
+                                <Clock
+                                  className={`w-3.5 h-3.5 shrink-0 ${
+                                    item.isHighlight ? 'text-amber-400' : 'text-slate-400'
+                                  }`}
+                                />
+                                <span>{item.time}</span>
+                              </span>
+                            </div>
                           </div>
-                        </div>
 
-                        <span
-                          className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-md border shrink-0 ${item.badgeClass}`}
-                        >
-                          {item.badge}
-                        </span>
-                      </div>
-
-                      {/* Date & Time */}
-                      <div className="space-y-1 mb-3">
-                        <p
-                          className={`text-base sm:text-lg font-black tracking-tight ${
-                            item.isHighlight ? 'text-white' : 'text-slate-950'
-                          }`}
-                        >
-                          {item.date}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                          <span
-                            className={`inline-flex items-center gap-1.5 ${
-                              item.isHighlight ? 'text-slate-300' : 'text-slate-500'
+                          {/* Description */}
+                          <p
+                            className={`text-xs leading-relaxed pb-3 border-b ${
+                              item.isHighlight
+                                ? 'text-slate-300 border-white/10'
+                                : 'text-slate-500 border-slate-100'
                             }`}
                           >
-                            <Clock
-                              className={`w-3.5 h-3.5 shrink-0 ${
-                                item.isHighlight ? 'text-amber-400' : 'text-slate-400'
+                            {item.desc}
+                          </p>
+
+                          {/* Location Chip Footer */}
+                          <div className="pt-2.5 flex items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
+                                item.isHighlight ? 'text-amber-300' : 'text-slate-700'
                               }`}
-                            />
-                            <span>{item.time}</span>
-                          </span>
+                            >
+                              <LocIcon
+                                className={`w-3.5 h-3.5 shrink-0 ${
+                                  item.isHighlight
+                                    ? 'text-amber-400'
+                                    : item.campusTarget === 'induk'
+                                      ? 'text-blue-600'
+                                      : item.campusTarget === 'sedayu'
+                                        ? 'text-red-600'
+                                        : 'text-sky-600'
+                                }`}
+                              />
+                              <span>{item.locationLabel}</span>
+                            </span>
+
+                            {isClickable && (
+                              <span
+                                className={`text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                                  item.isHighlight
+                                    ? 'text-slate-400 group-hover:text-white'
+                                    : isLinkedToActiveCampus
+                                      ? 'text-red-700'
+                                      : 'text-slate-400 group-hover:text-slate-700'
+                                }`}
+                              >
+                                {isLinkedToActiveCampus ? 'Ditampilkan di Peta' : 'Lihat Peta →'}
+                              </span>
+                            )}
+                          </div>
+                        </>
+                      );
+
+                      return item.isHighlight ? (
+                        <div className="dark">
+                          <GlassCard
+                            material="tinted"
+                            className="rounded-2xl bg-slate-950 text-white border border-slate-800 shadow-xl transition-all duration-200 relative"
+                          >
+                            <div className="relative overflow-hidden rounded-[inherit] p-5">
+                              <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-red-700 via-amber-400 to-red-700" />
+                              {cardContent}
+                            </div>
+                          </GlassCard>
                         </div>
-                      </div>
-
-                      {/* Description */}
-                      <p
-                        className={`text-xs leading-relaxed pb-3 border-b ${
-                          item.isHighlight
-                            ? 'text-slate-300 border-white/10'
-                            : 'text-slate-500 border-slate-100'
-                        }`}
-                      >
-                        {item.desc}
-                      </p>
-
-                      {/* Location Chip Footer */}
-                      <div className="pt-2.5 flex items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${
-                            item.isHighlight ? 'text-amber-300' : 'text-slate-700'
+                      ) : (
+                        <GlassCard
+                          blur={6}
+                          tint={0.88}
+                          className={`rounded-2xl p-5 transition-all duration-200 relative ${
+                            isLinkedToActiveCampus
+                              ? 'shadow-md ring-1 ring-slate-300/90'
+                              : 'shadow-xs'
                           }`}
                         >
-                          <LocIcon
-                            className={`w-3.5 h-3.5 shrink-0 ${
-                              item.isHighlight
-                                ? 'text-amber-400'
-                                : item.campusTarget === 'induk'
-                                  ? 'text-blue-600'
-                                  : item.campusTarget === 'sedayu'
-                                    ? 'text-red-600'
-                                    : 'text-sky-600'
-                            }`}
-                          />
-                          <span>{item.locationLabel}</span>
-                        </span>
-
-                        {isClickable && (
-                          <span
-                            className={`text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                              item.isHighlight
-                                ? 'text-slate-400 group-hover:text-white'
-                                : isLinkedToActiveCampus
-                                  ? 'text-red-700'
-                                  : 'text-slate-400 group-hover:text-slate-700'
-                            }`}
-                          >
-                            {isLinkedToActiveCampus ? 'Ditampilkan di Peta' : 'Lihat Peta →'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                          {cardContent}
+                        </GlassCard>
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -402,8 +421,9 @@ export default function TimeLocation({ onOpenPeta3D }) {
 
           {/* RIGHT COLUMN: UNIFIED INTERACTIVE VENUE & NAVIGATION HUB */}
           <div className="lg:col-span-7 lg:sticky lg:top-24 space-y-5">
-            <div className="rounded-3xl bg-white border border-slate-200/90 shadow-lg overflow-hidden">
-              {/* Top Interactive 2-Campus Switcher */}
+            <GlassCard blur={6} tint={0.88} className="rounded-3xl shadow-sm">
+              <div className="overflow-hidden rounded-[inherit]">
+                {/* Top Interactive 2-Campus Switcher */}
               <div className="p-4 sm:p-5 bg-slate-50/80 border-b border-slate-200/80">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -473,23 +493,19 @@ export default function TimeLocation({ onOpenPeta3D }) {
                     </h3>
                   </div>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={handleCopyAddress}
-                    className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer shrink-0"
+                    className={`self-start text-xs font-bold shrink-0 ${
+                      copiedAddress ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'
+                    }`}
+                    icon={copiedAddress ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                   >
-                    {copiedAddress ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span className="text-emerald-700">Alamat Tersalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Salin Alamat</span>
-                      </>
-                    )}
-                  </button>
+                    {copiedAddress ? 'Alamat Tersalin' : 'Salin Alamat'}
+                  </GlassButton>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed flex items-start gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
@@ -533,25 +549,36 @@ export default function TimeLocation({ onOpenPeta3D }) {
                     }`}
                   >
                     {activeCampus === 'sedayu' && onOpenPeta3D && (
-                      <button
+                      <GlassButton
                         type="button"
+                        size="md"
+                        material="tinted"
                         onClick={onOpenPeta3D}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+                        className="w-full text-xs font-extrabold bg-slate-900 text-white"
+                        icon={<Sparkles className="w-3.5 h-3.5 text-amber-400" />}
+                        iconPosition="start"
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        <span>Jelajahi Peta 3D Kampus</span>
-                      </button>
+                        Jelajahi Peta 3D Kampus
+                      </GlassButton>
                     )}
 
-                    <a
-                      href={currentVenue.mapsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-sm transition-all active:scale-[0.99] ${currentVenue.btnClass}`}
+                    <GlassButton
+                      asChild
+                      size="md"
+                      material="tinted"
+                      className={`w-full text-xs font-extrabold ${
+                        activeCampus === 'sedayu' ? 'bg-red-700 text-white' : 'bg-blue-700 text-white'
+                      }`}
+                      icon={<ExternalLink className="w-3.5 h-3.5" />}
                     >
-                      <span>Petunjuk Arah Google Maps</span>
-                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    </a>
+                      <a
+                        href={currentVenue.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Petunjuk Arah Google Maps
+                      </a>
+                    </GlassButton>
                   </div>
                 </div>
 
@@ -580,7 +607,8 @@ export default function TimeLocation({ onOpenPeta3D }) {
                   })}
                 </div>
               </div>
-            </div>
+              </div>
+            </GlassCard>
           </div>
         </div>
       </div>

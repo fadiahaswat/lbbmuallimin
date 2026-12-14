@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
 import UnduhanTab from './UnduhanTab.jsx';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function DocumentsTab({
   currentTeam,
@@ -91,7 +92,7 @@ export default function DocumentsTab({
       {/* Panel Header */}
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-sm">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-xs">
             {activeSubTab === 'upload' ? (
               <FileText className="w-5 h-5 text-amber-400" />
             ) : (
@@ -111,32 +112,38 @@ export default function DocumentsTab({
         </div>
 
         {/* Sub-tab Switcher: Unggah Berkas vs Unduhan Resmi */}
-        <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/80 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('upload')}
-            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'upload'
-                ? 'bg-white text-slate-950 shadow-xs'
-                : 'text-slate-600 hover:text-slate-950'
-            }`}
-          >
-            <Upload className="w-3.5 h-3.5 shrink-0" />
-            <span>Unggah<span className="hidden min-[380px]:inline"> Berkas</span></span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveSubTab('download')}
-            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'download'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-950'
-            }`}
-          >
-            <Download className="w-3.5 h-3.5 shrink-0" />
-            <span>Unduhan<span className="hidden min-[380px]:inline"> Resmi</span></span>
-          </button>
-        </div>
+        <GlassTabs
+          aria-label="Sub-tab Berkas dan Unduhan"
+          size="md"
+          value={activeSubTab}
+          onValueChange={setActiveSubTab}
+          className="w-full sm:w-auto shrink-0 bg-slate-100 border border-slate-200/80 [&>[role=radio]]:flex-1 sm:[&>[role=radio]]:flex-initial"
+          highlightClassName={
+            activeSubTab === 'download'
+              ? 'bg-blue-600 shadow-2xs'
+              : 'bg-white shadow-2xs'
+          }
+          options={[
+            {
+              value: 'upload',
+              label: (
+                <span className={`text-xs font-bold ${activeSubTab === 'upload' ? 'text-slate-950' : 'text-slate-600'}`}>
+                  Unggah<span className="hidden min-[380px]:inline"> Berkas</span>
+                </span>
+              ),
+              icon: <Upload className={`w-3.5 h-3.5 shrink-0 ${activeSubTab === 'upload' ? 'text-slate-950' : 'text-slate-600'}`} />,
+            },
+            {
+              value: 'download',
+              label: (
+                <span className={`text-xs font-bold ${activeSubTab === 'download' ? 'text-white' : 'text-slate-600'}`}>
+                  Unduhan<span className="hidden min-[380px]:inline"> Resmi</span>
+                </span>
+              ),
+              icon: <Download className={`w-3.5 h-3.5 shrink-0 ${activeSubTab === 'download' ? 'text-white' : 'text-slate-600'}`} />,
+            },
+          ]}
+        />
       </div>
 
       {activeSubTab === 'download' ? (
@@ -167,7 +174,7 @@ export default function DocumentsTab({
             </p>
             <div className="mt-4 sm:mt-5 h-2 overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-red-600 to-amber-400 transition-all duration-700 ease-out"
+                className="h-full rounded-full bg-linear-to-r from-red-600 to-amber-400 transition-all duration-700 ease-out"
                 style={{ width: `${completion}%` }}
               />
             </div>
@@ -235,19 +242,19 @@ export default function DocumentsTab({
               {/* Full-Bleed Preview / Dropzone Stage */}
               <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-slate-100">
                 {/* Floating Index Badge */}
-                <span className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center justify-center h-6 min-w-[28px] px-1.5 rounded-lg bg-white/90 backdrop-blur-sm border border-slate-200/80 font-mono text-[10.5px] font-black text-slate-700 shadow-2xs">
+                <span className="pointer-events-none absolute top-3 left-3 z-10 inline-flex items-center justify-center h-6 min-w-[28px] px-1.5 rounded-lg bg-white/90 backdrop-blur-xs border border-slate-200/80 font-mono text-[10.5px] font-black text-slate-700 shadow-2xs">
                   {item.index}
                 </span>
 
                 {/* Floating Status Badge */}
                 <div className="pointer-events-none absolute top-3 right-3 z-10">
                   {isAttached ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50/95 backdrop-blur-sm border border-emerald-200/90 text-[10px] font-extrabold text-emerald-700 shadow-2xs">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50/95 backdrop-blur-xs border border-emerald-200/90 text-[10px] font-extrabold text-emerald-700 shadow-2xs">
                       <Check className="w-3 h-3 stroke-[2.75]" />
                       <span>{isVerifiedOrDrawn ? 'Terverifikasi' : 'Terlampir'}</span>
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50/95 backdrop-blur-sm border border-red-200/90 text-[10px] font-extrabold text-red-700 shadow-2xs">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50/95 backdrop-blur-xs border border-red-200/90 text-[10px] font-extrabold text-red-700 shadow-2xs">
                       <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
                       <span>Wajib Diunggah</span>
                     </span>
@@ -258,7 +265,7 @@ export default function DocumentsTab({
                   <button
                     type="button"
                     onClick={() => setPreviewDoc({ ...item, isPdf, isImageCandidate })}
-                    className="w-full h-full relative flex items-center justify-center bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:14px_14px] bg-slate-50/80 p-5 pt-9 cursor-pointer group/preview text-left"
+                    className="w-full h-full relative flex items-center justify-center bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] bg-size-[14px_14px] bg-slate-50/80 p-5 pt-9 cursor-pointer group/preview text-left"
                     title="Klik untuk melihat preview berkas"
                   >
                     {isImageCandidate && !imgErrors[item.id] ? (
@@ -274,11 +281,11 @@ export default function DocumentsTab({
                             setImgErrors(prev => ({ ...prev, [item.id]: true }));
                           }
                         }}
-                        className="max-h-full max-w-full object-contain drop-shadow-sm group-hover/preview:scale-[1.04] transition-transform duration-300"
+                        className="max-h-full max-w-full object-contain drop-shadow-xs group-hover/preview:scale-[1.04] transition-transform duration-300"
                       />
                     ) : isPdf ? (
                       <div className="flex flex-col items-center justify-center text-center">
-                        <div className="w-12 h-12 rounded-2xl bg-white text-red-600 flex items-center justify-center mb-2 border border-red-100 shadow-sm group-hover/preview:scale-105 transition-transform">
+                        <div className="w-12 h-12 rounded-2xl bg-white text-red-600 flex items-center justify-center mb-2 border border-red-100 shadow-xs group-hover/preview:scale-105 transition-transform">
                           <FileText className="w-6 h-6" />
                         </div>
                         <span className="text-[11px] font-bold text-red-700 bg-red-50 px-2.5 py-0.5 rounded-full border border-red-200/80">
@@ -287,7 +294,7 @@ export default function DocumentsTab({
                       </div>
                     ) : (
                       <div className="flex flex-col items-center justify-center text-center">
-                        <div className="w-12 h-12 rounded-2xl bg-white text-emerald-600 flex items-center justify-center mb-2 border border-emerald-100 shadow-sm group-hover/preview:scale-105 transition-transform">
+                        <div className="w-12 h-12 rounded-2xl bg-white text-emerald-600 flex items-center justify-center mb-2 border border-emerald-100 shadow-xs group-hover/preview:scale-105 transition-transform">
                           <Shield className="w-6 h-6" />
                         </div>
                         <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/80">
@@ -308,9 +315,9 @@ export default function DocumentsTab({
                   <button
                     type="button"
                     onClick={() => triggerFileUpload(item.id)}
-                    className="w-full h-full flex flex-col items-center justify-center p-5 pt-9 text-center bg-gradient-to-b from-red-50/30 to-slate-50/60 hover:from-red-50/60 hover:to-red-50/30 transition-colors cursor-pointer group/drop"
+                    className="w-full h-full flex flex-col items-center justify-center p-5 pt-9 text-center bg-linear-to-b from-red-50/30 to-slate-50/60 hover:from-red-50/60 hover:to-red-50/30 transition-colors cursor-pointer group/drop"
                   >
-                    <div className="w-11 h-11 rounded-2xl bg-white text-red-600 border border-red-200/80 flex items-center justify-center mb-2.5 shadow-xs group-hover/drop:scale-105 group-hover/drop:-translate-y-0.5 transition-all">
+                    <div className="w-11 h-11 rounded-2xl bg-white text-red-600 border border-red-200/80 flex items-center justify-center mb-2.5 shadow-2xs group-hover/drop:scale-105 group-hover/drop:-translate-y-0.5 transition-all">
                       <Upload className="w-5 h-5" />
                     </div>
                     <p className="text-xs font-extrabold text-slate-800">
@@ -352,26 +359,32 @@ export default function DocumentsTab({
                 <div className="flex items-center gap-2 pt-2.5 border-t border-slate-100">
                   {isAttached ? (
                     <>
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
                         onClick={() => setPreviewDoc({ ...item, isPdf, isImageCandidate })}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 transition cursor-pointer active:scale-[0.98]"
+                        icon={<Eye className="w-3.5 h-3.5 text-slate-500" />}
+                        iconPosition="start"
+                        className="flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
                         title="Buka dan periksa berkas ini"
                       >
-                        <Eye className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Lihat</span>
-                      </button>
+                        Lihat
+                      </GlassButton>
 
                       {(!isVerifiedOrDrawn || (item.id === 'dantonCard' && !isRosterLocked)) ? (
-                        <button
+                        <GlassButton
                           type="button"
+                          material="tinted"
+                          size="sm"
                           onClick={() => triggerFileUpload(item.id)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950 transition cursor-pointer active:scale-[0.98]"
+                          icon={<Upload className="w-3.5 h-3.5 text-slate-500" />}
+                          iconPosition="start"
+                          className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
                           title={item.id === 'dantonCard' ? 'Perbarui Kartu Pelajar Danton (diizinkan s.d. H-1 TM)' : 'Ganti berkas ini dengan file baru'}
                         >
-                          <Upload className="w-3.5 h-3.5 text-slate-500" />
-                          <span>Ganti</span>
-                        </button>
+                          Ganti
+                        </GlassButton>
                       ) : (
                         <span className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700">
                           <Check className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -380,14 +393,17 @@ export default function DocumentsTab({
                       )}
                     </>
                   ) : (
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
                       onClick={() => triggerFileUpload(item.id)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer active:scale-[0.98]"
+                      icon={<Upload className="w-3.5 h-3.5" />}
+                      iconPosition="start"
+                      className="w-full rounded-xl bg-red-600 hover:bg-red-700 px-3.5 text-xs font-bold text-white shadow-2xs"
                     >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>{item.btnLabel}</span>
-                    </button>
+                      {item.btnLabel}
+                    </GlassButton>
                   )}
                 </div>
               </div>
@@ -453,7 +469,7 @@ export default function DocumentsTab({
                   className="w-full h-[60vh] rounded-2xl border border-slate-200 bg-white"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center p-2 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] rounded-2xl">
+                <div className="w-full h-full flex items-center justify-center p-2 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[16px_16px] rounded-2xl">
                   <img
                     src={formatImageUrl(previewDoc.file?.url)}
                     alt={previewDoc.title}
@@ -469,18 +485,21 @@ export default function DocumentsTab({
                 {previewDoc.hint}
               </span>
               {(!isVerifiedOrDrawn || (previewDoc.id === 'dantonCard' && !isRosterLocked)) && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
                   onClick={() => {
                     const targetId = previewDoc.id;
                     setPreviewDoc(null);
                     triggerFileUpload(targetId);
                   }}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-950 text-white font-bold text-xs flex items-center gap-2 cursor-pointer transition-all shadow-xs shrink-0"
+                  icon={<Upload className="w-3.5 h-3.5" />}
+                  iconPosition="start"
+                  className="px-4 rounded-xl bg-slate-900 hover:bg-slate-950 text-white font-bold text-xs shadow-2xs shrink-0"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Ganti Berkas</span>
-                </button>
+                  Ganti Berkas
+                </GlassButton>
               )}
             </div>
           </div>

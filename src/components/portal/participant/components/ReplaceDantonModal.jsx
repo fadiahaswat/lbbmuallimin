@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
 import { appAlert } from '../../../../utils/appDialog.js';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 const REASON_OPTIONS = [
   'Rotasi / Strategi Peleton',
@@ -401,7 +402,7 @@ export default function ReplaceDantonModal({
         {/* Modal Header */}
         <div className="flex items-start justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 bg-slate-50/70 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-red-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-red-700 text-white flex items-center justify-center shrink-0 shadow-xs">
               <RefreshCw className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -476,32 +477,34 @@ export default function ReplaceDantonModal({
               </div>
 
               {/* Mode Switcher */}
-              <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/80 gap-1">
-                <button
-                  type="button"
-                  onClick={() => setMode('swap')}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                    mode === 'swap'
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-950'
-                  }`}
-                >
-                  <ArrowLeftRight className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                  <span className="truncate">Tukar dengan Anggota ({swapCandidates.length})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('new')}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
-                    mode === 'new'
-                      ? 'bg-white text-slate-950 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-950'
-                  }`}
-                >
-                  <UserPlus className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                  <span className="truncate">Input Danton Baru</span>
-                </button>
-              </div>
+              <GlassTabs
+                aria-label="Mode Penggantian Danton"
+                size="md"
+                value={mode}
+                onValueChange={setMode}
+                className="w-full bg-slate-100 border border-slate-200/80 [&>[role=radio]]:flex-1 [&>[role=radio]]:min-w-0"
+                highlightClassName="bg-white shadow-2xs"
+                options={[
+                  {
+                    value: 'swap',
+                    label: (
+                      <span className="truncate text-xs font-extrabold text-slate-900">
+                        Tukar dengan Anggota ({swapCandidates.length})
+                      </span>
+                    ),
+                    icon: <ArrowLeftRight className="w-3.5 h-3.5 text-red-600 shrink-0" />,
+                  },
+                  {
+                    value: 'new',
+                    label: (
+                      <span className="truncate text-xs font-extrabold text-slate-900">
+                        Input Danton Baru
+                      </span>
+                    ),
+                    icon: <UserPlus className="w-3.5 h-3.5 text-red-600 shrink-0" />,
+                  },
+                ]}
+              />
 
               {/* MODE 1: TUKAR DENGAN ANGGOTA EXISTING */}
               {mode === 'swap' ? (
@@ -514,14 +517,17 @@ export default function ReplaceDantonModal({
                       <p className="text-[11px] text-slate-500">
                         Gunakan mode <strong>Input Danton Baru</strong> untuk langsung mengganti data Komandan Peleton.
                       </p>
-                      <button
+                      <GlassButton
                         type="button"
+                        material="tinted"
+                        size="sm"
                         onClick={() => setMode('new')}
-                        className="mt-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold cursor-pointer transition-colors"
+                        icon={<UserPlus className="w-3.5 h-3.5" />}
+                        iconPosition="start"
+                        className="mt-1 px-3.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-bold"
                       >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        <span>Beralih ke Input Danton Baru</span>
-                      </button>
+                        Beralih ke Input Danton Baru
+                      </GlassButton>
                     </div>
                   ) : (
                     <>
@@ -532,7 +538,7 @@ export default function ReplaceDantonModal({
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
                           placeholder="Cari nama anggota, NISN, atau posisi (misal: Saf 1, Cadangan)..."
-                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
+                          className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
                         />
                       </div>
 
@@ -567,7 +573,7 @@ export default function ReplaceDantonModal({
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
-                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-black ${cand.badgeClass}`}>
+                                  <span className={`px-1.5 py-0.5 rounded-sm text-[9px] font-mono font-black ${cand.badgeClass}`}>
                                     {cand.shortBadge}
                                   </span>
                                   <p className="text-xs font-black text-slate-900 uppercase truncate">
@@ -622,7 +628,7 @@ export default function ReplaceDantonModal({
                     <button
                       type="button"
                       onClick={() => photoInputRef.current?.click()}
-                      className="group relative aspect-[3/4] w-28 sm:w-full rounded-2xl overflow-hidden border-2 border-dashed border-slate-300 hover:border-red-500 bg-slate-100 flex flex-col items-center justify-center cursor-pointer transition-colors"
+                      className="group relative aspect-3/4 w-28 sm:w-full rounded-2xl overflow-hidden border-2 border-dashed border-slate-300 hover:border-red-500 bg-slate-100 flex flex-col items-center justify-center cursor-pointer transition-colors"
                       title="Unggah pasfoto Danton baru"
                     >
                       {newDanton.photo ? (
@@ -672,7 +678,7 @@ export default function ReplaceDantonModal({
                         placeholder="Masukkan nama lengkap sesuai Kartu Pelajar"
                         value={newDanton.name}
                         onChange={(e) => setNewDanton((prev) => ({ ...prev, name: e.target.value }))}
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
                       />
                     </div>
 
@@ -686,7 +692,7 @@ export default function ReplaceDantonModal({
                           placeholder="10 digit NISN"
                           value={newDanton.nisn}
                           onChange={(e) => setNewDanton((prev) => ({ ...prev, nisn: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
                         />
                       </div>
                       <div>
@@ -696,7 +702,7 @@ export default function ReplaceDantonModal({
                         <select
                           value={newDanton.class}
                           onChange={(e) => setNewDanton((prev) => ({ ...prev, class: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600 cursor-pointer"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600 cursor-pointer"
                         >
                           <option value="">Pilih Kelas</option>
                           {availableClassOptions.map((cls) => (
@@ -718,7 +724,7 @@ export default function ReplaceDantonModal({
                           placeholder="Contoh: Yogyakarta"
                           value={newDanton.birthPlace}
                           onChange={(e) => setNewDanton((prev) => ({ ...prev, birthPlace: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
                         />
                       </div>
                       <div>
@@ -729,7 +735,7 @@ export default function ReplaceDantonModal({
                           type="date"
                           value={newDanton.birthDate}
                           onChange={(e) => setNewDanton((prev) => ({ ...prev, birthDate: e.target.value }))}
-                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
+                          className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
                         />
                       </div>
                     </div>
@@ -745,7 +751,7 @@ export default function ReplaceDantonModal({
                         onChange={(e) =>
                           setNewDanton((prev) => ({ ...prev, medicalHistory: e.target.value }))
                         }
-                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
                       />
                     </div>
                   </div>
@@ -766,14 +772,17 @@ export default function ReplaceDantonModal({
                       </p>
                     </div>
                   </div>
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
                     onClick={() => cardInputRef.current?.click()}
-                    className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                    icon={<Upload className="w-3.5 h-3.5" />}
+                    iconPosition="start"
+                    className="px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 shrink-0"
                   >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>{dantonCardFile ? 'Ganti File' : 'Pilih File'}</span>
-                  </button>
+                    {dantonCardFile ? 'Ganti File' : 'Pilih File'}
+                  </GlassButton>
                 </div>
 
                 {dantonCardFile && (
@@ -805,7 +814,7 @@ export default function ReplaceDantonModal({
                 <select
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600 cursor-pointer"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600 cursor-pointer"
                 >
                   {REASON_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
@@ -819,7 +828,7 @@ export default function ReplaceDantonModal({
                     placeholder="Tuliskan alasan singkat pergantian..."
                     value={customReason}
                     onChange={(e) => setCustomReason(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-hidden focus:bg-white focus:border-red-600 focus:ring-1 focus:ring-red-600"
                   />
                 )}
               </div>
@@ -881,32 +890,28 @@ export default function ReplaceDantonModal({
 
           {/* Footer Buttons */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
-            <button
+            <GlassButton
               type="button"
+              material="tinted"
+              size="md"
               onClick={onClose}
               disabled={isSaving}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 hover:text-slate-900"
             >
               {isRosterLocked ? 'Tutup' : 'Batal'}
-            </button>
+            </GlassButton>
             {!isRosterLocked && (
-              <button
+              <GlassButton
                 type="submit"
+                material="tinted"
+                size="md"
                 disabled={isSaving || (mode === 'swap' && !selectedCandidate)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-black shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                icon={isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                iconPosition="start"
+                className="px-4 rounded-xl bg-red-700 hover:bg-red-800 text-white text-xs font-black shadow-xs hover:shadow-md"
               >
-                {isSaving ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Menyimpan...</span>
-                  </>
-                ) : (
-                  <>
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Simpan Penggantian Danton</span>
-                  </>
-                )}
-              </button>
+                {isSaving ? 'Menyimpan...' : 'Simpan Penggantian Danton'}
+              </GlassButton>
             )}
           </div>
         </form>

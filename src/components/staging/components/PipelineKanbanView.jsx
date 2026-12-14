@@ -1,5 +1,6 @@
 import React from 'react';
 import { ClipboardCheck, Clock, DoorOpen, ArrowRight, Tablet, Play } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function PipelineKanbanView({
   eligibleTeams,
@@ -13,7 +14,7 @@ export default function PipelineKanbanView({
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
       {/* COLUMN 1: DP 1 (Inspeksi Personel & Absensi) */}
-      <div className="bg-slate-100 border border-slate-200 rounded-3xl p-5 space-y-4 shadow-xs">
+      <div className="bg-slate-100 border border-slate-200 rounded-3xl p-5 space-y-4 shadow-2xs">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
@@ -38,11 +39,11 @@ export default function PipelineKanbanView({
             return (
               <div
                 key={team.id}
-                className="bg-white border border-slate-200 hover:border-slate-300 p-4 rounded-2xl space-y-3 shadow-xs transition-all"
+                className="bg-white border border-slate-200 hover:border-slate-300 p-4 rounded-2xl space-y-3 shadow-2xs transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                    <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm border border-amber-200">
                       No. {team.lotNumber ? String(team.lotNumber).padStart(2, '0') : '--'} • {team.jenjang}
                     </span>
                     <h4 className="font-black text-sm text-slate-900 mt-1.5">{team.schoolName}</h4>
@@ -56,24 +57,32 @@ export default function PipelineKanbanView({
 
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
                   {currentStage !== 'dp1' ? (
-                    <button
+                    <GlassButton
+                      type="button"
+                      material="tinted"
+                      size="sm"
+                      icon={<ArrowRight className="w-3 h-3" />}
+                      iconPosition="end"
                       onClick={() => handleMoveStage(team, 'dp1')}
-                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-xl border border-blue-200 transition-all flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 h-auto bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-xl border border-blue-200"
                     >
-                      <span>Panggil ke DP 1</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
+                      Panggil ke DP 1
+                    </GlassButton>
                   ) : (
-                    <button
+                    <GlassButton
+                      type="button"
+                      material="tinted"
+                      size="sm"
+                      icon={<Tablet className="w-3.5 h-3.5" />}
+                      iconPosition="start"
                       onClick={() => {
                         setSelectedDP1TeamId(team.id);
                         setActiveViewMode('dp1');
                       }}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl transition-all flex items-center gap-1 shadow-xs cursor-pointer"
+                      className="px-3 py-1.5 h-auto bg-blue-600 hover:bg-blue-500 text-white text-xs font-black rounded-xl shadow-2xs"
                     >
-                      <Tablet className="w-3.5 h-3.5" />
-                      <span>Buka Inspeksi Tab</span>
-                    </button>
+                      Buka Inspeksi Tab
+                    </GlassButton>
                   )}
                 </div>
               </div>
@@ -83,7 +92,7 @@ export default function PipelineKanbanView({
       </div>
 
       {/* COLUMN 2: DP 2 (Ruang Tunggu Siap Tampil / Pintu Arena) */}
-      <div className="bg-slate-100 border border-slate-200 rounded-3xl p-5 space-y-4 shadow-xs">
+      <div className="bg-slate-100 border border-slate-200 rounded-3xl p-5 space-y-4 shadow-2xs">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
@@ -104,16 +113,16 @@ export default function PipelineKanbanView({
             return (
               <div
                 key={team.id}
-                className="bg-white border border-amber-200 p-4 rounded-2xl space-y-3 shadow-xs transition-all"
+                className="bg-white border border-amber-200 p-4 rounded-2xl space-y-3 shadow-2xs transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                    <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm border border-amber-200">
                       No. {team.lotNumber ? String(team.lotNumber).padStart(2, '0') : '--'} • {team.jenjang}
                     </span>
                     <h4 className="font-black text-sm text-slate-900 mt-1.5">{team.schoolName}</h4>
                   </div>
-                  <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm border border-amber-200">
                     Siap Tampil
                   </span>
                 </div>
@@ -123,13 +132,17 @@ export default function PipelineKanbanView({
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button
+                  <GlassButton
+                    type="button"
+                    material="tinted"
+                    size="md"
+                    icon={<Play className="w-4 h-4 fill-current" />}
+                    iconPosition="start"
                     onClick={() => handleMoveStage(team, 'arena')}
-                    className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                    className="w-full py-2.5 h-auto bg-emerald-600 bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-2xs"
                   >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Mulai Tampil (Masuk Arena)</span>
-                  </button>
+                    Mulai Tampil (Masuk Arena)
+                  </GlassButton>
                 </div>
               </div>
             );

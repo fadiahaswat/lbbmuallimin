@@ -13,6 +13,7 @@ import { useCompetition } from '../../context/CompetitionContext.jsx';
 import logoImg from '../../assets/logo-tonti.png';
 import titleLogoImg from '../../assets/title-logo.png';
 import { SITE, GOOGLE_AUTH } from '../../config.js';
+import { GlassButton } from '@/components/liquid-glass';
 
 // Foto resolusi tinggi 4K (section-tentang) untuk latar belakang progresif
 const AUTH_BG_SLIDES = [
@@ -211,8 +212,8 @@ export default function AuthModal() {
             />
           ))}
           {/* Lapisan Gelap Frosted + Brand Crimson-Obsidian Scrim agar teks & elemen selalu tajam */}
-          <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-[4px]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-[#450a0a]/55 to-slate-950/60" />
+          <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-xs" />
+          <div className="absolute inset-0 bg-linear-to-t from-slate-950/95 via-[#450a0a]/55 to-slate-950/60" />
         </div>
       )}
     </>
@@ -245,19 +246,16 @@ export default function AuthModal() {
       )}
 
       {/* Primary Pill Button: Sign in with Google */}
-      <button
+      <GlassButton
         type="button"
+        material="tinted"
+        size="lg"
         onClick={handleGoogleSignIn}
         disabled={isSigningIn}
-        className="w-full py-3.5 px-5 rounded-full bg-[#0d1421] hover:bg-slate-800 text-white font-bold text-sm border border-slate-800 shadow-[0_8px_20px_rgba(13,20,33,0.18)] hover:shadow-[0_10px_24px_rgba(13,20,33,0.25)] transition-all flex items-center justify-center gap-3 active:scale-[0.99] disabled:opacity-60 cursor-pointer group"
-      >
-        {isSigningIn ? (
-          <>
+        icon={
+          isSigningIn ? (
             <Loader2 className="w-4 h-4 animate-spin text-[#FFD700]" />
-            <span>Menghubungkan Google...</span>
-          </>
-        ) : (
-          <>
+          ) : (
             <svg className="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"
@@ -276,10 +274,13 @@ export default function AuthModal() {
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
               />
             </svg>
-            <span>Masuk dengan Google</span>
-          </>
-        )}
-      </button>
+          )
+        }
+        iconPosition="start"
+        className="w-full h-12 px-5 bg-[#0d1421] hover:bg-slate-800 text-white font-bold text-sm border border-slate-800 shadow-[0_8px_20px_rgba(13,20,33,0.18)] hover:shadow-[0_10px_24px_rgba(13,20,33,0.25)] transition-all gap-3 group"
+      >
+        {isSigningIn ? 'Menghubungkan Google...' : 'Masuk dengan Google'}
+      </GlassButton>
 
       {/* Clean Divider */}
       <div className="flex items-center gap-3 text-[11px] font-medium text-slate-400">
@@ -290,28 +291,33 @@ export default function AuthModal() {
 
       {/* Secondary Pill Actions */}
       <div className="space-y-2.5">
-        <button
+        <GlassButton
           type="button"
+          material="tinted"
+          size="md"
           onClick={() => {
             handleClose();
             setActiveView('status_check');
           }}
-          className="w-full py-3 px-5 rounded-full bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          icon={<SearchCheck className="w-4 h-4 text-slate-500" />}
+          iconPosition="start"
+          className="w-full h-11 px-5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-950 font-bold text-xs"
         >
-          <SearchCheck className="w-4 h-4 text-slate-500" />
-          <span>Cek Status Pendaftaran</span>
-        </button>
+          Cek Status Pendaftaran
+        </GlassButton>
 
-        <button
+        <GlassButton
           type="button"
+          material="tinted"
+          size="lg"
           onClick={() => {
             handleClose();
             setActiveView('register');
           }}
-          className="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-[#8B0000] to-[#991b1b] hover:from-[#7f1d1d] hover:to-[#b91c1c] text-white font-bold text-sm transition-all shadow-sm hover:shadow-md cursor-pointer"
+          className="w-full h-12 px-5 bg-[#8B0000] hover:bg-[#7f1d1d] text-white font-bold text-sm shadow-xs hover:shadow-md"
         >
           Daftar Peleton Baru
-        </button>
+        </GlassButton>
       </div>
 
       {/* Minimal Centered Helper & Support Link */}
@@ -354,19 +360,22 @@ export default function AuthModal() {
       {/* ============================================================== */}
       <main className="lg:hidden w-full min-h-screen relative z-10 flex flex-col bg-white">
         {/* Top Full-Bleed Brand Photo Header */}
-        <div className="relative bg-gradient-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 px-6 pt-5 pb-14 text-center overflow-hidden min-h-[270px] flex flex-col justify-between">
+        <div className="relative bg-linear-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 px-6 pt-5 pb-14 text-center overflow-hidden min-h-[270px] flex flex-col justify-between">
           {renderBrandPhotoBackdrop()}
 
           {/* Top Bar: Minimal Back Pill + Slide Dots */}
           <div className="relative z-10 flex items-center justify-between">
-            <button
+            <GlassButton
               type="button"
+              material="clear"
+              size="sm"
               onClick={handleClose}
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-950/50 hover:bg-slate-950/70 text-white border border-white/15 backdrop-blur-md transition-all cursor-pointer"
+              icon={<ArrowLeft className="w-3.5 h-3.5" />}
+              iconPosition="start"
+              className="text-xs font-bold px-3 bg-slate-950/50 hover:bg-slate-950/70 text-white border border-white/15"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Beranda</span>
-            </button>
+              Beranda
+            </GlassButton>
 
             {loadedSlides.length > 1 && (
               <div className="flex items-center gap-1.5">
@@ -434,7 +443,7 @@ export default function AuthModal() {
         <div className="w-full rounded-[32px] bg-white p-3 shadow-[0_32px_90px_rgba(0,0,0,0.55)] grid grid-cols-12 min-h-[600px]">
           
           {/* LEFT INSET PANEL: Brand Photo Showcase (Senada 100% dengan Header Mobile) */}
-          <div className="col-span-6 rounded-[24px] relative overflow-hidden bg-gradient-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 p-8 flex flex-col justify-between text-white">
+          <div className="col-span-6 rounded-[24px] relative overflow-hidden bg-linear-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 p-8 flex flex-col justify-between text-white">
             {renderBrandPhotoBackdrop()}
 
             {/* Top Left Official Logo Lockup + Slide Dots */}
@@ -489,7 +498,7 @@ export default function AuthModal() {
 
               {/* 3 Uniform Airy Frosted Glass Tiles */}
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-2xl bg-white/[0.12] border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
+                <div className="rounded-2xl bg-white/12 border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
                   <span className="w-8 h-8 rounded-xl bg-white/15 border border-white/15 text-[#FFD700] flex items-center justify-center">
                     <QrCode className="w-4 h-4" />
                   </span>
@@ -498,7 +507,7 @@ export default function AuthModal() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white/[0.12] border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
+                <div className="rounded-2xl bg-white/12 border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
                   <span className="w-8 h-8 rounded-xl bg-white/15 border border-white/15 text-[#FFD700] flex items-center justify-center">
                     <CalendarCheck className="w-4 h-4" />
                   </span>
@@ -507,7 +516,7 @@ export default function AuthModal() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-white/[0.12] border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
+                <div className="rounded-2xl bg-white/12 border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
                   <span className="w-8 h-8 rounded-xl bg-white/15 border border-white/15 text-[#FFD700] flex items-center justify-center">
                     <Trophy className="w-4 h-4" />
                   </span>
@@ -539,14 +548,17 @@ export default function AuthModal() {
 
         {/* Clean Minimal Back Button & Footer Underneath Frame */}
         <div className="w-full flex items-center justify-between px-2">
-          <button
+          <GlassButton
             type="button"
+            material="clear"
+            size="sm"
             onClick={handleClose}
-            className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white border border-white/15 transition-all group cursor-pointer"
+            icon={<ArrowLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-white group-hover:-translate-x-0.5 transition-transform" />}
+            iconPosition="start"
+            className="text-xs font-bold px-4 text-slate-200 hover:text-white group"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-slate-400 group-hover:text-white group-hover:-translate-x-0.5 transition-transform" />
-            <span>Kembali ke Beranda</span>
-          </button>
+            Kembali ke Beranda
+          </GlassButton>
 
           <span className="text-[11px] text-slate-500">
             © {SITE.YEAR} Madrasah Mu'allimin Muhammadiyah Yogyakarta

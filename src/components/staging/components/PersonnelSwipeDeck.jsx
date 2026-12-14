@@ -15,6 +15,7 @@ import {
   CheckCheck,
   Stethoscope
 } from 'lucide-react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { formatImageUrl, getFallbackImageUrl } from '../../../services/sheetService.js';
 
 function isValidPhotoUrl(url) {
@@ -136,6 +137,13 @@ export default function PersonnelSwipeDeck({
   const flaggedCount = personnels.filter(p => getPersonStatus(p) === 'flagged').length;
   const pendingCount = Math.max(0, personnels.length - verifiedCount - excusedCount - flaggedCount);
   const progressPct = personnels.length > 0 ? Math.round((verifiedCount / personnels.length) * 100) : 0;
+  const rosterFilterOptions = [
+    { value: 'all', label: `Semua (${personnels.length})` },
+    { value: 'pending', label: `Belum (${pendingCount})` },
+    { value: 'verified', label: `Cocok (${verifiedCount})` },
+    ...(excusedCount > 0 ? [{ value: 'excused', label: `Izin (${excusedCount})` }] : []),
+    ...(flaggedCount > 0 ? [{ value: 'flagged', label: `Cek Ulang (${flaggedCount})` }] : []),
+  ];
 
   const currentPerson = currentIndex < personnels.length ? personnels[currentIndex] : null;
 
@@ -290,7 +298,7 @@ export default function PersonnelSwipeDeck({
       >
         <div
           onClick={() => isValidPhotoUrl(person.photo) && setZoomedPerson(person)}
-          className={`relative aspect-[3/4] bg-slate-100 overflow-hidden ${
+          className={`relative aspect-3/4 bg-slate-100 overflow-hidden ${
             isValidPhotoUrl(person.photo) ? 'cursor-zoom-in' : ''
           }`}
         >
@@ -306,7 +314,7 @@ export default function PersonnelSwipeDeck({
             }
           />
 
-          <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wide shadow-sm ${
+          <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wide shadow-xs ${
             person.roleType === 'danton'
               ? 'bg-amber-400 text-slate-950'
               : person.roleType === 'cadangan'
@@ -318,7 +326,7 @@ export default function PersonnelSwipeDeck({
 
           {isVerified && (
             <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md ring-2 ring-white">
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
+              <Check className="w-3.5 h-3.5 stroke-3" />
             </span>
           )}
           {isExcused && (
@@ -464,7 +472,7 @@ export default function PersonnelSwipeDeck({
                     name={currentPerson.name}
                     className="w-full h-full object-cover object-top select-none pointer-events-none"
                     fallback={
-                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-slate-50 to-slate-100/90">
+                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-linear-to-b from-slate-50 to-slate-100/90">
                         <div className={`w-20 h-20 rounded-2xl border shadow-2xs flex items-center justify-center text-2xl font-mono font-black mb-3 ${
                           currentPerson.roleType === 'danton'
                             ? 'bg-amber-50 border-amber-200 text-amber-800'
@@ -503,7 +511,7 @@ export default function PersonnelSwipeDeck({
                     <div className="absolute bottom-3 right-3 z-10">
                       {getPersonStatus(currentPerson) === 'verified' && (
                         <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wide shadow-md inline-flex items-center gap-1">
-                          <Check className="w-3 h-3 stroke-[3]" /> Cocok
+                          <Check className="w-3 h-3 stroke-3" /> Cocok
                         </span>
                       )}
                       {getPersonStatus(currentPerson) === 'excused' && (
@@ -594,10 +602,10 @@ export default function PersonnelSwipeDeck({
                       type="button"
                       onClick={() => commitSwipe('right')}
                       disabled={!canOperate}
-                      className="flex-[1.2] h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] shadow-xs flex items-center justify-center gap-1 transition-all cursor-pointer disabled:opacity-40 active:scale-95"
+                      className="flex-[1.2] h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[11px] shadow-2xs flex items-center justify-center gap-1 transition-all cursor-pointer disabled:opacity-40 active:scale-95"
                       title="Cocok / Valid (→ atau Enter)"
                     >
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <Check className="w-3.5 h-3.5 stroke-3" />
                       <span>Cocok</span>
                     </button>
                   </div>
@@ -605,7 +613,7 @@ export default function PersonnelSwipeDeck({
               </div>
             ) : (
               /* END OF DECK SUMMARY CARD */
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col items-center justify-center text-center space-y-4 min-h-[420px] lg:h-[560px]">
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 flex flex-col items-center justify-center text-center space-y-4 min-h-[420px] lg:h-[560px]">
                 <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${
                   isMinPersonnelMet
                     ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
@@ -632,31 +640,38 @@ export default function PersonnelSwipeDeck({
                 </div>
                 <div className="w-full space-y-2 pt-1">
                   {hasNextTeam && onNextTeam && (
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="md"
+                      icon={<ArrowRight className="w-3.5 h-3.5" />}
+                      iconPosition="end"
                       onClick={onNextTeam}
-                      className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-2.5 px-4 h-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs"
                     >
-                      <span>Lanjut ke Peleton Berikutnya</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                      Lanjut ke Peleton Berikutnya
+                    </GlassButton>
                   )}
                   {(flaggedCount > 0 || pendingCount > 0) && (
-                    <button
+                    <GlassButton
                       type="button"
+                      material="tinted"
+                      size="sm"
                       onClick={jumpToFirstRemaining}
-                      className="w-full py-2 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                      className="w-full py-2 px-4 h-auto rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs"
                     >
                       Tinjau Belum Valid ({flaggedCount + pendingCount})
-                    </button>
+                    </GlassButton>
                   )}
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
                     onClick={() => setCurrentIndex(0)}
-                    className="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                    className="w-full py-2 px-4 h-auto rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs"
                   >
                     Ulangi dari Awal
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             )}
@@ -666,32 +681,23 @@ export default function PersonnelSwipeDeck({
           <div className="flex-1 min-w-0 w-full lg:h-[560px] flex flex-col bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs">
             {/* Roster Header & Filters */}
             <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-              <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
-                {[
-                  { id: 'all', label: `Semua (${personnels.length})` },
-                  { id: 'pending', label: `Belum (${pendingCount})` },
-                  { id: 'verified', label: `Cocok (${verifiedCount})` },
-                  ...(excusedCount > 0 ? [{ id: 'excused', label: `Izin (${excusedCount})` }] : []),
-                  ...(flaggedCount > 0 ? [{ id: 'flagged', label: `Cek Ulang (${flaggedCount})` }] : []),
-                ].map(f => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setRosterFilter(f.id)}
-                    className={`px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${
-                      rosterFilter === f.id
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                    }`}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
+              <GlassTabs
+                aria-label="Filter Status Personel"
+                size="sm"
+                value={rosterFilter}
+                onValueChange={setRosterFilter}
+                className="bg-slate-100 border border-slate-200 max-w-full overflow-x-auto"
+                highlightClassName="bg-white shadow-2xs"
+                options={rosterFilterOptions}
+              />
 
               {canOperate && onVerifyAll && verifiedCount < personnels.length && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  size="sm"
+                  icon={<CheckCheck className="w-3.5 h-3.5" />}
+                  iconPosition="start"
                   onClick={async () => {
                     const ok = await appConfirm(
                       `Verifikasi seluruh ${personnels.length} personel ${team?.schoolName || ''} sekaligus sebagai COCOK?`,
@@ -699,11 +705,10 @@ export default function PersonnelSwipeDeck({
                     );
                     if (ok) onVerifyAll();
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95"
+                  className="px-3 py-1.5 h-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs"
                 >
-                  <CheckCheck className="w-3.5 h-3.5" />
-                  <span>Cocokkan Semua</span>
-                </button>
+                  Cocokkan Semua
+                </GlassButton>
               )}
             </div>
 
@@ -837,32 +842,23 @@ export default function PersonnelSwipeDeck({
         /* MODE 2: FULL-WIDTH BARIS (DAFTAR ROSTER LENGKAP) */
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
-              {[
-                { id: 'all', label: `Semua (${personnels.length})` },
-                { id: 'pending', label: `Belum Dicek (${pendingCount})` },
-                { id: 'verified', label: `Cocok (${verifiedCount})` },
-                ...(excusedCount > 0 ? [{ id: 'excused', label: `Sakit/Izin (${excusedCount})` }] : []),
-                ...(flaggedCount > 0 ? [{ id: 'flagged', label: `Cek Ulang (${flaggedCount})` }] : []),
-              ].map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setRosterFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                    rosterFilter === f.id
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
+            <GlassTabs
+              aria-label="Filter Status Personel"
+              size="sm"
+              value={rosterFilter}
+              onValueChange={setRosterFilter}
+              className="bg-slate-100 border border-slate-200 max-w-full overflow-x-auto"
+              highlightClassName="bg-white shadow-2xs"
+              options={rosterFilterOptions}
+            />
 
             {canOperate && onVerifyAll && verifiedCount < personnels.length && (
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                icon={<CheckCheck className="w-3.5 h-3.5" />}
+                iconPosition="start"
                 onClick={async () => {
                   const ok = await appConfirm(
                     `Verifikasi seluruh ${personnels.length} personel ${team?.schoolName || ''} sekaligus sebagai COCOK?`,
@@ -870,11 +866,10 @@ export default function PersonnelSwipeDeck({
                   );
                   if (ok) onVerifyAll();
                 }}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer transition-all active:scale-95"
+                className="px-3.5 py-1.5 h-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs"
               >
-                <CheckCheck className="w-3.5 h-3.5" />
-                <span>Cocokkan Semua</span>
-              </button>
+                Cocokkan Semua
+              </GlassButton>
             )}
           </div>
 
@@ -996,32 +991,23 @@ export default function PersonnelSwipeDeck({
         /* MODE 2: FULL 3:4 PHOTO GRID */
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
-              {[
-                { id: 'all', label: `Semua (${personnels.length})` },
-                { id: 'pending', label: `Belum Dicek (${pendingCount})` },
-                { id: 'verified', label: `Cocok (${verifiedCount})` },
-                ...(excusedCount > 0 ? [{ id: 'excused', label: `Sakit/Izin (${excusedCount})` }] : []),
-                ...(flaggedCount > 0 ? [{ id: 'flagged', label: `Cek Ulang (${flaggedCount})` }] : []),
-              ].map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setRosterFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                    rosterFilter === f.id
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
+            <GlassTabs
+              aria-label="Filter Status Personel"
+              size="sm"
+              value={rosterFilter}
+              onValueChange={setRosterFilter}
+              className="bg-slate-100 border border-slate-200 max-w-full overflow-x-auto"
+              highlightClassName="bg-white shadow-2xs"
+              options={rosterFilterOptions}
+            />
 
             {canOperate && onVerifyAll && verifiedCount < personnels.length && (
-              <button
+              <GlassButton
                 type="button"
+                material="tinted"
+                size="sm"
+                icon={<CheckCheck className="w-3.5 h-3.5" />}
+                iconPosition="start"
                 onClick={async () => {
                   const ok = await appConfirm(
                     `Verifikasi seluruh ${personnels.length} personel ${team?.schoolName || ''} sekaligus sebagai COCOK?`,
@@ -1029,11 +1015,10 @@ export default function PersonnelSwipeDeck({
                   );
                   if (ok) onVerifyAll();
                 }}
-                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black inline-flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95"
+                className="px-3 py-1.5 h-auto rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow-2xs"
               >
-                <CheckCheck className="w-3.5 h-3.5" />
-                <span>Cocokkan Semua ({personnels.length})</span>
-              </button>
+                Cocokkan Semua ({personnels.length})
+              </GlassButton>
             )}
           </div>
 
@@ -1074,13 +1059,13 @@ export default function PersonnelSwipeDeck({
       {zoomedPerson && (
         <div
           onClick={() => setZoomedPerson(null)}
-          className="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-100 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200"
           >
-            <div className="relative aspect-[3/4] bg-slate-900">
+            <div className="relative aspect-3/4 bg-slate-900">
               <PersonAvatarImg
                 photo={zoomedPerson.photo}
                 name={zoomedPerson.name}

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   Scale,
   ExternalLink,
@@ -50,7 +51,7 @@ export default function BacaPerpangTab({ embedded = false }) {
       {/* 1. Header Tab */}
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-sm">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-600 text-white shadow-xs">
             <Scale className="w-5 h-5 text-white" />
           </span>
           <div>
@@ -65,60 +66,70 @@ export default function BacaPerpangTab({ embedded = false }) {
 
         {/* Action quick links */}
         <div className="flex items-center gap-2">
-          <a
-            href={encodeURI(currentDoc.pdfUrl)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all"
+          <GlassButton
+            asChild
+            size="sm"
+            material="tinted"
+            className="bg-slate-100 text-slate-700 text-xs font-bold"
+            icon={<ExternalLink className="w-3.5 h-3.5 text-slate-600" />}
+            iconPosition="start"
             title="Buka di Tab Baru"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-slate-600" />
-            <span className="hidden sm:inline">Tab Baru</span>
-          </a>
-          <a
-            href={encodeURI(currentDoc.pdfUrl)}
-            download
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all"
+            <a
+              href={encodeURI(currentDoc.pdfUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Tab Baru
+            </a>
+          </GlassButton>
+          <GlassButton
+            asChild
+            size="sm"
+            material="tinted"
+            className="bg-slate-100 text-slate-700 text-xs font-bold"
+            icon={<Download className="w-3.5 h-3.5 text-slate-600" />}
+            iconPosition="start"
             title="Unduh Berkas PDF"
           >
-            <Download className="w-3.5 h-3.5 text-slate-600" />
-            <span>Unduh PDF</span>
-          </a>
-          <button
+            <a
+              href={encodeURI(currentDoc.pdfUrl)}
+              download
+            >
+              Unduh PDF
+            </a>
+          </GlassButton>
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={() => setIsFullscreenModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-all border border-red-200 cursor-pointer"
+            className="bg-red-100 text-red-700 text-xs font-bold"
+            icon={<Maximize2 className="w-3.5 h-3.5" />}
+            iconPosition="start"
             title="Perbesar Layar Penuh"
           >
-            <Maximize2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Layar Penuh</span>
-          </button>
+            Layar Penuh
+          </GlassButton>
         </div>
       </div>
 
       {/* 2. Compact Document Switcher Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {PERPANG_DOCS.map((doc) => {
-          const isActive = doc.id === selectedDocId;
-          return (
-            <button
-              key={doc.id}
-              type="button"
-              onClick={() => setSelectedDocId(doc.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-2 border cursor-pointer ${
-                isActive
-                  ? 'bg-slate-900 border-slate-900 text-white shadow-sm'
-                  : 'bg-white border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <span>{doc.code}</span>
-            </button>
-          );
-        })}
+      <div className="overflow-x-auto pb-1 scrollbar-none">
+        <GlassTabs
+          aria-label="Pilih Dokumen Regulasi Perpang TNI"
+          size="md"
+          value={selectedDocId}
+          onValueChange={setSelectedDocId}
+          options={PERPANG_DOCS.map((doc) => ({
+            value: doc.id,
+            label: doc.code,
+          }))}
+        />
       </div>
 
       {/* 3. Document Viewer Frame (Clean PDF Frame) */}
-      <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-100 shadow-xs">
         <iframe
           src={encodeURI(currentDoc.pdfUrl)}
           title={currentDoc.title}

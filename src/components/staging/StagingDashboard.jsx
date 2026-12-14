@@ -5,6 +5,7 @@ import {
   QrCode,
   Tablet
 } from 'lucide-react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { STAGING_CONFIG, TIMELINE } from '../../config.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
@@ -72,18 +73,22 @@ export default function StagingDashboard() {
           </div>
 
           <div className="space-y-2.5 pt-2">
-            <button
+            <GlassButton
+              material="tinted"
+              size="md"
               onClick={() => openModal('auth')}
-              className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer"
+              className="w-full py-3 h-auto bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-md"
             >
               Masuk Akun Panitia
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
+              material="tinted"
+              size="md"
               onClick={() => setActiveView('landing')}
-              className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-bold text-xs uppercase tracking-wider rounded-xl border border-slate-300 transition-all cursor-pointer"
+              className="w-full py-3 h-auto bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-bold text-xs uppercase tracking-wider rounded-xl border border-slate-300"
             >
               Kembali ke Beranda
-            </button>
+            </GlassButton>
           </div>
         </div>
       </div>
@@ -132,16 +137,16 @@ export default function StagingDashboard() {
   const progressPct = Math.min(100, Math.round((elapsed / maxDuration) * 100));
 
   // Timer status theme
-  let timerTheme = 'border-emerald-200 bg-emerald-50/90 text-emerald-950 shadow-sm';
+  let timerTheme = 'border-emerald-200 bg-emerald-50/90 text-emerald-950 shadow-xs';
   let progressColor = 'bg-emerald-500';
   if (isOvertime) {
-    timerTheme = 'border-rose-300 bg-rose-50 text-rose-950 shadow-sm animate-pulse';
+    timerTheme = 'border-rose-300 bg-rose-50 text-rose-950 shadow-xs animate-pulse';
     progressColor = 'bg-rose-500';
   } else if (remaining <= STAGING_CONFIG.WARNING_TIMES.RED_REMAINING) {
-    timerTheme = 'border-rose-200 bg-rose-50 text-rose-950 shadow-sm';
+    timerTheme = 'border-rose-200 bg-rose-50 text-rose-950 shadow-xs';
     progressColor = 'bg-rose-500';
   } else if (remaining <= STAGING_CONFIG.WARNING_TIMES.YELLOW_REMAINING) {
-    timerTheme = 'border-amber-200 bg-amber-50 text-amber-950 shadow-sm';
+    timerTheme = 'border-amber-200 bg-amber-50 text-amber-950 shadow-xs';
     progressColor = 'bg-amber-500';
   }
 
@@ -170,14 +175,14 @@ export default function StagingDashboard() {
       <div className="space-y-6">
 
         {/* Sub Header & Staging Controls Bar */}
-        <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center shadow-2xs">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-700 bg-slate-100 px-2 py-0.5 rounded-sm border border-slate-200">
                   SOP HARI-H PERLOMBAAN
                 </span>
                 <span className="text-xs text-slate-500 font-medium">{TIMELINE.COMPETITION_DATE}</span>
@@ -193,65 +198,34 @@ export default function StagingDashboard() {
 
           <div className="flex flex-wrap items-center gap-3">
             {/* View Switcher Tabs */}
-            <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
-              <button
-                onClick={() => setActiveViewMode('pipeline')}
-                className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeViewMode === 'pipeline' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <ClipboardCheck className="w-4 h-4" />
-                <span>Antrean DP</span>
-              </button>
-
-              <button
-                onClick={() => setActiveViewMode('basecamp')}
-                className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeViewMode === 'basecamp' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <QrCode className="w-4 h-4" />
-                <span>Basecamp QR</span>
-              </button>
-
-              <button
-                onClick={() => setActiveViewMode('dp1')}
-                className={`px-3 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeViewMode === 'dp1' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Tablet className="w-4 h-4" />
-                <span>DP 1 (Tab/iPad)</span>
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="Mode Tampilan Staging"
+              size="md"
+              value={activeViewMode}
+              onValueChange={setActiveViewMode}
+              className="bg-slate-100 border border-slate-200 max-w-full overflow-x-auto"
+              highlightClassName="bg-white shadow-xs"
+              options={[
+                { value: 'pipeline', label: 'Antrean DP', icon: <ClipboardCheck className="w-4 h-4 text-indigo-600" /> },
+                { value: 'basecamp', label: 'Basecamp QR', icon: <QrCode className="w-4 h-4 text-teal-600" /> },
+                { value: 'dp1', label: 'DP 1 (Tab/iPad)', icon: <Tablet className="w-4 h-4 text-blue-600" /> },
+              ]}
+            />
 
             {/* Filter Jenjang */}
-            <div className="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
-              <button
-                onClick={() => setSelectedJenjang('ALL')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  selectedJenjang === 'ALL' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Semua
-              </button>
-              <button
-                onClick={() => setSelectedJenjang('SMP')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  selectedJenjang === 'SMP' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                SMP
-              </button>
-              <button
-                onClick={() => setSelectedJenjang('SD')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  selectedJenjang === 'SD' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                SD
-              </button>
-            </div>
+            <GlassTabs
+              aria-label="Filter Jenjang"
+              size="sm"
+              value={selectedJenjang}
+              onValueChange={setSelectedJenjang}
+              className="bg-slate-100 border border-slate-200"
+              highlightClassName="bg-white shadow-2xs"
+              options={[
+                { value: 'ALL', label: 'Semua' },
+                { value: 'SMP', label: 'SMP' },
+                { value: 'SD', label: 'SD' },
+              ]}
+            />
           </div>
         </div>
 

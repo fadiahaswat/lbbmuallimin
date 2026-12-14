@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlassCard } from '@/components/liquid-glass';
 import {
   Compass,
   Sparkles,
@@ -37,8 +38,8 @@ export default function About() {
         </picture>
 
         {/* Gradient Overlay Transparan ke Gelap */}
-        <div className="absolute inset-0 bg-gradient-to-t from-transparent from-20% via-slate-950/70 via-55% to-slate-950 to-85%" />
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-slate-950 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-transparent from-20% via-slate-950/70 via-55% to-slate-950 to-85%" />
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-linear-to-t from-slate-950 to-transparent" />
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 relative z-10">
@@ -47,7 +48,7 @@ export default function About() {
             HEADER: JUDUL & PARAGRAF 1
             ======================================================== */}
         <div className="max-w-4xl mx-auto text-center mb-12 sm:mb-16">
-          <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 text-xs font-semibold uppercase tracking-wider mb-4">
+          <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-white/6 border border-white/10 text-slate-300 text-xs font-semibold uppercase tracking-wider mb-4">
             <Compass className="w-3.5 h-3.5 text-amber-400" />
             <span>Profil Kegiatan</span>
           </div>
@@ -72,11 +73,13 @@ export default function About() {
         <div className="max-w-5xl mx-auto space-y-6">
 
           {/* Hero Card: Tema Resmi & Makna Ringkas untuk Materi Lomba */}
-          <div className="relative rounded-3xl bg-gradient-to-b from-slate-900/95 via-slate-900/90 to-slate-950/95 border border-white/10 shadow-2xl backdrop-blur-xl overflow-hidden">
-            {/* Top Accent Line */}
-            <div className="h-1 w-full bg-gradient-to-r from-red-700 via-amber-400 to-red-700 opacity-85" />
+          <div className="dark">
+            <GlassCard blur={6} tint={0.55} className="relative rounded-3xl shadow-2xl">
+              <div className="overflow-hidden rounded-[inherit]">
+                {/* Top Accent Line */}
+                <div className="h-1 w-full bg-linear-to-r from-red-700 via-amber-400 to-red-700 opacity-85" />
 
-            <div className="p-6 sm:p-8 lg:p-10 space-y-7">
+                <div className="p-6 sm:p-8 lg:p-10 space-y-7">
               {/* Row 1: Theme Headline + Logo */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
                 <div className="space-y-4 max-w-2xl">
@@ -146,15 +149,21 @@ export default function About() {
                   <span>Lihat Materi Lomba</span>
                   <ArrowDownRight className="w-3.5 h-3.5" />
                 </a>
+                </div>
               </div>
-            </div>
+              </div>
+            </GlassCard>
           </div>
 
           {/* 2 Kartu: Paragraf 3 & Paragraf 4 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          <div className="dark grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
 
             {/* Kartu 1 */}
-            <div className="group rounded-2xl bg-slate-900/80 border border-white/[0.08] hover:border-amber-400/25 p-6 sm:p-7 shadow-lg backdrop-blur-md flex flex-col justify-start space-y-3.5 transition-all duration-200">
+            <GlassCard
+              blur={6}
+              tint={0.55}
+              className="group rounded-2xl p-6 sm:p-7 flex flex-col justify-start space-y-3.5 transition-all duration-200"
+            >
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/25 text-amber-400 flex items-center justify-center">
                   <HeartHandshake className="w-5 h-5" />
@@ -169,10 +178,14 @@ export default function About() {
               <p className="text-sm text-slate-300 leading-relaxed font-normal">
                 Menjadi sarana mempererat silaturahmi antarsekolah, membangun semangat berprestasi, serta memperkenalkan nilai-nilai pendidikan Mu’allimin kepada generasi muda.
               </p>
-            </div>
+            </GlassCard>
 
             {/* Kartu 2 */}
-            <div className="group rounded-2xl bg-slate-900/80 border border-white/[0.08] hover:border-red-500/25 p-6 sm:p-7 shadow-lg backdrop-blur-md flex flex-col justify-start space-y-3.5 transition-all duration-200">
+            <GlassCard
+              blur={6}
+              tint={0.55}
+              className="group rounded-2xl p-6 sm:p-7 flex flex-col justify-start space-y-3.5 transition-all duration-200"
+            >
               <div className="flex items-center justify-between">
                 <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
@@ -187,7 +200,7 @@ export default function About() {
               <p className="text-sm text-slate-300 leading-relaxed font-normal">
                 Berkomitmen menghadirkan kompetisi yang edukatif, sportif, dan berkarakter sebagai bagian dari upaya membentuk generasi muda yang tangguh, berintegritas, dan siap menjadi pemimpin masa depan.
               </p>
-            </div>
+            </GlassCard>
 
           </div>
 

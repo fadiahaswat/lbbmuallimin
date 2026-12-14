@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 import {
   AlertOctagon,
   ChevronDown,
   Search,
-  X,
   Shield,
   Clock,
   Award,
@@ -94,7 +95,7 @@ export default function Rules({ embedded = false }) {
     return `group rounded-2xl overflow-hidden bg-white border transition-all duration-200 ${
       open
         ? 'border-red-600/35 shadow-md ring-1 ring-red-600/10'
-        : 'border-slate-200/90 hover:border-slate-300 hover:shadow-xs'
+        : 'border-slate-200/90 hover:border-slate-300 hover:shadow-2xs'
     }`;
   }
 
@@ -108,7 +109,7 @@ export default function Rules({ embedded = false }) {
   function getBadgeClass(key, isInfo = false) {
     const open = isAccordionOpen(key);
     if (open) {
-      return 'w-9 h-9 rounded-xl bg-red-700 text-white font-black flex items-center justify-center text-xs font-mono shadow-xs shrink-0 transition-colors';
+      return 'w-9 h-9 rounded-xl bg-red-700 text-white font-black flex items-center justify-center text-xs font-mono shadow-2xs shrink-0 transition-colors';
     }
     if (isInfo) {
       return 'w-9 h-9 rounded-xl bg-red-50 text-red-700 border border-red-200/80 font-black flex items-center justify-center text-[11px] font-mono shrink-0 transition-colors group-hover:bg-red-100';
@@ -132,8 +133,8 @@ export default function Rules({ embedded = false }) {
     >
       {!embedded && (
         <>
-          <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px] opacity-45 pointer-events-none" />
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-600/80 to-transparent" />
+          <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[20px_20px] opacity-45 pointer-events-none" />
+          <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-red-600/80 to-transparent" />
         </>
       )}
 
@@ -209,53 +210,37 @@ export default function Rules({ embedded = false }) {
               {/* Unified Search & Accordion Toolbar */}
               <div className="space-y-2.5">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <div className="relative group flex-1">
-                    <div className="relative flex items-center bg-white border border-slate-200 focus-within:border-red-600 focus-within:ring-4 focus-within:ring-red-600/10 shadow-xs rounded-xl transition-all duration-200">
-                      <div className="pl-3.5 pr-2 text-slate-400 group-focus-within:text-red-600 transition-colors">
-                        <Search className="w-4 h-4" />
-                      </div>
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Cari juknis (kotak danton, bendera, peluit, checkout, kahar)..."
-                        className="w-full py-2.5 pr-10 text-slate-800 placeholder-slate-400 font-medium text-sm bg-transparent focus:outline-none"
-                      />
-                      {searchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery('')}
-                          className="absolute right-2.5 p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-                          title="Hapus pencarian"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
+                  <div className="flex-1">
+                    <GlassInput
+                      size="md"
+                      start={<Search />}
+                      clearLabel="Hapus pencarian"
+                      value={searchQuery}
+                      onValueChange={setSearchQuery}
+                      placeholder="Cari juknis (kotak danton, bendera, peluit, checkout, kahar)..."
+                      className="w-full"
+                    />
                   </div>
 
-                  <div className="inline-grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200/90 shrink-0">
-                    <button
-                      type="button"
+                  <GlassButtonGroup aria-label="Kontrol bab juknis" size="sm" className="bg-white text-slate-700 shrink-0">
+                    <GlassButtonGroupItem
                       onClick={() => {
                         const allOpen = Object.keys(openAccordions).reduce((acc, k) => ({ ...acc, [k]: true }), {});
                         setOpenAccordions(allOpen);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 text-slate-700 hover:text-red-700 font-bold transition-all shadow-2xs cursor-pointer text-xs text-center whitespace-nowrap"
                     >
                       Buka Semua
-                    </button>
-                    <button
-                      type="button"
+                    </GlassButtonGroupItem>
+                    <GlassButtonGroupSeparator />
+                    <GlassButtonGroupItem
                       onClick={() => {
                         const allClosed = Object.keys(openAccordions).reduce((acc, k) => ({ ...acc, [k]: false }), {});
                         setOpenAccordions(allClosed);
                       }}
-                      className="px-3 py-1.5 rounded-lg hover:bg-white text-slate-600 hover:text-slate-900 font-bold transition-all cursor-pointer text-xs text-center whitespace-nowrap"
                     >
                       Tutup Semua
-                    </button>
-                  </div>
+                    </GlassButtonGroupItem>
+                  </GlassButtonGroup>
                 </div>
 
                 {isSearching && (
@@ -325,7 +310,7 @@ export default function Rules({ embedded = false }) {
                             LOMBA BARIS – BERBARIS MU'ALLIMIN TAHUN 2027
                           </div>
                         </div>
-                        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-xs text-slate-700 leading-relaxed text-sm">
+                        <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-2xs text-slate-700 leading-relaxed text-sm">
                           <p>
                             Petunjuk Teknis (Juknis) Lapangan ini merupakan regulasi teknis resmi yang khusus mengatur seluruh mekanisme operasional dan teknis perlombaan, disajikan secara runtut dan sistematis sesuai alur kronologis <em>(chronological order)</em> dari tahapan pra-lomba hingga pasca-lomba. Juknis ini memuat ketentuan materi gerakan PBB (berpedoman pada Peraturan Panglima TNI Nomor 58 Tahun 2018 tentang PBB TNI, Nomor 57 Tahun 2018 tentang PPM TNI, serta khusus gerakan Hormat Kanan/Kiri mengacu pada Peraturan Panglima TNI Nomor 45 Tahun 2014), spesifikasi dimensi arena perlombaan, alur transisi peleton di lapangan, sistem penjurian dan penalti, hingga mekanisme sanggah resmi.
                           </p>
@@ -411,12 +396,12 @@ export default function Rules({ embedded = false }) {
                           <div>
                             <strong className="text-slate-900 text-sm block">Prinsip Garis Batas dan Penilaian Pelanggaran:</strong>
                             <p className="text-slate-700 text-xs sm:text-sm leading-relaxed mt-1">
-                              Seluruh garis batas arena perlombaan maupun batas Kotak Danton menganut asas <span className="font-bold text-red-700 bg-red-50 px-1.5 py-0.5 rounded border border-red-200">"Garis sebagai Garis"</span> (pelanggaran dihitung berdasarkan kontak fisik/pijakan, bukan dinding imajiner di udara). Pelanggaran dinyatakan sah terjadi apabila terdapat alas kaki atau bagian tubuh peserta maupun Komandan Peleton yang secara nyata menyentuh/menginjak garis atau menapak di luar area batas yang telah ditentukan. Setiap bentuk pelanggaran akan ditandai secara langsung melalui kibasan bendera oleh Hakim Garis dan dikenakan sanksi pemotongan nilai pada rekapitulasi penilaian.
+                              Seluruh garis batas arena perlombaan maupun batas Kotak Danton menganut asas <span className="font-bold text-red-700 bg-red-50 px-1.5 py-0.5 rounded-sm border border-red-200">"Garis sebagai Garis"</span> (pelanggaran dihitung berdasarkan kontak fisik/pijakan, bukan dinding imajiner di udara). Pelanggaran dinyatakan sah terjadi apabila terdapat alas kaki atau bagian tubuh peserta maupun Komandan Peleton yang secara nyata menyentuh/menginjak garis atau menapak di luar area batas yang telah ditentukan. Setiap bentuk pelanggaran akan ditandai secara langsung melalui kibasan bendera oleh Hakim Garis dan dikenakan sanksi pemotongan nilai pada rekapitulasi penilaian.
                             </p>
                           </div>
                           
                           {/* Infografis Garis Sebagai Garis */}
-                          <div className="p-4 bg-white rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 shadow-xs">
+                          <div className="p-4 bg-white rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 shadow-2xs">
                             <img
                               src="/garis-sebagai-garis.png"
                               alt="Infografis Garis Sebagai Garis"
@@ -426,10 +411,10 @@ export default function Rules({ embedded = false }) {
                             <div className="text-xs text-slate-700 leading-relaxed space-y-1.5">
                               <strong className="text-slate-900 block font-black text-xs uppercase tracking-wider">Aturan Pijakan Kaki:</strong>
                               <p>
-                                Menginjak / keluar garis = <span className="text-red-700 font-bold bg-red-100 px-1.5 py-0.5 rounded">Pelanggaran (Silang Merah)</span>.
+                                Menginjak / keluar garis = <span className="text-red-700 font-bold bg-red-100 px-1.5 py-0.5 rounded-sm">Pelanggaran (Silang Merah)</span>.
                               </p>
                               <p>
-                                Ayunan tangan / badan melayang di atas garis tanpa menyentuh tanah = <span className="text-emerald-800 font-bold bg-emerald-100 px-1.5 py-0.5 rounded">Sah / Bebas Penalti (Centang Hijau)</span>.
+                                Ayunan tangan / badan melayang di atas garis tanpa menyentuh tanah = <span className="text-emerald-800 font-bold bg-emerald-100 px-1.5 py-0.5 rounded-sm">Sah / Bebas Penalti (Centang Hijau)</span>.
                               </p>
                             </div>
                           </div>
@@ -473,14 +458,14 @@ export default function Rules({ embedded = false }) {
                             Perlombaan dilaksanakan secara terpisah dan simultan di Kampus Terpadu Sedayu pada dua arena resmi:
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs">
                               <span className="text-[10px] font-bold text-red-600 uppercase tracking-wider block">Huruf a</span>
                               <strong className="text-slate-900 text-xs block">Tingkat SD/MI:</strong>
                               <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
                                 Arena 1 bertempat di Lapangan Basket dengan ukuran 25 meter x 14 meter. Durasi tampil maksimal 8 menit.
                               </p>
                             </div>
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs">
                               <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">Huruf b</span>
                               <strong className="text-slate-900 text-xs block">Tingkat SMP/MTs:</strong>
                               <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
@@ -590,19 +575,19 @@ export default function Rules({ embedded = false }) {
                             Divisi Acara dan Perwakilan Dewan Juri memaparkan secara mendalam:
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <span className="text-[10px] font-bold text-red-600 uppercase block mb-0.5">Materi (a)</span>
                               Penyamaan persepsi teknik materi gerakan PBB berdasar Perpang TNI No. 58 & 57 Tahun 2018 (serta Perpang TNI No. 45 Tahun 2014 untuk Hormat Kanan/Kiri).
                             </div>
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <span className="text-[10px] font-bold text-blue-600 uppercase block mb-0.5">Materi (b)</span>
                               Standar pengucapan aba-aba, tempo gerakan, tata cara komandan memposisikan peleton, dan sistem penilaian dan kejuaraan.
                             </div>
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <span className="text-[10px] font-bold text-amber-600 uppercase block mb-0.5">Materi (c)</span>
                               Penjelasan regulasi arena, batas garis, ketentuan Kotak Danton, serta teknis pelaksanaan gerakan di lapangan.
                             </div>
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <span className="text-[10px] font-bold text-emerald-600 uppercase block mb-0.5">Materi (d)</span>
                               Mekanisme perhitungan waktu resmi serta publikasi hasil penilaian melalui portal peserta di website lbb.tontimuallimin.com menggunakan akun Gmail masing-masing peleton.
                             </div>
@@ -709,11 +694,11 @@ export default function Rules({ embedded = false }) {
                             Uji coba dilaksanakan secara simultan dan terpisah:
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <strong className="text-slate-800 block mb-0.5">Arena 1 (Lapangan Basket Kampus Terpadu Sedayu):</strong>
                               Khusus untuk 18 Peleton Tingkat SD/MI (ukuran 25 m x 14 m).
                             </div>
-                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-xs">
+                            <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <strong className="text-slate-800 block mb-0.5">Arena 2 (Pelataran Embung Kampus Terpadu Sedayu):</strong>
                               Khusus untuk 18 Peleton Tingkat SMP/MTs (ukuran 26 m x 15 m).
                             </div>
@@ -747,7 +732,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Ketentuan Perlengkapan Uji Coba:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Peserta wajib mengenakan seragam olahraga atau seragam latihan sekolah yang seragam (sama) dan rapi. Seluruh peserta wajib mengenakan celana panjang dan sepatu. Peserta putri wajib mengenakan pakaian berlengan panjang. Peserta disarankan mengenakan topi. <span className="text-red-600 font-bold bg-red-50 px-1 rounded border border-red-200">DILARANG KERAS menggunakan sepatu dengan sol berpaku atau ber-pines pada saat uji coba</span>.
+                            Peserta wajib mengenakan seragam olahraga atau seragam latihan sekolah yang seragam (sama) dan rapi. Seluruh peserta wajib mengenakan celana panjang dan sepatu. Peserta putri wajib mengenakan pakaian berlengan panjang. Peserta disarankan mengenakan topi. <span className="text-red-600 font-bold bg-red-50 px-1 rounded-sm border border-red-200">DILARANG KERAS menggunakan sepatu dengan sol berpaku atau ber-pines pada saat uji coba</span>.
                           </p>
                         </div>
                       </div>
@@ -1211,7 +1196,7 @@ export default function Rules({ embedded = false }) {
                       </p>
                     </div>
 
-                    <div className="p-5 sm:p-6 bg-gradient-to-br from-slate-900 to-slate-950 text-white border border-slate-800 rounded-2xl shadow-sm space-y-4">
+                    <div className="p-5 sm:p-6 bg-linear-to-br from-slate-900 to-slate-950 text-white border border-slate-800 rounded-2xl shadow-xs space-y-4">
                       <div className="flex items-center gap-2 border-b border-white/10 pb-3">
                         <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
                         <span className="font-bold text-white text-xs uppercase tracking-wider">

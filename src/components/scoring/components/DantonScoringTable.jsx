@@ -33,7 +33,7 @@ export default function DantonScoringTable({
               isInputDisabled ? 'cursor-default' : 'cursor-pointer active:scale-95'
             } ${
               isChosen
-                ? `${activeClass} shadow-xs scale-[1.04]`
+                ? `${activeClass} shadow-2xs scale-[1.04]`
                 : `bg-white text-slate-700 border border-slate-200/90 ${hoverClass}`
             }`}
           >

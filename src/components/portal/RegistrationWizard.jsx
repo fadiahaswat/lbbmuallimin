@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import { appAlert } from '../../utils/appDialog.js';
 import {
   ArrowLeft,
@@ -645,7 +646,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
         />
 
         {/* Top Header */}
-        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
             <button
               onClick={handleClose}
@@ -711,22 +712,30 @@ export default function RegistrationWizard({ isOpen, onClose }) {
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <button
+              <GlassButton
                 type="button"
+                size="md"
+                material="tinted"
                 onClick={handleClose}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+                className="w-full sm:w-auto bg-slate-900 text-white font-bold text-xs uppercase tracking-wider"
               >
                 Kembali ke Beranda
-              </button>
-              <a
-                href={DOWNLOADS?.[0]?.url || "https://drive.google.com/file/d/1owEDyb680TNB3TkFvZGVfjD_OCbagffQ/view?usp=sharing"}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
+              </GlassButton>
+              <GlassButton
+                asChild
+                size="md"
+                material="tinted"
+                className="w-full sm:w-auto bg-white text-slate-800 font-bold text-xs uppercase tracking-wider"
+                icon={<ExternalLink className="w-4 h-4 text-slate-500" />}
               >
-                <span>Pelajari Petunjuk Teknis</span>
-                <ExternalLink className="w-4 h-4 text-slate-500" />
-              </a>
+                <a
+                  href={DOWNLOADS?.[0]?.url || "https://drive.google.com/file/d/1owEDyb680TNB3TkFvZGVfjD_OCbagffQ/view?usp=sharing"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Pelajari Petunjuk Teknis
+                </a>
+              </GlassButton>
             </div>
           </div>
         </main>
@@ -751,7 +760,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
       />
 
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
           <button
             onClick={handleClose}
@@ -782,7 +791,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
               href={`https://wa.me/${CONTACT?.WHATSAPP || '6281947491505'}?text=Halo%20Panitia%20LBB%20Mu'allimin%202027,%20saya%20membutuhkan%20bantuan%20pengisian%20formulir%20pendaftaran.`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-bold text-red-700 transition-colors shadow-xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-[11px] font-bold text-red-700 transition-colors shadow-2xs"
               title="Bantuan Panitia via WhatsApp"
             >
               <span>Bantuan Panitia</span>
@@ -796,7 +805,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
       <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-1 relative z-10">
         {step < 4 && (
           <div className="text-center max-w-2xl mx-auto mb-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-100 text-red-700 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3 shadow-xs cursor-default">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-100 text-red-700 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3 shadow-2xs cursor-default">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
@@ -815,7 +824,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
 
         {/* Draft Restoration Banner */}
         {step === 1 && hasRestoredDraft && (
-          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-xs animate-in fade-in">
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-2xs animate-in fade-in">
             <div className="flex items-center gap-2.5 text-amber-900">
               <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-700">
                 <FileText className="w-4 h-4" />
@@ -926,7 +935,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
                 <p className="text-[11px] font-black uppercase tracking-wider text-red-400 leading-tight">
                   Perhatian Pengisian
                 </p>
-                <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug break-words mt-0.5">
+                <p className="text-xs sm:text-sm font-semibold text-slate-100 leading-snug wrap-break-word mt-0.5">
                   {validationError}
                 </p>
               </div>

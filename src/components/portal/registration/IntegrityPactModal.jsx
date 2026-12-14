@@ -1,4 +1,5 @@
 import React from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import { X, PenTool, RotateCcw, Check } from 'lucide-react';
 import logoImg from '../../../assets/logo-tonti.png';
 
@@ -104,21 +105,26 @@ export default function IntegrityPactModal({
         </div>
 
         <div className="pt-2 flex justify-end gap-2.5 border-t border-slate-100">
-          <button
+          <GlassButton
             type="button"
+            size="md"
+            material="tinted"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 rounded-xl border border-slate-200 hover:bg-slate-100 transition-colors"
+            className="bg-slate-100 text-slate-700 text-xs font-bold"
           >
             Batal
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton
             type="button"
+            size="md"
+            material="tinted"
             onClick={saveOnlineSignature}
-            className="px-6 py-2.5 bg-red-700 hover:bg-red-800 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-xs transition-all flex items-center gap-1.5 active:scale-95"
+            className="bg-red-700 text-white font-black text-xs uppercase tracking-wider"
+            icon={<Check className="w-4 h-4 text-white" />}
+            iconPosition="start"
           >
-            <Check className="w-4 h-4 text-white stroke-[3]" />
-            <span>Simpan & Sahkan Pakta Integritas</span>
-          </button>
+            Simpan & Sahkan Pakta Integritas
+          </GlassButton>
         </div>
       </div>
     </div>

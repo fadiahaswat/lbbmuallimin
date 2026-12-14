@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import {
   Map,
   Maximize2,
@@ -27,7 +28,7 @@ export default function DenahSection() {
   return (
     <section id="denah" className="py-16 sm:py-24 lg:py-32 bg-white relative overflow-hidden text-slate-800 font-sans border-t border-slate-200">
       {/* Background accents */}
-      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-60 pointer-events-none"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[16px_16px] opacity-60 pointer-events-none"></div>
       <div className="absolute top-0 right-0 w-96 h-96 bg-red-100/50 rounded-full blur-[100px] pointer-events-none"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-100/50 rounded-full blur-[100px] pointer-events-none"></div>
 
@@ -47,32 +48,19 @@ export default function DenahSection() {
           </p>
 
           {/* Navigation Toggle Pills */}
-          <div className="flex items-center justify-center gap-2 mt-6 p-1.5 bg-slate-100 rounded-2xl max-w-md mx-auto border border-slate-200">
-            <button
-              type="button"
-              onClick={() => setActiveTab('outdoor')}
-              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === 'outdoor'
-                  ? 'bg-teal-700 text-white shadow-md font-black'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-bold'
-              }`}
-            >
-              <Map className={`w-4 h-4 ${activeTab === 'outdoor' ? 'text-amber-300' : 'text-slate-400'}`} />
-              <span>Peta Kampus</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('basecamp')}
-              className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === 'basecamp'
-                  ? 'bg-teal-700 text-white shadow-md font-black'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 font-bold'
-              }`}
-            >
-              <Building2 className={`w-4 h-4 ${activeTab === 'basecamp' ? 'text-amber-300' : 'text-slate-400'}`} />
-              <span>Denah Basecamp</span>
-            </button>
+          <div className="flex justify-center mt-6">
+            <GlassTabs
+              aria-label="Pilih Tampilan Denah"
+              size="lg"
+              value={activeTab}
+              onValueChange={setActiveTab}
+              className="bg-slate-100 border border-slate-200"
+              highlightClassName="bg-white"
+              options={[
+                { value: 'outdoor', label: 'Peta Kampus', icon: <Map className="w-4 h-4" /> },
+                { value: 'basecamp', label: 'Denah Basecamp', icon: <Building2 className="w-4 h-4" /> },
+              ]}
+            />
           </div>
         </div>
 
@@ -86,7 +74,7 @@ export default function DenahSection() {
                 isPublicView={true}
               />
             ) : (
-              <div className="rounded-3xl border border-amber-200 bg-amber-50/60 p-8 sm:p-10 text-center space-y-4 shadow-sm">
+              <GlassCard blur={6} tint={0.88} className="rounded-2xl border border-amber-200/80 p-8 sm:p-10 text-center space-y-4 shadow-xs">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 border border-amber-200">
                   <Clock className="w-7 h-7 text-amber-600" />
                 </div>
@@ -99,23 +87,26 @@ export default function DenahSection() {
                   </p>
                 </div>
                 <div className="pt-2">
-                  <button
+                  <GlassButton
                     type="button"
+                    size="md"
+                    material="tinted"
                     onClick={() => setActiveTab('outdoor')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm cursor-pointer active:scale-95"
+                    className="bg-slate-900 text-white text-xs font-bold"
+                    icon={<Map className="w-4 h-4 text-amber-400" />}
+                    iconPosition="start"
                   >
-                    <Map className="w-4 h-4 text-amber-400" />
-                    <span>Lihat Peta Kawasan &amp; Arena Lomba</span>
-                  </button>
+                    Lihat Peta Kawasan &amp; Arena Lomba
+                  </GlassButton>
                 </div>
-              </div>
+              </GlassCard>
             )}
           </div>
         )}
 
         {/* Tab Content: Alur Lapangan & Kawasan Luar */}
         {activeTab === 'outdoor' && (
-          <div className="max-w-6xl mx-auto bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-7 shadow-sm relative animate-in fade-in duration-300">
+          <div className="max-w-6xl mx-auto bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-7 shadow-xs relative animate-in fade-in duration-300">
             {/* Top Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-slate-200">
               <div className="flex items-start sm:items-center gap-3 min-w-0">
@@ -132,21 +123,28 @@ export default function DenahSection() {
                 </div>
               </div>
 
-              <a
-                href="/denah-perlombaan.png"
-                download="DENAH-PERLOMBAAN-LBB-MUALLIMIN-2027.png"
-                className="w-full sm:w-auto px-3.5 py-2 sm:py-1.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs shrink-0"
+              <GlassButton
+                asChild
+                size="sm"
+                material="tinted"
+                className="w-full sm:w-auto bg-yellow-500 text-slate-950 font-bold text-xs shrink-0"
+                icon={<Download className="w-4 h-4" />}
+                iconPosition="start"
               >
-                <Download className="w-4 h-4" />
-                <span>Unduh Denah HD</span>
-              </a>
+                <a
+                  href="/denah-perlombaan.png"
+                  download="DENAH-PERLOMBAAN-LBB-MUALLIMIN-2027.png"
+                >
+                  Unduh Denah HD
+                </a>
+              </GlassButton>
             </div>
 
             {/* Image Display Area */}
             <div className="mt-5 space-y-5">
               <div
                 onClick={() => setIsZoomOpen(true)}
-                className="relative rounded-xl bg-white p-2.5 sm:p-5 shadow-sm border border-slate-200/80 cursor-pointer group overflow-hidden transition-all hover:border-slate-300"
+                className="relative rounded-xl bg-white p-2.5 sm:p-5 shadow-xs border border-slate-200/80 cursor-pointer group overflow-hidden transition-all hover:border-slate-300"
                 title="Klik untuk memperbesar denah layar penuh"
               >
                 <div className="w-full flex items-center justify-center min-h-[260px] sm:min-h-[500px] lg:min-h-[700px] bg-white py-2">
@@ -161,7 +159,7 @@ export default function DenahSection() {
               </div>
 
               {/* Ketertiban Zona & Catatan Tambahan */}
-              <div className="relative rounded-xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm">
+              <GlassCard blur={6} tint={0.88} className="relative rounded-2xl p-4 sm:p-5 shadow-xs">
                 <div className="flex items-start gap-3.5">
                   <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
                     <ShieldAlert className="w-4 h-4" />
@@ -172,7 +170,7 @@ export default function DenahSection() {
                       <span className="text-slate-950 font-bold text-xs uppercase tracking-wider">
                         Ketertiban Zona & Keamanan Kampus
                       </span>
-                      <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+                      <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-sm bg-amber-100 text-amber-900">
                         Pemberitahuan
                       </span>
                     </div>
@@ -181,7 +179,7 @@ export default function DenahSection() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </GlassCard>
             </div>
           </div>
         )}
@@ -203,14 +201,21 @@ export default function DenahSection() {
             </div>
 
             <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-              <a
-                href="/denah-perlombaan.png"
-                download="DENAH-PERLOMBAAN-LBB-MUALLIMIN-2027.png"
-                className="px-3.5 py-1.5 rounded-xl bg-yellow-500 hover:bg-yellow-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md"
+              <GlassButton
+                asChild
+                size="sm"
+                material="tinted"
+                className="bg-yellow-500 text-slate-950 font-bold text-xs"
+                icon={<Download className="w-4 h-4" />}
+                iconPosition="start"
               >
-                <Download className="w-4 h-4" />
-                <span className="hidden sm:inline">Unduh HD</span>
-              </a>
+                <a
+                  href="/denah-perlombaan.png"
+                  download="DENAH-PERLOMBAAN-LBB-MUALLIMIN-2027.png"
+                >
+                  Unduh HD
+                </a>
+              </GlassButton>
               <button
                 type="button"
                 onClick={() => setIsZoomOpen(false)}

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   ChevronLeft,
   ChevronRight,
@@ -397,30 +398,24 @@ export default function DaerahPersiapanView() {
                 {/* Dropdown Ekspor PDF Lembar Inspeksi DP 1 (Massal / Per Jenjang) */}
                 {checkedInTeams.length > 0 && (
                   <div className="relative" ref={exportMenuRef}>
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
                       disabled={isExportingPdf}
                       onClick={() => setIsExportMenuOpen((prev) => !prev)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                        isExportingPdf
-                          ? 'bg-slate-800 text-slate-300 border-slate-700 cursor-wait'
-                          : 'bg-white/10 hover:bg-white/15 text-white border-white/20'
-                      }`}
+                      className="text-white text-xs font-bold whitespace-nowrap"
+                      icon={
+                        isExportingPdf ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                        ) : (
+                          <FileDown className="w-3.5 h-3.5 text-amber-400" />
+                        )
+                      }
+                      iconPosition="start"
                       title="Ekspor PDF Lembar Inspeksi DP 1 lengkap pasfoto personel"
                     >
-                      {isExportingPdf ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                          <span>{exportProgressText || 'Memproses PDF...'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <FileDown className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Ekspor PDF</span>
-                          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
-                        </>
-                      )}
-                    </button>
+                      {isExportingPdf ? (exportProgressText || 'Memproses PDF...') : 'Ekspor PDF'}
+                    </GlassButton>
 
                     {isExportMenuOpen && !isExportingPdf && (
                       <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white text-slate-900 border border-slate-200/95 shadow-[0_16px_40px_rgba(15,23,42,0.2)] p-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
@@ -473,14 +468,17 @@ export default function DaerahPersiapanView() {
                 )}
 
                 {activeTeam && (
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => setIsPickerOpen(false)}
-                    className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                    icon={<ArrowRight className="w-3.5 h-3.5" />}
+                    iconPosition="end"
+                    className="rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-xs font-bold"
                   >
                     <span className="max-w-[150px] truncate">Lanjut {activeTeam.schoolName}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                  </button>
+                  </GlassButton>
                 )}
               </div>
             </div>
@@ -493,45 +491,46 @@ export default function DaerahPersiapanView() {
               />
             </div>
 
-            {/* Flush Underline Tab Bar: Pos DP 1 SD / MI vs SMP / MTs */}
-            <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50/70">
-              <button
-                type="button"
-                onClick={() => handleSwitchPos('SD')}
-                className={`relative py-3 px-4 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer border-r border-slate-200/80 ${
-                  isSDPos
-                    ? 'bg-white text-red-700 font-black'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-white/60 font-bold'
-                }`}
-              >
-                <span className={`w-2 h-2 rounded-full ${isSDPos ? 'bg-red-600' : 'bg-slate-300'}`} />
-                <span>Pos DP 1 SD / MI</span>
-                <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
-                  isSDPos ? 'bg-red-100 text-red-700' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                  {sdCheckedInTeams.length}
-                </span>
-                {isSDPos && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSwitchPos('SMP')}
-                className={`relative py-3 px-4 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  !isSDPos
-                    ? 'bg-white text-blue-700 font-black'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-white/60 font-bold'
-                }`}
-              >
-                <span className={`w-2 h-2 rounded-full ${!isSDPos ? 'bg-blue-600' : 'bg-slate-300'}`} />
-                <span>Pos DP 1 SMP / MTs</span>
-                <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
-                  !isSDPos ? 'bg-blue-100 text-blue-700' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                  {smpCheckedInTeams.length}
-                </span>
-                {!isSDPos && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />}
-              </button>
+            {/* Segmented Tab Bar: Pos DP 1 SD / MI vs SMP / MTs */}
+            <div className="px-4 sm:px-6 py-2.5 border-b border-slate-200 bg-slate-50/70">
+              <GlassTabs
+                aria-label="Pilih Pos DP 1"
+                size="md"
+                value={activePosJenjang}
+                onValueChange={handleSwitchPos}
+                className="w-full sm:w-auto bg-slate-200/70 border border-slate-200 [&>[role=radio]]:flex-1 sm:[&>[role=radio]]:flex-initial"
+                highlightClassName={isSDPos ? 'bg-red-600 shadow-2xs' : 'bg-blue-600 shadow-2xs'}
+                options={[
+                  {
+                    value: 'SD',
+                    label: (
+                      <span className={`inline-flex items-center gap-2 text-xs ${isSDPos ? 'text-white font-black' : 'text-slate-600 font-bold'}`}>
+                        <span className={`w-2 h-2 rounded-full ${isSDPos ? 'bg-white' : 'bg-red-500'}`} />
+                        <span>Pos DP 1 SD / MI</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
+                          isSDPos ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                        }`}>
+                          {sdCheckedInTeams.length}
+                        </span>
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'SMP',
+                    label: (
+                      <span className={`inline-flex items-center gap-2 text-xs ${!isSDPos ? 'text-white font-black' : 'text-slate-600 font-bold'}`}>
+                        <span className={`w-2 h-2 rounded-full ${!isSDPos ? 'bg-white' : 'bg-blue-500'}`} />
+                        <span>Pos DP 1 SMP / MTs</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
+                          !isSDPos ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+                        }`}>
+                          {smpCheckedInTeams.length}
+                        </span>
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </div>
 
             {/* Body Antrean */}
@@ -550,14 +549,17 @@ export default function DaerahPersiapanView() {
                     </p>
                   </div>
                   {(isSDPos ? smpCheckedInTeams.length > 0 : sdCheckedInTeams.length > 0) && (
-                    <button
+                    <GlassButton
                       type="button"
+                      size="md"
+                      material="tinted"
                       onClick={() => handleSwitchPos(isSDPos ? 'SMP' : 'SD')}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                      icon={<ArrowRight className="w-3.5 h-3.5" />}
+                      iconPosition="end"
+                      className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold"
                     >
-                      <span>Buka Pos DP 1 {isSDPos ? `SMP / MTs (${smpCheckedInTeams.length} Tim)` : `SD / MI (${sdCheckedInTeams.length} Tim)`}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                      Buka Pos DP 1 {isSDPos ? `SMP / MTs (${smpCheckedInTeams.length} Tim)` : `SD / MI (${sdCheckedInTeams.length} Tim)`}
+                    </GlassButton>
                   )}
                 </div>
               ) : (
@@ -571,7 +573,7 @@ export default function DaerahPersiapanView() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={`Cari sekolah ${isSDPos ? 'SD/MI' : 'SMP/MTs'}, nomor dada, atau danton...`}
-                        className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-slate-900 transition-colors"
+                        className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:bg-white focus:border-slate-900 transition-colors"
                       />
                       {searchQuery && (
                         <button
@@ -584,26 +586,26 @@ export default function DaerahPersiapanView() {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
-                      {[
+                    <GlassTabs
+                      aria-label="Filter Tahap Antrean DP 1"
+                      size="sm"
+                      value={stageFilter}
+                      onValueChange={setStageFilter}
+                      className="bg-slate-100 border border-slate-200/80 max-w-full overflow-x-auto"
+                      highlightClassName="bg-slate-900 shadow-2xs"
+                      options={[
                         { id: 'ALL', label: `Semua (${posTeams.length})` },
                         { id: 'WAITING', label: `Perlu Dicek (${waitingCount})` },
                         { id: 'READY', label: `Siap DP 2 (${readyCount})` }
-                      ].map(st => (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => setStageFilter(st.id)}
-                          className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                            stageFilter === st.id
-                              ? 'bg-slate-900 text-white border-slate-900'
-                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                          }`}
-                        >
-                          {st.label}
-                        </button>
-                      ))}
-                    </div>
+                      ].map(st => ({
+                        value: st.id,
+                        label: (
+                          <span className={`text-[11px] font-bold ${stageFilter === st.id ? 'text-white' : 'text-slate-600'}`}>
+                            {st.label}
+                          </span>
+                        ),
+                      }))}
+                    />
                   </div>
 
                   {/* Clean Balanced Queue Table (Selaras dengan RekapNilaiView) */}
@@ -681,7 +683,7 @@ export default function DaerahPersiapanView() {
                                             {team.schoolName}
                                           </span>
                                           {meta.roomName && (
-                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/80 font-mono text-[9.5px] font-bold shrink-0">
+                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm bg-slate-100 text-slate-600 border border-slate-200/80 font-mono text-[9.5px] font-bold shrink-0">
                                               <DoorOpen className="w-2.5 h-2.5 text-slate-400" />
                                               <span>{meta.roomName}</span>
                                             </span>
@@ -799,7 +801,7 @@ export default function DaerahPersiapanView() {
                 </div>
 
                 {/* Blok No. Dada Menonjol */}
-                <div className={`min-w-[54px] h-11 px-2 rounded-xl flex flex-col items-center justify-center shrink-0 text-white shadow-xs ${
+                <div className={`min-w-[54px] h-11 px-2 rounded-xl flex flex-col items-center justify-center shrink-0 text-white shadow-2xs ${
                   isSDPos ? 'bg-red-600' : 'bg-blue-600'
                 }`}>
                   <span className="text-[7px] font-bold uppercase tracking-widest opacity-80 leading-none">
@@ -848,69 +850,54 @@ export default function DaerahPersiapanView() {
               {/* Right: Mode Toggle + DP 2 Status */}
               <div className="flex flex-wrap items-center justify-between xl:justify-end gap-2 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-800">
                 {/* Unified 3-Mode Toggle (Swipe | Baris | Grid) */}
-                <div className="inline-flex items-center p-0.5 bg-slate-900 rounded-xl border border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => setDeckViewMode('swipe')}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      deckViewMode === 'swipe'
-                        ? 'bg-white text-slate-950 shadow-2xs'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Layers className="w-3.5 h-3.5" />
-                    <span>Swipe</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeckViewMode('list')}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      deckViewMode === 'list'
-                        ? 'bg-white text-slate-950 shadow-2xs'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <LayoutList className="w-3.5 h-3.5" />
-                    <span>Baris</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeckViewMode('grid')}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                      deckViewMode === 'grid'
-                        ? 'bg-white text-slate-950 shadow-2xs'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                    <span>Grid</span>
-                  </button>
+                <div className="dark inline-flex">
+                  <GlassTabs
+                    aria-label="Mode Tampilan Daftar Personel DP 1"
+                    size="sm"
+                    value={deckViewMode}
+                    onValueChange={setDeckViewMode}
+                    className="bg-slate-900 border border-slate-800 rounded-xl"
+                    highlightClassName="bg-white shadow-2xs"
+                    options={[
+                      {
+                        value: 'swipe',
+                        icon: <Layers className={`w-3.5 h-3.5 ${deckViewMode === 'swipe' ? 'text-slate-950' : ''}`} />,
+                        label: <span className={`text-[11px] font-bold ${deckViewMode === 'swipe' ? 'text-slate-950' : ''}`}>Swipe</span>,
+                      },
+                      {
+                        value: 'list',
+                        icon: <LayoutList className={`w-3.5 h-3.5 ${deckViewMode === 'list' ? 'text-slate-950' : ''}`} />,
+                        label: <span className={`text-[11px] font-bold ${deckViewMode === 'list' ? 'text-slate-950' : ''}`}>Baris</span>,
+                      },
+                      {
+                        value: 'grid',
+                        icon: <LayoutGrid className={`w-3.5 h-3.5 ${deckViewMode === 'grid' ? 'text-slate-950' : ''}`} />,
+                        label: <span className={`text-[11px] font-bold ${deckViewMode === 'grid' ? 'text-slate-950' : ''}`}>Grid</span>,
+                      },
+                    ]}
+                  />
                 </div>
 
                 {/* Tombol Ekspor PDF Lembar Inspeksi DP 1 untuk Peleton Aktif */}
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="clear"
                   disabled={isExportingPdf}
                   onClick={() => handleExportDP1Pdf([activeTeam], activeTeam.schoolName)}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all inline-flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap ${
-                    isExportingPdf
-                      ? 'bg-slate-800 text-slate-300 border-slate-700 cursor-wait'
-                      : 'bg-white/10 hover:bg-white/15 text-white border-white/20'
-                  }`}
+                  className="text-white text-[11px] font-bold whitespace-nowrap"
+                  icon={
+                    isExportingPdf ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                    ) : (
+                      <FileDown className="w-3.5 h-3.5 text-amber-400" />
+                    )
+                  }
+                  iconPosition="start"
                   title="Ekspor PDF Lembar Inspeksi DP 1 lengkap pasfoto personel peleton ini"
                 >
-                  {isExportingPdf ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                      <span>{exportProgressText || 'Memproses...'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileDown className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Ekspor PDF</span>
-                    </>
-                  )}
-                </button>
+                  {isExportingPdf ? (exportProgressText || 'Memproses...') : 'Ekspor PDF'}
+                </GlassButton>
 
                 {/* Compact DP 2 Status Pill */}
                 {isMinPersonnelMet ? (

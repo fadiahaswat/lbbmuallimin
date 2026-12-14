@@ -1,6 +1,7 @@
 import React from 'react';
 import { appConfirm } from '../../../utils/appDialog.js';
 import { Play, Pause, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function LiveArenaTimerBar({
   activeArenaTeam,
@@ -22,12 +23,12 @@ export default function LiveArenaTimerBar({
   resetFieldTimer
 }) {
   return (
-    <div className={`rounded-3xl p-6 border shadow-sm transition-all ${timerTheme}`}>
+    <div className={`rounded-3xl p-6 border shadow-xs transition-all ${timerTheme}`}>
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         {/* Left: Active Team Info */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full animate-pulse shadow-xs">
+            <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider bg-red-600 text-white px-2.5 py-0.5 rounded-full animate-pulse shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-white" />
               KOTAK LOMBA SEDANG AKTIF
             </span>
@@ -39,7 +40,7 @@ export default function LiveArenaTimerBar({
           {activeArenaTeam ? (
             <div>
               <div className="flex items-center gap-3">
-                <span className="px-2.5 py-1 bg-amber-400 text-slate-950 font-mono font-black text-sm rounded-lg shadow-xs">
+                <span className="px-2.5 py-1 bg-amber-400 text-slate-950 font-mono font-black text-sm rounded-lg shadow-2xs">
                   No. {activeArenaTeam.lotNumber ? String(activeArenaTeam.lotNumber).padStart(2, '0') : '--'}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-tight">
@@ -72,7 +73,7 @@ export default function LiveArenaTimerBar({
               Sisa: <strong className="text-slate-900 font-bold">{formatTime(remaining)}</strong>
             </span>
             {isOvertime && (
-              <span className="text-rose-700 font-bold bg-rose-100 px-2 py-0.5 rounded border border-rose-300 animate-bounce">
+              <span className="text-rose-700 font-bold bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-300 animate-bounce">
                 OVERTIME +{formatTime(overtimeSeconds)} (-{overtimePenalty} Poin)
               </span>
             )}
@@ -82,31 +83,44 @@ export default function LiveArenaTimerBar({
         {/* Right: Stopwatch Controls */}
         <div className="flex flex-wrap items-center gap-2">
           {!fieldTimer.isRunning ? (
-            <button
+            <GlassButton
+              type="button"
+              material="tinted"
+              size="md"
               disabled={!activeArenaTeam}
+              icon={<Play className="w-4 h-4 fill-current" />}
+              iconPosition="start"
               onClick={() => {
                 if (activeArenaTeam) {
                   if (fieldTimer.elapsedSeconds > 0) resumeFieldTimer();
                   else startFieldTimer(activeArenaTeam.id);
                 }
               }}
-              className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="px-5 py-3 h-auto rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-xs"
             >
-              <Play className="w-4 h-4 fill-current" />
-              <span>{fieldTimer.elapsedSeconds > 0 ? 'Lanjutkan Timer' : 'Mulai Tampil'}</span>
-            </button>
+              {fieldTimer.elapsedSeconds > 0 ? 'Lanjutkan Timer' : 'Mulai Tampil'}
+            </GlassButton>
           ) : (
-            <button
+            <GlassButton
+              type="button"
+              material="tinted"
+              size="md"
+              icon={<Pause className="w-4 h-4 fill-current" />}
+              iconPosition="start"
               onClick={pauseFieldTimer}
-              className="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+              className="px-5 py-3 h-auto rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-xs"
             >
-              <Pause className="w-4 h-4 fill-current" />
-              <span>Jeda Sementara</span>
-            </button>
+              Jeda Sementara
+            </GlassButton>
           )}
 
-          <button
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="md"
             disabled={!activeArenaTeam}
+            icon={<CheckCircle2 className="w-4 h-4" />}
+            iconPosition="start"
             onClick={async () => {
               if (!activeArenaTeam) return;
               const ok = await appConfirm(
@@ -117,19 +131,22 @@ export default function LiveArenaTimerBar({
                 stopAndSaveFieldTimer(activeArenaTeam.id, activeArenaTeam.jenjang);
               }
             }}
-            className="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="px-5 py-3 h-auto rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-wider shadow-xs"
           >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>Selesai & Kunci Waktu</span>
-          </button>
+            Selesai & Kunci Waktu
+          </GlassButton>
 
-          <button
+          <GlassButton
+            type="button"
+            material="tinted"
+            size="md"
             onClick={resetFieldTimer}
             title="Reset Timer"
-            className="p-3 rounded-2xl bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 shadow-xs transition-colors cursor-pointer"
+            aria-label="Reset Timer"
+            className="p-3 h-auto rounded-2xl bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 shadow-2xs"
           >
             <RotateCcw className="w-4 h-4" />
-          </button>
+          </GlassButton>
         </div>
       </div>
 

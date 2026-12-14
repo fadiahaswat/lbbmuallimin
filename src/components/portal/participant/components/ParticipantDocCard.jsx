@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Upload, FileText } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, btnColor, onUpload }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -31,20 +32,23 @@ export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, b
   );
 
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 flex flex-col justify-between hover:border-slate-300 transition-all shadow-xs">
+    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3 flex flex-col justify-between hover:border-slate-300 transition-all shadow-2xs">
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-black uppercase text-slate-800 line-clamp-1" title={title}>
             {title}
           </span>
-          <button
+          <GlassButton
             type="button"
+            material="tinted"
+            size="sm"
             onClick={onUpload}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shrink-0 shadow-xs ${btnColor}`}
+            icon={<Upload className="w-3.5 h-3.5" />}
+            iconPosition="start"
+            className={`px-3 text-xs font-bold rounded-lg shrink-0 shadow-2xs ${btnColor}`}
           >
-            <Upload className="w-3.5 h-3.5" />
-            <span>{btnLabel}</span>
-          </button>
+            {btnLabel}
+          </GlassButton>
         </div>
 
         <div className="h-32 bg-white rounded-xl border border-slate-200 flex flex-col items-center justify-center overflow-hidden p-2 relative group">

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { checkTeamVerificationEligibility } from '../../../context/CompetitionContext.jsx';
 import { formatImageUrl, getFallbackImageUrl } from '../../../services/sheetService.js';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
 
 export default function VerificationTab({
   activeTab = 'verification',
@@ -47,14 +49,15 @@ export default function VerificationTab({
           </span>
         </div>
 
-        <div className="relative min-w-[220px] sm:w-64">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
+        <div className="min-w-[220px] sm:w-64">
+          <GlassInput
+            size="md"
+            start={<Search />}
+            clearLabel="Hapus pencarian"
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
+            onValueChange={setSearchQuery}
             placeholder="Cari sekolah, kode, danton..."
-            className="w-full pl-9 pr-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 transition-all"
+            className="w-full"
           />
         </div>
       </div>
@@ -62,64 +65,45 @@ export default function VerificationTab({
       {/* 2. Compact Filter Pills Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
         {/* Jenjang Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mr-0.5 shrink-0">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider shrink-0">
             Jenjang:
           </span>
-          {[
-            { id: 'ALL', label: 'Semua' },
-            { id: 'SD', label: 'SD / MI', activeClass: 'bg-rose-600 text-white border-rose-600' },
-            { id: 'SMP', label: 'SMP / MTs', activeClass: 'bg-blue-600 text-white border-blue-600' },
-          ].map(j => {
-            const isActive = selectedJenjang === j.id;
-            return (
-              <button
-                key={j.id}
-                type="button"
-                onClick={() => setSelectedJenjang(j.id)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shrink-0 cursor-pointer border ${
-                  isActive
-                    ? (j.activeClass || 'bg-slate-950 text-white border-slate-950')
-                    : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
-                }`}
-              >
-                {j.label}
-              </button>
-            );
-          })}
+          <GlassTabs
+            aria-label="Filter jenjang verifikasi"
+            size="sm"
+            value={selectedJenjang}
+            onValueChange={setSelectedJenjang}
+            options={[
+              { value: 'ALL', label: 'Semua' },
+              { value: 'SD', label: 'SD / MI' },
+              { value: 'SMP', label: 'SMP / MTs' },
+            ]}
+          />
         </div>
 
         {/* Status Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mr-0.5 shrink-0">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider shrink-0">
             Status:
           </span>
-          {[
-            { id: 'ALL', label: 'Semua' },
-            { id: 'pending_verification', label: `Perlu ACC (${stage2PendingCount})`, dot: 'bg-amber-500', activeClass: 'bg-amber-500 text-white border-amber-500' },
-            { id: 'verified', label: `Sah (${stage2VerifiedCount})`, activeClass: 'bg-emerald-600 text-white border-emerald-600' },
-            { id: 'registered', label: 'Belum Lengkap', activeClass: 'bg-slate-950 text-white border-slate-950' },
-            { id: 'revision', label: 'Perlu Revisi', activeClass: 'bg-rose-600 text-white border-rose-600' },
-          ].map(st => {
-            const isActive = selectedStatus === st.id;
-            return (
-              <button
-                key={st.id}
-                type="button"
-                onClick={() => setSelectedStatus(st.id)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shrink-0 cursor-pointer border ${
-                  isActive
-                    ? (st.activeClass || 'bg-slate-950 text-white border-slate-950')
-                    : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
-                }`}
-              >
-                {st.dot && !isActive && (
-                  <span className={`w-1.5 h-1.5 rounded-full ${st.dot} shrink-0`} />
-                )}
-                <span>{st.label}</span>
-              </button>
-            );
-          })}
+          <GlassTabs
+            aria-label="Filter status verifikasi"
+            size="sm"
+            value={selectedStatus}
+            onValueChange={setSelectedStatus}
+            options={[
+              { value: 'ALL', label: 'Semua' },
+              {
+                value: 'pending_verification',
+                label: `Perlu ACC (${stage2PendingCount})`,
+                icon: selectedStatus !== 'pending_verification' ? <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" /> : undefined,
+              },
+              { value: 'verified', label: `Sah (${stage2VerifiedCount})` },
+              { value: 'registered', label: 'Belum Lengkap' },
+              { value: 'revision', label: 'Perlu Revisi' },
+            ]}
+          />
         </div>
       </div>
 
@@ -159,11 +143,11 @@ export default function VerificationTab({
                     )}
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="font-mono font-bold text-[10px] text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                        <span className="font-mono font-bold text-[10px] text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded-sm border border-slate-200">
                           {team.regCode}
                         </span>
                         {team.lotNumber && (
-                          <span className="font-mono font-black text-[10px] text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                          <span className="font-mono font-black text-[10px] text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded-sm border border-amber-200">
                             #{String(team.lotNumber).padStart(2, '0')}
                           </span>
                         )}
@@ -197,7 +181,7 @@ export default function VerificationTab({
                     }`}>
                       {filledPasukan.length}/21 Inti
                     </span>
-                    <span className="px-2 py-0.5 rounded font-mono font-bold text-[10px] bg-slate-200/70 text-slate-700">
+                    <span className="px-2 py-0.5 rounded-sm font-mono font-bold text-[10px] bg-slate-200/70 text-slate-700">
                       {filledCadangan.length}/3 Cad
                     </span>
                   </div>
@@ -212,23 +196,28 @@ export default function VerificationTab({
 
                 {/* Tombol Aksi Seimbang */}
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
+                  <GlassButton
+                    size="sm"
+                    material="tinted"
+                    icon={<Eye className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                     onClick={() => {
                       setInspectingTeam(team);
                       setInspectingStage('verification');
                       setRevisionNoteInput(team.revisionNote || '');
                       setShowRevisionBox(false);
                     }}
-                    className="flex-1 py-2 px-3 bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 bg-slate-950 hover:bg-slate-800 text-white font-bold text-xs rounded-xl"
                   >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>Cek Peleton</span>
-                  </button>
+                    Cek Peleton
+                  </GlassButton>
 
                   {(team.status === 'registered' || team.status === 'revision') && (
-                    <button
-                      type="button"
+                    <GlassButton
+                      size="sm"
+                      material="tinted"
+                      icon={<Check className="w-3.5 h-3.5" />}
+                      iconPosition="start"
                       onClick={() => {
                         if (!eligibility.isEligible) {
                           appAlert(`Peleton belum dapat diverifikasi sah karena:\n\n• ${eligibility.issues.join('\n• ')}`, { title: 'Berkas Belum Lengkap', variant: 'warning' });
@@ -236,25 +225,25 @@ export default function VerificationTab({
                         }
                         handleQuickVerify(team.id, 'verified');
                       }}
-                      className={`flex-1 py-2 px-3 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                      className={`flex-1 font-bold text-xs rounded-xl ${
                         eligibility.isEligible
-                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer'
-                          : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                          : 'bg-slate-100 text-slate-400 border border-slate-200 !cursor-not-allowed'
                       }`}
                     >
-                      <Check className="w-3.5 h-3.5" />
-                      <span>ACC Sah</span>
-                    </button>
+                      ACC Sah
+                    </GlassButton>
                   )}
 
                   {['verified', 'drawn'].includes(team.status) && (
-                    <button
-                      type="button"
+                    <GlassButton
+                      size="sm"
+                      material="tinted"
                       onClick={() => handleQuickVerify(team.id, 'registered')}
-                      className="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-colors cursor-pointer shrink-0"
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl shrink-0"
                     >
                       Batal Sah
-                    </button>
+                    </GlassButton>
                   )}
                 </div>
               </div>
@@ -329,7 +318,7 @@ export default function VerificationTab({
                               {team.schoolName}
                             </span>
                             {team.chestNumber && (
-                              <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white font-mono text-[9.5px] font-bold shrink-0">
+                              <span className="px-1.5 py-0.5 rounded-sm bg-slate-900 text-white font-mono text-[9.5px] font-bold shrink-0">
                                 {team.chestNumber}
                               </span>
                             )}

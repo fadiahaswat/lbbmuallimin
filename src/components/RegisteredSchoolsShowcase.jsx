@@ -115,7 +115,7 @@ export default function RegisteredSchoolsShowcase({ variant = 'strip' }) {
     return (
       <section
         aria-label="Logo Sekolah Terdaftar LBB Mu'allimin 2027"
-        className="bg-slate-950 border-y border-white/[0.06] py-5 sm:py-6 overflow-hidden relative font-sans"
+        className="bg-slate-950 border-y border-white/6 py-5 sm:py-6 overflow-hidden relative font-sans"
       >
         <div className="container mx-auto px-6 mb-3.5">
           <p className="text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
@@ -124,8 +124,8 @@ export default function RegisteredSchoolsShowcase({ variant = 'strip' }) {
         </div>
 
         <div className="relative lbb-marquee-wrap">
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-slate-950 to-transparent z-10" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-slate-950 to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-linear-to-r from-slate-950 to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-linear-to-l from-slate-950 to-transparent z-10" />
 
           {shouldAnimate ? (
             <div

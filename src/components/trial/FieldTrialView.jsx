@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appConfirm, appAlert } from '../../utils/appDialog.js';
 import {
   Compass,
@@ -605,16 +606,16 @@ export default function FieldTrialView() {
           isSwapSelected
             ? 'border-amber-400 ring-2 ring-amber-400 bg-amber-50/50'
             : isTeamActiveSelected
-            ? 'border-emerald-500 ring-2 ring-emerald-500 bg-emerald-50/20 shadow-xs'
+            ? 'border-emerald-500 ring-2 ring-emerald-500 bg-emerald-50/20 shadow-2xs'
             : isMyTeam
-            ? 'border-2 border-emerald-500 ring-4 ring-emerald-400/20 bg-gradient-to-br from-emerald-50/90 via-white to-emerald-50/30 shadow-md'
+            ? 'border-2 border-emerald-500 ring-4 ring-emerald-400/20 bg-linear-to-br from-emerald-50/90 via-white to-emerald-50/30 shadow-md'
             : `${themeBorder} bg-white hover:bg-slate-50/40`
         }`}
         title={isStaff && !isPublished && swapSource ? 'Klik untuk menukar slot' : isStaff ? 'Klik untuk memilih di Pos Presensi Kiri' : team.schoolName}
       >
         {/* Atas: Nama Sekolah & Status / Peleton Anda */}
         <div className="flex items-start justify-between gap-2 min-w-0">
-          <h4 className="font-extrabold text-xs sm:text-[13px] text-slate-900 leading-snug line-clamp-2 break-words flex-1" title={team.schoolName}>
+          <h4 className="font-extrabold text-xs sm:text-[13px] text-slate-900 leading-snug line-clamp-2 wrap-break-word flex-1" title={team.schoolName}>
             {team.schoolName}
           </h4>
 
@@ -663,30 +664,25 @@ export default function FieldTrialView() {
         <div className="flex items-center gap-2 flex-wrap">
           {(isStaff || isPublished) && (
             <div className="relative" ref={exportMenuRef}>
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 disabled={isExportingPdf}
                 onClick={() => setIsExportMenuOpen((prev) => !prev)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer whitespace-nowrap ${
-                  isExportingPdf
-                    ? 'bg-slate-100 text-slate-500 border-slate-200 cursor-wait'
-                    : 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900'
-                }`}
+                className="bg-slate-900 text-white text-xs font-bold whitespace-nowrap"
+                icon={
+                  isExportingPdf ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                  ) : (
+                    <FileDown className="w-3.5 h-3.5 text-amber-400" />
+                  )
+                }
+                iconPosition="start"
                 title="Ekspor PDF Jadwal Uji Coba Lapangan (Kop A4)"
               >
-                {isExportingPdf ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />
-                    <span>{exportProgressText || 'Memproses PDF...'}</span>
-                  </>
-                ) : (
-                  <>
-                    <FileDown className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Ekspor PDF</span>
-                    <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
-                  </>
-                )}
-              </button>
+                {isExportingPdf ? (exportProgressText || 'Memproses PDF...') : 'Ekspor PDF'}
+              </GlassButton>
 
               {isExportMenuOpen && !isExportingPdf && (
                 <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white border border-slate-200/95 shadow-[0_16px_40px_rgba(15,23,42,0.14)] p-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
@@ -749,27 +745,36 @@ export default function FieldTrialView() {
           )}
 
           {isStaff && (
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="tinted"
               onClick={() => setShowRecapModal(true)}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              className="bg-white border border-slate-300 text-slate-700 text-xs font-bold whitespace-nowrap"
+              icon={<FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />}
+              iconPosition="start"
               title="Lihat Rekap Presensi & Cetak"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
               <span className="hidden sm:inline">Rekap Presensi</span>
-            </button>
+            </GlassButton>
           )}
 
-          <a
-            href={VENUE.MAPS_URL || "https://maps.app.goo.gl/fVMgg5xZcwRQ4kN78"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+          <GlassButton
+            asChild
+            size="sm"
+            material="tinted"
+            className="bg-slate-900 text-white text-xs font-bold whitespace-nowrap"
           >
-            <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="hidden sm:inline">Rute Maps</span>
-            <ExternalLink className="w-3 h-3 opacity-80" />
-          </a>
+            <a
+              href={VENUE.MAPS_URL || "https://maps.app.goo.gl/fVMgg5xZcwRQ4kN78"}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="hidden sm:inline">Rute Maps</span>
+              <ExternalLink className="w-3 h-3 opacity-80" />
+            </a>
+          </GlassButton>
         </div>
       }
     >
@@ -832,96 +837,93 @@ export default function FieldTrialView() {
                         <Unlock className="w-3.5 h-3.5" />
                       </button>
                     ) : (
-                      <button
+                      <GlassButton
                         type="button"
+                        size="sm"
+                        material="tinted"
                         onClick={() => setShowConfirmPublishModal(true)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-black flex items-center gap-1 cursor-pointer transition-colors"
+                        className="bg-emerald-500 text-slate-950 font-black text-[11px] h-7 px-2.5"
+                        icon={<FileCheck className="w-3 h-3" />}
+                        iconPosition="start"
                         title="Sahkan Jadwal Resmi"
                       >
-                        <FileCheck className="w-3 h-3" />
-                        <span>Sahkan</span>
-                      </button>
+                        Sahkan
+                      </GlassButton>
                     )
                   )}
                 </div>
               </div>
-
-              {/* Embedded Dark Jenjang Tabs */}
-              <div className="grid grid-cols-2 border-t border-slate-800 bg-slate-900/70">
-                <button
-                  type="button"
-                  onClick={() => handleSelectJenjangTab('SD')}
-                  className={`relative py-2.5 px-3 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer border-r border-slate-800 ${
-                    activeJenjang === 'SD'
-                      ? 'bg-slate-950 text-white font-black'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900 font-bold'
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeJenjang === 'SD' ? 'bg-rose-500' : 'bg-slate-600'}`} />
-                  <span>SD / MI</span>
-                  <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none shrink-0 ${
-                    activeJenjang === 'SD' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-slate-800 text-slate-400'
-                  }`}>
-                    {attendanceStats.SD.totalScheduled}
-                  </span>
-                  {activeJenjang === 'SD' && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-rose-500" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectJenjangTab('SMP')}
-                  className={`relative py-2.5 px-3 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    activeJenjang === 'SMP'
-                      ? 'bg-slate-950 text-white font-black'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900 font-bold'
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeJenjang === 'SMP' ? 'bg-blue-500' : 'bg-slate-600'}`} />
-                  <span>SMP / MTs</span>
-                  <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none shrink-0 ${
-                    activeJenjang === 'SMP' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-slate-800 text-slate-400'
-                  }`}>
-                    {attendanceStats.SMP.totalScheduled}
-                  </span>
-                  {activeJenjang === 'SMP' && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />
-                  )}
-                </button>
-              </div>
             </div>
 
-            {/* Clean Flush Underline Status Tabs (No Bulky Gray Tray) */}
-            <div className="grid grid-cols-3 border-b border-slate-200 bg-slate-50/60 text-[11px] font-bold">
-              {[
-                { id: 'not_arrived', label: 'Belum', count: activeAttendanceStats.notArrived, dot: 'bg-amber-500', bar: 'bg-amber-500', activeText: 'text-amber-900', badge: 'bg-amber-100 text-amber-800' },
-                { id: 'checked_in', label: 'Di Lokasi', count: activeAttendanceStats.checkedIn, dot: 'bg-emerald-500 animate-pulse', bar: 'bg-emerald-600', activeText: 'text-emerald-900', badge: 'bg-emerald-100 text-emerald-800' },
-                { id: 'checked_out', label: 'Selesai', count: activeAttendanceStats.checkedOut, dot: 'bg-blue-500', bar: 'bg-blue-600', activeText: 'text-blue-900', badge: 'bg-blue-100 text-blue-800' },
-              ].map((st, idx) => {
-                const isActive = leftAttendanceTab === st.id;
-                return (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setLeftAttendanceTab(st.id)}
-                    className={`relative py-2.5 px-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                      idx < 2 ? 'border-r border-slate-200/80' : ''
-                    } ${
-                      isActive ? `bg-white ${st.activeText} font-black` : 'text-slate-500 hover:text-slate-900 hover:bg-white/60'
-                    }`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? st.dot : 'bg-slate-300'}`} />
-                    <span className="truncate">{st.label}</span>
-                    <span className={`px-1.5 py-0.5 rounded-md text-[9.5px] font-mono font-black leading-none shrink-0 ${
-                      isActive ? st.badge : 'bg-slate-200/80 text-slate-600'
-                    }`}>
-                      {st.count}
-                    </span>
-                    {isActive && <span className={`absolute bottom-0 left-0 right-0 h-0.5 ${st.bar}`} />}
-                  </button>
-                );
-              })}
+            {/* Jenjang Tabs */}
+            <div className="px-3 py-2 border-b border-slate-200 bg-slate-50/70 overflow-x-auto">
+              <GlassTabs
+                aria-label="Pilih Jenjang Pos Presensi"
+                size="sm"
+                value={activeJenjang}
+                onValueChange={handleSelectJenjangTab}
+                options={[
+                  {
+                    value: 'SD',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeJenjang === 'SD' ? 'bg-rose-500' : 'bg-slate-400'}`} />
+                        <span>SD / MI</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none shrink-0 ${
+                          activeJenjang === 'SD' ? 'bg-rose-100 text-rose-700' : 'bg-slate-200/80 text-slate-600'
+                        }`}>
+                          {attendanceStats.SD.totalScheduled}
+                        </span>
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'SMP',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${activeJenjang === 'SMP' ? 'bg-blue-500' : 'bg-slate-400'}`} />
+                        <span>SMP / MTs</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none shrink-0 ${
+                          activeJenjang === 'SMP' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200/80 text-slate-600'
+                        }`}>
+                          {attendanceStats.SMP.totalScheduled}
+                        </span>
+                      </span>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+
+            {/* Status Tabs */}
+            <div className="px-3 py-2 border-b border-slate-200 bg-slate-50/60 overflow-x-auto">
+              <GlassTabs
+                aria-label="Filter Status Presensi"
+                size="sm"
+                value={leftAttendanceTab}
+                onValueChange={setLeftAttendanceTab}
+                options={[
+                  { id: 'not_arrived', label: 'Belum', count: activeAttendanceStats.notArrived, dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800' },
+                  { id: 'checked_in', label: 'Di Lokasi', count: activeAttendanceStats.checkedIn, dot: 'bg-emerald-500 animate-pulse', badge: 'bg-emerald-100 text-emerald-800' },
+                  { id: 'checked_out', label: 'Selesai', count: activeAttendanceStats.checkedOut, dot: 'bg-blue-500', badge: 'bg-blue-100 text-blue-800' },
+                ].map((st) => {
+                  const isActive = leftAttendanceTab === st.id;
+                  return {
+                    value: st.id,
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? st.dot : 'bg-slate-400'}`} />
+                        <span>{st.label}</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[9.5px] font-mono font-black leading-none shrink-0 ${
+                          isActive ? st.badge : 'bg-slate-200/80 text-slate-600'
+                        }`}>
+                          {st.count}
+                        </span>
+                      </span>
+                    ),
+                  };
+                })}
+              />
             </div>
 
             <div className="p-3 space-y-2.5">
@@ -934,7 +936,7 @@ export default function FieldTrialView() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari peleton atau danton..."
-                  className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 transition-all bg-slate-50/50"
+                  className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-900 transition-all bg-slate-50/50"
                 />
                 {searchQuery && (
                   <button
@@ -949,9 +951,9 @@ export default function FieldTrialView() {
 
               {/* BANNER AKSI CEPAT (JIKA ADA PELETON TERPILIH - RINGKAS 38px) */}
               {activeSelectedTeam && (
-                <div className="p-2 sm:px-3 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2 shadow-xs animate-in fade-in">
+                <div className="p-2 sm:px-3 rounded-xl bg-slate-900 text-white flex items-center justify-between gap-2 shadow-2xs animate-in fade-in">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="font-mono text-[9px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded shrink-0">
+                    <span className="font-mono text-[9px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.5 rounded-sm shrink-0">
                       #{String(activeSelectedTeam.slotInfo?.index).padStart(2, '0')}
                     </span>
                     <span className={`text-[8.5px] font-black uppercase px-1 py-0.2 rounded shrink-0 ${
@@ -971,7 +973,7 @@ export default function FieldTrialView() {
                       <button
                         type="button"
                         onClick={() => handleQuickCheckIn(activeSelectedTeam.team, activeSelectedTeam.slotInfo)}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-xs"
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-2xs"
                       >
                         <LogIn className="w-3 h-3" />
                         <span>Check-In</span>
@@ -983,7 +985,7 @@ export default function FieldTrialView() {
                       <button
                         type="button"
                         onClick={() => handleQuickCheckOut(activeSelectedTeam.team, activeSelectedTeam.slotInfo)}
-                        className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-black text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-xs"
+                        className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-black text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-2xs"
                       >
                         <LogOut className="w-3 h-3" />
                         <span>Check-Out</span>
@@ -1036,14 +1038,14 @@ export default function FieldTrialView() {
                           onClick={() => setActiveSelectedTeam(item)}
                           className={`p-3 rounded-xl border transition-all flex flex-col justify-between gap-2.5 cursor-pointer h-auto ${
                             isItemActive
-                              ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/50 shadow-xs'
+                              ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/50 shadow-2xs'
                               : 'bg-white hover:bg-slate-50/80 hover:border-slate-300 border-slate-200 shadow-2xs'
                           }`}
                         >
                           {/* Header Kotak: Slot & Jenjang & Waktu Target */}
                           <div className="flex items-center justify-between gap-1.5">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="font-mono text-[9.5px] font-black text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
+                              <span className="font-mono text-[9.5px] font-black text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded-sm">
                                 #{String(item.slotInfo.index).padStart(2, '0')}
                               </span>
                               <span className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-tight ${
@@ -1053,7 +1055,7 @@ export default function FieldTrialView() {
                               </span>
                             </div>
 
-                            <span className="font-mono font-bold text-[9px] text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 truncate shrink-0">
+                            <span className="font-mono font-bold text-[9px] text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-sm border border-emerald-200 truncate shrink-0">
                               {leftAttendanceTab === 'not_arrived'
                                 ? (item.slotInfo.checkIn || item.slotInfo.arrival)
                                 : leftAttendanceTab === 'checked_in'
@@ -1198,14 +1200,17 @@ export default function FieldTrialView() {
                     </div>
                   </div>
 
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => setShowConfirmPublishModal(true)}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0 transition-all"
+                    className="bg-emerald-600 text-white font-black text-xs shrink-0"
+                    icon={<FileCheck className="w-4 h-4" />}
+                    iconPosition="start"
                   >
-                    <FileCheck className="w-4 h-4" />
-                    <span>Sahkan & Terbitkan</span>
-                  </button>
+                    Sahkan &amp; Terbitkan
+                  </GlassButton>
                 </div>
               )}
 
@@ -1369,58 +1374,59 @@ export default function FieldTrialView() {
               ) : (
                 <div className="flex items-center gap-2 flex-wrap">
                   {isStaff && (
-                    <button
+                    <GlassButton
                       type="button"
+                      size="sm"
+                      material="tinted"
                       onClick={handleAutoGeneratePlan}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 text-[11px] font-black transition-all cursor-pointer active:scale-95"
+                      className="bg-amber-50 border border-amber-300/80 text-amber-900 text-xs font-black whitespace-nowrap"
+                      icon={<RefreshCw className="w-3.5 h-3.5 text-amber-600" />}
+                      iconPosition="start"
                       title="Susun ulang jadwal UCL mengikuti urutan hasil lotting TM terbaru (2 peleton 1 sekolah otomatis berdekatan)"
                     >
-                      <RefreshCw className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Sinkron Hasil TM</span>
-                    </button>
+                      Sinkron Hasil TM
+                    </GlassButton>
                   )}
 
-                  <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/80 p-1 text-[10px] font-black uppercase tracking-wider">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectJenjangTab('SD')}
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all cursor-pointer ${
-                        activeJenjang === 'SD'
-                          ? 'bg-red-600 text-white shadow-xs font-black'
-                          : 'text-red-700 hover:bg-red-50'
-                      }`}
-                      title="Tampilkan Arena 1 (SD / MI)"
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${activeJenjang === 'SD' ? 'bg-red-200' : 'bg-red-500'}`} />
-                      <span>Arena 1 (SD)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectJenjangTab('SMP')}
-                      className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition-all cursor-pointer ${
-                        activeJenjang === 'SMP'
-                          ? 'bg-blue-600 text-white shadow-xs font-black'
-                          : 'text-blue-700 hover:bg-blue-50'
-                      }`}
-                      title="Tampilkan Arena 2 (SMP / MTs)"
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${activeJenjang === 'SMP' ? 'bg-blue-200' : 'bg-blue-500'}`} />
-                      <span>Arena 2 (SMP)</span>
-                    </button>
-                  </div>
+                  <GlassTabs
+                    aria-label="Pilih Arena Jadwal Uji Coba"
+                    size="sm"
+                    value={activeJenjang}
+                    onValueChange={handleSelectJenjangTab}
+                    options={[
+                      {
+                        value: 'SD',
+                        label: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                            <span>Arena 1 (SD)</span>
+                          </span>
+                        ),
+                      },
+                      {
+                        value: 'SMP',
+                        label: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                            <span>Arena 2 (SMP)</span>
+                          </span>
+                        ),
+                      },
+                    ]}
+                  />
                 </div>
               )}
             </div>
 
             <div className="p-2.5 sm:p-4">
               {/* Tabel Jadwal Terstruktur (1 Arena Aktif: SD atau SMP) */}
-              <div className="rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-sm">
+              <div className="rounded-2xl border border-slate-200/90 overflow-hidden bg-white shadow-xs">
                 {/* Arena Colored Header Banner */}
                 <div
                   className={`px-4 sm:px-5 py-3 text-white flex items-center justify-between gap-3 flex-wrap ${
                     activeJenjang === 'SD'
-                      ? 'bg-gradient-to-r from-red-700 via-red-600 to-red-700'
-                      : 'bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700'
+                      ? 'bg-linear-to-r from-red-700 via-red-600 to-red-700'
+                      : 'bg-linear-to-r from-blue-700 via-blue-600 to-blue-700'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -1590,7 +1596,7 @@ export default function FieldTrialView() {
                                           </span>
                                         )}
                                         {team.lotNumber && (
-                                          <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 font-mono text-[9.5px] font-bold shrink-0">
+                                          <span className="px-1.5 py-0.5 rounded-sm bg-slate-100 text-slate-600 border border-slate-200 font-mono text-[9.5px] font-bold shrink-0">
                                             TM #{String(team.lotNumber).padStart(2, '0')}
                                           </span>
                                         )}
@@ -1740,7 +1746,7 @@ export default function FieldTrialView() {
                   value={customCheckInTime}
                   onChange={(e) => setCustomCheckInTime(e.target.value)}
                   placeholder="Contoh: 06.32 WIB"
-                  className="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-hidden focus:ring-2 focus:ring-slate-900"
                 />
               </div>
 
@@ -1761,7 +1767,7 @@ export default function FieldTrialView() {
                   value={customCheckOutTime}
                   onChange={(e) => setCustomCheckOutTime(e.target.value)}
                   placeholder="Contoh: 07.45 WIB"
-                  className="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-hidden focus:ring-2 focus:ring-slate-900"
                 />
               </div>
 
@@ -1773,7 +1779,7 @@ export default function FieldTrialView() {
                   onChange={(e) => setAttendanceNotes(e.target.value)}
                   placeholder="Catatan kedatangan, personil, atau official pendamping..."
                   rows={2}
-                  className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-hidden focus:ring-2 focus:ring-slate-900"
                 />
               </div>
             </div>
@@ -1796,7 +1802,7 @@ export default function FieldTrialView() {
                 <button
                   type="button"
                   onClick={() => handleSaveAttendanceModal('checked_in')}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1 shadow-xs cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs flex items-center gap-1 shadow-2xs cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Simpan Check-In</span>
@@ -1805,7 +1811,7 @@ export default function FieldTrialView() {
                 <button
                   type="button"
                   onClick={() => handleSaveAttendanceModal('checked_out')}
-                  className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center gap-1 shadow-xs cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs flex items-center gap-1 shadow-2xs cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Selesaikan Check-Out</span>
@@ -1928,15 +1934,15 @@ export default function FieldTrialView() {
                           </td>
                           <td className="p-2 border border-slate-200 text-center">
                             {att?.status === 'checked_out' ? (
-                              <span className="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-slate-100 text-slate-800 border border-slate-200">
+                              <span className="px-1.5 py-0.5 rounded-sm text-[9.5px] font-black bg-slate-100 text-slate-800 border border-slate-200">
                                 Selesai
                               </span>
                             ) : att?.status === 'checked_in' ? (
-                              <span className="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
+                              <span className="px-1.5 py-0.5 rounded-sm text-[9.5px] font-black bg-emerald-100 text-emerald-900 border border-emerald-300">
                                 Di Lokasi
                               </span>
                             ) : (
-                              <span className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                              <span className="px-1.5 py-0.5 rounded-sm text-[9.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                 Belum Hadir
                               </span>
                             )}
@@ -2004,20 +2010,24 @@ export default function FieldTrialView() {
             </div>
 
             <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-              <button
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={() => setShowConfirmPublishModal(false)}
-                className="px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
+                className="bg-white border border-slate-300 text-slate-700 font-bold text-xs"
               >
                 Batal
-              </button>
-              <button
+              </GlassButton>
+              <GlassButton
                 type="button"
+                size="sm"
+                material="tinted"
                 onClick={handlePublishSchedule}
-                className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-xs cursor-pointer"
+                className="bg-emerald-600 text-white font-black text-xs"
               >
-                Ya, Sahkan & Bagikan
-              </button>
+                Ya, Sahkan &amp; Bagikan
+              </GlassButton>
             </div>
           </div>
         </div>
@@ -2084,7 +2094,7 @@ export default function FieldTrialView() {
                             {team.schoolName}
                           </span>
                           {team.lotNumber && (
-                            <span className="px-1.5 py-0.2 rounded font-mono font-bold text-[9px] bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
+                            <span className="px-1.5 py-0.2 rounded-sm font-mono font-bold text-[9px] bg-slate-100 text-slate-800 border border-slate-200 shrink-0">
                               TM #{String(team.lotNumber).padStart(2, '0')}
                             </span>
                           )}
@@ -2097,7 +2107,7 @@ export default function FieldTrialView() {
 
                     <button
                       type="button"
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 shadow-xs"
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shrink-0 shadow-2xs"
                     >
                       Pilih
                     </button>

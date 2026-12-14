@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { appToast } from '../../../utils/appDialog.js';
 import { Tablet, Users, ArrowRight, UserCheck, UserX } from 'lucide-react';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function DP1InspectionTab({
   eligibleTeams,
@@ -74,11 +75,11 @@ export default function DP1InspectionTab({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-6">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
+              <span className="text-[10px] font-black uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-sm border border-blue-200">
                 DP 1: INSPEKSI FOTO TAB / IPAD
               </span>
               <span className="text-xs text-slate-500 font-medium">Verifikasi 25 Personel Peleton</span>
@@ -96,7 +97,7 @@ export default function DP1InspectionTab({
             <select
               value={selectedDP1Team?.id || ''}
               onChange={(e) => setSelectedDP1TeamId(e.target.value)}
-              className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 max-w-xs focus:outline-none focus:border-indigo-500 cursor-pointer shadow-xs"
+              className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-900 max-w-xs focus:outline-hidden focus:border-indigo-500 cursor-pointer shadow-2xs"
             >
               {eligibleTeams.map(t => (
                 <option key={t.id} value={t.id}>
@@ -112,7 +113,7 @@ export default function DP1InspectionTab({
             {/* Team Bar & Pass to DP 2 Button */}
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                <span className="text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm border border-amber-200">
                   {selectedDP1Team.regCode} • No. Undi #{selectedDP1Team.lotNumber || '-'}
                 </span>
                 <h3 className="text-lg font-black text-slate-900 uppercase mt-1">{selectedDP1Team.schoolName}</h3>
@@ -126,20 +127,24 @@ export default function DP1InspectionTab({
                   </span>
                 </div>
 
-                <button
+                <GlassButton
+                  type="button"
+                  material="tinted"
+                  size="md"
+                  icon={<ArrowRight className="w-4 h-4" />}
+                  iconPosition="end"
                   onClick={() => {
                     passToDP2(selectedDP1Team.id);
                     appToast(`Peleton ${selectedDP1Team.schoolName} berhasil diloloskan ke DP 2 (Ruang Tunggu Steril)!`, { variant: 'success' });
                   }}
-                  className={`px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
+                  className={`px-5 py-2.5 h-auto rounded-xl font-black text-xs uppercase tracking-wider ${
                     isDP1AllVerified
-                      ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm'
+                      ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-xs'
                       : 'bg-slate-200 text-slate-500 hover:text-slate-800'
                   }`}
                 >
-                  <span>Loloskan ke DP 2</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+                  Loloskan ke DP 2
+                </GlassButton>
               </div>
             </div>
 
@@ -153,8 +158,8 @@ export default function DP1InspectionTab({
                     key={person.id}
                     className={`p-3.5 rounded-2xl border transition-all ${
                       verified
-                        ? 'bg-emerald-50/70 border-emerald-300 shadow-xs'
-                        : 'bg-white border-slate-200 shadow-xs'
+                        ? 'bg-emerald-50/70 border-emerald-300 shadow-2xs'
+                        : 'bg-white border-slate-200 shadow-2xs'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -191,7 +196,7 @@ export default function DP1InspectionTab({
                             onClick={() => updateDP1PersonnelInspection(selectedDP1Team.id, person.id, !verified)}
                             className={`flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase transition-all flex items-center justify-center gap-1 cursor-pointer ${
                               verified
-                                ? 'bg-emerald-600 text-white font-black shadow-xs'
+                                ? 'bg-emerald-600 text-white font-black shadow-2xs'
                                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                             }`}
                           >

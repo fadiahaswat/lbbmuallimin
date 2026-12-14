@@ -12,6 +12,7 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { Html5Qrcode } from 'html5-qrcode';
+import { GlassButton } from '@/components/liquid-glass';
 
 // Audio feedback sederhana menggunakan Web Audio API tanpa aset eksternal
 function playSuccessBeep() {
@@ -262,7 +263,7 @@ export default function QRScannerModal({
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-[999999] bg-black text-white flex flex-col h-[100dvh] w-screen select-none overflow-hidden animate-in fade-in duration-200">
+    <div className="fixed inset-0 top-0 left-0 right-0 bottom-0 z-999999 bg-black text-white flex flex-col h-dvh w-screen select-none overflow-hidden animate-in fade-in duration-200">
 
       {/* Hidden File Input untuk Fallback Upload Gambar */}
       <input
@@ -274,7 +275,7 @@ export default function QRScannerModal({
       />
 
       {/* 1. TOP HEADER OVERLAY (Floating on Camera) */}
-      <div className="relative z-30 pt-safe px-4 py-3 sm:px-6 sm:py-4 bg-gradient-to-b from-black/90 via-black/60 to-transparent flex items-center justify-between gap-3">
+      <div className="relative z-30 pt-safe px-4 py-3 sm:px-6 sm:py-4 bg-linear-to-b from-black/90 via-black/60 to-transparent flex items-center justify-between gap-3">
         {/* Tombol Back / Tutup */}
         <button
           type="button"
@@ -287,10 +288,10 @@ export default function QRScannerModal({
 
         {/* Info Judul */}
         <div className="text-center min-w-0 flex-1">
-          <h2 className="text-sm sm:text-base font-black uppercase tracking-tight text-white drop-shadow truncate">
+          <h2 className="text-sm sm:text-base font-black uppercase tracking-tight text-white drop-shadow-sm truncate">
             {title}
           </h2>
-          <p className="text-[11px] sm:text-xs text-slate-300 font-medium drop-shadow truncate">
+          <p className="text-[11px] sm:text-xs text-slate-300 font-medium drop-shadow-sm truncate">
             Arahkan kamera ke QR Code ID Card Peleton
           </p>
         </div>
@@ -323,7 +324,7 @@ export default function QRScannerModal({
               <span className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-teal-400 rounded-br-2xl drop-shadow-[0_0_8px_#2dd4bf]" />
 
               {/* Garis Laser Animasi Bergerak */}
-              <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-teal-300 to-transparent shadow-[0_0_15px_#2dd4bf] animate-[scan_2s_ease-in-out_infinite]" />
+              <div className="absolute inset-x-0 h-1 bg-linear-to-r from-transparent via-teal-300 to-transparent shadow-[0_0_15px_#2dd4bf] animate-[scan_2s_ease-in-out_infinite]" />
             </div>
 
             {/* Petunjuk Pemindaian */}
@@ -350,7 +351,7 @@ export default function QRScannerModal({
             </div>
             <div>
               <p className="text-xs uppercase font-black text-emerald-400 tracking-widest">QR Code Terdeteksi!</p>
-              <p className="text-base font-mono font-black text-white mt-1 break-all bg-white/10 px-4 py-2 rounded-xl border border-white/20 backdrop-blur-sm">
+              <p className="text-base font-mono font-black text-white mt-1 break-all bg-white/10 px-4 py-2 rounded-xl border border-white/20 backdrop-blur-xs">
                 {scannedResult}
               </p>
             </div>
@@ -371,28 +372,31 @@ export default function QRScannerModal({
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-              <button
-                type="button"
+              <GlassButton
+                size="md"
+                material="tinted"
+                icon={<Upload className="w-4 h-4" />}
+                iconPosition="start"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-lg active:scale-95"
+                className="rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-lg"
               >
-                <Upload className="w-4 h-4" />
-                <span>Upload Foto Barcode</span>
-              </button>
-              <button
-                type="button"
+                Upload Foto Barcode
+              </GlassButton>
+              <GlassButton
+                size="md"
+                material="clear"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-bold transition-all cursor-pointer active:scale-95 border border-white/15"
+                className="rounded-xl text-slate-200 text-xs font-bold"
               >
                 Tutup
-              </button>
+              </GlassButton>
             </div>
           </div>
         )}
       </div>
 
       {/* 3. BOTTOM FLOATING CONTROLS (Native App Style) */}
-      <div className="relative z-30 pb-safe px-6 py-5 bg-gradient-to-t from-black/95 via-black/80 to-transparent flex items-center justify-center gap-8 sm:gap-12">
+      <div className="relative z-30 pb-safe px-6 py-5 bg-linear-to-t from-black/95 via-black/80 to-transparent flex items-center justify-center gap-8 sm:gap-12">
         {/* Tombol Tutup / Batal */}
         <button
           type="button"

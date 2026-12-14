@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
   Award,
   Trophy,
@@ -126,7 +127,7 @@ function TeamSchoolLogo({ team, size = 'card', bare = false }) {
   const boxSize = size === 'header' ? 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl' : 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl';
 
   return (
-    <div className={`${boxSize} bg-white border border-slate-200/90 shadow-sm flex items-center justify-center shrink-0 overflow-hidden p-1.5`}>
+    <div className={`${boxSize} bg-white border border-slate-200/90 shadow-xs flex items-center justify-center shrink-0 overflow-hidden p-1.5`}>
       {src ? (
         <img
           src={src}
@@ -688,26 +689,31 @@ export default function JuryScoringApp() {
 
               {/* Right Actions */}
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
                   onClick={() => setActiveView('live_leaderboard')}
-                  className="px-3.5 py-2 bg-white/10 hover:bg-white/15 active:scale-95 text-white border border-white/15 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="text-white text-xs font-bold"
+                  icon={<Trophy className="w-3.5 h-3.5 text-amber-400" />}
+                  iconPosition="start"
                   title="Buka Papan Klasemen & Hasil Lomba"
                 >
-                  <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Klasemen</span>
-                </button>
+                  Klasemen
+                </GlassButton>
 
                 {(currentUser?.role === 'finalisator' || currentUser?.role === 'admin' || currentUser?.role === 'superadmin') && (
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => setIsRecapModalOpen(true)}
-                    className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="bg-white text-slate-950 text-xs font-bold"
+                    icon={<Printer className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                     title="Cetak Berita Acara Rekapitulasi Resmi"
                   >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>Berita Acara PDF</span>
-                  </button>
+                    Berita Acara PDF
+                  </GlassButton>
                 )}
               </div>
             </div>
@@ -720,63 +726,57 @@ export default function JuryScoringApp() {
               />
             </div>
 
-            {/* Flush Underline Division Tabs: Semua | SD / MI | SMP / MTs */}
-            <div className="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70">
-              <button
-                type="button"
-                onClick={() => setSidebarJenjang('ALL')}
-                className={`relative py-2.5 px-3 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer border-r border-slate-200/80 ${
-                  sidebarJenjang === 'ALL'
-                    ? 'bg-white text-slate-950 font-black'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-white/60 font-bold'
-                }`}
-              >
-                <span>Semua</span>
-                <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
-                  sidebarJenjang === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                  {teams.filter(isEligibleForScoring).length}
-                </span>
-                {sidebarJenjang === 'ALL' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-950" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSidebarJenjang('SD')}
-                className={`relative py-2.5 px-3 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer border-r border-slate-200/80 ${
-                  sidebarJenjang === 'SD'
-                    ? 'bg-white text-red-700 font-black'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-white/60 font-bold'
-                }`}
-              >
-                <span className={`w-2 h-2 rounded-full shrink-0 ${sidebarJenjang === 'SD' ? 'bg-red-600' : 'bg-slate-300'}`} />
-                <span>SD / MI</span>
-                <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
-                  sidebarJenjang === 'SD' ? 'bg-red-100 text-red-700' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                  {teams.filter(t => t.jenjang === 'SD' && isEligibleForScoring(t)).length}
-                </span>
-                {sidebarJenjang === 'SD' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-red-600" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSidebarJenjang('SMP')}
-                className={`relative py-2.5 px-3 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  sidebarJenjang === 'SMP'
-                    ? 'bg-white text-blue-700 font-black'
-                    : 'text-slate-500 hover:text-slate-800 hover:bg-white/60 font-bold'
-                }`}
-              >
-                <span className={`w-2 h-2 rounded-full shrink-0 ${sidebarJenjang === 'SMP' ? 'bg-blue-600' : 'bg-slate-300'}`} />
-                <span>SMP / MTs</span>
-                <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
-                  sidebarJenjang === 'SMP' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                  {teams.filter(t => t.jenjang === 'SMP' && isEligibleForScoring(t)).length}
-                </span>
-                {sidebarJenjang === 'SMP' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600" />}
-              </button>
+            {/* Division Filter Tabs: Semua | SD / MI | SMP / MTs */}
+            <div className="px-4 sm:px-6 py-2.5 border-b border-slate-200 bg-slate-50/70 overflow-x-auto">
+              <GlassTabs
+                aria-label="Filter Jenjang Peleton"
+                size="md"
+                value={sidebarJenjang}
+                onValueChange={setSidebarJenjang}
+                options={[
+                  {
+                    value: 'ALL',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>Semua</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
+                          sidebarJenjang === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-200/80 text-slate-600'
+                        }`}>
+                          {teams.filter(isEligibleForScoring).length}
+                        </span>
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'SD',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${sidebarJenjang === 'SD' ? 'bg-red-600' : 'bg-slate-400'}`} />
+                        <span>SD / MI</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
+                          sidebarJenjang === 'SD' ? 'bg-red-100 text-red-700' : 'bg-slate-200/80 text-slate-600'
+                        }`}>
+                          {teams.filter(t => t.jenjang === 'SD' && isEligibleForScoring(t)).length}
+                        </span>
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'SMP',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${sidebarJenjang === 'SMP' ? 'bg-blue-600' : 'bg-slate-400'}`} />
+                        <span>SMP / MTs</span>
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-black leading-none ${
+                          sidebarJenjang === 'SMP' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200/80 text-slate-600'
+                        }`}>
+                          {teams.filter(t => t.jenjang === 'SMP' && isEligibleForScoring(t)).length}
+                        </span>
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </div>
 
             {/* Body: Search + Status Filter + Grid Peleton */}
@@ -789,7 +789,7 @@ export default function JuryScoringApp() {
                     value={sidebarSearch}
                     onChange={e => setSidebarSearch(e.target.value)}
                     placeholder="Cari Nomor Dada (#111) atau No. Urut (#01)..."
-                    className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-900 outline-none transition-colors"
+                    className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-slate-900 outline-hidden transition-colors"
                   />
                   {sidebarSearch && (
                     <button
@@ -802,26 +802,19 @@ export default function JuryScoringApp() {
                   )}
                 </div>
 
-                {/* Status Filter Pills */}
-                <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-bold">
-                  {[
-                    { id: 'ALL', label: `Semua (${totalDrawnCount})` },
-                    { id: 'UNSCORED', label: `Belum Dinilai (${unscoredCount})` },
-                    { id: 'SCORED', label: `Sudah Dinilai (${scoredCount})` },
-                  ].map(f => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setScoreStatusFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                        scoreStatusFilter === f.id
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
+                {/* Status Filter Tabs */}
+                <div className="overflow-x-auto">
+                  <GlassTabs
+                    aria-label="Filter Status Penilaian"
+                    size="sm"
+                    value={scoreStatusFilter}
+                    onValueChange={setScoreStatusFilter}
+                    options={[
+                      { value: 'ALL', label: `Semua (${totalDrawnCount})` },
+                      { value: 'UNSCORED', label: `Belum Dinilai (${unscoredCount})` },
+                      { value: 'SCORED', label: `Sudah Dinilai (${scoredCount})` },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -874,7 +867,7 @@ export default function JuryScoringApp() {
                     >
                       <div className="flex items-start gap-3">
                         {/* Blok No. Dada Menonjol */}
-                        <div className={`min-w-[66px] h-14 px-2 rounded-xl flex flex-col items-center justify-center shrink-0 text-white shadow-xs ${
+                        <div className={`min-w-[66px] h-14 px-2 rounded-xl flex flex-col items-center justify-center shrink-0 text-white shadow-2xs ${
                           isFinal
                             ? 'bg-emerald-600'
                             : isSD
@@ -1123,7 +1116,7 @@ export default function JuryScoringApp() {
                   </div>
 
                   {/* Blok No. Dada Menonjol */}
-                  <div className={`min-w-[58px] h-11 px-2.5 rounded-xl flex flex-col items-center justify-center shrink-0 text-white shadow-xs ${
+                  <div className={`min-w-[58px] h-11 px-2.5 rounded-xl flex flex-col items-center justify-center shrink-0 text-white shadow-2xs ${
                     selectedTeam.jenjang === 'SD' ? 'bg-red-600' : 'bg-blue-600'
                   }`}>
                     <span className="text-[7px] font-bold uppercase tracking-widest opacity-80 leading-none">
@@ -1213,59 +1206,54 @@ export default function JuryScoringApp() {
                 </div>
               </div>
 
-              {/* 4-Step Flush Underline Tabs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-200/90 bg-slate-50/50">
-                {[
-                  { id: 'pos1', label: 'Juri 1', filled: j1FilledCount, total: j1PeletonTotal + j1DantonTotal },
-                  { id: 'pos2', label: 'Juri 2', filled: j2FilledCount, total: j2PeletonTotal + j2DantonTotal },
-                  { id: 'pos3', label: 'Juri 3', filled: j3FilledCount, total: j3PeletonTotal + j3DantonTotal },
-                ].map(j => {
-                  const isDone = totalMovementsCount > 0 && j.filled >= totalMovementsCount;
-                  const isActive = activeJuryPost === j.id;
-                  return (
-                    <button
-                      key={j.id}
-                      type="button"
-                      onClick={() => setActiveJuryPost(j.id)}
-                      className={`relative py-2.5 px-2.5 text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border-r border-slate-200/70 ${
-                        isActive
-                          ? 'bg-white text-slate-950 font-extrabold'
-                          : 'text-slate-500 hover:text-slate-900 hover:bg-white/60 font-semibold'
-                      }`}
-                    >
-                      {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
-                      <span>{j.label}</span>
-                      <span className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none ${
-                        isDone
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : j.filled > 0
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-slate-200/70 text-slate-500'
-                      }`}>
-                        {isDone ? (j.total > 0 ? j.total.toFixed(0) : 'OK') : j.filled > 0 ? `${j.filled}/${totalMovementsCount}` : '—'}
-                      </span>
-                      {isActive && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-950" />}
-                    </button>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  onClick={() => setActiveJuryPost('penalti')}
-                  className={`relative py-2.5 px-2.5 text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
-                    activeJuryPost === 'penalti'
-                      ? 'bg-white text-rose-700 font-extrabold'
-                      : 'text-slate-500 hover:text-rose-700 hover:bg-white/60 font-semibold'
-                  }`}
-                >
-                  <span>Penalti</span>
-                  {totalCombinedPenalty > 0 && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md leading-none font-bold bg-rose-100 text-rose-800">
-                      -{totalCombinedPenalty}
-                    </span>
-                  )}
-                  {activeJuryPost === 'penalti' && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-rose-600" />}
-                </button>
+              {/* 4-Step Scoring Section Tabs */}
+              <div className="px-4 py-2.5 sm:px-5 border-t border-slate-200/90 bg-slate-50/50 overflow-x-auto">
+                <GlassTabs
+                  aria-label="Pilih Pos Penjurian dan Penalti"
+                  size="md"
+                  value={activeJuryPost}
+                  onValueChange={setActiveJuryPost}
+                  options={[
+                    ...[
+                      { id: 'pos1', label: 'Juri 1', filled: j1FilledCount, total: j1PeletonTotal + j1DantonTotal },
+                      { id: 'pos2', label: 'Juri 2', filled: j2FilledCount, total: j2PeletonTotal + j2DantonTotal },
+                      { id: 'pos3', label: 'Juri 3', filled: j3FilledCount, total: j3PeletonTotal + j3DantonTotal },
+                    ].map(j => {
+                      const isDone = totalMovementsCount > 0 && j.filled >= totalMovementsCount;
+                      return {
+                        value: j.id,
+                        icon: isDone ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : undefined,
+                        label: (
+                          <span className="inline-flex items-center gap-1.5">
+                            <span>{j.label}</span>
+                            <span className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none ${
+                              isDone
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : j.filled > 0
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-slate-200/70 text-slate-500'
+                            }`}>
+                              {isDone ? (j.total > 0 ? j.total.toFixed(0) : 'OK') : j.filled > 0 ? `${j.filled}/${totalMovementsCount}` : '—'}
+                            </span>
+                          </span>
+                        ),
+                      };
+                    }),
+                    {
+                      value: 'penalti',
+                      label: (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className={activeJuryPost === 'penalti' ? 'text-rose-700' : ''}>Penalti</span>
+                          {totalCombinedPenalty > 0 && (
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md leading-none font-bold bg-rose-100 text-rose-800">
+                              -{totalCombinedPenalty}
+                            </span>
+                          )}
+                        </span>
+                      ),
+                    },
+                  ]}
+                />
               </div>
             </div>
 

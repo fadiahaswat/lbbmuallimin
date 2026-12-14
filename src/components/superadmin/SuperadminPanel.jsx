@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appAlert, appConfirm, appToast } from '../../utils/appDialog.js';
 import {
   Shield,
@@ -198,7 +199,7 @@ export default function SuperadminPanel() {
                 } catch {}
                 setActiveView('landing');
               }}
-              className="w-full py-3 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-sm"
+              className="w-full py-3 bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer shadow-xs"
             >
               Kembali ke Beranda
             </button>
@@ -510,8 +511,10 @@ export default function SuperadminPanel() {
       subtitle="Saklar operasional lomba, manajemen akun petugas, kuota kontingen & sinkronisasi cloud"
       rightActions={
         <div className="flex items-center gap-2 flex-wrap">
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={async () => {
               const res = await pingSheetDatabase();
               if (res.connected) {
@@ -520,15 +523,18 @@ export default function SuperadminPanel() {
                 appToast(`Koneksi gagal: ${res.message}`, { variant: 'error' });
               }
             }}
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="bg-white border border-slate-200/90 text-slate-700 text-xs font-bold"
+            icon={<span className={`w-2 h-2 rounded-full ${isGoogleSheetConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`} />}
+            iconPosition="start"
             title="Uji Koneksi Google Sheets"
           >
-            <span className={`w-2 h-2 rounded-full ${isGoogleSheetConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-            <span>Ping Sheet</span>
-          </button>
+            Ping Sheet
+          </GlassButton>
 
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={async () => {
               const res = await pullFromGoogleSheet();
               if (res?.success) {
@@ -537,37 +543,44 @@ export default function SuperadminPanel() {
                 appToast(`Gagal menarik data: ${res?.error || 'Cek koneksi'}`, { variant: 'error' });
               }
             }}
-            className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="bg-white border border-slate-200/90 text-slate-700 text-xs font-bold"
+            icon={<Download className="w-3.5 h-3.5 text-slate-500" />}
+            iconPosition="start"
             title="Tarik Data Terbaru dari Google Sheet (Pull)"
           >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span>Pull</span>
-          </button>
+            Pull
+          </GlassButton>
 
           {!isLocalhost && (
-            <button
+            <GlassButton
               type="button"
+              size="sm"
+              material="tinted"
               onClick={async () => {
                 await syncAllToGoogleSheet();
                 appToast('Seluruh data berhasil disinkronkan ke Google Sheet!', { variant: 'success' });
               }}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="bg-white border border-slate-200/90 text-slate-700 text-xs font-bold"
+              icon={<Upload className="w-3.5 h-3.5 text-blue-600" />}
+              iconPosition="start"
               title="Kirim Data ke Google Sheet (Push)"
             >
-              <Upload className="w-3.5 h-3.5 text-blue-600" />
-              <span>Push</span>
-            </button>
+              Push
+            </GlassButton>
           )}
 
-          <button
+          <GlassButton
             type="button"
+            size="sm"
+            material="tinted"
             onClick={handleExportJSON}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="bg-slate-900 text-white text-xs font-bold"
+            icon={<Database className="w-3.5 h-3.5 text-amber-400" />}
+            iconPosition="start"
             title="Unduh Backup Database JSON"
           >
-            <Database className="w-3.5 h-3.5 text-amber-400" />
-            <span>Backup JSON</span>
-          </button>
+            Backup JSON
+          </GlassButton>
         </div>
       }
     >
@@ -658,7 +671,7 @@ export default function SuperadminPanel() {
                       sw.active ? 'bg-emerald-500 justify-end' : 'bg-slate-800 border border-slate-700 justify-start'
                     }`}
                   >
-                    <span className="w-4 h-4 rounded-full bg-white shadow-xs block" />
+                    <span className="w-4 h-4 rounded-full bg-white shadow-2xs block" />
                   </button>
                 </div>
               </div>
@@ -668,40 +681,37 @@ export default function SuperadminPanel() {
 
         {/* 2. Unified Tabbed Workspace Card (Petugas | Kuota | Jadwal | Tautan Berita Acara) */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-          {/* Flush Underline Section Tabs */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-slate-200 bg-slate-50/70">
-            {[
-              { id: 'staff', label: 'Akun & Role Petugas', badge: staffUsers.length, icon: Shield },
-              { id: 'quota', label: 'Kuota Kontingen', badge: `${quotaForm.sd}/${quotaForm.smp}`, icon: Users },
-              { id: 'dates', label: 'Jadwal & Lini Masa', badge: '6 Tahap', icon: Calendar },
-              { id: 'links', label: 'Tautan Berita Acara', badge: 'Drive', icon: ExternalLink },
-            ].map((t, idx) => {
-              const Icon = t.icon;
-              const isActive = activeSectionTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setActiveSectionTab(t.id)}
-                  className={`relative py-3 px-3 text-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    idx < 3 ? 'border-r border-slate-200/80' : ''
-                  } ${
-                    isActive
-                      ? 'bg-white text-slate-950 font-extrabold'
-                      : 'text-slate-500 hover:text-slate-900 hover:bg-white/60 font-semibold'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-slate-900' : 'text-slate-400'}`} />
-                  <span className="truncate">{t.label}</span>
-                  <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
-                    isActive ? 'bg-slate-900 text-white' : 'bg-slate-200/80 text-slate-600'
-                  }`}>
-                    {t.badge}
-                  </span>
-                  {isActive && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-slate-950" />}
-                </button>
-              );
-            })}
+          {/* Section Tabs */}
+          <div className="px-4 sm:px-6 py-2.5 border-b border-slate-200 bg-slate-50/70 overflow-x-auto">
+            <GlassTabs
+              aria-label="Menu Pengaturan Superadmin"
+              size="md"
+              value={activeSectionTab}
+              onValueChange={setActiveSectionTab}
+              options={[
+                { id: 'staff', label: 'Akun & Role Petugas', badge: staffUsers.length, icon: Shield },
+                { id: 'quota', label: 'Kuota Kontingen', badge: `${quotaForm.sd}/${quotaForm.smp}`, icon: Users },
+                { id: 'dates', label: 'Jadwal & Lini Masa', badge: '6 Tahap', icon: Calendar },
+                { id: 'links', label: 'Tautan Berita Acara', badge: 'Drive', icon: ExternalLink },
+              ].map((t) => {
+                const Icon = t.icon;
+                const isActive = activeSectionTab === t.id;
+                return {
+                  value: t.id,
+                  icon: <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-slate-900' : 'text-slate-400'}`} />,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span>{t.label}</span>
+                      <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                        isActive ? 'bg-slate-900 text-white' : 'bg-slate-200/80 text-slate-600'
+                      }`}>
+                        {t.badge}
+                      </span>
+                    </span>
+                  ),
+                };
+              })}
+            />
           </div>
 
           {/* TAB 1: AKUN & ROLE PETUGAS */}
@@ -716,14 +726,17 @@ export default function SuperadminPanel() {
                     Hanya email Google di bawah ini yang diizinkan mengakses portal panitia &amp; juri.
                   </p>
                 </div>
-                <button
+                <GlassButton
                   type="button"
+                  size="sm"
+                  material="tinted"
                   onClick={() => setIsAddStaffModalOpen(true)}
-                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="bg-slate-900 text-white font-bold text-xs"
+                  icon={<UserPlus className="w-3.5 h-3.5" />}
+                  iconPosition="start"
                 >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>Tambah Petugas</span>
-                </button>
+                  Tambah Petugas
+                </GlassButton>
               </div>
 
               <div className="overflow-x-auto">
@@ -888,30 +901,39 @@ export default function SuperadminPanel() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => handleApplyQuotaPreset(18, 18, 'Standar 18/18')}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="bg-white border border-slate-200 text-slate-700 font-bold text-xs"
+                    icon={<RotateCcw className="w-3.5 h-3.5 text-slate-400" />}
+                    iconPosition="start"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Standar (18/18)</span>
-                  </button>
-                  <button
+                    Standar (18/18)
+                  </GlassButton>
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => handleApplyQuotaPreset(21, 21, 'Ekspansi 21/21')}
-                    className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs"
+                    icon={<Sparkles className="w-3.5 h-3.5 text-amber-600" />}
+                    iconPosition="start"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Ekspansi (21/21)</span>
-                  </button>
-                  <button
+                    Ekspansi (21/21)
+                  </GlassButton>
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={handleSaveQuota}
-                    className="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="bg-slate-900 text-white font-bold text-xs"
+                    icon={<Save className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                   >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Simpan Kuota</span>
-                  </button>
+                    Simpan Kuota
+                  </GlassButton>
                 </div>
               </div>
 
@@ -1020,21 +1042,27 @@ export default function SuperadminPanel() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={handleResetDates}
-                    className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    className="bg-white border border-slate-200 text-slate-600 font-bold text-xs"
+                    icon={<RefreshCw className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Reset Default</span>
-                  </button>
-                  <button
+                    Reset Default
+                  </GlassButton>
+                  <GlassButton
                     type="submit"
-                    className="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                    size="sm"
+                    material="tinted"
+                    className="bg-slate-900 text-white font-bold text-xs"
+                    icon={<Save className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                   >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Simpan Jadwal</span>
-                  </button>
+                    Simpan Jadwal
+                  </GlassButton>
                 </div>
               </div>
 
@@ -1049,7 +1077,7 @@ export default function SuperadminPanel() {
                     type="datetime-local"
                     value={toDatetimeLocal(dateForm.registrationStart, '2026-10-26T00:00')}
                     onChange={e => handleRegStartChange(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                   />
                 </div>
 
@@ -1057,13 +1085,13 @@ export default function SuperadminPanel() {
                 <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-800">2. Penutupan Pendaftaran</span>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">s.d. Kuota Penuh</span>
+                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-sm">s.d. Kuota Penuh</span>
                   </div>
                   <input
                     type="datetime-local"
                     value={toDatetimeLocal(dateForm.registrationDeadline, '')}
                     onChange={e => handleRegDeadlineChange(e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                   />
                   <span className="text-[10px] text-slate-500 block">Kosongkan agar tetap dibuka hingga kuota penuh.</span>
                 </div>
@@ -1084,7 +1112,7 @@ export default function SuperadminPanel() {
                     type="text"
                     value={dateForm.verificationRangeText}
                     onChange={e => handleDateChange('verificationRangeText', e.target.value)}
-                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                    className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                   />
                 </div>
 
@@ -1099,14 +1127,14 @@ export default function SuperadminPanel() {
                       type="date"
                       value={toDateOnly(dateForm.technicalMeetingDate, '2027-01-09')}
                       onChange={e => handleTmDateChange(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
                     <input
                       type="text"
                       value={dateForm.technicalMeetingTime}
                       onChange={e => handleDateChange('technicalMeetingTime', e.target.value)}
                       placeholder="13.00 - 16.30 WIB"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
                   </div>
                 </div>
@@ -1122,14 +1150,14 @@ export default function SuperadminPanel() {
                       type="date"
                       value={toDateOnly(dateForm.fieldTrialDate, '2027-01-16')}
                       onChange={e => handleTrialDateChange(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
                     <input
                       type="text"
                       value={dateForm.fieldTrialTime}
                       onChange={e => handleDateChange('fieldTrialTime', e.target.value)}
                       placeholder="07.00 – 13.00 WIB"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
                   </div>
                 </div>
@@ -1145,14 +1173,14 @@ export default function SuperadminPanel() {
                       type="date"
                       value={toDateOnly(dateForm.competitionDate, '2027-01-24')}
                       onChange={e => handleCompDateChange(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
                     <input
                       type="text"
                       value={dateForm.competitionTimeRange}
                       onChange={e => handleDateChange('competitionTimeRange', e.target.value)}
                       placeholder="06.00 – 17.00 WIB"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
                   </div>
                 </div>
@@ -1172,13 +1200,16 @@ export default function SuperadminPanel() {
                     Tautan unduhan untuk tombol &quot;Berita Acara&quot; di halaman Papan Klasemen publik.
                   </p>
                 </div>
-                <button
+                <GlassButton
                   type="submit"
-                  className="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                  size="sm"
+                  material="tinted"
+                  className="bg-slate-900 text-white font-bold text-xs"
+                  icon={<Check className="w-3.5 h-3.5" />}
+                  iconPosition="start"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Simpan Tautan</span>
-                </button>
+                  Simpan Tautan
+                </GlassButton>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1191,7 +1222,7 @@ export default function SuperadminPanel() {
                     placeholder="https://drive.google.com/file/d/..."
                     value={driveForm.sd}
                     onChange={e => setDriveForm(prev => ({ ...prev, sd: e.target.value }))}
-                    className="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:border-slate-900 outline-none"
+                    className="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:border-slate-900 outline-hidden"
                   />
                 </div>
                 <div>
@@ -1203,7 +1234,7 @@ export default function SuperadminPanel() {
                     placeholder="https://drive.google.com/file/d/..."
                     value={driveForm.smp}
                     onChange={e => setDriveForm(prev => ({ ...prev, smp: e.target.value }))}
-                    className="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:border-slate-900 outline-none"
+                    className="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 focus:border-slate-900 outline-hidden"
                   />
                 </div>
               </div>
@@ -1243,7 +1274,7 @@ export default function SuperadminPanel() {
                     value={newStaffForm.name}
                     onChange={e => setNewStaffForm(prev => ({ ...prev, name: e.target.value }))}
                     placeholder="Contoh: Budi Santoso"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:bg-white focus:border-slate-900"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-hidden focus:bg-white focus:border-slate-900"
                   />
                 </div>
 
@@ -1255,7 +1286,7 @@ export default function SuperadminPanel() {
                     value={newStaffForm.email}
                     onChange={e => setNewStaffForm(prev => ({ ...prev, email: e.target.value }))}
                     placeholder="budi.lbb@gmail.com"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 outline-none focus:bg-white focus:border-slate-900"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-900 outline-hidden focus:bg-white focus:border-slate-900"
                   />
                 </div>
 
@@ -1277,7 +1308,7 @@ export default function SuperadminPanel() {
                       };
                       setNewStaffForm(prev => ({ ...prev, role: r, roleLabel: labels[r] || '' }));
                     }}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:bg-white focus:border-slate-900"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-hidden focus:bg-white focus:border-slate-900"
                   >
                     <option value="penginput">Penginput Nilai</option>
                     <option value="verifikator">Verifikator Nilai</option>
@@ -1296,25 +1327,30 @@ export default function SuperadminPanel() {
                     type="text"
                     value={newStaffForm.roleLabel}
                     onChange={e => setNewStaffForm(prev => ({ ...prev, roleLabel: e.target.value }))}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-none focus:bg-white focus:border-slate-900"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 outline-hidden focus:bg-white focus:border-slate-900"
                   />
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-                  <button
+                  <GlassButton
                     type="button"
+                    size="sm"
+                    material="tinted"
                     onClick={() => setIsAddStaffModalOpen(false)}
-                    className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-bold text-slate-600 cursor-pointer"
+                    className="bg-white border border-slate-200 text-slate-600 font-bold text-xs"
                   >
                     Batal
-                  </button>
-                  <button
+                  </GlassButton>
+                  <GlassButton
                     type="submit"
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl cursor-pointer inline-flex items-center gap-1.5"
+                    size="sm"
+                    material="tinted"
+                    className="bg-slate-900 text-white font-bold text-xs"
+                    icon={<Save className="w-3.5 h-3.5" />}
+                    iconPosition="start"
                   >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>Simpan</span>
-                  </button>
+                    Simpan
+                  </GlassButton>
                 </div>
               </form>
             </div>

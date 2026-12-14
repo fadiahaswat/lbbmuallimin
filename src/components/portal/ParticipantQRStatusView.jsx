@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { GlassButton } from '@/components/liquid-glass';
 import {
   Clock,
   CheckCircle2,
@@ -151,24 +152,28 @@ export default function ParticipantQRStatusView({ regCode, onBack }) {
           </div>
 
           <div className="space-y-2 pt-2">
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={() => {
                 setIsSearchingCloud(true);
                 setRetryCount(0);
               }}
-              className="w-full py-3 bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2"
+              className="w-full bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider"
             >
-              <span>Periksa Ulang Sekarang</span>
-            </button>
+              Periksa Ulang Sekarang
+            </GlassButton>
 
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={onBack}
-              className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs uppercase tracking-wider transition-all"
+              className="w-full bg-slate-800 text-slate-200 font-bold text-xs uppercase tracking-wider"
             >
               Kembali ke Beranda
-            </button>
+            </GlassButton>
           </div>
         </div>
       </div>
@@ -355,14 +360,16 @@ export default function ParticipantQRStatusView({ regCode, onBack }) {
         {/* Action Buttons */}
         <div className="space-y-3 pt-2">
           {isApproved ? (
-            <button
+            <GlassButton
               type="button"
+              size="lg"
+              material="tinted"
               onClick={handleEnterPortal}
-              className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black rounded-xl text-xs uppercase tracking-wider transition-all shadow-lg shadow-amber-500/20 active:scale-95 flex items-center justify-center gap-2"
+              className="w-full bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider"
+              icon={<ArrowRight className="w-4 h-4" />}
             >
-              <span>Masuk ke Portal Peserta</span>
-              <ArrowRight className="w-4 h-4 stroke-[3]" />
-            </button>
+              Masuk ke Portal Peserta
+            </GlassButton>
           ) : (
             <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-400 flex items-center justify-center gap-2 font-mono">
               <Clock className="w-4 h-4 text-amber-400" />
@@ -371,23 +378,28 @@ export default function ParticipantQRStatusView({ regCode, onBack }) {
           )}
 
           <div className="flex gap-2">
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={handleDownloadQR}
               disabled={!qrDataUrl}
-              className="flex-1 py-3 px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-xl text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+              className="flex-1 bg-slate-800 text-slate-200 font-bold text-xs uppercase tracking-wider"
+              icon={<Download className="w-4 h-4 text-amber-400" />}
+              iconPosition="start"
             >
-              <Download className="w-4 h-4 text-amber-400" />
-              <span>Unduh QR Code</span>
-            </button>
+              Unduh QR Code
+            </GlassButton>
 
-            <button
+            <GlassButton
               type="button"
+              size="md"
+              material="tinted"
               onClick={onBack}
-              className="py-3 px-4 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-800 font-bold rounded-xl text-xs uppercase tracking-wider transition-all"
+              className="bg-slate-900 text-slate-300 font-bold text-xs uppercase tracking-wider"
             >
               Tutup
-            </button>
+            </GlassButton>
           </div>
         </div>
 

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { DOWNLOADS } from '../../../../config.js';
 import { useCompetition } from '../../../../context/CompetitionContext.jsx';
+import { GlassButton } from '@/components/liquid-glass';
 
 export default function UnduhanTab({ currentTeam, onOpenPactModal, isEmbedded = false }) {
   const { settings } = useCompetition?.() || {};
@@ -139,7 +140,7 @@ export default function UnduhanTab({ currentTeam, onOpenPactModal, isEmbedded = 
       {!isEmbedded && (
         <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xs">
               <Download className="w-5 h-5 text-white" />
             </span>
             <div>
@@ -160,7 +161,7 @@ export default function UnduhanTab({ currentTeam, onOpenPactModal, isEmbedded = 
               placeholder="Cari berkas dokumen..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+              className="w-full pl-9 pr-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
             />
           </div>
         </div>
@@ -185,7 +186,7 @@ export default function UnduhanTab({ currentTeam, onOpenPactModal, isEmbedded = 
               placeholder="Cari berkas dokumen..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+              className="w-full pl-9 pr-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
             />
           </div>
         </div>
@@ -222,27 +223,37 @@ export default function UnduhanTab({ currentTeam, onOpenPactModal, isEmbedded = 
                 </span>
 
                 {file.isAction ? (
-                  <button
+                  <GlassButton
                     type="button"
+                    material="tinted"
+                    size="sm"
                     onClick={() => {
                       if (onOpenPactModal) onOpenPactModal();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95"
+                    icon={<Printer className="w-3.5 h-3.5" />}
+                    iconPosition="start"
+                    className="px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs"
                   >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>Cetak Pakta Tim</span>
-                  </button>
+                    Cetak Pakta Tim
+                  </GlassButton>
                 ) : (
-                  <a
-                    href={file.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    download={file.category === 'media' ? 'DENAH-ARENA-LBB-2027.png' : undefined}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95"
+                  <GlassButton
+                    asChild
+                    material="tinted"
+                    size="sm"
+                    icon={<Download className="w-3.5 h-3.5" />}
+                    iconPosition="start"
+                    className="px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-2xs"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Unduh Berkas</span>
-                  </a>
+                    <a
+                      href={file.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download={file.category === 'media' ? 'DENAH-ARENA-LBB-2027.png' : undefined}
+                    >
+                      Unduh Berkas
+                    </a>
+                  </GlassButton>
                 )}
               </div>
             </div>
