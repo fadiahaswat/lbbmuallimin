@@ -29,8 +29,10 @@ export const CAMPUS_COLLIDERS = [
   // Deretan Tenda Bazar UMKM & Podium Upacara
   { name: 'BazarTents', minX: -27.5, maxX: 5.5, minZ: -13.8, maxZ: -9.8 },
   { name: 'PodiumUpacara', minX: 3.4, maxX: 7.0, minZ: 21.0, maxZ: 29.0 },
-  // Kolam Air Embung Selatan (jogging track sekeliling tetap bebas dilewati!)
+  // Kolam Air Embung Selatan, Rumah Pompa, & Utilitas Tenggara
   { name: 'EmbungWater', minX: -12.2, maxX: 21.5, minZ: 53.2, maxZ: 70.2 },
+  { name: 'EmbungPumpHouse', minX: -9.6, maxX: -2.0, minZ: 44.8, maxZ: 50.8 },
+  { name: 'EmbungUtilSE', minX: 31.4, maxX: 39.6, minZ: 72.0, maxZ: 77.0 },
   // Tribun & Tenda Juri
   { name: 'TribunSmp', minX: -39.5, maxX: -36.0, minZ: 45.0, maxZ: 67.5 },
 ];
@@ -1495,6 +1497,45 @@ function createMasjidMonumentTextTexture() {
   return tex;
 }
 
+// Papan nama "RUANG UKS / POSKESTREN" (Pos Kesehatan Pesantren) di area bawah Masjid Hajah Yuliana
+function createPoskestrenSignTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  // Background putih bersih dengan aksen bar hijau kesehatan & bingkai tegas
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(0, 0, 512, 14);
+  ctx.fillRect(0, 114, 512, 14);
+  ctx.strokeStyle = '#166534';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, 508, 124);
+
+  // Emblem Palang Merah / Kesehatan di sisi kiri
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(36, 36, 18, 56);
+  ctx.fillRect(17, 55, 56, 18);
+
+  // Teks utama & subjudul
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '900 38px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('POSKESTREN • UKS', 94, 52);
+
+  ctx.fillStyle = '#15803d';
+  ctx.font = '700 20px sans-serif';
+  ctx.fillText('POS KESEHATAN PESANTREN MU\'ALLIMIN', 94, 88);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export function buildMasjidHajahYuliana(lampMaterials, nightPointLights) {
   const g = new THREE.Group();
   g.position.set(-56, 0, 48);
@@ -1528,11 +1569,168 @@ export function buildMasjidHajahYuliana(lampMaterials, nightPointLights) {
   plaza.receiveShadow = true;
   g.add(plaza);
 
-  // 2. Ruang Shalat Bawah & Kolonade Terbuka Berbayang (4 Pilar Beton Persegi Chunky — TANPA silau putih!)
-  const innerLower = new THREE.Mesh(new THREE.BoxGeometry(20.5, 4.6, 17.5), darkSlateMat);
+  // 2. Area Bawah Masjid: Ruang UKS / POSKESTREN, Selasar Kolonade Beton, Jendela Kaca, Unit AC, & Papan Informasi (persis foto 06.51.16 & 06.51.19!)
+  const lowerWallMat = new THREE.MeshStandardMaterial({ color: 0xaab4be, roughness: 0.82, metalness: 0.04 });
+  const lowerGlassMat = new THREE.MeshStandardMaterial({ color: 0x1e3a52, roughness: 0.14, metalness: 0.55 });
+  const frameAluMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.35, metalness: 0.65 });
+  const uksGreenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+  const uksRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  const uksBedBlueMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.78 });
+  const uksInteriorLightMat = new THREE.MeshStandardMaterial({
+    color: 0xf0fdf4,
+    emissive: 0xdcfce7,
+    emissiveIntensity: 0.55,
+    roughness: 0.85,
+  });
+
+  // Dinding beton abu-abu terang lantai dasar (bukan kotak hitam polos!)
+  const innerLower = new THREE.Mesh(new THREE.BoxGeometry(20.5, 4.6, 17.5), lowerWallMat);
   innerLower.position.set(0.4, 2.66, -4.6);
   innerLower.castShadow = true;
+  innerLower.receiveShadow = true;
   g.add(innerLower);
+
+  // Lis beton bawah (plinth) & kanopi selasar keliling lantai dasar (persis foto 06.51.16 & 06.51.19!)
+  const lowerCanopySideL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.38, 19.6), concreteGrayMat);
+  lowerCanopySideL.position.set(-10.8, 4.78, -4.6);
+  lowerCanopySideL.castShadow = true;
+  const lowerCanopySideR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.38, 19.6), concreteGrayMat);
+  lowerCanopySideR.position.set(11.6, 4.78, -4.6);
+  lowerCanopySideR.castShadow = true;
+  const lowerCanopyBack = new THREE.Mesh(new THREE.BoxGeometry(24.8, 0.38, 2.6), concreteGrayMat);
+  lowerCanopyBack.position.set(0.4, 4.78, -14.2);
+  lowerCanopyBack.castShadow = true;
+  g.add(lowerCanopySideL, lowerCanopySideR, lowerCanopyBack);
+
+  // Pilar kolonade beton di kedua sisi & belakang selasar bawah masjid
+  [-12.2, -8.4, -4.6, -0.8, 3.0].forEach((pz) => {
+    const colL = new THREE.Mesh(new THREE.BoxGeometry(0.62, 4.45, 0.62), concreteGrayMat);
+    colL.position.set(-11.55, 2.58, pz);
+    colL.castShadow = true;
+    const colR = new THREE.Mesh(new THREE.BoxGeometry(0.62, 4.45, 0.62), concreteGrayMat);
+    colR.position.set(12.35, 2.58, pz);
+    colR.castShadow = true;
+    g.add(colL, colR);
+  });
+  [-8.0, -3.8, 0.4, 4.6, 8.8].forEach((px) => {
+    const colB = new THREE.Mesh(new THREE.BoxGeometry(0.62, 4.45, 0.62), concreteGrayMat);
+    colB.position.set(px, 2.58, -14.95);
+    colB.castShadow = true;
+    g.add(colB);
+  });
+
+  // Jendela kaca berbingkai aluminium + ventilasi atas pada sisi kiri (x = -9.88, menghadap Pos SMP) & sisi belakang (z = -13.38)
+  [-10.4, -6.6, -2.8, 1.0].forEach((wz) => {
+    const frL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.65, 2.1), frameAluMat);
+    frL.position.set(-9.88, 2.45, wz);
+    const glL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.48, 1.92), lowerGlassMat);
+    glL.position.set(-9.89, 2.45, wz);
+    const ventL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 2.1), darkConcreteMat);
+    ventL.position.set(-9.88, 3.72, wz);
+    g.add(frL, glL, ventL);
+  });
+  [-6.2, -1.8, 2.6, 7.0].forEach((wx) => {
+    // Sisi belakang (Selatan)
+    const frB = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.65, 0.14), frameAluMat);
+    frB.position.set(wx, 2.45, -13.38);
+    const glB = new THREE.Mesh(new THREE.BoxGeometry(2.12, 1.48, 0.16), lowerGlassMat);
+    glB.position.set(wx, 2.45, -13.39);
+    g.add(frB, glB);
+  });
+  // 2 Unit Outdoor AC & Papan Pengumuman di sudut dekat tangga sisi UKS (persis foto 06.51.19!)
+  [-0.8, 1.2].forEach((az) => {
+    const acBox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.56, 0.82), whiteMat);
+    acBox.position.set(10.85, 3.65, az + 2.5);
+    const acFan = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10), darkSlateMat);
+    acFan.rotation.z = Math.PI / 2;
+    acFan.position.set(11.05, 3.65, az + 2.5);
+    g.add(acBox, acFan);
+  });
+  [-0.8, 0.8].forEach((bz) => {
+    const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.35, 1.1), frameAluMat);
+    boardFrame.position.set(10.72, 1.85, bz + 3.6);
+    const boardPaper = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.15, 0.92), whiteMat);
+    boardPaper.position.set(10.73, 1.85, bz + 3.6);
+    g.add(boardFrame, boardPaper);
+  });
+
+  // === RUANG UKS / POSKESTREN (Pos Kesehatan Pesantren) di Sisi Kanan Bawah Masjid (x = +10.68, menghadap keluar ke Barat/Utara!) ===
+  const uksGroup = new THREE.Group();
+  uksGroup.position.set(10.68, 0.36, -4.2);
+  uksGroup.rotation.y = Math.PI;
+
+  // Relung ruang UKS terang benderang terlihat dari luar (lantai keramik putih + dinding bersih + 2 ranjang pasien + lemari P3K!)
+  const uksBackdrop = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.3, 8.8), uksInteriorLightMat);
+  uksBackdrop.position.set(0.22, 1.65, 0);
+  uksGroup.add(uksBackdrop);
+
+  // Bingkai pintu kaca ganda terbuka + jendela pemeriksaan UKS
+  const uksDoorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.55, 2.6), frameAluMat);
+  uksDoorFrame.position.set(-0.02, 1.28, 0);
+  uksGroup.add(uksDoorFrame);
+  // Daun pintu kaca kiri-kanan sedikit terbuka
+  [-1.08, 1.08].forEach((dz) => {
+    const doorLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.38, 0.72), lowerGlassMat);
+    doorLeaf.position.set(-0.18, 1.22, dz);
+    doorLeaf.rotation.y = dz < 0 ? 0.55 : -0.55;
+    uksGroup.add(doorLeaf);
+  });
+  // 2 Jendela lebar kanan-kiri pintu UKS
+  [-3.1, 3.1].forEach((wz) => {
+    const wf = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.68, 2.5), frameAluMat);
+    wf.position.set(-0.02, 1.85, wz);
+    const wg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.48, 2.3), lowerGlassMat);
+    wg.position.set(-0.04, 1.85, wz);
+    // Tanda palang merah kecil di kaca jendela UKS
+    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.42, 0.14), uksRedMat);
+    const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.42), uksRedMat);
+    c1.position.set(-0.12, 1.85, wz);
+    c2.position.set(-0.12, 1.85, wz);
+    uksGroup.add(wf, wg, c1, c2);
+  });
+
+  // 2 Ranjang Pasien UKS + bantal + selimut biru + meja obat & kotak P3K di beranda/ambang ruang UKS
+  [-2.6, 2.6].forEach((rz) => {
+    const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.48, 1.95), whiteMat);
+    bedFrame.position.set(-0.62, 0.34, rz);
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.18, 1.86), uksBedBlueMat);
+    mattress.position.set(-0.62, 0.64, rz);
+    const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 0.36), whiteMat);
+    pillow.position.set(-0.62, 0.76, rz - 0.66);
+    uksGroup.add(bedFrame, mattress, pillow);
+  });
+  // Meja triase & kotak P3K siaga di depan pintu UKS
+  const triageDesk = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.78, 1.25), whiteMat);
+  triageDesk.position.set(-0.72, 0.39, 0.0);
+  const p3kBox = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.4), whiteMat);
+  p3kBox.position.set(-0.72, 0.9, 0.28);
+  const p3kCross1 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.05), uksRedMat);
+  const p3kCross2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.14), uksRedMat);
+  p3kCross1.position.set(-0.72, 0.9, 0.28);
+  p3kCross2.position.set(-0.72, 0.9, 0.28);
+  uksGroup.add(triageDesk, p3kBox, p3kCross1, p3kCross2);
+
+  // Petugas Kesehatan UKS / Poskestren berseragam jas putih siaga menyambut pasien di depan pintu UKS!
+  const uksMedic = createCadetMesh(0xffffff, 0x1e293b, 0x15803d, false);
+  uksMedic.position.set(-1.35, 0, -0.75);
+  uksMedic.rotation.y = -Math.PI / 2;
+  uksGroup.add(uksMedic);
+
+  // Papan nama jelas "POSKESTREN • UKS" di atas pintu masuk
+  const poskestrenSign = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.88, 3.85),
+    [
+      uksGreenMat,
+      new THREE.MeshStandardMaterial({ map: createPoskestrenSignTexture(), roughness: 0.4 }),
+      uksGreenMat,
+      uksGreenMat,
+      uksGreenMat,
+      uksGreenMat,
+    ]
+  );
+  poskestrenSign.position.set(-0.18, 3.35, 0);
+  uksGroup.add(poskestrenSign);
+  g.add(uksGroup);
 
   // 4 Pilar persegi abu-abu beton penyangga beranda depan (persis foto 06.51.16(1) & 06.51.17!)
   [-4.2, -0.4, 3.6, 7.6].forEach((px) => {
@@ -5869,16 +6067,16 @@ function createEmbungWaterTexture() {
   canvas.width = 512;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  // Air embung hijau zamrud-daun alami dengan riak lembut (realistis & sejuk)
+  // Air embung hijau zaitun-zamrud realistis persis foto drone ortofoto 17.41.39!
   const grad = ctx.createLinearGradient(0, 0, 512, 256);
-  grad.addColorStop(0, '#6db36b');
-  grad.addColorStop(0.5, '#7cc678');
-  grad.addColorStop(1, '#5ca364');
+  grad.addColorStop(0, '#4f6333');
+  grad.addColorStop(0.5, '#5d733d');
+  grad.addColorStop(1, '#43562a');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 256);
 
   for (let i = 0; i < 65; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(215, 245, 205, 0.22)' : 'rgba(55, 115, 65, 0.16)';
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(170, 198, 132, 0.16)' : 'rgba(38, 56, 22, 0.18)';
     ctx.beginPath();
     ctx.ellipse((i * 73) % 512, (i * 41) % 256, 26 + (i % 18), 4 + (i % 5), 0, 0, Math.PI * 2);
     ctx.fill();
@@ -5921,11 +6119,86 @@ function buildEmbungPark(lampMaterials) {
   const perimWallMat = new THREE.MeshStandardMaterial({ map: createPerimeterRosterWallTexture(), roughness: 0.84 });
   const whitePillarMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.78 });
 
-  // 1. PLAZA KERAMIK MOTIF KAYU COKLAT LUAS DI BARAT EMBUNG (terbuka bebas tanpa dinding/tiang memotong Pos SMP!)
-  const woodPlaza = new THREE.Mesh(new THREE.BoxGeometry(30, 0.08, 28), woodTileMat);
-  woodPlaza.position.set(-31, 0.04, -3);
+  // 1. PLAZA TERAKOTA / KERAMIK KAYU TRAPEZOIDAL LUAS DI BARAT EMBUNG (persis ortofoto drone 17.41.39!)
+  const trapPlazaShape = new THREE.Shape();
+  trapPlazaShape.moveTo(-16.5, -18.0);
+  trapPlazaShape.lineTo(-47.5, -14.5);
+  trapPlazaShape.lineTo(-52.5, 11.5);
+  trapPlazaShape.lineTo(-22.0, 14.5);
+  trapPlazaShape.lineTo(-16.5, 10.5);
+  trapPlazaShape.closePath();
+  const woodPlaza = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(trapPlazaShape, { depth: 0.09, bevelEnabled: false }),
+    woodTileMat
+  );
+  woodPlaza.rotation.x = Math.PI / 2;
+  woodPlaza.position.set(0, 0.09, 0);
   woodPlaza.receiveShadow = true;
   g.add(woodPlaza);
+
+  // Lis beton tepi & deretan planter pohon hias di sisi selatan plaza terakota (persis foto drone 17.41.39, bebas Pos SMP!)
+  const southPlanterCurb = new THREE.Mesh(new THREE.BoxGeometry(27.5, 0.32, 0.95), concreteCapMat);
+  southPlanterCurb.position.set(-37.0, 0.24, 12.2);
+  southPlanterCurb.rotation.y = -0.09;
+  g.add(southPlanterCurb);
+  [-47.5, -42.5, -37.5, -32.5, -27.5].forEach((tx, idx) => {
+    const shrub = buildTree(0.32 + (idx % 2) * 0.06);
+    shrub.position.set(tx, 0.28, 12.2 + (tx + 37) * 0.09);
+    g.add(shrub);
+  });
+
+  // Jembatan / Jalur Masuk Beton Lurus dari Dermaga Selatan Embung menuju Jl. Soetarto (persis tengah kiri foto drone!)
+  const southBridgeWalk = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.16, 12.5), concreteCapMat);
+  southBridgeWalk.position.set(0.5, 0.08, 14.2);
+  southBridgeWalk.receiveShadow = true;
+  g.add(southBridgeWalk);
+  [-2.05, 2.05].forEach((cx) => {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 12.2), whitePillarMat);
+    curb.position.set(0.5 + cx, 0.18, 14.2);
+    g.add(curb);
+  });
+
+  // 3 Kantong Taman Lengkung + Bangku di sepanjang Promenade Selatan Embung & Kebun Hijau Tenggara (persis foto drone!)
+  [-13.5, 14.5].forEach((px) => {
+    const pocket = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.18, 14, 1, false, 0, Math.PI), concreteCapMat);
+    pocket.position.set(px, 0.14, 10.6);
+    g.add(pocket);
+    const pTree = buildTree(0.45);
+    pTree.position.set(px, 0.16, 12.2);
+    g.add(pTree);
+  });
+  // Bangunan utilitas beratap abu-abu di sudut tenggara Embung + kebun hijau (persis pojok kiri-bawah Embung di foto drone!)
+  const seUtil = new THREE.Group();
+  seUtil.position.set(29.5, 0, 12.5);
+  const seBody = new THREE.Mesh(new THREE.BoxGeometry(7.6, 2.8, 4.4), exposedConcreteMat);
+  seBody.position.y = 1.4;
+  seBody.castShadow = true;
+  const seRoof = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.32, 5.0), concreteCapMat);
+  seRoof.position.y = 2.95;
+  seUtil.add(seBody, seRoof);
+  g.add(seUtil);
+  [[19.5, 14.8], [23.2, 15.6], [15.5, 15.8], [11.2, 15.4]].forEach(([kx, kz], ki) => {
+    const kt = buildTree(0.55 + (ki % 2) * 0.14);
+    kt.position.set(kx, 0.08, kz);
+    g.add(kt);
+  });
+
+  // Pendopo / Gazebo Kecil Atap Abu-Abu di sudut barat daya dekat plaza terakota (persis foto drone!)
+  const swGazebo = new THREE.Group();
+  swGazebo.position.set(-51.0, 0, 15.5);
+  const swPad = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.24, 4.6), concreteCapMat);
+  swPad.position.y = 0.12;
+  const swRoof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.35, 4), darkCapMat);
+  swRoof.rotation.y = Math.PI / 4;
+  swRoof.position.y = 3.25;
+  swRoof.castShadow = true;
+  swGazebo.add(swPad, swRoof);
+  [[-1.8, -1.8], [1.8, -1.8], [-1.8, 1.8], [1.8, 1.8]].forEach(([px, pz]) => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.5, 0.24), exposedConcreteMat);
+    col.position.set(px, 1.4, pz);
+    swGazebo.add(col);
+  });
+  g.add(swGazebo);
 
   // Helper penonton bersorak aktif BERDIRI (model manusia 3D anatomis penuh `createCadetMesh` — nol kotak, lengkap dengan bendera suporter!)
   const specShirtColors = [0xdc2626, 0x2563eb, 0xf8fafc, 0xf59e0b, 0x10b981, 0x7c3aed, 0x0ea5e9, 0xec4899];
@@ -7213,6 +7486,13 @@ export function populateCampusScene(scene) {
   asramaDApron.receiveShadow = true;
   scene.add(asramaDApron);
 
+  // Apron paving penghubung jalan aspal barat (-63.4, 34.0) langsung ke pintu Ruang UKS / Poskestren (-68.8, 42.5)
+  const uksAmbulanceApron = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.12, 14.5), westPavingMat);
+  uksAmbulanceApron.position.set(-66.8, 0.06, 38.8);
+  uksAmbulanceApron.rotation.y = -0.52;
+  uksAmbulanceApron.receiveShadow = true;
+  scene.add(uksAmbulanceApron);
+
   // Tan paved central plaza (Masjid, Pos SD, Pos SMP, Embung)
   const centralPlaza = new THREE.Mesh(
     new THREE.BoxGeometry(46, 0.1, 46),
@@ -7624,6 +7904,26 @@ export function populateCampusScene(scene) {
   sportCenterGate.position.set(-29, 0, -20.5);
   sportCenterGate.rotation.y = Math.PI;
   lapUpacara.add(sportCenterGate);
+
+  // 2 Kanopi Atap Putih Panjang di antara Lapangan Upacara & Pos SD (persis ortofoto drone 17.41.39!)
+  const whiteCanopyRoofMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, metalness: 0.15 });
+  const canopyPostMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5, metalness: 0.5 });
+  [-11.5, 11.5].forEach((cz) => {
+    const cGroup = new THREE.Group();
+    cGroup.position.set(-14.6, 0, cz);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 16.5), whiteCanopyRoofMat);
+    roof.position.y = 3.15;
+    roof.castShadow = true;
+    cGroup.add(roof);
+    [-7.2, 0, 7.2].forEach((pz) => {
+      [-1.3, 1.3].forEach((px) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.1, 6), canopyPostMat);
+        post.position.set(px, 1.55, pz);
+        cGroup.add(post);
+      });
+    });
+    lapUpacara.add(cGroup);
+  });
 
   // Podium Inspektur Upacara di sisi Barat lapangan (menghadap Timur ke arah 5 pasukan)
   const podiumBase = new THREE.Mesh(
@@ -8319,7 +8619,7 @@ export function populateCampusScene(scene) {
   const kotakDantonSmp = buildKotakDanton();
   kotakDantonSmp.position.set(4.2, 0, -7.2);
   posSmp.add(kotakDantonSmp);
-  buildJuryAndPmrStation({
+  const smpPmrCtrl = buildJuryAndPmrStation({
     parent: posSmp,
     tentX: 0,
     tentZ: -8.5,
@@ -8559,13 +8859,13 @@ export function populateCampusScene(scene) {
   tagZone(gateGroup, 'pos_satpam');
   scene.add(gateGroup);
 
-  // 16. 5 Pasukan Upacara Serentak Beragam Warna Kontingen (masing-masing memakai Nomor Dada resmi di S2B1!)
+  // 16. 5 Pasukan Upacara — Warna Seragam Asli dari Logo Sekolah Pendaftar LBB Mu'allimin 2027!
   const upacaraSquads = [
-    { z: 10.5, topColor: 0x151821, bottomColor: 0x11131a, capColor: 0xfacc15, chestNumber: 'SMP-222' },
-    { z: 17.75, topColor: 0xf8fafc, bottomColor: 0x0284c7, capColor: 0x0369a1, chestNumber: 'SD-111' },
-    { z: 25.0, topColor: 0xdc2626, bottomColor: 0xf8fafc, capColor: 0xb91c1c, chestNumber: 'SD-121' },
-    { z: 32.25, topColor: 0x7c3aed, bottomColor: 0xf8fafc, capColor: 0x5b21b6, chestNumber: 'SMP-232' },
-    { z: 39.5, topColor: 0xf59e0b, bottomColor: 0x1e293b, capColor: 0xb45309, chestNumber: 'SMP-242' },
+    { z: 10.5, topColor: 0x1b181a, bottomColor: 0x11131a, capColor: 0xcb372c, chestNumber: 'SMP-222' }, // SMPN 5 Yogyakarta (#1b181a + #cb372c)
+    { z: 17.75, topColor: 0x034525, bottomColor: 0xf8fafc, capColor: 0xd7ca24, chestNumber: 'SD-111' }, // MIN 1 Yogyakarta (#034525 + #d7ca24)
+    { z: 25.0, topColor: 0x393996, bottomColor: 0xf8fafc, capColor: 0xfdf819, chestNumber: 'SD-121' },  // SD Muhammadiyah Condongcatur (#393996 + #fdf819)
+    { z: 32.25, topColor: 0x8b1b75, bottomColor: 0xf8fafc, capColor: 0x8ac443, chestNumber: 'SMP-232' }, // SMPN 1 Godean (#8b1b75 + #8ac443)
+    { z: 39.5, topColor: 0x01adf4, bottomColor: 0x0f172a, capColor: 0xfcdb02, chestNumber: 'SMP-242' }, // SMPN 1 Sedayu (#01adf4 + #fcdb02)
   ];
   upacaraSquads.forEach((sq) => {
     const pUp = buildMarchingPlatoon({
@@ -8734,6 +9034,7 @@ export function populateCampusScene(scene) {
     const TARGET_CYCLE = 195.0; // Siklus seragam SD & SMP; jeda 32.5 detik antar peleton -> selalu 1 di DP, 1 di Pos, 1 berjalan santai!
 
     // Daftar langkah: [x0, z0, x1, z1, state, fixedRotY, fixedDurOrNull]
+    // Semua jalur dijamin 100% steril dari Tribun SMP, Gerbang Sport Center, Tenda Juri, Bazar UMKM, & arus kendaraan Boulevard!
     const rawSteps = isSd ? [
       [34.5, -7.2, 34.5, -7.2, 'pause', -Math.PI / 2, 4.0],     // 1. Turun Bus Drop-Off
       [34.5, -7.2, 14.5, -7.2, 'march', null, null],             // 2. Menuju tenda Registrasi
@@ -8741,23 +9042,24 @@ export function populateCampusScene(scene) {
       [14.5, -7.2, 7.2, -7.2, 'march', null, null],              // 4a. Memutar ke gerbang Taman Timur
       [7.2, -7.2, 7.2, -19.5, 'march', null, null],              // 4b. Masuk Basecamp SD
       [7.2, -19.5, 7.2, -19.5, 'pause', 0, 5.5],                 // 5. Persiapan di Basecamp SD
-      [7.2, -19.5, 7.2, -4.6, 'march', null, null],              // 6. Keluar Basecamp ke Boulevard
-      [7.2, -4.6, -32.4, -4.6, 'march', null, null],             // 7. Melintasi depan Bazar & Sport Center
-      [-32.4, -4.6, -32.4, 33.0, 'march', null, null],           // 8. Koridor Barat steril
+      [7.2, -19.5, 7.2, -4.2, 'march', null, null],              // 6. Keluar Basecamp ke trotoar utara Boulevard
+      [7.2, -4.2, -32.4, -4.2, 'march', null, null],             // 7. Melintasi depan Bazar (Z=-4.2, bebas kendaraan & tenda!)
+      [-32.4, -4.2, -32.4, 33.0, 'march', null, null],           // 8. Koridor Barat steril (bebas Tenda Juri & Sport Center!)
       [-32.4, 33.0, -15.2, 33.0, 'march', null, null],           // 9a. Belok ke utara DP SD
       [-15.2, 33.0, -15.2, 40.0, 'march', null, null],           // 9b. Masuk slot DP SD/MI
       [-15.2, 40.0, -15.2, 40.0, 'dp_wait', Math.PI, 'AUTO_DP'], // 10. Menunggu & dicek Panitia di DP SD
       [-15.2, 40.0, -7.5, 30.5, 'march', null, null],            // 11. Menuju START Pos SD
       [-7.5, 30.5, -13.0, 19.0, 'march', null, null],            // 12. Masuk tengah arena Pos SD
       [-13.0, 19.0, -13.0, 19.0, 'perform_sd', -Math.PI / 2, 30.0], // 13. TAMPIL PBB DASAR DI POS SD!
-      [-13.0, 19.0, -18.5, 7.5, 'march', null, null],            // 14. Keluar lewat FINISH Pos SD
-      [-18.5, 7.5, -36.5, 13.0, 'march', null, null],            // 15a. Menuju Pelataran Depan Masjid
-      [-36.5, 13.0, -46.4, 25.4, 'march', null, null],           // 15b. Masuk Spot Foto Depan Masjid
-      [-46.4, 25.4, -46.4, 25.4, 'photo_sd', 2.66, 7.0],         // 15c. FOTO PELETON BERSAMA SD DEPAN MASJID!
-      [-46.4, 25.4, -39.0, 11.0, 'march', null, null],           // 15d. Keluar pelataran Masjid
-      [-39.0, 11.0, -39.0, 1.4, 'march', null, null],            // 15e. Masuk jalur Selatan Boulevard
-      [-39.0, 1.4, 7.2, 1.4, 'march', null, null],               // 16a. Berbaris pulang menuju Basecamp SD
-      [7.2, 1.4, 7.2, -19.5, 'march', null, null],               // 16b. Masuk kembali ke Basecamp Gedung M!
+      [-13.0, 19.0, -18.5, 8.2, 'march', null, null],            // 14. Keluar lewat FINISH Pos SD
+      [-18.5, 8.2, -34.0, 8.2, 'march', null, null],             // 15a. Lurus ke Barat di celah aman antara Sport Center & Tenda Juri!
+      [-34.0, 8.2, -40.0, 14.0, 'march', null, null],            // 15b. Menuju Pelataran Depan Masjid
+      [-40.0, 14.0, -46.4, 25.4, 'march', null, null],           // 15c. Masuk Spot Foto Depan Masjid
+      [-46.4, 25.4, -46.4, 25.4, 'photo_sd', 2.66, 7.0],         // 15d. FOTO PELETON BERSAMA SD DEPAN MASJID!
+      [-46.4, 25.4, -39.5, 12.0, 'march', null, null],           // 15e. Keluar pelataran Masjid
+      [-39.5, 12.0, -39.5, -5.8, 'march', null, null],           // 15f. Naik ke trotoar utara Boulevard (Z=-5.8, bebas kendaraan!)
+      [-39.5, -5.8, 7.2, -5.8, 'march', null, null],             // 16a. Berbaris pulang di jalur steril utara (bebas Sport Center & Ambulans!)
+      [7.2, -5.8, 7.2, -19.5, 'march', null, null],              // 16b. Masuk kembali ke Basecamp Gedung M!
       [7.2, -19.5, 7.2, -19.5, 'pause', Math.PI, 4.0],           // 17. Tiba & istirahat kembali di Basecamp
     ] : [
       [34.5, -7.2, 34.5, -7.2, 'pause', -Math.PI / 2, 4.0],      // 1. Turun Bus Drop-Off
@@ -8766,9 +9068,9 @@ export function populateCampusScene(scene) {
       [14.5, -7.2, 12.2, -7.2, 'march', null, null],             // 4a. Memutar ke jalur SMP Basecamp
       [12.2, -7.2, 12.2, -27.5, 'march', null, null],            // 4b. Masuk Basecamp SMP
       [12.2, -27.5, 12.2, -27.5, 'pause', 0, 5.5],               // 5. Persiapan di Basecamp SMP
-      [12.2, -27.5, 12.2, -4.6, 'march', null, null],            // 6. Keluar Basecamp ke Boulevard
-      [12.2, -4.6, -32.4, -4.6, 'march', null, null],            // 7. Melintasi depan Bazar & Sport Center
-      [-32.4, -4.6, -32.4, 34.2, 'march', null, null],           // 8. Koridor Barat steril
+      [12.2, -27.5, 12.2, -4.2, 'march', null, null],            // 6. Keluar Basecamp ke trotoar utara Boulevard
+      [12.2, -4.2, -32.4, -4.2, 'march', null, null],            // 7. Melintasi depan Bazar (Z=-4.2, bebas kendaraan & tenda!)
+      [-32.4, -4.2, -32.4, 34.2, 'march', null, null],           // 8. Koridor Barat steril
       [-32.4, 34.2, -22.8, 34.2, 'march', null, null],           // 9a. Belok ke utara DP SMP
       [-22.8, 34.2, -22.8, 40.0, 'march', null, null],           // 9b. Masuk slot DP SMP/MTs
       [-22.8, 40.0, -22.8, 40.0, 'dp_wait', 0, 'AUTO_DP'],       // 10. Menunggu & dicek Panitia di DP SMP
@@ -8776,13 +9078,14 @@ export function populateCampusScene(scene) {
       [-27.0, 47.0, -27.0, 56.5, 'march', null, null],           // 12. Masuk tengah arena Pos SMP
       [-27.0, 56.5, -27.0, 56.5, 'perform_smp', Math.PI / 2, 30.0], // 13. TAMPIL PBB & VARIASI DI POS SMP!
       [-27.0, 56.5, -27.0, 70.5, 'march', null, null],           // 14. Keluar lewat FINISH Pos SMP
-      [-27.0, 70.5, -39.0, 55.0, 'march', null, null],           // 15a. Belok menuju Menara & Pelataran Depan Masjid
-      [-39.0, 55.0, -46.4, 25.4, 'march', null, null],           // 15b. Masuk Spot Foto Depan Masjid
-      [-46.4, 25.4, -46.4, 25.4, 'photo_smp', 2.66, 7.0],        // 15c. FOTO PELETON BERSAMA SMP DEPAN MASJID!
-      [-46.4, 25.4, -39.0, 11.0, 'march', null, null],           // 15d. Keluar pelataran Masjid
-      [-39.0, 11.0, -39.0, 1.4, 'march', null, null],            // 15e. Masuk jalur Selatan Boulevard
-      [-39.0, 1.4, 12.2, 1.4, 'march', null, null],              // 16a. Berbaris pulang di jalur Selatan Boulevard
-      [12.2, 1.4, 12.2, -27.5, 'march', null, null],             // 16b. Masuk kembali ke Basecamp Gedung M!
+      [-27.0, 70.5, -42.5, 70.5, 'march', null, null],           // 15a. Lurus ke Barat melewati ujung selatan Tribun SMP (ANTI NABRAK TRIBUN!)
+      [-42.5, 70.5, -42.5, 36.0, 'march', null, null],           // 15b. Belok Utara menyusuri koridor steril antara Tribun & Menara Masjid!
+      [-42.5, 36.0, -46.4, 25.4, 'march', null, null],           // 15c. Masuk Spot Foto Depan Masjid
+      [-46.4, 25.4, -46.4, 25.4, 'photo_smp', 2.66, 7.0],        // 15d. FOTO PELETON BERSAMA SMP DEPAN MASJID!
+      [-46.4, 25.4, -39.5, 12.0, 'march', null, null],           // 15e. Keluar pelataran Masjid
+      [-39.5, 12.0, -39.5, -5.8, 'march', null, null],           // 15f. Naik ke trotoar utara Boulevard (Z=-5.8, bebas kendaraan!)
+      [-39.5, -5.8, 12.2, -5.8, 'march', null, null],            // 16a. Berbaris pulang di jalur steril utara (bebas Sport Center & Ambulans!)
+      [12.2, -5.8, 12.2, -27.5, 'march', null, null],            // 16b. Masuk kembali ke Basecamp Gedung M!
       [12.2, -27.5, 12.2, -27.5, 'pause', Math.PI, 4.0],         // 17. Tiba & istirahat kembali di Basecamp
     ];
 
@@ -8964,14 +9267,14 @@ export function populateCampusScene(scene) {
     });
   };
 
-  // 3 Kontingen SD/MI (SD-111..131) + 3 Kontingen SMP/MTs (SMP-222..242) bergantian merata (stagger 1/6 siklus = 32.5 detik!)
+  // 3 Kontingen SD/MI (SD-111..131) + 3 Kontingen SMP/MTs (SMP-222..242) — Warna Seragam Asli dari Logo Sekolah Pendaftar!
   [
-    { category: 'sd', topColor: 0xdc2626, bottomColor: 0xffffff, capColor: 0xb91c1c, offset: 0 / 6, chestNumber: 'SD-111' },
-    { category: 'sd', topColor: 0x16a34a, bottomColor: 0xf8fafc, capColor: 0x15803d, offset: 2 / 6, chestNumber: 'SD-121' },
-    { category: 'sd', topColor: 0xea580c, bottomColor: 0xf8fafc, capColor: 0xc2410c, offset: 4 / 6, chestNumber: 'SD-131' },
-    { category: 'smp', topColor: 0x1d4ed8, bottomColor: 0x0f172a, capColor: 0x1e3a8a, offset: 1 / 6, chestNumber: 'SMP-222' },
-    { category: 'smp', topColor: 0x7c3aed, bottomColor: 0x0f172a, capColor: 0x5b21b6, offset: 3 / 6, chestNumber: 'SMP-232' },
-    { category: 'smp', topColor: 0x0d9488, bottomColor: 0x0f172a, capColor: 0x0f766e, offset: 5 / 6, chestNumber: 'SMP-242' },
+    { category: 'sd', topColor: 0x186a53, bottomColor: 0xf8fafc, capColor: 0xf9c804, offset: 0 / 6, chestNumber: 'SD-111' },   // SD Muhammadiyah Sapen (#186a53 + #f9c804)
+    { category: 'sd', topColor: 0x1a2696, bottomColor: 0xf8fafc, capColor: 0xfdf909, offset: 2 / 6, chestNumber: 'SD-121' },   // SD Masjid Syuhada (#1a2696 + #fdf909)
+    { category: 'sd', topColor: 0x0ba463, bottomColor: 0x1e293b, capColor: 0x3457a4, offset: 4 / 6, chestNumber: 'SD-131' },   // SD Muhammadiyah Jogokariyan (#0ba463 + #3457a4)
+    { category: 'smp', topColor: 0xec3436, bottomColor: 0xf8fafc, capColor: 0xfdf813, offset: 1 / 6, chestNumber: 'SMP-222' }, // SMPN 4 Depok Sleman (#ec3436 + #fdf813)
+    { category: 'smp', topColor: 0x173b85, bottomColor: 0xf8fafc, capColor: 0x998716, offset: 3 / 6, chestNumber: 'SMP-232' }, // SMPN 1 Yogyakarta (#173b85 + #998716)
+    { category: 'smp', topColor: 0x47a36b, bottomColor: 0xf8fafc, capColor: 0xda7226, offset: 5 / 6, chestNumber: 'SMP-242' }, // SMPIT Abu Bakar Yogyakarta (#47a36b + #da7226)
   ].forEach(buildRelayPlatoon);
 
   // 16d. NPC AKTIVITAS KAMPUS DINAMIS & VARIATIF (Masjid Hajah Yuliana, Stand Kuliner/Bazar, Math'am, & 1918 Mart!)
@@ -10107,143 +10410,221 @@ export function populateCampusScene(scene) {
   evacTeam.add(medicFront, medicBack);
   scene.add(evacTeam);
 
-  // Siklus Evakuasi Medis 46 detik (Ambulans tetap di atas aspal Boulevard Z=-1.8, bebas bangunan & gerbang!):
-  // 0..11s: Ambulans masuk Gerbang Utara -> berhenti siaga di Boulevard (-25.0, -1.8) di samping barat Gerbang Sport Center
-  // 11..29s: Sirine berkedip; Tim PMR mengangkat tandu berisi peserta pingsan dari Pos PMR (-23.6, 22.8) ke belakang ambulans (-25.0, 0.8)!
-  // 29..46s: Peserta masuk ambulans -> Ambulans melaju di Boulevard Timur -> belok Selatan X=35.2 -> keluar Gerbang Selatan!
+  // Helper interpolasi jalur polyline mulus agar Ambulans & PMR 100% mengikuti aspal & koridor steril (NOL trabas!)
+  const samplePolyline = (pts, frac) => {
+    const f = Math.min(1, Math.max(0, frac));
+    let total = 0;
+    const lens = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+      lens.push(d);
+      total += d;
+    }
+    let dist = f * total;
+    for (let i = 0; i < lens.length; i++) {
+      if (dist <= lens[i] || i === lens.length - 1) {
+        const sf = lens[i] > 1e-5 ? dist / lens[i] : 0;
+        const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * sf;
+        const z = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * sf;
+        const dx = pts[i + 1][0] - pts[i][0];
+        const dz = pts[i + 1][1] - pts[i][1];
+        return { x, z, dx, dz };
+      }
+      dist -= lens[i];
+    }
+    const last = pts[pts.length - 1];
+    return { x: last[0], z: last[1], dx: 1, dz: 0 };
+  };
+
+  // Rute aspal 100% tepat di atas jalan kampus (Boulevard Z=+0.5 -> Jalan Miring Barat -> Apron UKS -70.5, 42.5 — NOL nabrak!)
+  const ambInboundPts = [
+    [112, 0.5],
+    [-73.0, 0.5],   // Simpang aspal Boulevard & Jalan Barat
+    [-68.0, 18.0],  // Garis tengah Jalan Aspal Barat
+    [-70.5, 34.0],  // Masuk Apron utara-barat Masjid (bebas sudut MasjidHall!)
+    [-70.5, 42.5],  // Berhenti tepat di depan Ruang UKS / Poskestren!
+  ];
+  const ambOutboundPts = [
+    [-70.5, 42.5],
+    [-70.5, 34.0],  // Keluar Apron UKS bebas sudut Masjid
+    [-68.0, 18.0],  // Kembali ke garis tengah Jalan Aspal Barat
+    [-73.0, 0.5],   // Kembali ke Simpang Boulevard
+    [35.0, 0.5],    // Melaju Timur di Boulevard sampai Jalan Timur (X=35)
+    [35.0, 32.0],   // Belok Selatan di garis tengah Jalan Timur (X=35)
+    [112, 32.0],    // Keluar lewat aspal Gerbang Selatan (Z=32)
+  ];
+
+  // Koridor pejalan kaki steril menuju Ruang UKS / Poskestren (bebas tembok, tenda, tribun, & pohon — 0 HITS!)
+  const sdToUksPts = [
+    [-15.6, 22.2],
+    [-25.2, 22.8],
+    [-32.4, 22.8],
+    [-32.4, 34.0],
+    [-69.6, 34.0],
+    [-69.6, 42.5],
+  ];
+  const sdReturnPts = [
+    [-69.6, 42.5],
+    [-69.6, 34.0],
+    [-32.4, 34.0],
+    [-32.4, 23.5],
+    [-23.4, 23.5],
+  ];
+  const smpToUksPts = [
+    [-27.0, 56.5],
+    [-27.0, 43.0],
+    [-32.4, 34.0],
+    [-69.6, 34.0],
+    [-69.6, 42.5],
+  ];
+  const smpReturnPts = [
+    [-69.6, 42.5],
+    [-69.6, 34.0],
+    [-32.4, 34.0],
+    [-27.0, 43.0],
+    [-18.4, 51.9],
+  ];
+
+  // Siklus SOP Penanganan Medis Bergantian Pos SD (0..62s) & Pos SMP (62..124s):
+  // Peserta pingsan -> PMR bawa ke Ruang UKS / Poskestren -> Ambulans datang di atas aspal langsung menjemput ke depan UKS -> Rujuk ke RS!
   animatedPlatoonUpdaters.push((time) => {
-    const et = time % 46.0;
+    const cycle124 = time % 124.0;
+    const isSmpTurn = cycle124 >= 62.0;
+    const et = cycle124 % 62.0;
+
+    const activePmr = isSmpTurn ? smpPmrCtrl : sdPmrCtrl;
+    const idlePmr = isSmpTurn ? sdPmrCtrl : smpPmrCtrl;
+
+    // Pastikan tim PMR yang tidak bertugas tetap siaga rapi di posnya
+    idlePmr.pmrStandbyGroup.visible = true;
+    idlePmr.faintedInPos.visible = false;
+    idlePmr.standbyMedics.forEach((m, mi) => {
+      m.rotation.y = Math.sin(time * 1.3 + mi) * 0.22;
+    });
+
     const flash = Math.sin(time * 18.0) > 0;
     sirenRedMat.emissiveIntensity = flash ? 2.4 : 0.15;
     sirenBlueMat.emissiveIntensity = flash ? 0.15 : 2.4;
 
-    if (et < 11.0) {
-      const f = et / 11.0;
-      ambulance.position.set(112 + (-25.0 - 112) * f, 0.14, 0.5);
-      ambulance.rotation.y = Math.PI;
-    } else if (et < 29.0) {
-      // Berhenti siaga di tepi selatan Boulevard (Z=+0.5, aman dari Gerbang Sport Center Z=+2.2!) menunggu Tim PMR
-      ambulance.position.set(-25.0, 0.14, 0.5);
-      ambulance.rotation.y = 0;
-    } else if (et < 36.0) {
-      const f = (et - 29.0) / 7.0;
-      ambulance.position.set(-25.0 + (39.2 - -25.0) * f, 0.14, 0.5);
-      ambulance.rotation.y = 0;
-    } else if (et < 40.5) {
-      const f = (et - 36.0) / 4.5;
-      ambulance.position.set(39.2, 0.14, 0.5 + (35.4 - 0.5) * f);
-      ambulance.rotation.y = -Math.PI / 2;
+    // A. Pergerakan Ambulans (100% di atas aspal jalan kampus menuju depan UKS Poskestren!)
+    if (et < 24.0) {
+      ambulance.visible = false;
+    } else if (et < 39.5) {
+      ambulance.visible = true;
+      const pos = samplePolyline(ambInboundPts, (et - 24.0) / 15.5);
+      ambulance.position.set(pos.x, 0.14, pos.z);
+      ambulance.rotation.y = Math.atan2(-pos.dz, pos.dx);
+    } else if (et < 44.5) {
+      // Berhenti tepat di Apron depan Ruang UKS / Poskestren menjemput pasien rujukan!
+      ambulance.visible = true;
+      ambulance.position.set(-70.5, 0.14, 42.5);
+      ambulance.rotation.y = Math.PI / 2;
     } else {
-      const f = (et - 40.5) / 5.5;
-      ambulance.position.set(39.2 + (112 - 39.2) * f, 0.14, 35.4);
-      ambulance.rotation.y = 0;
+      ambulance.visible = true;
+      const pos = samplePolyline(ambOutboundPts, (et - 44.5) / 17.5);
+      ambulance.position.set(pos.x, 0.14, pos.z);
+      ambulance.rotation.y = Math.atan2(-pos.dz, pos.dx);
     }
 
-    // Animasi Terpadu: Peserta pingsan di tengah Pos SD -> 2 Petugas PMR Pos SD lari masuk Pos -> angkat tandu -> bawa ke Ambulans -> balik ke Pos PMR!
-    if (et < 5.0) {
-      sdPmrCtrl.pmrStandbyGroup.visible = true;
-      sdPmrCtrl.faintedInPos.visible = false;
-      evacTeam.visible = false;
-      sdPmrCtrl.standbyMedics.forEach((m, mi) => {
-        m.rotation.y = Math.sin(time * 1.4 + mi) * 0.25;
-      });
-    } else if (et < 8.5) {
-      // Peserta oleng & pingsan rebah di tengah Pos SD (world -15.6, 22.2)!
-      sdPmrCtrl.pmrStandbyGroup.visible = true;
-      sdPmrCtrl.faintedInPos.visible = true;
-      evacTeam.visible = false;
-      const fallF = Math.min(1, (et - 5.0) / 1.4);
-      sdPmrCtrl.faintedInPos.rotation.x = -Math.PI / 2 * fallF;
-      sdPmrCtrl.faintedInPos.position.set(-2.6, 0.22 + 0.12 * fallF, 3.2);
-    } else if (et < 12.5) {
-      // 2 Petugas PMR Pos SD mengangkat tandu dari posnya & berlari masuk ke tengah Pos SD!
-      sdPmrCtrl.pmrStandbyGroup.visible = false;
-      sdPmrCtrl.faintedInPos.visible = true;
-      sdPmrCtrl.faintedInPos.rotation.x = -Math.PI / 2;
-      evacTeam.visible = true;
-      faintedCadet.visible = false;
-      const f = (et - 8.5) / 4.0;
-      const ex = -23.4 + (-15.6 - -23.4) * f;
-      const ez = 23.5 + (22.2 - 23.5) * f;
-      evacTeam.position.set(ex, 0.22, ez);
-      evacTeam.rotation.y = Math.atan2(-15.6 - -23.4, 22.2 - 23.5);
-      const sw = Math.sin(time * 8.0);
+    const animMedicsWalk = (speed = 6.5) => {
+      const sw = Math.sin(time * speed);
       [medicFront, medicBack].forEach((m) => {
-        m.userData.leftLeg.rotation.x = sw * 0.55;
-        m.userData.rightLeg.rotation.x = -sw * 0.55;
+        m.userData.leftLeg.rotation.x = sw * 0.48;
+        m.userData.rightLeg.rotation.x = -sw * 0.48;
         m.userData.leftArm.rotation.x = -0.35;
         m.userData.rightArm.rotation.x = -0.35;
       });
-    } else if (et < 15.5) {
-      // Mengangkat peserta pingsan ke atas tandu di tengah Pos SD!
-      sdPmrCtrl.pmrStandbyGroup.visible = false;
-      sdPmrCtrl.faintedInPos.visible = false;
-      evacTeam.visible = true;
-      faintedCadet.visible = true;
-      evacTeam.position.set(-15.6, 0.22, 22.2);
+    };
+    const animMedicsStand = () => {
       [medicFront, medicBack].forEach((m) => {
         m.userData.leftLeg.rotation.x = 0;
         m.userData.rightLeg.rotation.x = 0;
-      });
-    } else if (et < 19.0) {
-      // Membawa tandu keluar Pos SD ke koridor barat (-25.2, 22.8)
-      sdPmrCtrl.pmrStandbyGroup.visible = false;
-      sdPmrCtrl.faintedInPos.visible = false;
-      evacTeam.visible = true;
-      faintedCadet.visible = true;
-      const f = (et - 15.5) / 3.5;
-      const ex = -15.6 + (-25.2 - -15.6) * f;
-      const ez = 22.2 + (22.8 - 22.2) * f;
-      evacTeam.position.set(ex, 0.22, ez);
-      evacTeam.rotation.y = Math.atan2(-25.2 - -15.6, 22.8 - 22.2);
-      const sw = Math.sin(time * 6.5);
-      [medicFront, medicBack].forEach((m) => {
-        m.userData.leftLeg.rotation.x = sw * 0.45;
-        m.userData.rightLeg.rotation.x = -sw * 0.45;
         m.userData.leftArm.rotation.x = -0.35;
         m.userData.rightArm.rotation.x = -0.35;
       });
-    } else if (et < 26.5) {
-      // Membawa tandu lurus ke Utara menuju pintu belakang Ambulans di Boulevard (-25.5, 1.2)!
-      sdPmrCtrl.pmrStandbyGroup.visible = false;
-      sdPmrCtrl.faintedInPos.visible = false;
-      evacTeam.visible = true;
-      faintedCadet.visible = true;
-      const f = Math.min(1, (et - 19.0) / 6.5);
-      const ex = -25.2 + (-25.5 - -25.2) * f;
-      const ez = 22.8 + (1.2 - 22.8) * f;
-      evacTeam.position.set(ex, 0.14, ez);
-      evacTeam.rotation.y = Math.PI;
-      const moving = f < 1;
-      const sw = moving ? Math.sin(time * 6.5) : 0;
-      [medicFront, medicBack].forEach((m) => {
-        m.userData.leftLeg.rotation.x = sw * 0.45;
-        m.userData.rightLeg.rotation.x = -sw * 0.45;
-        m.userData.leftArm.rotation.x = -0.35;
-        m.userData.rightArm.rotation.x = -0.35;
+    };
+
+    const startPt = isSmpTurn ? [-18.4, 51.9] : [-23.4, 23.5];
+    const faintPt = isSmpTurn ? [-27.0, 56.5] : [-15.6, 22.2];
+    const toUksPts = isSmpTurn ? smpToUksPts : sdToUksPts;
+    const returnPts = isSmpTurn ? smpReturnPts : sdReturnPts;
+
+    // B. Animasi Terpadu PMR (Pos SD & Pos SMP bergantian -> UKS Poskestren -> Ambulans di UKS -> Kembali Siaga!)
+    if (et < 4.0) {
+      activePmr.pmrStandbyGroup.visible = true;
+      activePmr.faintedInPos.visible = false;
+      evacTeam.visible = false;
+      activePmr.standbyMedics.forEach((m, mi) => {
+        m.rotation.y = Math.sin(time * 1.4 + mi) * 0.25;
       });
-    } else if (et < 35.0) {
-      // Peserta sudah masuk ambulans, petugas PMR membawa tandu kosong kembali ke Pos PMR samping Tenda Juri
-      sdPmrCtrl.pmrStandbyGroup.visible = false;
-      sdPmrCtrl.faintedInPos.visible = false;
+    } else if (et < 7.5) {
+      activePmr.pmrStandbyGroup.visible = true;
+      activePmr.faintedInPos.visible = true;
+      evacTeam.visible = false;
+      const fallF = Math.min(1, (et - 4.0) / 1.4);
+      activePmr.faintedInPos.rotation.x = -Math.PI / 2 * fallF;
+      if (isSmpTurn) activePmr.faintedInPos.position.set(0, 0.22 + 0.12 * fallF, 0);
+      else activePmr.faintedInPos.position.set(-2.6, 0.22 + 0.12 * fallF, 3.2);
+    } else if (et < 10.5) {
+      activePmr.pmrStandbyGroup.visible = false;
+      activePmr.faintedInPos.visible = true;
+      activePmr.faintedInPos.rotation.x = -Math.PI / 2;
       evacTeam.visible = true;
       faintedCadet.visible = false;
-      const f = Math.min(1, (et - 26.5) / 8.0);
-      const ex = -25.5 + (-23.4 - -25.5) * f;
-      const ez = 1.2 + (23.5 - 1.2) * f;
-      evacTeam.position.set(ex, 0.14, ez);
-      evacTeam.rotation.y = 0;
-      const sw = Math.sin(time * 6.5);
-      [medicFront, medicBack].forEach((m) => {
-        m.userData.leftLeg.rotation.x = sw * 0.45;
-        m.userData.rightLeg.rotation.x = -sw * 0.45;
-        m.userData.leftArm.rotation.x = -0.35;
-        m.userData.rightArm.rotation.x = -0.35;
-      });
+      const f = (et - 7.5) / 3.0;
+      evacTeam.position.set(startPt[0] + (faintPt[0] - startPt[0]) * f, 0.22, startPt[1] + (faintPt[1] - startPt[1]) * f);
+      evacTeam.rotation.y = Math.atan2(faintPt[0] - startPt[0], faintPt[1] - startPt[1]);
+      animMedicsWalk(8.0);
+    } else if (et < 12.5) {
+      activePmr.pmrStandbyGroup.visible = false;
+      activePmr.faintedInPos.visible = false;
+      evacTeam.visible = true;
+      faintedCadet.visible = true;
+      evacTeam.position.set(faintPt[0], 0.22, faintPt[1]);
+      animMedicsStand();
+    } else if (et < 23.0) {
+      // TAHAP 1: Bawa tandu menyusuri koridor steril menuju RUANG UKS / POSKESTREN (-68.0, 42.5)!
+      activePmr.pmrStandbyGroup.visible = false;
+      activePmr.faintedInPos.visible = false;
+      evacTeam.visible = true;
+      faintedCadet.visible = true;
+      const pos = samplePolyline(toUksPts, (et - 12.5) / 10.5);
+      evacTeam.position.set(pos.x, 0.22, pos.z);
+      evacTeam.rotation.y = Math.atan2(pos.dx, pos.dz);
+      animMedicsWalk(6.5);
+    } else if (et < 39.5) {
+      // TAHAP 2: Pertolongan Pertama di Ruang UKS Poskestren sementara Ambulans melaju di aspal menuju UKS!
+      activePmr.pmrStandbyGroup.visible = false;
+      activePmr.faintedInPos.visible = false;
+      evacTeam.visible = true;
+      faintedCadet.visible = true;
+      evacTeam.position.set(-69.6, 0.28, 42.5);
+      evacTeam.rotation.y = 2.66 + Math.PI / 2;
+      animMedicsStand();
+    } else if (et < 44.5) {
+      // TAHAP 3: Ambulans tiba tepat di Apron UKS (-70.5, 42.5) -> Tim PMR memindahkan tandu masuk Ambulans!
+      activePmr.pmrStandbyGroup.visible = false;
+      activePmr.faintedInPos.visible = false;
+      evacTeam.visible = true;
+      faintedCadet.visible = et < 43.2;
+      const f = Math.min(1, (et - 39.5) / 2.6);
+      evacTeam.position.set(-69.6 + (-70.3 - -69.6) * f, 0.22, 42.5);
+      evacTeam.rotation.y = -Math.PI / 2;
+      if (f < 1) animMedicsWalk(5.5);
+      else animMedicsStand();
+    } else if (et < 57.5) {
+      // Tim PMR membawa tandu kosong kembali ke posnya lewat koridor steril!
+      activePmr.pmrStandbyGroup.visible = false;
+      activePmr.faintedInPos.visible = false;
+      evacTeam.visible = true;
+      faintedCadet.visible = false;
+      const pos = samplePolyline(returnPts, (et - 44.5) / 13.0);
+      evacTeam.position.set(pos.x, 0.22, pos.z);
+      evacTeam.rotation.y = Math.atan2(pos.dx, pos.dz);
+      animMedicsWalk(6.5);
     } else {
-      // Kembali siaga di samping Tenda Juri Pos SD
-      sdPmrCtrl.pmrStandbyGroup.visible = true;
-      sdPmrCtrl.faintedInPos.visible = false;
+      activePmr.pmrStandbyGroup.visible = true;
+      activePmr.faintedInPos.visible = false;
       evacTeam.visible = false;
     }
   });
