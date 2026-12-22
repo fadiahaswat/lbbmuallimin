@@ -15,10 +15,10 @@ export default function FabWhatsApp({ isShiftedUp }) {
       {/* Gambar Maskot Murni Tanpa Wadah, Tanpa Shadow, Tanpa Dot Hijau (Ukuran Pas & Proporsional) */}
       <div className="relative select-none">
         <img
-          src="/manganperpunk.png"
+          src="/manganperpunk-small.webp"
           alt="Maskot Komandan Peleton - Manganperpunk"
           className="w-20 h-20 sm:w-24 sm:h-24 lg:w-[104px] lg:h-[104px] object-contain transition-transform duration-300 group-hover:rotate-6 animate-bounce [animation-duration:2.5s]"
-          loading="eager"
+          loading="lazy"
         />
       </div>
 

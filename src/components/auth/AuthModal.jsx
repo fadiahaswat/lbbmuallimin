@@ -1,3 +1,4 @@
+import { loadGoogleIdentity } from '../../services/googleIdentity.js';
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
@@ -30,6 +31,7 @@ export default function AuthModal() {
     setActiveView,
   } = useCompetition();
 
+  useEffect(loadGoogleIdentity, []);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [errorType, setErrorType] = useState('');
@@ -105,6 +107,7 @@ export default function AuthModal() {
     setErrorType('');
 
     if (!window.google?.accounts?.oauth2) {
+      loadGoogleIdentity();
       setLoginError('Sedang menghubungkan ke server Google, silakan tunggu beberapa detik dan coba lagi.');
       return;
     }
@@ -115,6 +118,7 @@ export default function AuthModal() {
       const client = window.google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid',
+        error_callback: () => { setIsSigningIn(false); setLoginError('Jendela Google ditutup atau diblokir. Coba lagi.'); },
         callback: async (tokenResponse) => {
           if (tokenResponse.error) {
             setIsSigningIn(false);
@@ -126,12 +130,6 @@ export default function AuthModal() {
 
           let googleProfile;
           try {
-            try {
-              if (tokenResponse?.access_token) {
-                sessionStorage.setItem('lbb_last_google_token', tokenResponse.access_token);
-              }
-            } catch (e) {}
-
             const userInfoResponse = await fetch(`https://www.googleapis.com/oauth2/v3/userinfo?_t=${Date.now()}`, {
               cache: 'no-store',
               headers: {
@@ -159,7 +157,7 @@ export default function AuthModal() {
 
           try {
             const cleanEmail = googleProfile.email.toLowerCase();
-            const resLogin = await loginUser(cleanEmail, googleProfile.name, googleProfile.picture);
+            const resLogin = await loginUser(cleanEmail, googleProfile.name, googleProfile.picture, tokenResponse.access_token);
             setIsSigningIn(false);
 
             if (!resLogin?.success) {

@@ -1,3 +1,4 @@
+import { comparePeleton, compareDanton, eligibleDanton } from '@/utils/competitionRanking.js';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appPrompt, appToast, appAlert } from '../../utils/appDialog.js';
@@ -311,10 +312,7 @@ export default function RekapNilaiView() {
     const mB = getScoreMetrics(b.id);
     if (mB.hasScore !== mA.hasScore) return mB.hasScore ? 1 : -1;
     if (mA.hasScore && mB.hasScore) {
-      if (mB.nilaiAkhirPeleton !== mA.nilaiAkhirPeleton) return mB.nilaiAkhirPeleton - mA.nilaiAkhirPeleton;
-      if (mB.nilaiMurniPeleton !== mA.nilaiMurniPeleton) return mB.nilaiMurniPeleton - mA.nilaiMurniPeleton;
-      if (mA.peletonPenalty !== mB.peletonPenalty) return mA.peletonPenalty - mB.peletonPenalty;
-      if (mB.nilaiMurniDanton !== mA.nilaiMurniDanton) return mB.nilaiMurniDanton - mA.nilaiMurniDanton;
+      return comparePeleton(mA, mB);
     }
     const chestA = parseInt(getChestNum(a) || '9999', 10);
     const chestB = parseInt(getChestNum(b) || '9999', 10);
@@ -327,10 +325,7 @@ export default function RekapNilaiView() {
     const mB = getScoreMetrics(b.id);
     if (mB.hasScore !== mA.hasScore) return mB.hasScore ? 1 : -1;
     if (mA.hasScore && mB.hasScore) {
-      if (mB.nilaiAkhirDanton !== mA.nilaiAkhirDanton) return mB.nilaiAkhirDanton - mA.nilaiAkhirDanton;
-      if (mB.nilaiMurniDanton !== mA.nilaiMurniDanton) return mB.nilaiMurniDanton - mA.nilaiMurniDanton;
-      if (mB.dantonMateri !== mA.dantonMateri) return mB.dantonMateri - mA.dantonMateri;
-      if (mB.dantonVokal !== mA.dantonVokal) return mB.dantonVokal - mA.dantonVokal;
+      return compareDanton(mA, mB);
     }
     const chestA = parseInt(getChestNum(a) || '9999', 10);
     const chestB = parseInt(getChestNum(b) || '9999', 10);
@@ -342,7 +337,7 @@ export default function RekapNilaiView() {
     const map = {};
     const comparator = sortMode === 'danton' ? compareDantonJuknis : comparePeletonJuknis;
     ['SD', 'SMP'].forEach(jKey => {
-      const jTeams = competitionTeams.filter(t => t.jenjang === jKey && scores[t.id]).sort(comparator);
+      const jTeams = competitionTeams.filter(t => t.jenjang === jKey && scores[t.id] && (sortMode !== 'danton' || eligibleDanton(scores[t.id]))).sort(comparator);
       jTeams.forEach((t, i) => {
         map[t.id] = i + 1;
       });
@@ -435,9 +430,9 @@ export default function RekapNilaiView() {
     );
   }
 
-  const handleVerify = (teamId) => {
+  const handleVerify = async (teamId) => {
     if (!isVerifikator) return;
-    verifyScore(teamId, true, `Diverifikasi oleh ${currentUser?.name || 'Verifikator'}`);
+    if (!await verifyScore(teamId, true, `Diverifikasi oleh ${currentUser?.name || 'Verifikator'}`)) return;
     appToast('Nilai peleton berhasil diverifikasi & disetujui!', { variant: 'success' });
   };
 
@@ -449,26 +444,26 @@ export default function RekapNilaiView() {
       { title: 'Kembalikan ke Draft', confirmText: 'Kembalikan', variant: 'warning' }
     );
     if (reason === null) return;
-    verifyScore(teamId, false, reason || 'Dikembalikan ke draft oleh Verifikator');
+    if (!await verifyScore(teamId, false, reason || 'Dikembalikan ke draft oleh Verifikator')) return;
     appToast('Nilai dikembalikan ke status Draft untuk diperbaiki.', { variant: 'warning' });
   };
 
-  const handleFinalize = (teamId) => {
+  const handleFinalize = async (teamId) => {
     if (!isFinalisator) return;
-    finalizeScore(teamId, currentUser?.name || 'Finalisator');
+    if (!await finalizeScore(teamId, currentUser?.name || 'Finalisator')) return;
     appToast('Nilai peleton berhasil dikunci permanen (Final)!', { variant: 'success' });
   };
 
-  const handleUnlock = (teamId) => {
+  const handleUnlock = async (teamId) => {
     if (userRole !== 'superadmin') return;
-    unlockScore(teamId);
+    if (!await unlockScore(teamId)) return;
     appToast('Kunci nilai dibuka kembali oleh Superadmin.', { variant: 'info' });
   };
 
-  const handleTogglePublishLeaderboard = () => {
+  const handleTogglePublishLeaderboard = async () => {
     if (!isFinalisator) return;
     const current = settings?.announcementPublished;
-    updateSettings({ announcementPublished: !current });
+    if (!await updateSettings({ announcementPublished: !current })) return;
     appToast(
       current ? 'Klasemen publik resmi ditutup kembali.' : 'Klasemen resmi berhasil DIPUBLIKASIKAN untuk publik!',
       { variant: current ? 'info' : 'success' }

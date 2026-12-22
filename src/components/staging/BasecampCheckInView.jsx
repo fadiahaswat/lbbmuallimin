@@ -382,7 +382,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
         variant: 'danger',
       });
       if (!ok) return;
-      updateSettings({ basecampPublished: false, basecampRatifiedAt: null });
+      if (!await updateSettings({ basecampPublished: false, basecampRatifiedAt: null })) return;
       showToast('Status denah basecamp dikembalikan ke DRAFT.');
     } else {
       const ok = await appConfirm('Sahkan & tayangkan alokasi ruang basecamp agar dapat dilihat oleh seluruh peserta di Portal Peserta?', {
@@ -391,10 +391,10 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
         variant: 'success',
       });
       if (!ok) return;
-      updateSettings({
+      if (!await updateSettings({
         basecampPublished: true,
         basecampRatifiedAt: new Date().toISOString(),
-      });
+      })) return;
       showToast('Alokasi Basecamp resmi DISAHKAN & ditayangkan ke Portal Peserta!');
     }
   };

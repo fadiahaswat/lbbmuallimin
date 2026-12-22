@@ -82,6 +82,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
             waNumber: '',
             agreeJuknis: false,
             ...parsed.formData,
+            ...(!isLocalhost && { email: '' }),
           };
         }
       }
@@ -562,9 +563,12 @@ export default function RegistrationWizard({ isOpen, onClose }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function handleSubmit(e) {
+  const registrationToken = useRef('');
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!validateStep3()) return;
+    if (submitting || !validateStep3()) return;
 
     if (formData.jenjang === 'SD' && isSDFull) {
       triggerValidationError(`Mohon maaf, kuota peleton untuk tingkat SD/MI telah penuh (${quotaSD} peleton). Pendaftaran tidak dapat diproses.`);
@@ -599,27 +603,40 @@ export default function RegistrationWizard({ isOpen, onClose }) {
     const finalSchoolName = getFullSchoolName();
     const fullAddress = `${formData.schoolAddress.trim()}, ${formData.schoolRegion}`;
 
-    const newTeam = registerTeam({
-      email: formData.email,
-      jenjang: formData.jenjang,
-      schoolName: finalSchoolName,
-      schoolBaseName: formData.schoolName.trim(),
-      teamUnit: formData.teamUnit,
-      address: fullAddress,
-      schoolAddress: formData.schoolAddress.trim(),
-      schoolRegion: formData.schoolRegion,
-      platoonName: finalSchoolName,
-      teamType: teamTypeLabel,
-      category: categoryLabel,
-      homogenGender: formData.teamType === 'Homogen' ? (formData.homogenGender || 'Putra') : null,
-      dantonName: formData.dantonName,
-      officialName: formData.officialName,
-      waNumber: formData.waNumber,
-      wave: activeTier?.wave || PAYMENT.ACTIVE_WAVE || 2,
-      feeAmount,
-      files,
-    });
-
+    setSubmitting(true);
+    let newTeam;
+    try {
+      newTeam = await registerTeam({
+        email: formData.email,
+        jenjang: formData.jenjang,
+        schoolName: finalSchoolName,
+        schoolBaseName: formData.schoolName.trim(),
+        teamUnit: formData.teamUnit,
+        address: fullAddress,
+        schoolAddress: formData.schoolAddress.trim(),
+        schoolRegion: formData.schoolRegion,
+        platoonName: finalSchoolName,
+        teamType: teamTypeLabel,
+        category: categoryLabel,
+        homogenGender: formData.teamType === 'Homogen' ? (formData.homogenGender || 'Putra') : null,
+        dantonName: formData.dantonName,
+        officialName: formData.officialName,
+        waNumber: formData.waNumber,
+        wave: activeTier?.wave || PAYMENT.ACTIVE_WAVE || 2,
+        feeAmount,
+        files,
+      }, registrationToken.current);
+    } catch (error) {
+      triggerValidationError(error.message);
+      if (!isLocalhost && /sesi|akses ditolak/i.test(error.message)) {
+        setFormData(prev => ({ ...prev, email: '' }));
+        setStep(1);
+      }
+      return;
+    } finally {
+      setSubmitting(false);
+    }
+    registrationToken.current = '';
     setCreatedTeam(newTeam);
     try {
       localStorage.removeItem(DRAFT_STORAGE_KEY);
@@ -850,6 +867,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
         {/* STEP 1: IDENTITAS SEKOLAH & AKUN */}
         {step === 1 && (
           <Step1SchoolAndAccount
+            registrationToken={registrationToken}
             formData={formData}
             setFormData={setFormData}
             files={files}
@@ -891,6 +909,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
             setHasSignature={setHasSignature}
             handleBack={handleBack}
             handleSubmit={handleSubmit}
+            submitting={submitting}
             feeDisplay={feeDisplay}
           />
         )}

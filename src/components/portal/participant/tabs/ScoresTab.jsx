@@ -28,13 +28,11 @@ import {
   getScaleTemplateForMaterial,
   parseMaterialsList
 } from '../../../../config.js';
-import { calculatePeletonScoreFromRubric } from '../../../../context/scoringActions.js';
-import { useCompetition } from '../../../../context/CompetitionContext.jsx';
+import { DANTON_BOX_PENALTY, calculatePeletonScoreFromRubric, calculateDantonScoreFromRubric } from '../../../../context/scoringActions.js';
 import { formatImageUrl } from '../../../../services/sheetService.js';
 import { GlassTabs } from '@/components/liquid-glass';
 
 export default function ScoresTab({ teamScore: propTeamScore, currentTeam, scoreReleaseInfo = null, canShowRank = false }) {
-  const { isLocalhost } = useCompetition();
   const [activeSheetTab, setActiveSheetTab] = useState('peleton'); // 'peleton' | 'danton' | 'penalti'
   const [activeJuryPost, setActiveJuryPost] = useState('rekap'); // 'rekap' | 'pos1' | 'pos2' | 'pos3'
   const [activeDantonTab, setActiveDantonTab] = useState('rekap'); // 'rekap' | 'pos1' | 'pos2' | 'pos3'
@@ -63,38 +61,8 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
-  // Di localhost, tampilkan preview lembar penilaian resmi jika skor tim belum ada
-  // KECUALI jika tim sedang berada di status tunggu rilis bertahap (agar countdown/waiting UI bisa diuji di localhost)
-  const teamScore = useMemo(() => {
-    if (propTeamScore) return propTeamScore;
-    if (!isLocalhost) return null;
-    if (['waiting_release_window', 'awaiting_finalization'].includes(scoreReleaseInfo?.reason)) return null;
-    const smp = currentTeam?.jenjang === 'SMP';
-    const murniPeleton = smp ? 6957 : 6537;
-    const murniDanton = 267;
-    return {
-      jenjang: currentTeam?.jenjang || 'SD',
-      status: 'finalized',
-      nilaiMurniPeleton: murniPeleton,
-      nilaiAkhirPeleton: murniPeleton,
-      nilaiMurniDanton: murniDanton,
-      nilaiAkhirDanton: murniDanton,
-      finalScore: murniPeleton + murniDanton,
-      pbb: { total: murniPeleton },
-      danton: { total: murniDanton },
-      penalties: { totalPenalty: 0, peletonPenalty: 0, dantonPenalty: 0 },
-      durationSeconds: smp ? 698 : 458,
-    };
-  }, [propTeamScore, isLocalhost, currentTeam?.jenjang]);
-
-  const finalScore = teamScore?.finalScore ?? null;
-  const peletonScore = teamScore?.nilaiAkhirPeleton ?? teamScore?.pbb?.total ?? (teamScore ? 0 : null);
-  const dantonScore = teamScore?.nilaiAkhirDanton ?? teamScore?.danton?.total ?? (teamScore ? 0 : null);
+  const teamScore = propTeamScore;
   const penalty = teamScore?.penalties?.totalPenalty || 0;
-  const juryNote = teamScore?.evaluasiNote || teamScore?.notes || 'Penampilan luar biasa solid! Hentakan langkah kaki dan tempo barisan sangat seragam. Ketegasan aba-aba Komandan Peleton terdengar lantang dan berkarakter kuat.';
-
-  const isWinner = teamScore?.rank && teamScore.rank <= 3;
-
   // Tentukan materi gerakan sesuai jenjang tim (SD 26 gerakan, SMP 28 gerakan)
   const isSMP = currentTeam?.jenjang === 'SMP' || teamScore?.jenjang === 'SMP' || teamScore?.category === 'SMP';
   const materialsList = isSMP ? MATERIALS.SMP : MATERIALS.SD;
@@ -106,7 +74,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
     teamScore?.durationSeconds ??
     teamScore?.fieldTimerData?.durationSeconds ??
     teamScore?.stagingDurationSeconds ??
-    (isSMP ? 698 : 458); // default fallback: 07:38 SD / 11:38 SMP
+    null;
   const isOvertime = elapsedSeconds > maxTimeSeconds;
   const overtimeSeconds = Math.max(0, elapsedSeconds - maxTimeSeconds);
 
@@ -126,201 +94,32 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
     const realJ2 = teamScore?.juries?.pos2?.rubricScores || {};
     const realJ3 = teamScore?.juries?.pos3?.rubricScores || {};
 
-    const hasRealJ1 = Object.keys(realJ1).length > 0;
-    const hasRealJ2 = Object.keys(realJ2).length > 0;
-    const hasRealJ3 = Object.keys(realJ3).length > 0;
-
-    const murniTarget = Number(teamScore?.nilaiMurniPeleton ?? teamScore?.pbb?.total ?? peletonScore ?? (isSMP ? 6957 : 6537));
-    const targetJ1 = Number(teamScore?.pbb?.j1 ?? teamScore?.juries?.pos1?.peletonTotal ?? Math.round(murniTarget / 3));
-    const targetJ2 = Number(teamScore?.pbb?.j2 ?? teamScore?.juries?.pos2?.peletonTotal ?? Math.round(murniTarget / 3));
-    const targetJ3 = Number(teamScore?.pbb?.j3 ?? teamScore?.juries?.pos3?.peletonTotal ?? (murniTarget - targetJ1 - targetJ2));
-
-    const parsedMaterials = parseMaterialsList(materialsList);
-    const allMovements = [];
-    parsedMaterials.forEach(it => {
-      it.movements.forEach(m => {
-        allMovements.push(m);
-      });
-    });
-
-    // Generator opsi resmi Juknis: selalu memilih nilai sah dari RUBRIC_SCALE_TEMPLATES
-    function generateAuthenticRubric(target, seedOffset) {
-      const result = {};
-      const optionsMap = {};
-
-      if (target < allMovements.length * 50) {
-        const base = Math.floor(target / (allMovements.length || 1));
-        let rem = target - (base * allMovements.length);
-        allMovements.forEach((m) => {
-          result[m.key] = base;
-        });
-        let i = 0;
-        while (rem > 0) {
-          const idx = (i * 3 + seedOffset) % allMovements.length;
-          result[allMovements[idx].key] += 1;
-          rem--;
-          i++;
-        }
-        return result;
-      }
-
-      allMovements.forEach((m, idx) => {
-        const tmpl = m.template;
-        optionsMap[m.key] = tmpl.map(t => t.val); // Opsi urut naik [50, ... 80/85/90]
-        const bsItems = tmpl.filter(t => t.grade === 'BS');
-        result[m.key] = bsItems[(idx + seedOffset) % bsItems.length].val;
-      });
-
-      let currentSum = Object.values(result).reduce((a, b) => a + b, 0);
-      let attempts = 0;
-
-      while (currentSum !== target && attempts < 2500) {
-        attempts++;
-        const idx = (attempts * 11 + seedOffset) % allMovements.length;
-        const key = allMovements[idx].key;
-        const opts = optionsMap[key];
-        const curVal = result[key];
-        const curPos = opts.indexOf(curVal);
-
-        if (currentSum > target && curPos > 0) {
-          result[key] = opts[curPos - 1];
-          currentSum -= (curVal - opts[curPos - 1]);
-        } else if (currentSum < target && curPos < opts.length - 1) {
-          result[key] = opts[curPos + 1];
-          currentSum += (opts[curPos + 1] - curVal);
-        }
-      }
-
-      return result;
-    }
-
-    const j1Generated = generateAuthenticRubric(targetJ1, 1);
-    const j2Generated = generateAuthenticRubric(targetJ2, 2);
-    const j3Generated = generateAuthenticRubric(targetJ3, 3);
-
-    const finalJ1 = hasRealJ1 ? realJ1 : j1Generated;
-    const finalJ2 = hasRealJ2 ? realJ2 : j2Generated;
-    const finalJ3 = hasRealJ3 ? realJ3 : j3Generated;
-
-    const sum1 = calculatePeletonScoreFromRubric(finalJ1, materialsList);
-    const sum2 = calculatePeletonScoreFromRubric(finalJ2, materialsList);
-    const sum3 = calculatePeletonScoreFromRubric(finalJ3, materialsList);
-
     return {
-      j1Rubric: finalJ1,
-      j2Rubric: finalJ2,
-      j3Rubric: finalJ3,
-      totalJ1: sum1,
-      totalJ2: sum2,
-      totalJ3: sum3
+      j1Rubric: realJ1,
+      j2Rubric: realJ2,
+      j3Rubric: realJ3,
+      totalJ1: calculatePeletonScoreFromRubric(realJ1, materialsList),
+      totalJ2: calculatePeletonScoreFromRubric(realJ2, materialsList),
+      totalJ3: calculatePeletonScoreFromRubric(realJ3, materialsList),
     };
-  }, [teamScore, currentTeam, peletonScore, materialsList]);
+  }, [teamScore, materialsList]);
 
-  // Data rubrik Danton 3 Juri sesuai skala resmi DANTON_SCALE (Juknis Bab A.3.b: skala 50 s.d. 90)
   const dantonData = useMemo(() => {
-    const rawScores = teamScore?.danton?.rubricScores || {};
-    const validDantonVals = DANTON_SCALE.map(s => s.val); // [50, 54, 58, 62, 66, 70, 74, 78, 82, 86, 90]
-
-    // Sanitasi nilai agar selalu berada dalam opsi baku DANTON_SCALE (maksimal 90, minimal 50)
-    function sanitizeToDantonScale(val, fallback = 86) {
-      const num = Number(val);
-      if (validDantonVals.includes(num)) return num;
-      if (num >= 90) return 90;
-      if (num <= 50 && num > 0) return 50;
-      if (num <= 0 || isNaN(num)) return fallback;
-      return validDantonVals.reduce((prev, curr) =>
-        Math.abs(curr - num) < Math.abs(prev - num) ? curr : prev, fallback
-      );
-    }
-
-    // Jika rawScores.materi adalah akumulasi 3 juri (> 90), bagi 3 terlebih dahulu
-    const normRaw = (v, fb) => {
-      const n = Number(v);
-      if (!n) return fb;
-      return n > 90 ? Math.round(n / 3) : n;
-    };
-
-    const defaultMateri = sanitizeToDantonScale(normRaw(rawScores.materi, 86), 86);
-    const defaultVokal = sanitizeToDantonScale(normRaw(rawScores.vokal, 86), 86);
-    const defaultSikap = sanitizeToDantonScale(normRaw(rawScores.sikap, 86), 86);
-    const defaultLapangan = sanitizeToDantonScale(normRaw(rawScores.lapangan, 86), 86);
-
-    // Helper pergeseran tingkat ke predikat baku terdekat di DANTON_SCALE
-    function stepValue(val, offset) {
-      const idx = validDantonVals.indexOf(val);
-      if (idx === -1) return val;
-      const targetIdx = Math.max(0, Math.min(validDantonVals.length - 1, idx + offset));
-      return validDantonVals[targetIdx];
-    }
-
-    const r1 = teamScore?.juries?.pos1?.dantonRubricScores;
-    const r2 = teamScore?.juries?.pos2?.dantonRubricScores;
-    const r3 = teamScore?.juries?.pos3?.dantonRubricScores;
-
-    // 3 Dewan Juri untuk Danton: prioritaskan nilai asli per juri jika tersedia
-    const j1 = (r1 && Object.keys(r1).length > 0) ? {
-      materi: sanitizeToDantonScale(r1.materi, defaultMateri),
-      vokal: sanitizeToDantonScale(r1.vokal, defaultVokal),
-      sikap: sanitizeToDantonScale(r1.sikap, defaultSikap),
-      lapangan: sanitizeToDantonScale(r1.lapangan, defaultLapangan),
-    } : {
-      materi: defaultMateri,
-      vokal: defaultVokal,
-      sikap: defaultSikap,
-      lapangan: defaultLapangan,
-    };
-
-    const j2 = (r2 && Object.keys(r2).length > 0) ? {
-      materi: sanitizeToDantonScale(r2.materi, defaultMateri),
-      vokal: sanitizeToDantonScale(r2.vokal, defaultVokal),
-      sikap: sanitizeToDantonScale(r2.sikap, defaultSikap),
-      lapangan: sanitizeToDantonScale(r2.lapangan, defaultLapangan),
-    } : {
-      materi: stepValue(defaultMateri, -1),
-      vokal: defaultVokal,
-      sikap: stepValue(defaultSikap, -1),
-      lapangan: defaultLapangan,
-    };
-
-    const j3 = (r3 && Object.keys(r3).length > 0) ? {
-      materi: sanitizeToDantonScale(r3.materi, defaultMateri),
-      vokal: sanitizeToDantonScale(r3.vokal, defaultVokal),
-      sikap: sanitizeToDantonScale(r3.sikap, defaultSikap),
-      lapangan: sanitizeToDantonScale(r3.lapangan, defaultLapangan),
-    } : {
-      materi: defaultMateri,
-      vokal: stepValue(defaultVokal, -1),
-      sikap: defaultSikap,
-      lapangan: stepValue(defaultLapangan, -1),
-    };
-
-    function calcTotal(scores) {
-      const raw = (scores.materi * 0.35) + (scores.vokal * 0.25) + (scores.sikap * 0.20) + (scores.lapangan * 0.20);
-      return parseFloat(raw.toFixed(2));
-    }
-
-    const targetT1 = Number(teamScore?.juries?.pos1?.dantonTotal ?? teamScore?.danton?.j1 ?? 0);
-    const targetT2 = Number(teamScore?.juries?.pos2?.dantonTotal ?? teamScore?.danton?.j2 ?? 0);
-    const targetT3 = Number(teamScore?.juries?.pos3?.dantonTotal ?? teamScore?.danton?.j3 ?? 0);
-
-    const t1 = targetT1 > 0 ? targetT1 : calcTotal(j1);
-    const t2 = targetT2 > 0 ? targetT2 : calcTotal(j2);
-    const t3 = targetT3 > 0 ? targetT3 : calcTotal(j3);
-    const officialDantonTotal = Number(teamScore?.nilaiAkhirDanton ?? teamScore?.nilaiMurniDanton ?? teamScore?.danton?.total ?? 0);
-    const grandTotal = officialDantonTotal > 0 ? officialDantonTotal : parseFloat((t1 + t2 + t3).toFixed(2));
-    const avg = parseFloat(((t1 + t2 + t3) / 3).toFixed(2));
-
+    const [j1, j2, j3] = [1, 2, 3].map(n => teamScore?.juries?.['pos' + n]?.dantonRubricScores || {});
+    const [t1, t2, t3] = [j1, j2, j3].map((rubric, i) => Number(
+      teamScore?.juries?.['pos' + (i + 1)]?.dantonTotal ?? teamScore?.danton?.['j' + (i + 1)] ?? calculateDantonScoreFromRubric(rubric)
+    ));
     return {
-      j1,
-      j2,
-      j3,
-      t1,
-      t2,
-      t3,
-      avg,
-      grandTotal
+      j1, j2, j3, t1, t2, t3,
+      avg: Number(((t1 + t2 + t3) / 3).toFixed(2)),
+      grandTotal: teamScore?.nilaiAkhirDanton ?? teamScore?.nilaiMurniDanton ?? teamScore?.danton?.total ?? Number((t1 + t2 + t3).toFixed(2)),
     };
   }, [teamScore]);
+
+  const hasPeletonDetails = [j1Rubric, j2Rubric, j3Rubric].every(r => Object.keys(r).length > 0);
+  const hasDantonDetails = [dantonData.j1, dantonData.j2, dantonData.j3].every(r =>
+    ['materi', 'vokal', 'sikap', 'lapangan'].every(key => r[key] != null)
+  );
 
   // Data gabungan PBB per sub-gerakan
   const combinedMovementData = useMemo(() => {
@@ -409,7 +208,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
   // 1) Nilai Murni Peleton = Juri 1 + Juri 2 + Juri 3
   // 2) Nilai Akhir Peleton = (Nilai Murni Peleton) - (Total Penalti Peleton)
   const peletonMurniTotal = Number(
-    teamScore?.nilaiMurniPeleton ??
+    teamScore?.nilaiMurniPeleton ?? teamScore?.pbb?.total ??
     ((totalJ1 + totalJ2 + totalJ3) > 0 ? (totalJ1 + totalJ2 + totalJ3) : (Number(teamScore?.nilaiAkhirPeleton ?? 0) + peletonPenaltyTotal))
   );
   const peletonFinalScore = Number(teamScore?.nilaiAkhirPeleton ?? Math.max(0, peletonMurniTotal - peletonPenaltyTotal));
@@ -420,32 +219,16 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
     ? parseFloat((dantonData.t1 + dantonData.t2 + dantonData.t3).toFixed(2))
     : 0;
   const dantonMurniTotal = Number(
-    teamScore?.nilaiMurniDanton ??
+    teamScore?.nilaiMurniDanton ?? teamScore?.danton?.total ??
     (rawDantonSum > 0 ? rawDantonSum : parseFloat(((Number(teamScore?.nilaiAkhirDanton ?? dantonData.grandTotal)) + dantonPenaltyTotal).toFixed(2)))
   );
   const dantonFinalScore = Number(teamScore?.nilaiAkhirDanton ?? Math.max(0, parseFloat((dantonMurniTotal - dantonPenaltyTotal).toFixed(2))));
-
-  // Format Gelar/Peringkat yang Bersih & Rapi
-  const peletonAwardTitle = useMemo(() => {
-    if (!teamScore?.rank) return null;
-    const raw = teamScore.awardTitle;
-    if (raw && raw.trim()) {
-      return raw.trim().replace(/\b(SD|SMP)\s+(SD|SMP)\b/gi, '$1').toUpperCase();
-    }
-    return teamScore.rank === 1 ? `JUARA UTAMA 1 ${isSMP ? 'SMP' : 'SD'}` : `PERINGKAT #${teamScore.rank}`;
-  }, [teamScore, isSMP]);
-
-  const dantonAwardTitle = useMemo(() => {
-    const rank = teamScore?.dantonRank || teamScore?.rank;
-    if (!rank) return null;
-    return rank <= 3 ? 'DANTON TERBAIK' : 'PERINGKAT DANTON';
-  }, [teamScore]);
 
   return (
     <section className="space-y-5">
       {teamScore ? (
         <div className="space-y-5">
-          {!canShowRank && !isLocalhost && (
+          {!canShowRank && (
             <div className="rounded-2xl bg-amber-50 border border-amber-200/90 px-4 py-3 flex items-start gap-3 text-amber-950">
               <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
                 <Clock className="w-4 h-4" />
@@ -517,7 +300,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Peleton
                   </span>
-                  {teamScore.rank && (
+                  {canShowRank && teamScore.rank && (
                     <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-sm bg-amber-400/15 text-amber-300">
                       #{teamScore.rank}
                     </span>
@@ -536,7 +319,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                 </div>
 
                 <p className="font-mono text-[10.5px] text-slate-400 truncate">
-                  J1 <span className="text-slate-200">{totalJ1}</span> · J2 <span className="text-slate-200">{totalJ2}</span> · J3 <span className="text-slate-200">{totalJ3}</span>
+                  J1 <span className="text-slate-200">{hasPeletonDetails ? totalJ1 : '—'}</span> · J2 <span className="text-slate-200">{hasPeletonDetails ? totalJ2 : '—'}</span> · J3 <span className="text-slate-200">{hasPeletonDetails ? totalJ3 : '—'}</span>
                 </p>
               </div>
 
@@ -546,9 +329,9 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Komandan
                   </span>
-                  {(teamScore.dantonRank || teamScore.rank) && (
+                  {canShowRank && teamScore.dantonRank && (
                     <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded-sm bg-amber-400/15 text-amber-300">
-                      #{teamScore.dantonRank || teamScore.rank}
+                      #{teamScore.dantonRank}
                     </span>
                   )}
                 </div>
@@ -565,7 +348,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                 </div>
 
                 <p className="font-mono text-[10.5px] text-slate-400 truncate">
-                  J1 <span className="text-slate-200">{dantonData.t1}</span> · J2 <span className="text-slate-200">{dantonData.t2}</span> · J3 <span className="text-slate-200">{dantonData.t3}</span>
+                  J1 <span className="text-slate-200">{hasDantonDetails ? dantonData.t1 : '—'}</span> · J2 <span className="text-slate-200">{hasDantonDetails ? dantonData.t2 : '—'}</span> · J3 <span className="text-slate-200">{hasDantonDetails ? dantonData.t3 : '—'}</span>
                 </p>
               </div>
 
@@ -577,7 +360,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                   </span>
                   <div className="flex items-baseline gap-1.5 mt-0.5">
                     <span className="text-lg sm:text-2xl font-black font-mono tracking-tight text-white leading-none">
-                      {formatTime(elapsedSeconds)}
+                      {elapsedSeconds == null ? '—' : formatTime(elapsedSeconds)}
                     </span>
                     <span className="font-mono text-[11px] text-slate-500">
                       / {formatTime(maxTimeSeconds)}
@@ -672,7 +455,10 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
             </div>
 
             {/* TAB CONTENT 1: LEMBAR PENILAIAN PELETON */}
-            {activeSheetTab === 'peleton' && (
+            {activeSheetTab === 'peleton' && !hasPeletonDetails && (
+              <p className="p-6 text-sm text-slate-600">Rincian nilai peleton dari tiga juri belum lengkap. Lihat nilai resmi pada ringkasan di atas.</p>
+            )}
+            {activeSheetTab === 'peleton' && hasPeletonDetails && (
               <div className="p-4 sm:p-6 space-y-4">
                 {/* Unified Compact Toolbar: Jury Selector + Search */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -987,7 +773,10 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
             )}
 
             {/* TAB CONTENT 2: LEMBAR PENILAIAN KOMANDAN */}
-            {activeSheetTab === 'danton' && (
+            {activeSheetTab === 'danton' && !hasDantonDetails && (
+              <p className="p-6 text-sm text-slate-600">Rincian nilai danton dari tiga juri belum lengkap. Lihat nilai resmi pada ringkasan di atas.</p>
+            )}
+            {activeSheetTab === 'danton' && hasDantonDetails && (
               <div className="p-4 sm:p-6 space-y-4">
                 {/* Compact Toolbar: Jury Selector + Danton Identity */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1320,7 +1109,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-xs text-slate-900">Keluar Kotak Danton</span>
                         <span className="text-[9.5px] font-mono font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-sm border border-rose-200">
-                          -50 / kejadian
+                          -{DANTON_BOX_PENALTY} / kejadian
                         </span>
                       </div>
                       <p className="text-xs text-slate-600 mt-1">
@@ -1329,7 +1118,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
                     </div>
                     <div className="pt-2 border-t border-rose-200 mt-2 flex items-center justify-between">
                       <span className="text-xs font-mono font-bold text-slate-600">{kotakDantonCount} Kejadian</span>
-                      <span className="font-mono font-black text-sm text-rose-700">-{kotakDantonCount * 50} Poin</span>
+                      <span className="font-mono font-black text-sm text-rose-700">-{kotakDantonCount * DANTON_BOX_PENALTY} Poin</span>
                     </div>
                   </div>
                 )}

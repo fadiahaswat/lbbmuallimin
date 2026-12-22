@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useRegistrationStatus } from './useRegistrationStatus.js';
+import React, { useState, useRef } from 'react';
 import { GlassButton } from '@/components/liquid-glass';
 import {
   X,
@@ -17,27 +18,16 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
-import logoImg from '../../assets/logo-tonti.png';
+import logoImg from '../../assets/logo-tonti-small.webp';
 import titleLogoImg from '../../assets/title-logo.png';
 
 export default function RegistrationStatusModal({ isOpen, onClose }) {
-  const { teams, currentUser, openAuthModal, navigateTo, goBack, pullFromGoogleSheet, isCloudLoading } = useCompetition();
+  const { currentUser, currentTeam, openAuthModal, navigateTo, goBack } = useCompetition();
 
   const [jenjang, setJenjang] = useState('SMP');
   const [otpValues, setOtpValues] = useState(Array(8).fill(''));
   const [errorMessage, setErrorMessage] = useState('');
   const inputRefs = useRef([]);
-  const lastFetchedCodeRef = useRef('');
-
-  // Tarik data terbaru dari Cloud Database saat modal status pendaftaran dibuka
-  useEffect(() => {
-    if (isOpen !== false && typeof pullFromGoogleSheet === 'function') {
-      pullFromGoogleSheet(true);
-    }
-  }, [isOpen, pullFromGoogleSheet]);
-
-  if (isOpen === false) return null;
-
   const handleClose = () => {
     if (onClose) {
       onClose();
@@ -52,33 +42,8 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
   const part2 = otpValues.slice(4, 8).join('').toUpperCase();
   const enteredCodeFormatted = `${part1}-${part2}`;
   const fullTargetCode = `LBB27-${jenjang}-${enteredCodeFormatted}`;
-  const targetClean = `LBB27${jenjang}${part1}${part2}`;
-  const targetSuffixClean = `${part1}${part2}`;
-
-  const filteredTeams = isCompleted
-    ? teams.filter(t => {
-        const reg = String(t.regCode || '').trim().toUpperCase();
-        const cleanReg = reg.replace(/[^A-Z0-9]/g, '');
-        // Cocokkan secara eksak dengan kode registrasi lengkap
-        return (
-          reg === fullTargetCode ||
-          cleanReg === targetClean ||
-          cleanReg.endsWith(targetSuffixClean)
-        );
-      })
-    : [];
-
-  useEffect(() => {
-    if (
-      isCompleted &&
-      filteredTeams.length === 0 &&
-      lastFetchedCodeRef.current !== fullTargetCode &&
-      typeof pullFromGoogleSheet === 'function'
-    ) {
-      lastFetchedCodeRef.current = fullTargetCode;
-      pullFromGoogleSheet(true);
-    }
-  }, [isCompleted, filteredTeams.length, fullTargetCode, pullFromGoogleSheet]);
+  const { team, status, retry } = useRegistrationStatus(isCompleted && isOpen !== false ? fullTargetCode : '');
+  if (isOpen === false) return null;
 
   const handleOtpChange = (val, idx) => {
     setErrorMessage('');
@@ -131,20 +96,15 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
     if (!text) return;
     const cleanText = text.trim().toUpperCase();
 
-    if (cleanText.includes('SD')) {
-      setJenjang('SD');
-    } else if (cleanText.includes('SMP')) {
-      setJenjang('SMP');
+    const match = cleanText.match(/^(?:(?:LBB27-?)?(SD|SMP)-?)?([A-Z0-9]{4})-?([A-Z0-9]{4})$/);
+    if (!match) {
+      setOtpValues(Array(8).fill(''));
+      setErrorMessage('Tempel kode lengkap atau delapan karakter terakhir dari bukti pendaftaran.');
+      return;
     }
-
-    let extracted = cleanText
-      .replace(/^LBB2[67]-?/i, '')
-      .replace(/^(SD|SMP)-?/i, '')
-      .replace(/[^A-Z0-9]/g, '');
-
-    if (!extracted) return;
-    extracted = extracted.slice(0, 8);
-
+    setErrorMessage('');
+    if (match[1]) setJenjang(match[1]);
+    const extracted = match[2] + match[3];
     const nextOtp = Array(8).fill('');
     for (let i = 0; i < extracted.length; i++) {
       nextOtp[i] = extracted[i];
@@ -162,13 +122,13 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
 
   const handleClipboardPaste = async () => {
     try {
-      if (navigator?.clipboard?.readText) {
+      if (navigator.clipboard?.readText) {
         const text = await navigator.clipboard.readText();
         parseAndFillCode(text);
+        return;
       }
-    } catch (err) {
-      // Fallback
-    }
+    } catch { /* Clipboard permission denied */ }
+    setErrorMessage('Tempel langsung ke kotak kode atau ketik manual.');
   };
 
   const handleResetOtp = () => {
@@ -189,7 +149,7 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
     }
 
     // Jika user sudah login dengan akun Google yang sesuai
-    if (currentUser?.email && team.email && currentUser.email.toLowerCase() === team.email.toLowerCase()) {
+    if (currentUser?.role === 'peserta' && currentTeam?.regCode === team.regCode) {
       if (onClose) onClose();
       navigateTo('peserta_dashboard');
       return;
@@ -327,6 +287,7 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
                       ref={el => (inputRefs.current[idx] = el)}
                       type="text"
                       maxLength={1}
+                      aria-label={'Karakter kode ke-' + (idx + 1)}
                       value={otpValues[idx]}
                       onChange={e => handleOtpChange(e.target.value, idx)}
                       onKeyDown={e => handleOtpKeyDown(e, idx)}
@@ -351,6 +312,7 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
                       ref={el => (inputRefs.current[idx] = el)}
                       type="text"
                       maxLength={1}
+                      aria-label={'Karakter kode ke-' + (idx + 1)}
                       value={otpValues[idx]}
                       onChange={e => handleOtpChange(e.target.value, idx)}
                       onKeyDown={e => handleOtpKeyDown(e, idx)}
@@ -399,7 +361,7 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
           {!isCompleted ? (
             <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 text-center text-slate-500 relative overflow-hidden">
               <img
-                src="/manganperpunk.png"
+                src="/manganperpunk-small.webp"
                 alt="Maskot Manganperpunk"
                 className="w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-4 object-contain"
                 loading="lazy"
@@ -410,18 +372,27 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
                 Silakan ketikkan 8 karakter kode registrasi secara lengkap pada kotak di atas untuk melihat status pendaftaran peleton Anda.
               </p>
             </div>
-          ) : filteredTeams.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-12 text-center text-slate-500">
-              <AlertTriangle className="w-12 h-12 mx-auto mb-3 opacity-50 text-amber-500" />
-              <h4 className="text-sm font-bold text-slate-900">Tidak Ditemukan Pendaftar</h4>
-              <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                Tidak ada tim yang cocok dengan kode <span className={`font-bold ${jenjang === 'SMP' ? 'text-blue-700' : 'text-red-700'}`}>LBB27-{jenjang}-{enteredCodeFormatted}</span>. Pastikan penulisan kode sudah sesuai dengan bukti pendaftaran online.
-              </p>
+          ) : !team ? (
+            <div role="status" className="bg-white border border-slate-200 rounded-3xl p-8 text-center text-slate-600">
+              {status === 'loading' ? (
+                <p>Memeriksa kode pendaftaran…</p>
+              ) : (
+                <>
+                  <AlertTriangle className="w-10 h-10 mx-auto mb-3 text-amber-500" />
+                  <h4 className="text-sm font-bold text-slate-900">
+                    {status === 'missing' ? 'Kode pendaftaran tidak ditemukan' : 'Status belum dapat diperiksa'}
+                  </h4>
+                  <p className="text-sm mt-1 max-w-md mx-auto">
+                    {status === 'missing'
+                      ? 'Periksa jenjang dan kode ' + fullTargetCode + '. Jika baru mendaftar, tunggu sebentar lalu periksa ulang.'
+                      : 'Tidak dapat terhubung ke layanan pendaftaran. Periksa koneksi internet dan coba lagi.'}
+                  </p>
+                  <button type="button" className="mt-4 font-bold text-red-700" onClick={retry}>Periksa ulang</button>
+                </>
+              )}
             </div>
           ) : (
-            filteredTeams.map(team => (
               <div
-                key={team.id}
                 onClick={() => handleSelectTeam(team)}
                 className="group bg-white hover:border-slate-300 border border-slate-200 p-5 rounded-3xl shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
@@ -435,7 +406,7 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
                         ? 'bg-blue-50 text-blue-700 border-blue-200'
                         : 'bg-red-50 text-red-700 border-red-200'
                     }`}>
-                      {team.jenjang} • {team.category}
+                      {team.jenjang}{team.category && ' • ' + team.category}
                     </span>
                     {team.lotNumber && (
                       <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-lg border border-amber-200">
@@ -450,8 +421,6 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
 
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                     <span>Jenjang: <strong className="text-slate-800">{team.jenjang}</strong></span>
-                    <span>Official/Pelatih: <strong className="text-slate-800">{team.officialName || team.coachName || '-'}</strong></span>
-                    <span>No. WA: <strong className="text-slate-800 font-mono">{team.waNumber}</strong></span>
                   </div>
                 </div>
 
@@ -471,7 +440,8 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
                       <AlertTriangle className="w-4 h-4 text-rose-600" /> Perlu Perbaikan Berkas
                     </span>
                   )}
-                  {team.status === 'verified' && (
+                  {team.status === 'rejected' && <span className="text-xs text-red-700 font-bold">Pendaftaran ditolak</span>}
+                  {['verified', 'approved'].includes(team.status) && (
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
                       <ShieldCheck className="w-4 h-4 text-emerald-600" /> 3. Terverifikasi Sah
                     </span>
@@ -491,8 +461,7 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
                   </button>
                 </div>
               </div>
-            ))
-          )}
+            )}
         </div>
 
         {/* Bottom Call To Action */}

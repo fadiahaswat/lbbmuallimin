@@ -21,7 +21,7 @@ export default function CampusMinimapSvg({
   return (
     <div
       className={`rounded-2xl bg-slate-950/82 backdrop-blur-md border border-white/15 shadow-2xl overflow-hidden select-none ${
-        compact ? 'w-40' : 'w-56 sm:w-64'
+        compact ? 'w-[min(88vw,340px,58vh)]' : 'w-56 sm:w-64'
       }`}
     >
       <div className="flex items-center justify-between px-3 py-1.5 bg-white/5 border-b border-white/10">

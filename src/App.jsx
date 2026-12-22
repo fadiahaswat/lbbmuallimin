@@ -4,16 +4,6 @@ import { CompetitionProvider, useCompetition } from './context/CompetitionContex
 import Navbar from './components/Navbar.jsx';
 import MobileMenu from './components/MobileMenu.jsx';
 import Hero from './components/Hero.jsx';
-import About from './components/About.jsx';
-import TimeLocation from './components/TimeLocation.jsx';
-import DenahSection from './components/DenahSection.jsx';
-import Registration from './components/Registration.jsx';
-import Rules from './components/Rules.jsx';
-import JuknisPenilaianSection from './components/JuknisPenilaianSection.jsx';
-import MateriLomba from './components/MateriLomba.jsx';
-import Prizes from './components/Prizes.jsx';
-import TataTertib from './components/TataTertib.jsx';
-import FaqContact from './components/FaqContact.jsx';
 import Footer from './components/Footer.jsx';
 import FabWhatsApp from './components/FabWhatsApp.jsx';
 import StickyCta from './components/StickyCta.jsx';
@@ -21,6 +11,7 @@ import PwaInstallPrompt from './components/PwaInstallPrompt.jsx';
 import AppDialogHost from './components/common/AppDialogHost.jsx';
 
 // Dedicated Full Pages & Views (Lazy loaded for optimal initial bundle performance)
+const LandingDetails = React.lazy(() => import('./components/LandingDetails.jsx'));
 const RegistrationWizard = React.lazy(() => import('./components/portal/RegistrationWizard.jsx'));
 const RegistrationStatusModal = React.lazy(() => import('./components/portal/RegistrationStatusModal.jsx'));
 const ParticipantQRStatusView = React.lazy(() => import('./components/portal/ParticipantQRStatusView.jsx'));
@@ -48,7 +39,29 @@ const BasecampCheckOutView = React.lazy(() => import('./components/staging/Basec
 // Full SaaS Modules: RAB & Rundown
 const RabFinanceView = React.lazy(() => import('./components/finance/RabFinanceView.jsx'));
 const RundownView = React.lazy(() => import('./components/docs/RundownView.jsx'));
-const Kampus3DPrototype = React.lazy(() => import('./components/map3d/Kampus3DPrototype.jsx'));
+const mapRetryKey = 'lbb:peta3d:retry';
+const Kampus3DPrototype = React.lazy(async () => {
+  try {
+    const module = await import('./components/map3d/Kampus3DPrototype.jsx');
+    try { sessionStorage.removeItem(mapRetryKey); } catch { /* Penyimpanan dibatasi browser. */ }
+    return module;
+  } catch (error) {
+    // Browser dapat menyimpan kegagalan impor sampai dokumen dimuat ulang.
+    const failedDownload = /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed/i;
+    if (!failedDownload.test(error.message) || !navigator.onLine) throw error;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('view') !== 'peta3d' && url.pathname.replace(/\/+$/, '') !== '/peta-3d') throw error;
+    try {
+      if (sessionStorage.getItem(mapRetryKey)) throw error;
+      sessionStorage.setItem(mapRetryKey, '1');
+    } catch {
+      // Tanpa penanda lintas pemuatan, serahkan ke ErrorBoundary agar tidak berulang.
+      throw error;
+    }
+    window.location.reload();
+    return new Promise(() => {});
+  }
+});
 
 function ViewLoader() {
   return (
@@ -59,12 +72,21 @@ function ViewLoader() {
   );
 }
 
+function RequireLogin() {
+  const { setActiveView } = useCompetition();
+  useEffect(() => {
+    setActiveView('auth');
+  }, [setActiveView]);
+  return <ViewLoader />;
+}
+
 const HERO_THEME_COLOR = '#0d060e';
 const SCROLLED_THEME_COLOR = '#ffffff';
 
 function MainApp() {
-  const { activeView, setActiveView, currentUser, role } = useCompetition();
-  const effectiveRole = currentUser?.role || role || 'publik';
+  const { activeView, setActiveView, currentUser, canAccessStage } = useCompetition();
+  const effectiveRole = currentUser?.role || 'publik';
+  const canView = stage => Boolean(currentUser) && canAccessStage(stage, effectiveRole);
   const isStaffMember = ['superadmin', 'admin', 'checkin', 'dp', 'staging', 'juri', 'penginput', 'verifikator', 'finalisator'].includes(effectiveRole);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -265,18 +287,10 @@ function MainApp() {
 
           <main>
             <Hero />
-            <About />
-            <TimeLocation onOpenPeta3D={handleOpenPeta3D} />
-            <Registration />
-            <Rules />
-            <MateriLomba />
-            <JuknisPenilaianSection />
-            <TataTertib />
-            <Prizes />
-            <DenahSection />
-            <FaqContact />
+            <React.Suspense fallback={<p role="status" className="p-6 text-center">Memuat informasi lomba…</p>}>
+              <LandingDetails onOpenPeta3D={handleOpenPeta3D} />
+            </React.Suspense>
           </main>
-
           <Footer />
           <FabWhatsApp isShiftedUp={showStickyCta} />
           <StickyCta isVisible={showStickyCta} />
@@ -289,23 +303,23 @@ function MainApp() {
           {activeView === 'register' && <RegistrationWizard />}
           {activeView === 'status_check' && <RegistrationStatusModal />}
           {activeView === 'auth' && <AuthModal />}
-          {activeView === 'peserta_dashboard' && <ParticipantDashboard />}
-        {activeView === 'staff_home' && (isStaffMember ? <StaffHomeView /> : <AuthModal />)}
-        {activeView === 'admin' && <AdminDashboard />}
-        {activeView === 'juri' && <JuryScoringApp />}
-        {activeView === 'superadmin' && <SuperadminPanel />}
-        {activeView === 'announcement' && <AnnouncementPortal />}
-        {activeView === 'staging' && <StagingDashboard />}
-        {activeView === 'live_leaderboard' && <LiveLeaderboard />}
-        {activeView === 'field_trial' && <FieldTrialView />}
-        {activeView === 'tm' && (isStaffMember || effectiveRole === 'peserta' ? <TechnicalMeetingView /> : <AuthModal />)}
-        {activeView === 'checkin' && (['checkin', 'admin', 'superadmin'].includes(effectiveRole) ? <BasecampCheckInView /> : <AuthModal />)}
-        {activeView === 'dp' && (['dp', 'staging', 'admin', 'superadmin', 'juri'].includes(effectiveRole) ? <DaerahPersiapanView /> : <AuthModal />)}
-        {activeView === 'rekap_nilai' && (['penginput', 'verifikator', 'finalisator', 'juri', 'admin', 'superadmin'].includes(effectiveRole) ? <RekapNilaiView /> : <AuthModal />)}
-        {activeView === 'checkout' && (['checkin', 'admin', 'superadmin'].includes(effectiveRole) ? <BasecampCheckOutView /> : <AuthModal />)}
-        {activeView === 'rab' && <RabFinanceView />}
-        {activeView === 'rundown' && <RundownView />}
-      </React.Suspense>
+          {activeView === 'peserta_dashboard' && (effectiveRole === 'peserta' ? <ParticipantDashboard /> : <RequireLogin />)}
+          {activeView === 'staff_home' && (isStaffMember ? <StaffHomeView /> : <RequireLogin />)}
+          {activeView === 'admin' && (canView('pendaftaran') ? <AdminDashboard /> : <RequireLogin />)}
+          {activeView === 'juri' && (canView('penjurian') ? <JuryScoringApp /> : <RequireLogin />)}
+          {activeView === 'superadmin' && (canView('superadmin') ? <SuperadminPanel /> : <RequireLogin />)}
+          {activeView === 'announcement' && <AnnouncementPortal />}
+          {activeView === 'staging' && (isStaffMember && (canView('dp') || canView('checkin')) ? <StagingDashboard /> : <RequireLogin />)}
+          {activeView === 'live_leaderboard' && <LiveLeaderboard />}
+          {activeView === 'field_trial' && <FieldTrialView />}
+          {activeView === 'tm' && (canView('tm') ? <TechnicalMeetingView /> : <RequireLogin />)}
+          {activeView === 'checkin' && (canView('checkin') ? <BasecampCheckInView /> : <RequireLogin />)}
+          {activeView === 'dp' && (canView('dp') ? <DaerahPersiapanView /> : <RequireLogin />)}
+          {activeView === 'rekap_nilai' && (canView('rekap_nilai') ? <RekapNilaiView /> : <RequireLogin />)}
+          {activeView === 'checkout' && (canView('checkout') ? <BasecampCheckOutView /> : <RequireLogin />)}
+          {activeView === 'rab' && (canView('rab') ? <RabFinanceView /> : <RequireLogin />)}
+          {activeView === 'rundown' && <RundownView />}
+        </React.Suspense>
       )}
 
       {/* Progressive Web App (PWA) Install & Update Banner */}

@@ -104,95 +104,50 @@ export function getFallbackImageUrl(url, currentSrc = '') {
   return '';
 }
 
-/**
- * Mengirim single record ke Google Sheet (Upsert)
- * @param {string} table - Nama tab sheet (misal 'teams', 'scores', 'staging', 'votes', dll)
- * @param {object} data - Objek data yang ingin disimpan
- */
-export async function saveRecordToSheet(table, data) {
-  if (isLocalhost()) {
-    // Mode Sandbox Localhost: Operasi tulis diblokir total agar tidak berdampak ke spreadsheet asli
-    console.info(`[SheetService Sandbox] Write diblokir di localhost (upsert tabel: ${table}) — hanya tersimpan di lokal.`);
-    return { success: true, localOnly: true };
-  }
-  if (!isGoogleSheetConfigured()) {
-    return { success: false, reason: 'unconfigured' };
-  }
-
-  try {
-    const payload = {
-      action: 'upsert',
-      table,
-      data,
-      authKey: BACKEND_CONFIG?.SCORE_SECRET_KEY || '',
-    };
-
-    const response = await fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      mode: 'cors',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8', // Menggunakan text/plain mencegah CORS preflight OPTIONS issue di Apps Script
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    const result = await response.json();
-    return result;
-  } catch (error) {
-    console.warn(`[SheetService] Gagal menyimpan ke tabel ${table}:`, error);
-    return { success: false, error: error.message };
-  }
+// Urutkan perubahan pada record yang sama, agar respons lambat tidak menimpa data baru.
+const writes = new Map();
+export function hasPendingWrites() { return writes.size > 0; }
+export function saveRecordToSheet(table, data, accessToken = sessionToken(), fieldChange) {
+  return writeSheet({ action: 'upsert', table, data, accessToken, fieldChange });
+}
+export function bulkSyncToSheet(table, items) {
+  if (!items?.length) return Promise.resolve({ success: true, count: 0 });
+  return writeSheet({ action: 'bulkSync', table, data: items, accessToken: sessionToken() });
+}
+export function deleteRecordFromSheet(table, id) {
+  return writeSheet({ action: 'delete', table, id, accessToken: sessionToken() });
 }
 
-/**
- * Menyinkronkan daftar data sekaligus ke Google Sheet (Bulk Sync)
- * @param {string} table - Nama tab sheet
- * @param {Array<object>} items - Array data yang ingin disinkronkan
- */
-export async function bulkSyncToSheet(table, items) {
-  if (isLocalhost()) {
-    console.info(`[SheetService Sandbox] Bulk sync diblokir di localhost (tabel: ${table}, ${items?.length || 0} item) — hanya tersimpan di lokal.`);
-    return { success: true, count: items?.length || 0, localOnly: true };
-  }
-  if (!isGoogleSheetConfigured()) {
-    return { success: false, reason: 'unconfigured' };
-  }
-
-  if (!items || (Array.isArray(items) && items.length === 0)) {
-    return { success: true, count: 0 };
-  }
-
-  try {
-    const payload = {
-      action: 'bulkSync',
-      table,
-      data: items,
-      authKey: BACKEND_CONFIG?.SCORE_SECRET_KEY || '',
-    };
-
-    const response = await fetch(APPS_SCRIPT_URL, {
-      method: 'POST',
-      mode: 'cors',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+function writeSheet(payload) {
+  if (isLocalhost()) return Promise.resolve({ success: true, localOnly: true });
+  const key = [payload.table, payload.id || payload.data?.id || payload.data?.teamId || '*'].join('/');
+  const run = async () => {
+    let result;
+    try {
+      if (!isGoogleSheetConfigured()) throw new Error('Server belum dikonfigurasi.');
+      if (!payload.accessToken) throw new Error('Sesi tidak tersedia. Masuk lagi dengan Google.');
+      const response = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(90000),
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      result = await response.json();
+      if (typeof result?.success !== 'boolean') throw new Error('Respons server tidak valid.');
+    } catch (error) {
+      result = { success: false, error: error.message };
     }
-
-    const result = await response.json();
+    if (!result.success && window.dispatchEvent && payload.accessToken === sessionToken()) {
+      window.dispatchEvent(new CustomEvent('lbb-write-failed', { detail: result.error }));
+      if (result.code === 'SESSION_EXPIRED') window.dispatchEvent(new Event('lbb-session-expired'));
+    }
     return result;
-  } catch (error) {
-    console.warn(`[SheetService] Gagal bulk sync tabel ${table}:`, error);
-    return { success: false, error: error.message };
-  }
+  };
+  const previous = writes.get(key);
+  const pending = previous ? previous.then(run) : run();
+  writes.set(key, pending);
+  return pending.finally(() => { if (writes.get(key) === pending) writes.delete(key); });
 }
 
 /**
@@ -206,10 +161,11 @@ export async function fetchTableFromSheet(table, queryOptions = {}, isAuthorized
   }
 
   try {
+    if (isAuthorized) return readSheet({ ...queryOptions, action: 'get', table });
     const params = new URLSearchParams({
       table,
       t: Date.now(),
-      ...(isAuthorized ? { authKey: BACKEND_CONFIG.SCORE_SECRET_KEY } : {}),
+
       ...queryOptions,
     });
     const url = `${APPS_SCRIPT_URL}?${params.toString()}`;
@@ -244,110 +200,47 @@ export async function searchRecordsFromSheet(table, keyword) {
 }
 
 /**
- * Mengambil seluruh data dari semua tab sheet (READ-ONLY GET).
+ * Meminta data sesuai hak akses pemilik token.
  * Di localhost, data asli tetap ditarik sebagai kloningan sandbox (read-only),
  * sedangkan seluruh aksi ubah/hapus/simpan tetap diblokir agar tidak berdampak ke data asli.
  * @param {boolean} includeSecretScores - Apakah menyertakan lembar skor rahasia (hanya untuk staff/juri)
  */
-export async function fetchAllDataFromSheet(includeSecretScores = false) {
-  if (!isGoogleSheetConfigured()) {
-    return { success: false, reason: 'unconfigured' };
-  }
-
-  try {
-    const secretKey = BACKEND_CONFIG?.SCORE_SECRET_KEY || '';
-    const authParam = secretKey ? `&authKey=${encodeURIComponent(secretKey)}` : '';
-    const url = `${APPS_SCRIPT_URL}?action=getAll&t=${Date.now()}${authParam}`;
-    const response = await fetch(url, { method: 'GET', mode: 'cors' });
-    if (!response.ok) {
-      return { success: false, error: `HTTP ${response.status}` };
-    }
-    const contentType = response.headers.get('content-type') || '';
-    let result;
-    if (!contentType.includes('application/json')) {
-      const text = await response.text();
-      try {
-        result = JSON.parse(text);
-      } catch {
-        return { success: false, error: 'Non-JSON response from Apps Script' };
-      }
-    } else {
-      result = await response.json();
-    }
-    if (result && typeof result === 'object' && isLocalhost()) {
-      return { ...result, sandboxClone: true };
-    }
-    return result;
-  } catch (error) {
-    console.warn('[SheetService] Gagal mengambil seluruh data sheet:', error);
-    return { success: false, error: error.message };
-  }
+export async function fetchAllDataFromSheet(includeSecretScores = false, token) {
+  const result = await readSheet({ action: 'getAll', includeSecretScores }, token);
+  return isLocalhost() ? { ...result, sandboxClone: true } : result;
 }
 
-/**
- * Mengambil nilai privat milik satu peleton peserta (rolling release >= 1 jam pascatampil setelah disahkan)
- * @param {string} teamId
- * @param {string} email
- */
-export async function fetchParticipantTeamScore(teamId, email) {
-  if (!isGoogleSheetConfigured() || !teamId || !email) {
-    return { success: false, released: false, reason: 'unconfigured' };
-  }
-
-  try {
-    const url = `${APPS_SCRIPT_URL}?action=getTeamScore&teamId=${encodeURIComponent(teamId)}&email=${encodeURIComponent(email)}&t=${Date.now()}`;
-    const response = await fetch(url, { method: 'GET', mode: 'cors' });
-    if (!response.ok) {
-      return { success: false, released: false, error: `HTTP ${response.status}` };
-    }
-    return await response.json();
-  } catch (error) {
-    console.warn('[SheetService] Gagal mengambil nilai privat peleton:', error);
-    return { success: false, released: false, error: error.message };
-  }
+function sessionToken() {
+  try { return globalThis.sessionStorage?.getItem('lbb_last_google_token') || ''; } catch { return ''; }
 }
 
-/**
- * Menghapus record dari Google Sheet berdasarkan ID
- * @param {string} table - Nama tab sheet
- * @param {string} id - ID record
- */
-export async function deleteRecordFromSheet(table, id) {
-  if (isLocalhost()) {
-    console.info(`[SheetService Sandbox] Delete diblokir di localhost (tabel: ${table}, id: ${id}) — hanya terhapus di lokal.`);
-    return { success: true, localOnly: true };
-  }
-  if (!isGoogleSheetConfigured()) {
-    return { success: false, reason: 'unconfigured' };
-  }
-
+// Kirim kredensial di body POST agar tidak tersimpan di URL.
+async function readSheet(query, accessToken = sessionToken()) {
+  if (!isGoogleSheetConfigured()) return { success: false, error: 'Server belum dikonfigurasi.' };
   try {
-    const payload = {
-      action: 'delete',
-      table,
-      id,
-      authKey: BACKEND_CONFIG?.SCORE_SECRET_KEY || '',
-    };
-
     const response = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
-      mode: 'cors',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'read', query, accessToken }),
+      signal: AbortSignal.timeout(30000),
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
+    if (!response.ok) throw new Error('HTTP ' + response.status);
     const result = await response.json();
+    if (result?.code === 'SESSION_EXPIRED' && accessToken && accessToken === sessionToken()) {
+      window.dispatchEvent(new Event('lbb-session-expired'));
+    }
     return result;
   } catch (error) {
-    console.warn(`[SheetService] Gagal menghapus record ${id} di tabel ${table}:`, error);
     return { success: false, error: error.message };
   }
+}
+
+export function fetchRegistrationStatus(regCode) {
+  return readSheet({ action: 'registrationStatus', regCode }, '');
+}
+
+export function fetchParticipantTeamScore(teamId) {
+  return readSheet({ action: 'getTeamScore', teamId });
 }
 
 /**
@@ -377,18 +270,7 @@ export async function pingSheetDatabase() {
  * 1 Peleton hanya boleh 1 Gmail.
  * @param {string} email - Alamat email yang ingin dicek
  */
-export async function checkEmailAvailability(email) {
-  if (isLocalhost() || !isGoogleSheetConfigured() || !email) {
-    return { success: true, isRegistered: false };
-  }
-
-  try {
-    const url = `${APPS_SCRIPT_URL}?action=checkEmail&email=${encodeURIComponent(email)}&t=${Date.now()}`;
-    const response = await fetch(url, { method: 'GET', mode: 'cors' });
-    if (!response.ok) return { success: false, error: `HTTP ${response.status}` };
-    const result = await response.json();
-    return result;
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
+export async function checkEmailAvailability(email, token) {
+  if (isLocalhost()) return { success: true, isRegistered: false };
+  return readSheet({ action: 'checkEmail', email }, token);
 }

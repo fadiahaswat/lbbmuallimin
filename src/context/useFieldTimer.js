@@ -9,42 +9,46 @@ export function useFieldTimer({ updateTeamStaging, scores = {}, setScores }) {
     elapsedSeconds: 0,
     activeTeamId: null,
   });
-  const timerIntervalRef = useRef(null);
+  // setInterval hanya memperbarui layar. Waktu tetap akurat saat tab dibatasi browser.
+  const clock = useRef({ start: null, accumulated: 0 });
+  function elapsedMs() {
+    const { start, accumulated } = clock.current;
+    return accumulated + (start === null ? 0 : performance.now() - start);
+  }
 
   useEffect(() => {
-    if (fieldTimer.isRunning) {
-      timerIntervalRef.current = setInterval(() => {
-        setFieldTimer(prev => ({
-          ...prev,
-          elapsedSeconds: prev.elapsedSeconds + 1,
-        }));
-      }, 1000);
-    } else if (timerIntervalRef.current) {
-      clearInterval(timerIntervalRef.current);
-    }
+    if (!fieldTimer.isRunning) return;
+    const tick = () => {
+      const seconds = Math.floor(elapsedMs() / 1000);
+      setFieldTimer(prev => prev.elapsedSeconds === seconds ? prev : { ...prev, elapsedSeconds: seconds });
+    };
+    const interval = setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
     return () => {
-      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', tick);
     };
   }, [fieldTimer.isRunning]);
 
   function startFieldTimer(teamId) {
-    setFieldTimer({
-      isRunning: true,
-      elapsedSeconds: 0,
-      activeTeamId: teamId,
-    });
+    clock.current = { start: performance.now(), accumulated: 0 };
+    setFieldTimer({ isRunning: true, elapsedSeconds: 0, activeTeamId: teamId });
     updateTeamStaging(teamId, 'arena');
   }
 
   function pauseFieldTimer() {
-    setFieldTimer(prev => ({ ...prev, isRunning: false }));
+    const accumulated = elapsedMs();
+    clock.current = { start: null, accumulated };
+    setFieldTimer(prev => ({ ...prev, elapsedSeconds: Math.floor(accumulated / 1000), isRunning: false }));
   }
 
   function resumeFieldTimer() {
+    if (clock.current.start === null) clock.current.start = performance.now();
     setFieldTimer(prev => ({ ...prev, isRunning: true }));
   }
 
   function resetFieldTimer() {
+    clock.current = { start: null, accumulated: 0 };
     setFieldTimer({
       isRunning: false,
       elapsedSeconds: 0,
@@ -53,9 +57,9 @@ export function useFieldTimer({ updateTeamStaging, scores = {}, setScores }) {
   }
 
   function stopAndSaveFieldTimer(teamId, jenjang = 'SMP') {
-    if (!teamId) return;
+    if (!teamId || (fieldTimer.activeTeamId && fieldTimer.activeTeamId !== teamId)) return;
     const maxSeconds = jenjang === 'SD' ? STAGING_CONFIG.DURATIONS.SD : STAGING_CONFIG.DURATIONS.SMP;
-    const elapsed = fieldTimer.elapsedSeconds;
+    const elapsed = Math.floor(elapsedMs() / 1000);
     const overtimeSeconds = Math.max(0, elapsed - maxSeconds);
     const overtimeBlocks = Math.ceil(overtimeSeconds / 30);
 
@@ -146,7 +150,7 @@ export function useFieldTimer({ updateTeamStaging, scores = {}, setScores }) {
     }
 
     if (updatedScoreRecord) {
-      saveRecordToSheet('scores', { id: teamId, ...updatedScoreRecord }).catch(err =>
+      saveRecordToSheet('scores', { id: teamId, ...updatedScoreRecord }, undefined, 'overTimeBlocks').catch(err =>
         console.warn('[CompetitionContext] Sync stopAndSaveFieldTimer score to sheet failed:', err)
       );
     }

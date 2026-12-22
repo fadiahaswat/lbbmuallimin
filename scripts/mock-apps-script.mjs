@@ -1,0 +1,122 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+export function createMockBackend(overrides = {}) {
+  const codeGsContent = fs.readFileSync(path.join(process.cwd(), 'google-apps-script/Code.gs'), 'utf8');
+
+  // Buat In-Memory Mock Spreadsheet untuk menjalankan Code.gs secara nyata di memori
+  function createMockSheet(name) {
+    const grid = [];
+    return {
+      name,
+      grid,
+      getName: () => name,
+      getLastRow: () => grid.length,
+      getLastColumn: () => (grid.length > 0 ? Math.max(...grid.map((r) => r.length), 0) : 0),
+      setTabColor: () => {},
+      setFrozenRows: () => {},
+      appendRow: (rowArr) => {
+        grid.push([...rowArr]);
+      },
+      deleteRows: (start, count) => grid.splice(start - 1, count),
+      deleteRow: (rowIndex1Based) => {
+        grid.splice(rowIndex1Based - 1, 1);
+      },
+      getRange: (row1, col1, numRows = 1, numCols = 1) => ({
+        setValues: (values2D) => {
+          for (let r = 0; r < numRows; r++) {
+            const targetRow = row1 - 1 + r;
+            while (grid.length <= targetRow) grid.push([]);
+            for (let c = 0; c < numCols; c++) {
+              const targetCol = col1 - 1 + c;
+              while (grid[targetRow].length <= targetCol) grid[targetRow].push('');
+              grid[targetRow][targetCol] = values2D[r][c];
+            }
+          }
+        },
+        getValues: () => {
+          const out = [];
+          for (let r = 0; r < numRows; r++) {
+            const srcRow = grid[row1 - 1 + r] || [];
+            const rowOut = [];
+            for (let c = 0; c < numCols; c++) {
+              rowOut.push(srcRow[col1 - 1 + c] !== undefined ? srcRow[col1 - 1 + c] : '');
+            }
+            out.push(rowOut);
+          }
+          return out;
+        },
+        setBackground: () => {},
+        setFontColor: () => {},
+        setFontWeight: () => {},
+        setFontFamily: () => {},
+        setHorizontalAlignment: () => {},
+      }),
+    };
+  }
+
+  const mockSheetsMap = {};
+  const mockSpreadsheet = {
+    getName: () => 'Mock_LBB_Spreadsheet_2027',
+    getSheetByName: (n) => mockSheetsMap[n] || null,
+    insertSheet: (n) => {
+      mockSheetsMap[n] = createMockSheet(n);
+      return mockSheetsMap[n];
+    },
+    getSheets: () => Object.values(mockSheetsMap),
+  };
+
+  const vmSandbox = {
+    SpreadsheetApp: { getActiveSpreadsheet: () => mockSpreadsheet },
+    LockService: {
+      getScriptLock: () => ({
+        waitLock: () => {},
+        releaseLock: () => {},
+      }),
+    },
+    ContentService: {
+      MimeType: { JSON: 'application/json' },
+      createTextOutput: (str) => ({
+        _content: str,
+        setMimeType: function () {
+          return this;
+        },
+        getContent: function () {
+          return this._content;
+        },
+      }),
+    },
+    DriveApp: {
+      getFoldersByName: () => ({ hasNext: () => false }),
+      createFolder: () => ({
+        createFile: () => ({
+          setSharing: () => {},
+          getId: () => 'MOCK_DRIVE_ID',
+        }),
+      }),
+      Access: { ANYONE_WITH_LINK: 'ANYONE' },
+      Permission: { VIEW: 'VIEW' },
+    },
+    Utilities: {
+      base64Decode: () => [],
+      newBlob: () => ({}),
+    },
+    console,
+    Date,
+    Math,
+    JSON,
+    Object,
+    Array,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    ...overrides,
+  };
+
+  vm.createContext(vmSandbox);
+  vm.runInContext(codeGsContent, vmSandbox);
+
+  return { vmSandbox, mockSpreadsheet };
+}

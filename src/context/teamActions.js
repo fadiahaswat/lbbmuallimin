@@ -5,7 +5,7 @@ import { EVENT } from '../config.js';
 import { appAlert } from '../utils/appDialog.js';
 
 export function createTeamActions({ teams, setTeams, scores, setScores, setStaging, setCurrentUser, setUsers, settings }) {
-  function registerTeam(newTeamData) {
+  async function registerTeam(newTeamData, registrationToken) {
     if (!canFillRegistrationForm(EVENT.REGISTRATION_START)) {
       throw new Error('Pendaftaran daring baru dibuka resmi pada 26 Oktober 2026 pukul 00.00 WIB.');
     }
@@ -29,10 +29,8 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
       );
     }
     
-    // Generate kode pendaftaran unik 8 karakter (2 blok x 4 karakter):
-    // Format: LBB27-{JENJANG}-{WAKTU_UNIK}-{RANDOM} (contoh: LBB27-SMP-M5K8-7X9B)
-    const timePart = Date.now().toString(36).toUpperCase().slice(-4);
-    const randPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const random = crypto.getRandomValues(new Uint32Array(2));
+    const [timePart, randPart] = Array.from(random, n => n.toString(36).toUpperCase().padStart(4, '0').slice(-4));
     const regCode = `LBB27-${jenjang}-${timePart}-${randPart}`;
     const id = `TEAM-${jenjang}-${Date.now()}-${randPart}`;
 
@@ -85,11 +83,11 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
       roster: baseRoster,
     };
 
+    const saved = await saveRecordToSheet('teams', createdTeam, registrationToken);
+    if (!saved?.success) {
+      throw new Error(saved?.error || 'Pendaftaran belum terkonfirmasi. Periksa koneksi dan coba lagi.');
+    }
     setTeams(prev => [createdTeam, ...prev]);
-
-    saveRecordToSheet('teams', createdTeam).catch(err => {
-      console.warn('[CompetitionContext] Sync registerTeam to sheet failed:', err);
-    });
 
     return createdTeam;
   }
@@ -495,7 +493,7 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
     }
   }
 
-  function verifyTeam(teamId, newStatus, note = '') {
+  async function verifyTeam(teamId, newStatus, note = '') {
     if (newStatus === 'verified') {
       const targetTeam = teams.find(t => t.id === teamId);
       if (targetTeam && !isLocalhostEnvironment()) {
@@ -507,9 +505,7 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
       }
     }
 
-    let updatedTeam = null;
     const nowIso = new Date().toISOString();
-
     const applyVerifyUpdate = (team) => {
       const nextPaymentStatus = (newStatus === 'registered' || newStatus === 'verified' || newStatus === 'drawn') 
         ? 'paid' 
@@ -524,25 +520,12 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
       };
     };
 
-    setTeams(prev =>
-      prev.map(team => {
-        if (team.id === teamId) {
-          updatedTeam = applyVerifyUpdate(team);
-          return updatedTeam;
-        }
-        return team;
-      })
-    );
-
-    const fallbackTeam = teams.find(t => t.id === teamId);
-    const toSave = updatedTeam || (fallbackTeam ? applyVerifyUpdate(fallbackTeam) : null);
-
-    if (toSave) {
-      saveRecordToSheet('teams', toSave).catch(err =>
-        console.warn('[CompetitionContext] Sync verifyTeam failed:', err)
-      );
-    }
-
+    const team = teams.find(t => t.id === teamId);
+    if (!team) return { success: false };
+    const updated = applyVerifyUpdate(team);
+    const saved = await saveRecordToSheet('teams', updated);
+    if (!saved.success) return saved;
+    setTeams(prev => prev.map(t => t.id === teamId ? updated : t));
     return { success: true };
   }
 

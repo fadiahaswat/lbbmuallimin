@@ -1,3 +1,4 @@
+import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { appAlert } from '../../utils/appDialog.js';
 import {
@@ -301,7 +302,7 @@ export default function ParticipantDashboard() {
     }
     const jKey = currentTeam.jenjang || 'SMP';
     const jenjangScored = (teams || [])
-      .filter(t => t.jenjang === jKey && scores[t.id])
+      .filter(t => t.jenjang === jKey && isFinalScore(scores[t.id]))
       .map(t => {
         const s = scores[t.id];
         const jr = s.juries || {};
@@ -330,6 +331,7 @@ export default function ParticipantDashboard() {
 
         return {
           id: t.id,
+          scoreData: s,
           nilaiAkhirPeleton,
           nilaiMurniPeleton,
           peletonPenalty,
@@ -341,25 +343,14 @@ export default function ParticipantDashboard() {
         };
       });
 
-    const peletonRanked = [...jenjangScored].sort((a, b) => {
-      if (b.nilaiAkhirPeleton !== a.nilaiAkhirPeleton) return b.nilaiAkhirPeleton - a.nilaiAkhirPeleton;
-      if (b.nilaiMurniPeleton !== a.nilaiMurniPeleton) return b.nilaiMurniPeleton - a.nilaiMurniPeleton;
-      if (a.peletonPenalty !== b.peletonPenalty) return a.peletonPenalty - b.peletonPenalty;
-      return b.nilaiMurniDanton - a.nilaiMurniDanton;
-    });
+    const peletonRanked = [...jenjangScored].sort(comparePeleton);
 
-    const dantonRanked = [...jenjangScored].sort((a, b) => {
-      if (b.nilaiAkhirDanton !== a.nilaiAkhirDanton) return b.nilaiAkhirDanton - a.nilaiAkhirDanton;
-      if (b.nilaiMurniDanton !== a.nilaiMurniDanton) return b.nilaiMurniDanton - a.nilaiMurniDanton;
-      if (a.dantonPenalty !== b.dantonPenalty) return a.dantonPenalty - b.dantonPenalty;
-      if (b.dantonMateri !== a.dantonMateri) return b.dantonMateri - a.dantonMateri;
-      return b.dantonVokal - a.dantonVokal;
-    });
+    const dantonRanked = [...jenjangScored].filter(eligibleDanton).sort(compareDanton);
 
     const pRankIdx = peletonRanked.findIndex(x => x.id === currentTeam.id);
     const dRankIdx = dantonRanked.findIndex(x => x.id === currentTeam.id);
     const computedRank = rawTeamScore.rank || (pRankIdx !== -1 ? pRankIdx + 1 : null);
-    const computedDantonRank = rawTeamScore.dantonRank || (dRankIdx !== -1 ? dRankIdx + 1 : null);
+    const computedDantonRank = eligibleDanton(rawTeamScore) ? (rawTeamScore.dantonRank || (dRankIdx !== -1 ? dRankIdx + 1 : null)) : null;
 
     let computedAwardTitle = rawTeamScore.awardTitle || '';
     if (!computedAwardTitle && computedRank) {

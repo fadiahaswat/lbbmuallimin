@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import { SITE, SOCIAL, CONTACT, VENUE } from '../config.js';
 import { useCompetition } from '../context/CompetitionContext.jsx';
-import logoLbb from '../assets/logo-tonti.png';
-import logoTonti from '../assets/logo-tonti-muallimin.png';
+import logoLbb from '../assets/logo-tonti-small.webp';
+import logoTonti from '../assets/logo-tonti-muallimin-small.webp';
 import logoMuallimin from '../assets/logo-muallimin.png';
 
 const NAV_ITEMS = [

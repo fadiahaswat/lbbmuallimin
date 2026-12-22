@@ -12,10 +12,10 @@ export const CAMPUS_WORLD = {
     minZ: -74,
     maxZ: 74,
   },
-  // Titik awal avatar (di jalan utama dekat Pusat Informasi & Lapangan Upacara)
+  // Mulai di trotoar utara, di luar jalur bus dan truk.
   spawn: {
     x: 34,
-    z: -2,
+    z: -7,
     yaw: Math.PI * 0.65,
   },
 };

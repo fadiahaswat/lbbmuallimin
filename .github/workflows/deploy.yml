@@ -24,17 +24,19 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Install dependencies
         run: npm install
+
+      - name: Uji alur lomba dan izin backend dengan data simulasi
+        run: npm run test:security && npm run test:backend
 
       - name: Build Vite App
         run: npm run build
         env:
           VITE_APPS_SCRIPT_URL: ${{ secrets.VITE_APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbxLkfu6DLYOfjwK3gQBOgtKMy6k6ELn_Ma1COMfx0SivJEYGEbb64KAtt2H76XAN8QK/exec' }}
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID || '587440262077-ms6nf4jopejuqre6f1pan5as2umlv2nr.apps.googleusercontent.com' }}
-          VITE_SCORE_SECRET_KEY: ${{ secrets.VITE_SCORE_SECRET_KEY || 'LBB_SECURE_JURY_SCORES_MUALLIMIN_2026' }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

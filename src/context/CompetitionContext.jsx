@@ -3,10 +3,11 @@ import {
   INITIAL_TEAMS,
   INITIAL_SCORES,
   INITIAL_SETTINGS,
-  INITIAL_USERS,
+  INITIAL_USERS as LOCAL_USERS,
   INITIAL_STAGING
 } from '../data/seedData.js';
 import {
+  hasPendingWrites,
   saveRecordToSheet,
   bulkSyncToSheet,
   fetchAllDataFromSheet,
@@ -39,7 +40,7 @@ function normalizeEventDates(mergedDates = {}) {
 import {
   STORAGE_KEYS,
   cleanLegacyStorage,
-  safeSetItem,
+  safeSetItem as saveLocalItem,
   checkTeamVerificationEligibility,
   resolveUserAvatar,
   normalizeTeamData,
@@ -67,6 +68,30 @@ export { checkTeamVerificationEligibility, resolveUserAvatar, normalizeTeamData 
 // Clean legacy storage on module init
 cleanLegacyStorage();
 
+// Browser produksi hanya menyimpan sesi tab. Data lomba dibaca kembali dari server.
+const sandbox = isLocalhostEnvironment();
+const INITIAL_USERS = sandbox ? LOCAL_USERS : [];
+const privateKeys = [STORAGE_KEYS.TEAMS, STORAGE_KEYS.USERS, STORAGE_KEYS.SCORES, STORAGE_KEYS.STAGING, STORAGE_KEYS.SETTINGS];
+if (!sandbox) {
+  try {
+    for (const key of Object.values(STORAGE_KEYS)) localStorage.removeItem(key);
+  } catch { /* Penyimpanan browser dibatasi. */ }
+}
+function readItem(key) {
+  if (sandbox) return localStorage.getItem(key);
+  if (privateKeys.includes(key) || !sessionStorage.getItem('lbb_last_google_token')) return null;
+  return sessionStorage.getItem(key);
+}
+function safeSetItem(key, value) {
+  if (sandbox) return saveLocalItem(key, value);
+  if (!privateKeys.includes(key)) {
+    try { sessionStorage.setItem(key, value); } catch { /* Sesi hanya di memori. */ }
+  }
+}
+function removeItem(key) {
+  (sandbox ? localStorage : sessionStorage).removeItem(key);
+}
+
 const CompetitionContext =
   globalThis.__LBB_COMPETITION_CONTEXT__ ||
   (globalThis.__LBB_COMPETITION_CONTEXT__ = createContext(null));
@@ -75,7 +100,7 @@ export function CompetitionProvider({ children }) {
   // 0. User Auth State
   const [users, setUsers] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.USERS);
+      const saved = readItem(STORAGE_KEYS.USERS);
       const parsed = saved ? JSON.parse(saved) : INITIAL_USERS;
       if (Array.isArray(parsed)) {
         return parsed.map(u => {
@@ -91,7 +116,7 @@ export function CompetitionProvider({ children }) {
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+      const saved = readItem(STORAGE_KEYS.CURRENT_USER);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
@@ -107,10 +132,10 @@ export function CompetitionProvider({ children }) {
     }
     // Fallback: jika role peserta tersimpan dan ada saved team ID, restore session user otomatis
     try {
-      const savedRole = localStorage.getItem(STORAGE_KEYS.ROLE);
-      const savedTeamId = localStorage.getItem(STORAGE_KEYS.CURRENT_TEAM_ID);
+      const savedRole = readItem(STORAGE_KEYS.ROLE);
+      const savedTeamId = readItem(STORAGE_KEYS.CURRENT_TEAM_ID);
       if (savedRole === 'peserta' && savedTeamId) {
-        const rawTeams = localStorage.getItem(STORAGE_KEYS.TEAMS);
+        const rawTeams = readItem(STORAGE_KEYS.TEAMS);
         if (rawTeams) {
           const parsedTeams = JSON.parse(rawTeams);
           const matched = Array.isArray(parsedTeams) ? parsedTeams.find(t => t.id === savedTeamId) : null;
@@ -140,8 +165,8 @@ export function CompetitionProvider({ children }) {
   // 1. Roles: 'publik' | 'peserta' | 'admin' | 'checkin' | 'dp' | 'juri' | 'penginput' | 'verifikator' | 'finalisator' | 'superadmin'
   const [role, setRole] = useState(() => {
     try {
-      const savedUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-      const savedRole = localStorage.getItem(STORAGE_KEYS.ROLE);
+      const savedUser = readItem(STORAGE_KEYS.CURRENT_USER);
+      const savedRole = readItem(STORAGE_KEYS.ROLE);
       if (savedUser) {
         const parsed = JSON.parse(savedUser);
         const matchInit = INITIAL_USERS.find(iu => iu.email?.toLowerCase() === parsed?.email?.toLowerCase());
@@ -154,7 +179,7 @@ export function CompetitionProvider({ children }) {
           return parsed.role;
         }
       }
-      const savedTeamId = localStorage.getItem(STORAGE_KEYS.CURRENT_TEAM_ID);
+      const savedTeamId = readItem(STORAGE_KEYS.CURRENT_TEAM_ID);
       if (savedRole === 'peserta' && savedTeamId) {
         return 'peserta';
       }
@@ -168,14 +193,14 @@ export function CompetitionProvider({ children }) {
   const [activeView, setActiveView] = useState(() => {
     const VALID_VIEWS = new Set([
       'landing', 'register', 'status_check', 'auth',
-      'peserta_dashboard', 'admin', 'juri', 'superadmin', 'announcement',
+      'peserta_dashboard', 'admin', 'staff_home', 'juri', 'superadmin', 'announcement',
       'staging', 'live_leaderboard', 'field_trial', 'tm', 'checkin', 'dp',
       'rekap_nilai', 'checkout', 'rab', 'rundown'
     ]);
     try {
-      const savedUser = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-      const savedRole = localStorage.getItem(STORAGE_KEYS.ROLE);
-      const rawSavedView = localStorage.getItem(STORAGE_KEYS.ACTIVE_VIEW);
+      const savedUser = readItem(STORAGE_KEYS.CURRENT_USER);
+      const savedRole = readItem(STORAGE_KEYS.ROLE);
+      const rawSavedView = readItem(STORAGE_KEYS.ACTIVE_VIEW);
       const normalizedView = rawSavedView === 'scoring' ? 'juri' : rawSavedView;
       const savedView = normalizedView && VALID_VIEWS.has(normalizedView) ? normalizedView : null;
       if (savedUser || (savedRole && savedRole !== 'publik')) {
@@ -185,7 +210,8 @@ export function CompetitionProvider({ children }) {
         if (savedRole === 'admin') return 'admin';
         if (savedRole === 'superadmin') return 'staff_home';
         if (savedRole === 'peserta') return 'peserta_dashboard';
-        if (['juri', 'penginput', 'verifikator', 'finalisator'].includes(savedRole)) return 'juri';
+        if (['verifikator', 'finalisator'].includes(savedRole)) return 'rekap_nilai';
+        if (['juri', 'penginput'].includes(savedRole)) return 'juri';
       }
       return savedView || 'landing';
     } catch {
@@ -197,7 +223,7 @@ export function CompetitionProvider({ children }) {
   // 3. Teams data
   const [teams, setTeams] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.TEAMS);
+      const saved = readItem(STORAGE_KEYS.TEAMS);
       const list = saved ? JSON.parse(saved) : null;
       if (Array.isArray(list)) {
         // Di localhost: bersihkan cache tim dummy sintetis lama agar langsung digantikan kloningan data asli dari Google Sheet
@@ -215,7 +241,7 @@ export function CompetitionProvider({ children }) {
   // 4. Scores data
   const [scores, setScores] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.SCORES);
+      const saved = readItem(STORAGE_KEYS.SCORES);
       const parsed = saved ? JSON.parse(saved) : null;
       if (parsed && typeof parsed === 'object') {
         if (isLocalhostEnvironment() && Object.keys(parsed).some(k => String(k).startsWith('dummy-'))) {
@@ -232,7 +258,7 @@ export function CompetitionProvider({ children }) {
   // 5. Competition settings
   const [settings, setSettings] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+      const saved = readItem(STORAGE_KEYS.SETTINGS);
       const parsed = saved ? JSON.parse(saved) : {};
       const base = {
         ...INITIAL_SETTINGS,
@@ -257,7 +283,7 @@ export function CompetitionProvider({ children }) {
 
   // 6. Current logged-in team (if role === 'peserta')
   const [currentTeamId, setCurrentTeamId] = useState(() => {
-    return localStorage.getItem(STORAGE_KEYS.CURRENT_TEAM_ID) || null;
+    return readItem(STORAGE_KEYS.CURRENT_TEAM_ID) || null;
   });
 
   // 7. Modals
@@ -267,7 +293,7 @@ export function CompetitionProvider({ children }) {
   // 8. Staging & Field Operations (Fase 2)
   const [staging, setStaging] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.STAGING);
+      const saved = readItem(STORAGE_KEYS.STAGING);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
@@ -425,12 +451,12 @@ export function CompetitionProvider({ children }) {
         safeSetItem(STORAGE_KEYS.SCORES, JSON.stringify({ [currentTeamId]: scores[currentTeamId] }));
       } else {
         try {
-          localStorage.removeItem(STORAGE_KEYS.SCORES);
+          removeItem(STORAGE_KEYS.SCORES);
         } catch (e) {}
       }
     } else {
       try {
-        localStorage.removeItem(STORAGE_KEYS.SCORES);
+        removeItem(STORAGE_KEYS.SCORES);
       } catch (e) {}
     }
   }, [scores, role, currentTeamId, staging, settings]);
@@ -448,7 +474,7 @@ export function CompetitionProvider({ children }) {
       safeSetItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
     } else {
       try {
-        localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+        removeItem(STORAGE_KEYS.CURRENT_USER);
       } catch (e) {}
     }
   }, [currentUser]);
@@ -458,14 +484,14 @@ export function CompetitionProvider({ children }) {
       safeSetItem(STORAGE_KEYS.CURRENT_TEAM_ID, currentTeamId);
     } else {
       try {
-        localStorage.removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
+        removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
       } catch (e) {}
     }
   }, [currentTeamId]);
 
   // Cross-tab synchronization via storage event listener
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!sandbox || typeof window === 'undefined') return;
     const handleStorageChange = (e) => {
       if (!e.key || !e.newValue) return;
       try {
@@ -496,6 +522,7 @@ export function CompetitionProvider({ children }) {
   // Ref untuk melacak kloningan awal data asli di Mode Sandbox Localhost & Status Real-Time Sync
   const localhostSyncedModeRef = useRef({ done: false, withScores: false });
   const lastCloudFetchMsRef = useRef(0);
+  const [writeError, setWriteError] = useState('');
   const [cloudSyncStatus, setCloudSyncStatus] = useState('idle'); // 'idle' | 'syncing' | 'synced' | 'error'
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [participantScoreMeta, setParticipantScoreMeta] = useState(null);
@@ -626,7 +653,7 @@ export function CompetitionProvider({ children }) {
         });
         setStaging(prev => mergeStagingPreservingLocal(prev, nextStaging, true));
       }
-      if (Array.isArray(sheetUsers) && sheetUsers.length > 0) {
+      if (Array.isArray(sheetUsers)) {
         setUsers(prev => {
           const byEmail = new Map();
           INITIAL_USERS.forEach(u => {
@@ -662,190 +689,9 @@ export function CompetitionProvider({ children }) {
       return;
     }
 
-    if (Array.isArray(sheetTeams)) {
-      if (sheetTeams.length === 0) {
-        setTeams([]);
-      } else {
-        setTeams(prev => {
-          const prevMap = new Map();
-          prev.forEach(t => prevMap.set(t.id, normalizeTeamData(t)));
-
-          const nextTeams = sheetTeams.map(rawSheetTeam => {
-            const normalizedSheetTeam = normalizeTeamData(rawSheetTeam);
-            const existing = prevMap.get(normalizedSheetTeam.id);
-
-            if (existing) {
-              const mergedFiles = {
-                ...existing.files,
-                ...normalizedSheetTeam.files,
-              };
-              Object.keys(existing.files || {}).forEach(k => {
-                if (existing.files[k]?.url && (!mergedFiles[k]?.url || mergedFiles[k]?.url === '#')) {
-                  mergedFiles[k] = existing.files[k];
-                }
-              });
-
-              const existingRoster = existing.roster || {};
-              const sheetRoster = normalizedSheetTeam.roster || {};
-
-              const mergedDanton = {
-                ...existingRoster.danton,
-                ...sheetRoster.danton,
-                name: (sheetRoster.danton?.name && sheetRoster.danton.name !== '-' && sheetRoster.danton.name !== 'Anggota Pratama')
-                  ? sheetRoster.danton.name
-                  : (existingRoster.danton?.name || existing.dantonName || normalizedSheetTeam.dantonName || '-'),
-                photo: (sheetRoster.danton?.photo && sheetRoster.danton.photo !== '#' && !sheetRoster.danton.photo.startsWith('#'))
-                  ? sheetRoster.danton.photo
-                  : (existingRoster.danton?.photo || null),
-              };
-
-              const sheetPasukan = Array.isArray(sheetRoster.pasukan) ? sheetRoster.pasukan : [];
-              const existingPasukan = Array.isArray(existingRoster.pasukan) ? existingRoster.pasukan : [];
-              const maxPasukanLen = Math.max(sheetPasukan.length, existingPasukan.length, 21);
-              const mergedPasukan = [];
-
-              for (let i = 0; i < maxPasukanLen; i++) {
-                const sP = sheetPasukan[i];
-                const eP = existingPasukan[i];
-                if (!sP && !eP) continue;
-
-                const pId = sP?.id || eP?.id || `p-${i + 1}`;
-                const safNumber = sP?.safNumber || eP?.safNumber || Math.ceil((i + 1) / 7);
-                const banjarNumber = sP?.banjarNumber || eP?.banjarNumber || (((i) % 7) + 1);
-
-                mergedPasukan.push({
-                  id: pId,
-                  role: 'pasukan',
-                  safNumber,
-                  banjarNumber,
-                  name: (sP?.name && sP.name !== '-') ? sP.name : (eP?.name || ''),
-                  nisn: (sP?.nisn && sP.nisn !== '-') ? sP.nisn : (eP?.nisn || ''),
-                  class: (sP?.class && sP.class !== '-') ? sP.class : (eP?.class || ''),
-                  birthPlace: sP?.birthPlace || eP?.birthPlace || '',
-                  birthDate: sP?.birthDate || eP?.birthDate || '',
-                  medicalHistory: sP?.medicalHistory || eP?.medicalHistory || '',
-                  photo: (sP?.photo && sP.photo !== '#' && !sP.photo.startsWith('#'))
-                    ? sP.photo
-                    : (eP?.photo || null),
-                });
-              }
-
-              const sheetCadangan = Array.isArray(sheetRoster.cadangan) ? sheetRoster.cadangan : [];
-              const existingCadangan = Array.isArray(existingRoster.cadangan) ? existingRoster.cadangan : [];
-              const maxCadLen = Math.max(sheetCadangan.length, existingCadangan.length, 3);
-              const mergedCadangan = [];
-
-              for (let i = 0; i < maxCadLen; i++) {
-                const sC = sheetCadangan[i];
-                const eC = existingCadangan[i];
-                if (!sC && !eC) continue;
-                mergedCadangan.push({
-                  id: sC?.id || eC?.id || `c-${i + 1}`,
-                  role: 'cadangan',
-                  name: (sC?.name && sC.name !== '-') ? sC.name : (eC?.name || ''),
-                  nisn: (sC?.nisn && sC.nisn !== '-') ? sC.nisn : (eC?.nisn || ''),
-                  class: (sC?.class && sC.class !== '-') ? sC.class : (eC?.class || ''),
-                  birthPlace: sC?.birthPlace || eC?.birthPlace || '',
-                  birthDate: sC?.birthDate || eC?.birthDate || '',
-                  medicalHistory: sC?.medicalHistory || eC?.medicalHistory || '',
-                  photo: (sC?.photo && sC.photo !== '#' && !sC.photo.startsWith('#'))
-                    ? sC.photo
-                    : (eC?.photo || null),
-                });
-              }
-
-              const sheetOfficials = Array.isArray(sheetRoster.officials) ? sheetRoster.officials : [];
-              const existingOfficials = Array.isArray(existingRoster.officials) ? existingRoster.officials : [];
-              const maxOffLen = Math.max(sheetOfficials.length, existingOfficials.length, 3);
-              const mergedOfficials = [];
-
-              const defaultRoles = [
-                'Official (Pelatih / Pembina)',
-                'Pendukung 1 (Medis / Dokum)',
-                'Pendukung 2 (Medis / Dokum)'
-              ];
-
-              for (let i = 0; i < maxOffLen; i++) {
-                const sO = sheetOfficials[i];
-                const eO = existingOfficials[i];
-                if (!sO && !eO && i >= 3) continue;
-                mergedOfficials.push({
-                  id: sO?.id || eO?.id || `off-${i + 1}`,
-                  role: sO?.role || eO?.role || defaultRoles[i] || `Pendukung ${i + 1}`,
-                  category: i === 0 ? 'official' : 'pendukung',
-                  name: (sO?.name && sO.name !== '-') ? sO.name : (eO?.name || ''),
-                  phone: sO?.phone || eO?.phone || '',
-                  photo: (sO?.photo && sO.photo !== '#' && !sO.photo.startsWith('#'))
-                    ? sO.photo
-                    : (eO?.photo || null),
-                });
-              }
-
-              const mergedTeam = {
-                ...existing,
-                ...normalizedSheetTeam,
-              };
-
-              ['schoolName', 'schoolBaseName', 'jenjang', 'teamType', 'regCode', 'email', 'waNumber', 'dantonName', 'officialName'].forEach(field => {
-                if (existing[field] && (!normalizedSheetTeam[field] || normalizedSheetTeam[field] === '')) {
-                  mergedTeam[field] = existing[field];
-                }
-              });
-
-              const existingTime = existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0;
-              const sheetTime = normalizedSheetTeam.updatedAt ? new Date(normalizedSheetTeam.updatedAt).getTime() : 0;
-
-              if (existingTime > sheetTime) {
-                if (existing.status) mergedTeam.status = existing.status;
-                mergedTeam.paymentStatus = existing.paymentStatus || mergedTeam.paymentStatus;
-                mergedTeam.revisionNote = existing.revisionNote ?? mergedTeam.revisionNote;
-                mergedTeam.lotNumber = existing.lotNumber ?? null;
-                mergedTeam.chestNumber = existing.chestNumber ?? '';
-                mergedTeam.drawTime = existing.drawTime ?? null;
-                mergedTeam.basecampRoom = existing.basecampRoom ?? '';
-                mergedTeam.basecampNumber = existing.basecampNumber ?? '';
-                mergedTeam.updatedAt = existing.updatedAt;
-              } else if (normalizedSheetTeam.status) {
-                mergedTeam.status = normalizedSheetTeam.status;
-              } else if (existing.status) {
-                mergedTeam.status = existing.status;
-              }
-
-              if (['registered', 'verified', 'drawn'].includes(mergedTeam.status)) {
-                mergedTeam.paymentStatus = 'paid';
-              }
-
-              return {
-                ...mergedTeam,
-                files: mergedFiles,
-                roster: {
-                  danton: mergedDanton,
-                  pasukan: mergedPasukan,
-                  cadangan: mergedCadangan,
-                  officials: mergedOfficials,
-                },
-                dantonName: mergedDanton.name || normalizedSheetTeam.dantonName || existing.dantonName,
-              };
-            }
-
-            return normalizedSheetTeam;
-          });
-
-          // Keep any very recently registered local teams not yet reflected in sheet fetch (< 2 min)
-          const nowMs = Date.now();
-          prev.forEach(t => {
-            if (!nextTeams.some(nt => nt.id === t.id)) {
-              const regMs = t.registeredAt ? new Date(t.registeredAt).getTime() : 0;
-              if (nowMs - regMs < 120000) {
-                nextTeams.unshift(t);
-              }
-            }
-          });
-
-          return nextTeams;
-        });
-      }
-    }
+    // Di produksi server menjadi sumber data terkonfirmasi. Jangan menggabungkan
+    // kembali data privat atau status yang sudah dicabut dari snapshot lama.
+    if (Array.isArray(sheetTeams)) setTeams(sheetTeams.map(normalizeTeamData));
 
     if (allowScoresSync && Array.isArray(sheetScores)) {
       const nextScores = {};
@@ -863,10 +709,10 @@ export function CompetitionProvider({ children }) {
         const stId = st?.teamId || st?.id;
         if (stId) nextStaging[stId] = st;
       });
-      setStaging(prev => mergeStagingPreservingLocal(prev, nextStaging, false));
+      setStaging(nextStaging);
     }
 
-    if (Array.isArray(sheetUsers) && sheetUsers.length > 0) {
+    if (Array.isArray(sheetUsers)) {
       setUsers(prev => {
         const byEmail = new Map();
         INITIAL_USERS.forEach(u => {
@@ -906,6 +752,7 @@ export function CompetitionProvider({ children }) {
     setCloudSyncStatus('synced');
   }, []);
 
+  const liveView = ['announcement', 'live_leaderboard'].includes(activeView);
   // Initial, Role-Based, Periodic & Visibility/Focus Real-Time Cloud Sync
   useEffect(() => {
     if (!isGoogleSheetConfigured()) return;
@@ -914,8 +761,10 @@ export function CompetitionProvider({ children }) {
     const allowScoresSync = isStaffOrJury || Boolean(settings.announcementPublished);
 
     let isMounted = true;
+    let reading = false;
 
     const executeSync = async (isInitial = false) => {
+      if (reading || hasPendingWrites()) return;
       // Di localhost (Mode Sandbox): kloning data asli sekali saat mount (atau saat naik akses ke staff/juri),
       // agar simulasi/edit yang sedang dilakukan di localhost tidak tertimpa ulang oleh background polling.
       if (isLocalhostEnvironment() && localhostSyncedModeRef.current.done) {
@@ -930,12 +779,17 @@ export function CompetitionProvider({ children }) {
       }
       lastCloudFetchMsRef.current = now;
 
+      reading = true;
       if (isMounted) setCloudSyncStatus('syncing');
       try {
         const res = await fetchAllDataFromSheet(allowScoresSync);
-        if (!isMounted) return;
+        if (!isMounted || hasPendingWrites()) return;
         const participantTeamId = role === 'peserta' ? (currentUser?.teamId || currentTeamId || null) : null;
         if (res && res.success && res.data) {
+          if (!sandbox && currentUser && (res.identity?.role !== currentUser.role || res.identity?.email !== currentUser.email?.toLowerCase())) {
+            logoutUser();
+            return;
+          }
           applyCloudSnapshot(res, allowScoresSync, isLocalhostEnvironment(), participantTeamId);
           // Fallback ke endpoint privat getTeamScore jika sheetScores tidak disertakan di getAll
           if (!allowScoresSync && participantTeamId && currentUser?.email && !Array.isArray(res.data.scores)) {
@@ -964,6 +818,8 @@ export function CompetitionProvider({ children }) {
       } catch (err) {
         if (isMounted) setCloudSyncStatus('error');
         console.warn('[CompetitionContext] Cloud sync failed:', err);
+      } finally {
+        reading = false;
       }
     };
 
@@ -975,7 +831,7 @@ export function CompetitionProvider({ children }) {
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
       if (isLocalhostEnvironment()) return;
       executeSync(false);
-    }, 25000);
+    }, role === 'publik' && !liveView ? 120000 : 25000);
 
     // 3. Sinkronisasi instan saat pengguna berpindah perangkat / kembali ke tab browser (Focus & Visibility)
     const handleVisibilityOrFocus = () => {
@@ -997,7 +853,7 @@ export function CompetitionProvider({ children }) {
         document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       }
     };
-  }, [role, currentTeamId, currentUser?.teamId, currentUser?.email, settings.announcementPublished, applyCloudSnapshot]);
+  }, [role, liveView, currentTeamId, currentUser?.teamId, currentUser?.email, settings.announcementPublished, applyCloudSnapshot]);
 
   function navigateTo(targetView, data = null) {
     setPreviousView(activeView);
@@ -1037,7 +893,7 @@ export function CompetitionProvider({ children }) {
     }
   }
 
-  async function loginUser(email, name = null, googleAvatar = null) {
+  async function loginUser(email, name = null, googleAvatar = null, token) {
     const rawEmail = String(email || '').trim().toLowerCase();
     const normalizeGmail = (e) => {
       const parts = String(e || '').trim().toLowerCase().split('@');
@@ -1051,47 +907,12 @@ export function CompetitionProvider({ children }) {
 
     const cleanEmail = rawEmail;
     const normEmail = normalizeGmail(cleanEmail);
-    const STAFF_ROLES = ['admin', 'superadmin', 'penginput', 'verifikator', 'finalisator', 'checkin', 'dp', 'juri'];
-
-    let user = users.find(
-      u => u.email && (u.email.toLowerCase() === cleanEmail || normalizeGmail(u.email) === normEmail) && STAFF_ROLES.includes(u.role)
-    );
-
-    const DEFAULT_STAFF_SEEDS = {
-      'andiaqillah.2018@student.uny.ac.id': { role: 'superadmin', roleLabel: 'Ketua Panitia (Superadmin)' },
-      'tontimuallimin2026@gmail.com': { role: 'superadmin', roleLabel: 'Superadmin Backup / Master Tonti' },
-      'andiaqillah@muallimin.sch.id': { role: 'superadmin', roleLabel: 'Superadmin & Panitia Inti' },
-      'checkin@lbbmuallimin.com': { role: 'checkin', roleLabel: 'Petugas Basecamp (Check-In & Check-Out)' },
-      'dp@lbbmuallimin.com': { role: 'dp', roleLabel: 'Petugas Daerah Persiapan (DP 1-2)' },
-      'juri@lbbmuallimin.com': { role: 'juri', roleLabel: 'Dewan Juri PBB & Formasi Lapangan' },
-      'penginput@lbbmuallimin.com': { role: 'penginput', roleLabel: 'Operator Input Nilai Kertas' },
-      'verifikator@lbbmuallimin.com': { role: 'verifikator', roleLabel: 'Verifikator & Checker Nilai' },
-      'finalisator@lbbmuallimin.com': { role: 'finalisator', roleLabel: 'Finalisator & Pengesah Rekap Nilai' },
-    };
-
-    if (DEFAULT_STAFF_SEEDS[cleanEmail]) {
-      const staffMeta = DEFAULT_STAFF_SEEDS[cleanEmail];
-      if (!user) {
-        const staffName = name || cleanEmail.split('@')[0].toUpperCase();
-        user = {
-          id: `user-${Date.now()}`,
-          name: staffName,
-          email: cleanEmail,
-          role: staffMeta.role,
-          roleLabel: staffMeta.roleLabel,
-          avatar: googleAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(staffName)}&background=881337&color=fbbf24&bold=true`,
-          googleAvatar: googleAvatar || null,
-        };
-        setUsers(prev => [user, ...prev]);
-      } else if (user.role !== staffMeta.role || user.roleLabel !== staffMeta.roleLabel) {
-        user = {
-          ...user,
-          role: staffMeta.role,
-          roleLabel: staffMeta.roleLabel,
-        };
-        setUsers(prev => prev.map(u => (u.id === user.id || u.email?.toLowerCase() === cleanEmail ? user : u)));
-      }
+    const snapshot = await fetchAllDataFromSheet(false, token);
+    if (!snapshot?.success || snapshot.identity?.email !== cleanEmail) {
+      return { success: false, message: snapshot?.error || 'Server belum mengonfirmasi identitas Google. Coba lagi.' };
     }
+    if (!token) return { success: false, message: 'Sesi Google tidak ditemukan.' };
+    let user = snapshot.identity.user;
 
     if (user) {
       if (googleAvatar) {
@@ -1104,17 +925,18 @@ export function CompetitionProvider({ children }) {
         setUsers(prev => prev.map(u => (u.id === user.id ? user : u)));
       }
 
+      sessionStorage.setItem('lbb_last_google_token', token);
       setCurrentUser(user);
       setRole(user.role);
       setCurrentTeamId(null);
       safeSetItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
       safeSetItem(STORAGE_KEYS.ROLE, user.role);
-      try { localStorage.removeItem(STORAGE_KEYS.CURRENT_TEAM_ID); } catch(e) {}
+      try { removeItem(STORAGE_KEYS.CURRENT_TEAM_ID); } catch(e) {}
       let targetView = 'landing';
       if (user.role === 'admin') targetView = 'admin';
       else if (user.role === 'superadmin') targetView = 'staff_home';
       else if (user.role === 'checkin') targetView = 'checkin';
-      else if (user.role === 'dp') targetView = 'dp';
+      else if (['dp', 'staging'].includes(user.role)) targetView = 'dp';
       else if (['juri', 'penginput'].includes(user.role)) targetView = 'juri';
       else if (['verifikator', 'finalisator'].includes(user.role)) targetView = 'rekap_nilai';
       safeSetItem(STORAGE_KEYS.ACTIVE_VIEW, targetView);
@@ -1122,58 +944,12 @@ export function CompetitionProvider({ children }) {
       return { success: true, user };
     }
 
-    let currentTeamsList = teams;
-    let matchedTeam = currentTeamsList.find(t => t.email && (t.email.toLowerCase() === cleanEmail || normalizeGmail(t.email) === normEmail));
-    let existingUser = users.find(u => u.email && (u.email.toLowerCase() === cleanEmail || normalizeGmail(u.email) === normEmail));
+    const currentTeamsList = (snapshot.data?.teams || []).map(normalizeTeamData);
+    const matchedTeam = currentTeamsList.find(t => t.email && normalizeGmail(t.email) === normEmail && t.status !== 'rejected')
+      || currentTeamsList.find(t => t.email && normalizeGmail(t.email) === normEmail);
+    const existingUser = users.find(u => u.role === 'peserta' && u.email && normalizeGmail(u.email) === normEmail);
 
-    if ((!matchedTeam || matchedTeam.status === 'pending') && isGoogleSheetConfigured()) {
-      try {
-        const sheetRes = await fetchAllDataFromSheet(true);
-        if (sheetRes && sheetRes.success) {
-          if (Array.isArray(sheetRes.data?.users) && sheetRes.data.users.length > 0) {
-            const remoteStaff = sheetRes.data.users.find(
-              u => u?.email && (String(u.email).toLowerCase() === cleanEmail || normalizeGmail(u.email) === normEmail) && STAFF_ROLES.includes(u.role)
-            );
-            if (remoteStaff) {
-              const staffUser = {
-                ...remoteStaff,
-                avatar: googleAvatar || remoteStaff.avatar,
-                googleAvatar: googleAvatar || remoteStaff.googleAvatar || null,
-                name: name || remoteStaff.name,
-              };
-              setUsers(prev => [staffUser, ...prev.filter(u => u.id !== staffUser.id && u.email?.toLowerCase() !== cleanEmail)]);
-              setCurrentUser(staffUser);
-              setRole(staffUser.role);
-              setCurrentTeamId(null);
-              safeSetItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(staffUser));
-              safeSetItem(STORAGE_KEYS.ROLE, staffUser.role);
-              try { localStorage.removeItem(STORAGE_KEYS.CURRENT_TEAM_ID); } catch(e) {}
-              let targetView = 'landing';
-              if (staffUser.role === 'admin') targetView = 'admin';
-              else if (staffUser.role === 'superadmin') targetView = 'staff_home';
-              else if (staffUser.role === 'checkin') targetView = 'checkin';
-              else if (staffUser.role === 'dp') targetView = 'dp';
-              else if (['juri', 'penginput'].includes(staffUser.role)) targetView = 'juri';
-              else if (['verifikator', 'finalisator'].includes(staffUser.role)) targetView = 'rekap_nilai';
-              safeSetItem(STORAGE_KEYS.ACTIVE_VIEW, targetView);
-              closeAuthModal(targetView);
-              return { success: true, user: staffUser };
-            }
-          }
-          if (sheetRes.data?.teams && Array.isArray(sheetRes.data.teams)) {
-            const freshTeams = sheetRes.data.teams.map(normalizeTeamData);
-            const isStaffOrJury = STAFF_ROLES.includes(role);
-            applyCloudSnapshot(sheetRes, isStaffOrJury || Boolean(settings.announcementPublished), isLocalhostEnvironment());
-            currentTeamsList = freshTeams;
-            matchedTeam = freshTeams.find(t => t.email && (t.email.toLowerCase() === cleanEmail || normalizeGmail(t.email) === normEmail)) || matchedTeam;
-          }
-        }
-      } catch (err) {
-        console.warn('[CompetitionContext] Auto-refresh teams from sheet on login failed:', err);
-      }
-    }
-
-    if (!matchedTeam && !existingUser) {
+    if (!matchedTeam) {
       return {
         success: false,
         error: 'not_registered',
@@ -1181,7 +957,7 @@ export function CompetitionProvider({ children }) {
       };
     }
 
-    const team = matchedTeam || (existingUser?.teamId ? currentTeamsList.find(t => t.id === existingUser.teamId) : null);
+    const team = matchedTeam;
 
     if (team) {
       if (team.status === 'pending') {
@@ -1199,6 +975,8 @@ export function CompetitionProvider({ children }) {
         };
       }
 
+      sessionStorage.setItem('lbb_last_google_token', token);
+      applyCloudSnapshot(snapshot, false, sandbox, team.id);
       const schoolLogoUrl = team.files?.schoolLogo?.url && team.files?.schoolLogo?.url !== '#' && !team.files?.schoolLogo?.url.startsWith('#')
         ? team.files.schoolLogo.url
         : null;
@@ -1237,24 +1015,6 @@ export function CompetitionProvider({ children }) {
       return { success: true, user };
     }
 
-    if (existingUser) {
-      setCurrentUser(existingUser);
-      setRole(existingUser.role);
-      if (existingUser.teamId) {
-        setCurrentTeamId(existingUser.teamId);
-        safeSetItem(STORAGE_KEYS.CURRENT_TEAM_ID, existingUser.teamId);
-      } else {
-        setCurrentTeamId(null);
-        try { localStorage.removeItem(STORAGE_KEYS.CURRENT_TEAM_ID); } catch(e) {}
-      }
-      safeSetItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(existingUser));
-      safeSetItem(STORAGE_KEYS.ROLE, existingUser.role);
-      const targetView = existingUser.role === 'peserta' ? 'peserta_dashboard' : existingUser.role;
-      safeSetItem(STORAGE_KEYS.ACTIVE_VIEW, targetView);
-      closeAuthModal(targetView);
-      return { success: true, user: existingUser };
-    }
-
     return {
       success: false,
       error: 'unknown',
@@ -1263,6 +1023,7 @@ export function CompetitionProvider({ children }) {
   }
 
   function registerUser(name, email, password, requestedRole = 'peserta', schoolName = '') {
+    if (!sandbox && currentUser?.role !== 'superadmin') return { success: false, message: 'Gunakan pendaftaran Google.' };
     const cleanEmail = email.trim().toLowerCase();
     const existing = users.find(u => u.email.toLowerCase() === cleanEmail);
     if (existing) {
@@ -1329,17 +1090,43 @@ export function CompetitionProvider({ children }) {
     return { success: true, user: newUser };
   }
 
+  useEffect(() => {
+    const expire = () => {
+      logoutUser();
+      setActiveView('auth');
+      setAuthModal({ isOpen: true, tab: 'login' });
+    };
+    const failed = event => {
+      setCloudSyncStatus('error');
+      setWriteError(event.detail || 'Periksa koneksi server.');
+    };
+    window.addEventListener('lbb-session-expired', expire);
+    window.addEventListener('lbb-write-failed', failed);
+    return () => {
+      window.removeEventListener('lbb-session-expired', expire);
+      window.removeEventListener('lbb-write-failed', failed);
+    };
+  }, []);
+
   function logoutUser() {
+    if (!sandbox) {
+      setTeams([]);
+      setUsers([]);
+      setStaging({});
+      setScores({});
+      setParticipantScoreMeta(null);
+      setSettings(INITIAL_SETTINGS);
+    }
     setCurrentUser(null);
     setCurrentTeamId(null);
     setRole('publik');
     setActiveView('landing');
 
     try {
-      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
-      localStorage.removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
-      localStorage.removeItem(STORAGE_KEYS.ACTIVE_VIEW);
-      localStorage.setItem(STORAGE_KEYS.ROLE, 'publik');
+      removeItem(STORAGE_KEYS.CURRENT_USER);
+      removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
+      removeItem(STORAGE_KEYS.ACTIVE_VIEW);
+      safeSetItem(STORAGE_KEYS.ROLE, 'publik');
       localStorage.removeItem('lbb_participant_active_tab');
 
       // 1. Matikan GIS auto-select agar Google tidak otomatis memilih akun sebelumnya
@@ -1571,6 +1358,7 @@ export function CompetitionProvider({ children }) {
   }
 
   function loginAsTeam(identifier) {
+    if (!sandbox) return { success: false, message: 'Masuk dengan akun Google peleton.' };
     const rawInput = String(identifier || '').trim();
     if (!rawInput) {
       return { success: false, message: 'Harap masukkan Kode Pendaftaran, Nomor WhatsApp, atau Email.' };
@@ -1666,34 +1454,13 @@ export function CompetitionProvider({ children }) {
     logoutUser();
   }
 
-  function updateSettings(newSettings) {
-    let nextSettings = null;
-    const buildSettings = (prev) => {
-      const merged = { ...prev, ...newSettings };
-      if (newSettings?.eventDates) {
-        merged.eventDates = {
-          ...(prev?.eventDates || {}),
-          ...newSettings.eventDates,
-        };
-      }
-      return merged;
-    };
-
-    setSettings(prev => {
-      const merged = buildSettings(prev);
-      nextSettings = merged;
-      return merged;
-    });
-
-    if (!nextSettings) {
-      nextSettings = buildSettings(settings);
-    }
-
-    if (nextSettings) {
-      saveRecordToSheet('settings', { id: 'competition_settings', ...nextSettings }).catch(err =>
-        console.warn('[CompetitionContext] Sync updateSettings to sheet failed:', err)
-      );
-    }
+  async function updateSettings(newSettings) {
+    const patch = { ...newSettings };
+    if (patch.eventDates) patch.eventDates = { ...settings.eventDates, ...patch.eventDates };
+    const saved = await saveRecordToSheet('settings', { id: 'competition_settings', ...patch });
+    if (!saved.success) return false;
+    setSettings(prev => ({ ...prev, ...patch }));
+    return true;
   }
 
   function resetToSeedData() {
@@ -1705,12 +1472,12 @@ export function CompetitionProvider({ children }) {
     setRole('publik');
     setActiveView('landing');
     setCurrentTeamId(null);
-    localStorage.removeItem(STORAGE_KEYS.TEAMS);
-    localStorage.removeItem(STORAGE_KEYS.SCORES);
-    localStorage.removeItem(STORAGE_KEYS.SETTINGS);
-    localStorage.removeItem(STORAGE_KEYS.STAGING);
-    localStorage.removeItem(STORAGE_KEYS.ROLE);
-    localStorage.removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
+    removeItem(STORAGE_KEYS.TEAMS);
+    removeItem(STORAGE_KEYS.SCORES);
+    removeItem(STORAGE_KEYS.SETTINGS);
+    removeItem(STORAGE_KEYS.STAGING);
+    removeItem(STORAGE_KEYS.ROLE);
+    removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
   }
 
   // Khusus Localhost & Testing Superadmin: Muat 36 Peleton Dummy Lengkap di Seluruh 8 Menu
@@ -1748,9 +1515,9 @@ export function CompetitionProvider({ children }) {
     setStaging({});
     setScores({});
     setSettings(INITIAL_SETTINGS);
-    localStorage.removeItem(STORAGE_KEYS.TEAMS);
-    localStorage.removeItem(STORAGE_KEYS.STAGING);
-    localStorage.removeItem(STORAGE_KEYS.SCORES);
+    removeItem(STORAGE_KEYS.TEAMS);
+    removeItem(STORAGE_KEYS.STAGING);
+    removeItem(STORAGE_KEYS.SCORES);
     return { success: true };
   }
 
@@ -1868,7 +1635,7 @@ export function CompetitionProvider({ children }) {
     if (!isLocalhostEnvironment()) return { success: false };
     try {
       localStorage.setItem('lbb_localhost_scores_cleared', '1');
-      localStorage.removeItem(STORAGE_KEYS.SCORES);
+      removeItem(STORAGE_KEYS.SCORES);
     } catch {}
     setScores({});
     return { success: true };
@@ -2288,7 +2055,7 @@ export function CompetitionProvider({ children }) {
           results.teams = await bulkSyncToSheet('teams', teams);
         }
         const scoreArray = Object.values(scores).map(s => ({ id: s.teamId, ...s }));
-        if (scoreArray.length > 0) {
+        if (currentUser?.role === 'superadmin' && scoreArray.length > 0) {
           results.scores = await bulkSyncToSheet('scores', scoreArray);
         }
         const stagingArray = Object.values(staging).map(st => ({ id: st.teamId || st.id, ...st }));
@@ -2296,12 +2063,13 @@ export function CompetitionProvider({ children }) {
           results.staging = await bulkSyncToSheet('staging', stagingArray);
         }
         const staffUsers = users.filter(u => u && u.role && u.role !== 'peserta');
-        if (staffUsers.length > 0) {
+        if (currentUser?.role === 'superadmin' && staffUsers.length > 0) {
           results.users = await bulkSyncToSheet('users', staffUsers);
         }
         results.settings = await saveRecordToSheet('settings', { id: 'competition_settings', ...settings });
-        setLastSyncedAt(new Date().toISOString());
-        setCloudSyncStatus('synced');
+        const ok = Object.values(results).every(result => result?.success);
+        if (ok) setLastSyncedAt(new Date().toISOString());
+        setCloudSyncStatus(ok ? 'synced' : 'error');
         return results;
       },
       pullFromGoogleSheet: async () => {
@@ -2393,6 +2161,13 @@ export function CompetitionProvider({ children }) {
   return (
     <CompetitionContext.Provider value={contextValue}>
       {children}
+      {writeError && (
+        <div role="alert" className="fixed bottom-3 inset-x-3 mx-auto z-[99999] max-w-xl rounded-xl bg-red-950 text-white p-4 shadow-xl">
+          <strong>Perubahan belum terkonfirmasi.</strong> {writeError}
+          <p className="text-sm">Periksa kembali data sebelum melanjutkan.</p>
+          <button type="button" className="mt-2 underline" onClick={() => setWriteError('')}>Tutup</button>
+        </div>
+      )}
     </CompetitionContext.Provider>
   );
 }

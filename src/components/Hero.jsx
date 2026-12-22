@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { ArrowRight, Download, Calendar, ChevronDown } from 'lucide-react';
 import { EVENT, DOWNLOADS } from '../config.js';
 import { useCompetition } from '../context/CompetitionContext.jsx';
-import logoImg from '../assets/logo-tonti.png';
-import logoTonti from '../assets/logo-tonti-muallimin.png';
-import logoMuallimin from '../assets/logo-muallimin-white.png';
+import logoImg from '../assets/logo-tonti-small.webp';
+import logoTonti from '../assets/logo-tonti-muallimin-small.webp';
+import logoMuallimin from '../assets/logo-muallimin-white-small.webp';
 import titleLogo from '../assets/title-logo.png';
 import titleLogoMobile from '../assets/logo-title-tabmobile.png';
 import { GlassButton } from '@/components/liquid-glass';
@@ -83,12 +83,8 @@ export default function Hero() {
     };
     window.addEventListener('resize', handleResize, { passive: true });
 
-    availableCadets.forEach(cadet => {
-      const img = new Image();
-      img.src = cadet.src;
-    });
-
-    const timer = setInterval(() => {
+    const timer = navigator.connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? null : setInterval(() => {
+      if (document.hidden || window.scrollY > window.innerHeight) return;
       setActiveCadetIndex(prev => (prev + 1) % availableCadets.length);
     }, 6000);
 
@@ -102,6 +98,17 @@ export default function Hero() {
       clearInterval(scheduleTimer);
     };
   }, [availableCadets.length]);
+
+  const nextPhoto = availableCadets[(activeCadetIndex + 1) % availableCadets.length].src;
+  useEffect(() => {
+    if (navigator.connection?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setTimeout(() => {
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = nextPhoto;
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [nextPhoto]);
 
   function scrollToAbout() {
     const el = document.getElementById('about');
@@ -206,18 +213,16 @@ export default function Hero() {
             {/* 3. Official Title Graphic */}
             <div className="select-none w-full flex justify-center lg:justify-start">
               <h1 className="sr-only">Lomba Baris-Berbaris Mu&apos;allimin 2027</h1>
-              <img
-                src={titleLogoMobile}
-                alt="LOMBA BARIS BERBARIS MU'ALLIMIN 2027"
-                className="block lg:hidden h-auto w-full max-w-[320px] sm:max-w-[440px] md:max-w-[520px] object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.6)] mx-auto"
-                loading="eager"
-              />
-              <img
-                src={titleLogo}
-                alt="LOMBA BARIS BERBARIS MU'ALLIMIN 2027"
-                className="hidden lg:block h-auto w-full lg:max-w-[660px] object-contain drop-shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
-                loading="eager"
-              />
+              <picture>
+                <source media="(min-width: 1024px)" srcSet={titleLogo} />
+                <img
+                  src={titleLogoMobile}
+                  alt="LOMBA BARIS BERBARIS MU'ALLIMIN 2027"
+                  className="block h-auto w-full max-w-[320px] sm:max-w-[440px] md:max-w-[520px] lg:max-w-[660px] object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.6)] mx-auto"
+                  fetchPriority="high"
+                  loading="eager"
+                />
+              </picture>
             </div>
 
             {/* 4. Concise Editorial Subtitle */}
@@ -321,7 +326,7 @@ export default function Hero() {
                 key={activeCadetIndex}
                 src={currentCadet.src}
                 onError={e => {
-                  if (currentCadet.fallback && e.currentTarget.src !== currentCadet.fallback) {
+                  if (currentCadet.fallback && !e.currentTarget.src.endsWith(currentCadet.fallback)) {
                     e.currentTarget.src = currentCadet.fallback;
                   }
                 }}

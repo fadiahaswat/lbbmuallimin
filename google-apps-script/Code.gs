@@ -26,83 +26,99 @@ var CONFIG = {
   DEFAULT_SHEET: 'SystemInfo',
   HEADER_ROW: 1,
   ID_COLUMN_NAME: 'id',
-  DRIVE_FOLDER_NAME: 'LBB_Muallimin_Uploads_2026',
+  DRIVE_FOLDER_NAME: 'LBB_Muallimin_Private_2027',
   MAX_CELL_CHARS: 40000, // Batas aman di bawah 50.000 karakter Google Sheets
-  SCORE_SECRET_KEY: 'LBB_SECURE_JURY_SCORES_MUALLIMIN_2026' // Kunci rahasia agar peserta tidak bisa membaca skor
 };
 
 /**
  * Handle GET Request
  */
+function rows_(ss, name) {
+  var sheet = ss.getSheetByName(name);
+  return sheet ? readSheetData(sheet) : [];
+}
+
+function pick_(row, names) {
+  var result = {};
+  names.split(' ').forEach(function(key) {
+    if (Object.prototype.hasOwnProperty.call(row, key)) result[key] = row[key];
+  });
+  return result;
+}
+
+function denied_(message) {
+  return jsonResponse({ success: false, error: message || 'Akses ditolak.' });
+}
+
+function identify_(token) {
+  if (!token) return { role: 'publik' };
+  var props = PropertiesService.getScriptProperties();
+  var client = props.getProperty('LBB_GOOGLE_CLIENT_ID');
+  if (!client) throw Error('LBB_GOOGLE_CLIENT_ID belum dikonfigurasi.');
+  if (typeof token !== 'string' || token.length > 2048) return null;
+  var response = UrlFetchApp.fetch('https://www.googleapis.com/oauth2/v2/tokeninfo?access_token=' + encodeURIComponent(token),
+    { muteHttpExceptions: true, followRedirects: false });
+  if (response.getResponseCode() === 400 || response.getResponseCode() === 401) return null;
+  if (response.getResponseCode() !== 200) throw Error('Google tidak tersedia.');
+  var info = JSON.parse(response.getContentText());
+  if (info.audience !== client || (info.issued_to && info.issued_to !== client) ||
+      !info.email || String(info.verified_email) !== 'true' || !(Number(info.expires_in) > 0)) return null;
+  var email = info.email.toLowerCase();
+  // Hanya tab yang sudah diaudit boleh menjadi sumber peran panitia.
+  var staff = rows_(SpreadsheetApp.getActiveSpreadsheet(), 'staff_access').find(function(user) {
+    return String(user.email).trim().toLowerCase() === email && String(user.disabled) !== 'true' &&
+      ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'].indexOf(user.role) >= 0;
+  });
+  return { email: email, role: staff ? staff.role : 'peserta', staff: staff };
+}
+
 function doGet(e) {
+  return readRequest_(e && e.parameter || {}, { role: 'publik' });
+}
+
+function scoreSummary_(row, own) {
+  var result = pick_(row, 'id teamId status isLocked finalScore nilaiMurniPeleton nilaiAkhirPeleton nilaiMurniDanton nilaiAkhirDanton peletonPenalty dantonPenalty dantonSubstituted penalties durationSeconds');
+  ['pbb','danton'].forEach(function(section) {
+    result[section] = pick_(row[section] || {}, 'total nilaiMurni nilaiAkhir j1 j2 j3' + (own ? ' rubricScores' : ''));
+  });
+  if (!own) {
+    // Dua total rubrik ini dipakai untuk memecah nilai seri dalam klasemen resmi.
+    result.danton.rubricScores = pick_(row.danton?.rubricScores || {}, 'materi vokal');
+  }
+  if (own && row.juries) {
+    result.juries = {};
+    ['pos1','pos2','pos3'].forEach(function(pos) {
+      if (row.juries[pos]) result.juries[pos] = pick_(row.juries[pos], 'total dantonTotal rubricScores dantonRubricScores');
+    });
+  }
+  return result;
+}
+
+function readRequest_(params, actor) {
   try {
-    var params = (e && e.parameter) ? e.parameter : {};
     var action = params.action || 'get';
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-
-    if (action === 'ping') {
-      return jsonResponse({
-        success: true,
-        message: 'Google Apps Script Database & Drive Storage siap digunakan!',
-        spreadsheetName: ss.getName(),
-        timestamp: new Date().toISOString()
-      });
+    if (action === 'ping') return jsonResponse({ success: true, timestamp: new Date().toISOString() });
+    var role = actor.role;
+    var admin = role === 'admin' || role === 'superadmin';
+    var scoring = admin || ['penginput','juri','verifikator','finalisator'].indexOf(role) >= 0;
+    var teams = rows_(ss, 'teams');
+    var teamFields = 'id schoolName jenjang status teamType category lotNumber chestNumber';
+    if (action === 'registrationStatus') {
+      var code = String(params.regCode || '').trim().toUpperCase();
+      if (!/^LBB27-(SD|SMP)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return denied_('Format kode tidak valid.');
+      var found = teams.find(function(t) { return t.regCode === code; });
+      return jsonResponse({ success: true, data: found ? pick_(found, teamFields + ' regCode') : null });
     }
-
-    // Pengecekan otentikasi kunci rahasia untuk membaca data skor & data sensitif
-    var userAuthKey = params.authKey || params.token || '';
-    var isScoreAuthorized = (userAuthKey === CONFIG.SCORE_SECRET_KEY);
-
-    // Helper sanitasi data pribadi (UU PDP) untuk pengunjung publik
-    function sanitizePublicTeams(list) {
-      if (!Array.isArray(list)) return [];
-      return list.map(function(t) {
-        var copy = Object.assign({}, t);
-        delete copy.waNumber;
-        delete copy.email;
-        delete copy.officialKtp;
-        delete copy.file_officialKtp;
-        delete copy.file_ktp_official;
-        delete copy.paymentProof;
-        delete copy.file_paymentProof;
-        delete copy.file_bukti_bayar;
-        if (copy.files && typeof copy.files === 'object') {
-          var safeFiles = Object.assign({}, copy.files);
-          delete safeFiles.officialKtp;
-          delete safeFiles.paymentProof;
-          copy.files = safeFiles;
-        }
-        return copy;
-      });
-    }
-
-    function sanitizePublicRoster(list) {
-      if (!Array.isArray(list)) return [];
-      return list.map(function(r) {
-        var copy = Object.assign({}, r);
-        if (copy.nisn) copy.nisn = '******';
-        delete copy.birthDate;
-        delete copy.birthPlace;
-        return copy;
-      });
-    }
-
-    function normalizeGmailAddress(em) {
-      var str = String(em || '').trim().toLowerCase();
-      var parts = str.split('@');
-      if (parts.length !== 2) return str;
-      if (parts[1] === 'gmail.com' || parts[1] === 'googlemail.com') {
-        var user = parts[0].replace(/\./g, '').split('+')[0];
-        return user + '@gmail.com';
-      }
-      return parts[0] + '@' + parts[1];
+    if (action === 'checkEmail' || action === 'getTeamScore') {
+      if (!actor.email) return denied_();
+      params.email = actor.email;
     }
 
     if (action === 'checkEmail') {
       var emailToCheck = String(params.email || '').trim().toLowerCase();
       var normToCheck = normalizeGmailAddress(emailToCheck);
-      var teamsSheet = getOrCreateSheet(ss, 'teams');
-      var allTeams = readSheetData(teamsSheet);
+      var allTeams = teams;
       var matchedTeam = null;
       for (var emIdx = 0; emIdx < allTeams.length; emIdx++) {
         var tItem = allTeams[emIdx];
@@ -139,8 +155,7 @@ function doGet(e) {
         });
       }
 
-      var teamsSh = getOrCreateSheet(ss, 'teams');
-      var allTeamsList = readSheetData(teamsSh);
+      var allTeamsList = teams;
       var verifiedTeam = null;
       for (var tIdx = 0; tIdx < allTeamsList.length; tIdx++) {
         var rowT = allTeamsList[tIdx];
@@ -206,7 +221,7 @@ function doGet(e) {
       var canRelease = false;
       var releaseReason = 'not_performed';
 
-      if (isGlobalPublished && teamScoreRow) {
+      if (isGlobalPublished && isFinalized) {
         canRelease = true;
         releaseReason = 'announcement_published';
       } else if (isFinalized) {
@@ -231,65 +246,60 @@ function doGet(e) {
         finishedAt: hasFinishedAt ? finishedAtStr : null,
         releaseAt: releaseAtMs ? new Date(releaseAtMs).toISOString() : null,
         remainingMs: releaseAtMs ? Math.max(0, releaseAtMs - nowMs) : 0,
-        data: canRelease ? teamScoreRow : null,
+        data: canRelease ? scoreSummary_(teamScoreRow, true) : null,
         timestamp: new Date().toISOString()
       });
     }
 
+    var settings = rows_(ss, 'settings')[0] || {};
+    var published = String(settings.announcementPublished) === 'true';
+    function project(name) {
+      if (name === 'teams') return teams.map(function(t) {
+        if (admin || (actor.email && normalizeGmailAddress(t.email) === normalizeGmailAddress(actor.email))) return t;
+        if (actor.staff) return pick_(t, teamFields + ' regCode basecampNumber estimatedTime dantonName officialName trialNumber' +
+          (['dp','checkin','staging','juri'].indexOf(role) >= 0 ? ' roster' : ''));
+        return pick_(t, teamFields + ' estimatedTime trialNumber');
+      });
+      if (name === 'users' && role === 'superadmin') return rows_(ss, 'staff_access');
+      if (name === 'settings') return [admin ? settings : pick_(settings,
+        'registrationOpen scoringOpen announcementPublished trialSchedulePublished trialScheduleRatifiedAt basecampPublished basecampRatifiedAt juknisPenilaianPublished juknisPenilaianRatifiedAt quotaSD quotaSMP currentWave eventDates activeAcademicYear' +
+        (String(settings.trialSchedulePublished) === 'true' ? ' trialPlan' : '') +
+        (published || role === 'finalisator' ? ' beritaAcaraUrl beritaAcaraUrlSD beritaAcaraUrlSMP' : ''))];
+      if (name === 'staging') return rows_(ss, name).map(function(row) {
+        if (actor.staff) return row;
+        var safe = pick_(row, 'id teamId stage status finishedAt startedAt durationSeconds');
+        if (actor.email && String(settings.basecampPublished) === 'true' && settings.basecampRatifiedAt) {
+          Object.assign(safe, pick_(row, 'roomName basecampRoom room'));
+          safe.basecamp = pick_(row.basecamp || {}, 'roomName roomLabel floor');
+        }
+        return safe;
+      });
+      if (name === 'scores') {
+        if (scoring && (action === 'get' || params.includeSecretScores === true)) return rows_(ss, name);
+        if (published) return rows_(ss, name).filter(function(row) {
+          return row.status === 'finalized' || String(row.isLocked) === 'true';
+        }).map(function(row) {
+          var own = actor.email && teams.some(function(t) {
+            return t.id === (row.teamId || row.id) && normalizeGmailAddress(t.email) === normalizeGmailAddress(actor.email);
+          });
+          return scoreSummary_(row, own);
+        });
+      }
+      return null;
+    }
     if (action === 'getAll') {
-      var sheets = ss.getSheets();
-      var allData = {};
-      sheets.forEach(function(sh) {
-        var name = sh.getName();
-        // Sembunyikan data scores jika tidak memiliki authKey resmi dewan juri/admin
-        if (name === 'scores' && !isScoreAuthorized) {
-          return;
-        }
-        if (name !== CONFIG.DEFAULT_SHEET) {
-          var rawData = readSheetData(sh);
-          if (!isScoreAuthorized) {
-            if (name === 'teams') rawData = sanitizePublicTeams(rawData);
-            if (name === 'team_roster') rawData = sanitizePublicRoster(rawData);
-          }
-          allData[name] = rawData;
-        }
+      var data = {};
+      ['teams','settings','staging','scores','users'].forEach(function(name) {
+        var list = project(name);
+        if (list) data[name] = list;
       });
-      return jsonResponse({
-        success: true,
-        data: allData,
-        timestamp: new Date().toISOString()
-      });
+      return jsonResponse({ success: true, data: data, identity: { email: actor.email, role: role,
+        user: actor.staff ? pick_(actor.staff, 'id name email role roleLabel avatar') : null }, timestamp: new Date().toISOString() });
     }
-
+    if (action !== 'get') return denied_();
     var tableName = params.table || 'teams';
-
-    // BLOKIR AKSES ILEGAL KE TAB SKOR JIKA TANPA AUTH KEY
-    if (tableName === 'scores' && !isScoreAuthorized) {
-      return jsonResponse({
-        success: false,
-        table: 'scores',
-        data: [],
-        error: 'Akses ditolak: Lembar nilai skor dewan juri terkunci demi kerahasiaan penjurian.'
-      });
-    }
-
-    var sheet = ss.getSheetByName(tableName);
-    if (!sheet) {
-      return jsonResponse({
-        success: true,
-        table: tableName,
-        data: [],
-        message: 'Tab belum pernah dibuat. Masih kosong.'
-      });
-    }
-
-    var records = readSheetData(sheet);
-
-    // Sanitasi data jika publik meminta tabel pendaftaran atau anggota peleton
-    if (!isScoreAuthorized) {
-      if (tableName === 'teams') records = sanitizePublicTeams(records);
-      if (tableName === 'team_roster') records = sanitizePublicRoster(records);
-    }
+    var records = project(tableName);
+    if (!records) return denied_();
 
     // Search Query (S dari SCRUD)
     var searchQuery = (params.q || params.search || '').trim().toLowerCase();
@@ -322,7 +332,7 @@ function doGet(e) {
   } catch (error) {
     return jsonResponse({
       success: false,
-      error: error.toString()
+      error: 'Operasi database gagal. Coba lagi atau hubungi panitia.'
     });
   }
 }
@@ -330,7 +340,81 @@ function doGet(e) {
 /**
  * Handle POST Request
  */
+function canWrite_(actor, action, table) {
+  var role = actor.role;
+  if (['teams','users','settings','staging','scores','scores_audit_log'].indexOf(table) < 0) return false;
+  if (role === 'superadmin') return true;
+  if (action === 'cleanupDeadColumns' || table === 'users') return false;
+  if (action === 'delete') return role === 'admin' && ['teams','scores','staging'].indexOf(table) >= 0;
+  if (['upsert','bulkSync','bulkUpsert'].indexOf(action) < 0) return false;
+  if (table === 'teams') return role === 'admin' || (role === 'peserta' && action === 'upsert');
+  if (table === 'settings') return action === 'upsert' && ['admin','checkin','finalisator'].indexOf(role) >= 0;
+  if (table === 'staging') return ['admin','dp','checkin','staging','juri'].indexOf(role) >= 0;
+  return action === 'upsert' && ['admin','juri','verifikator','penginput','finalisator','dp','checkin','staging'].indexOf(role) >= 0;
+}
+
+function validateScore_(item, existing, actor, fieldChange) {
+  if (actor.role === 'superadmin' && !fieldChange) return item;
+  if (existing && (existing.status === 'finalized' || String(existing.isLocked) === 'true')) return null;
+  if (actor.role === 'finalisator') {
+    if (!existing || existing.status !== 'verified' || item.status !== 'finalized') return null;
+    return Object.assign({}, existing, { status: 'finalized', isLocked: true, isVerified: true,
+      finalizedAt: new Date().toISOString(), finalizedBy: actor.email });
+  }
+  if (actor.role === 'verifikator') {
+    if (!existing || ['verified','rejected_to_draft'].indexOf(item.status) < 0) return null;
+    return Object.assign({}, existing, { status: item.status, isVerified: item.status === 'verified',
+      verificationNotes: String(item.verificationNotes || ''), verifiedAt: new Date().toISOString(), verifiedBy: actor.email });
+  }
+  if (item.isLocked || item.status === 'finalized' || item.forceReleased || item.releasedToParticipantAt) return null;
+  if (fieldChange || ['admin','checkin','dp','staging'].indexOf(actor.role) >= 0) {
+    // Petugas lapangan hanya dapat mengubah penalti yang berasal dari posnya.
+    var base = existing || { id: item.id, teamId: item.id, juries: {}, nilaiMurniPeleton: 0, nilaiMurniDanton: 0 };
+    if (['admin','checkin','dp','staging','juri','superadmin'].indexOf(actor.role) < 0) return null;
+    var keys = fieldChange || (actor.role === 'checkin' ? 'basecampKotor' : 'personelKurang');
+    if (['basecampKotor','personelKurang','overTimeBlocks'].indexOf(keys) < 0) return null;
+    if (actor.role === 'checkin' && keys !== 'basecampKotor') return null;
+    if (keys === 'basecampKotor' && ['admin','superadmin','checkin'].indexOf(actor.role) < 0) return null;
+    if (keys === 'overTimeBlocks' && item.fieldTimerData) {
+      base.fieldTimerData = item.fieldTimerData;
+      base.durationSeconds = item.fieldTimerData.durationSeconds;
+    }
+    var changes = pick_(item.penalties || {}, keys);
+    if (!Object.keys(changes).length) return null;
+    var pen = Object.assign({}, base.penalties, changes);
+    var overtime = Number(pen.overTimeBlocks || 0);
+    if (!Number.isSafeInteger(overtime) || overtime < 0) return null;
+    pen.peletonPenalty = (pen.upacara ? 150 : 0) + (pen.upacaraTerlambatBlocks || 0) * 50 +
+      (pen.dp1 ? 100 : 0) + (pen.personelKurang ? 75 : 0) + overtime * 20 +
+      (pen.injakGarisCount || 0) * 50 + (pen.basecampKotor ? 150 : 0) +
+      (pen.rokokCount || 0) * 75 + (pen.yelYelCount || pen.penyesuaianCount || 0) * 50;
+    pen.dantonPenalty = (pen.kotakDantonCount || 0) * 10;
+    pen.totalPenalty = pen.peletonPenalty + pen.dantonPenalty;
+    var pbb = Math.max(0, Number(base.nilaiMurniPeleton || 0) - pen.peletonPenalty);
+    var danton = Math.max(0, Number(base.nilaiMurniDanton || 0) - pen.dantonPenalty);
+    item = Object.assign({}, base, { penalties: pen, peletonPenalty: pen.peletonPenalty,
+      dantonPenalty: pen.dantonPenalty, nilaiAkhirPeleton: pbb, nilaiAkhirDanton: danton,
+      pbb: Object.assign({}, base.pbb, {nilaiAkhir:pbb}), danton: Object.assign({}, base.danton, {nilaiAkhir:danton}),
+      finalScore: Number((pbb + danton).toFixed(2)) });
+  }
+  return Object.assign({}, item, { status: 'draft', isVerified: false, isLocked: false, verifiedBy: '', verifiedAt: '' });
+}
+
 function doPost(e) {
+  var payload, actor;
+  try {
+    payload = JSON.parse(e.postData.contents);
+    actor = identify_(payload.accessToken);
+  } catch (_) {
+    return denied_('Verifikasi Google gagal. Periksa konfigurasi server atau coba lagi.');
+  }
+  if (!actor) return jsonResponse({ success: false, code: 'SESSION_EXPIRED', error: 'Sesi berakhir. Masuk kembali dengan Google.' });
+  if (payload.action === 'read') return readRequest_(payload.query || {}, actor);
+  var action = payload.action || 'upsert';
+  var tableName = payload.table || 'teams';
+  if (!canWrite_(actor, action, tableName)) return denied_();
+  var isAuthorized = actor.role !== 'peserta';
+
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(30000);
@@ -342,94 +426,56 @@ function doPost(e) {
   }
 
   try {
-    var payload = {};
-    if (e && e.postData && e.postData.contents) {
-      try {
-        payload = JSON.parse(e.postData.contents);
-      } catch (errJson) {
-        if (e.parameter && e.parameter.data) {
-          payload = JSON.parse(e.parameter.data);
-        } else {
-          payload = e.parameter || {};
-        }
-      }
-    } else if (e && e.parameter) {
-      payload = e.parameter;
-    }
-
-    // Ekstraksi kunci otorisasi dari payload atau query parameter
-    var userAuthKey = payload.authKey || payload.token || (e && e.parameter && (e.parameter.authKey || e.parameter.token)) || '';
-    var isAuthorized = (userAuthKey === CONFIG.SCORE_SECRET_KEY);
-
-    var action = payload.action || 'upsert';
-    var tableName = payload.table || 'teams';
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
     // Dapatkan folder Google Drive untuk foto & berkas
-    var driveFolder = getOrCreateDriveFolder(CONFIG.DRIVE_FOLDER_NAME);
+    var driveFolder = null; // Folder hanya dibuka jika ada lampiran base64.
 
     // Dapatkan sheet atau buat tab baru bila belum ada
-    var sheet = getOrCreateSheet(ss, tableName);
+    var sheet = getOrCreateSheet(ss, tableName === 'users' ? 'staff_access' : tableName);
 
     if (action === 'upsert') {
       var item = payload.data || payload.item || {};
 
-      // KEAMANAN 1: Proteksi tabel nilai (scores) & pengaturan (settings)
-      if ((tableName === 'scores' || tableName === 'settings') && !isAuthorized) {
-        return jsonResponse({
-          success: false,
-          error: 'Akses Ditolak: Perubahan data pada tabel ' + tableName + ' memerlukan otorisasi resmi dewan juri / superadmin.'
-        });
+      if (tableName === 'settings') {
+        var current = readSheetData(sheet)[0] || { id: 'competition_settings' };
+        if (actor.role === 'checkin') item = pick_(item, 'basecampPublished basecampRatifiedAt');
+        if (actor.role === 'finalisator') item = pick_(item, 'announcementPublished beritaAcaraUrl beritaAcaraUrlSD beritaAcaraUrlSMP');
+        if (!Object.keys(item).length) return denied_();
+        item = Object.assign({}, current, item, { id: current.id });
       }
-
-      // KEAMANAN 2: Penegakan Penguncian Nilai (Score Lock Enforcement)
       if (tableName === 'scores') {
-        var targetScoreId = item.id || item.teamId;
-        if (targetScoreId) {
-          var existingScores = readSheetData(sheet);
-          for (var sIdx = 0; sIdx < existingScores.length; sIdx++) {
-            var sRow = existingScores[sIdx];
-            if (String(sRow.id) === String(targetScoreId) || String(sRow.teamId) === String(targetScoreId)) {
-              if (sRow.isLocked === true || sRow.isLocked === 'true' || sRow.status === 'finalized') {
-                if (payload.overrideLock !== true && !isAuthorized) {
-                  return jsonResponse({
-                    success: false,
-                    error: 'Integritas Terjaga: Nilai peleton ini sudah berstatus Finalized / dikunci. Mutasi ditolak.'
-                  });
-                }
-              }
-              break;
-            }
-          }
-        }
+        if (!item.id || (item.teamId && item.id !== item.teamId)) return denied_();
+        if (['juri','penginput'].indexOf(actor.role) >= 0 && !payload.fieldChange &&
+            String(rows_(ss, 'settings')[0]?.scoringOpen) === 'false') return denied_('Penilaian sedang ditutup.');
+        var old = readSheetData(sheet).find(function(row) { return String(row.id || row.teamId) === String(item.id); });
+        item = validateScore_(item, old, actor, payload.fieldChange);
+        if (!item) return denied_('Status atau hak akses nilai sudah berubah. Muat ulang rekap.');
       }
 
       // KEAMANAN 3: Pencegahan Bypass Status Pendaftaran & Perlindungan Status Terverifikasi
       var existingTeamsForCheck = (tableName === 'teams') ? readSheetData(sheet) : [];
       if (tableName === 'teams' && !isAuthorized) {
-        var existingMatch = null;
-        var checkId = String(item.id || '');
-        for (var eIdx = 0; eIdx < existingTeamsForCheck.length; eIdx++) {
-          if (checkId && String(existingTeamsForCheck[eIdx].id || '') === checkId) {
-            existingMatch = existingTeamsForCheck[eIdx];
-            break;
-          }
+        var existing = existingTeamsForCheck.find(function(t) { return String(t.id) === item.id; });
+        if (typeof item.id !== 'string' || !item.id || !item.email ||
+            normalizeGmailAddress(item.email) !== normalizeGmailAddress(actor.email) ||
+            (existing && normalizeGmailAddress(existing.email) !== normalizeGmailAddress(actor.email))) return denied_();
+        if (!existing) {
+          var settings = rows_(ss, 'settings')[0] || {};
+          var opens = Date.parse(settings.eventDates?.registrationStart || '2026-10-26T00:00:00+07:00');
+          if (String(settings.registrationOpen) === 'false' || !isFinite(opens) || Date.now() < opens) return denied_('Pendaftaran belum dibuka atau sudah ditutup.');
+          if (!/^TEAM-(SD|SMP)-[0-9]+-[A-Z0-9]{4}$/.test(item.id) || !/^LBB27-(SD|SMP)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(item.regCode) ||
+              ['SD','SMP'].indexOf(item.jenjang) < 0 || !String(item.schoolName || '').trim()) return denied_('Data pendaftaran tidak lengkap.');
+          if (existingTeamsForCheck.some(function(t) { return t.regCode === item.regCode; })) return denied_('Kode sudah digunakan. Kirim ulang pendaftaran.');
+          if (!item.files || ['schoolLogo','dantonCard','paymentProof','integrityPact'].some(function(key) {
+            return !item.files[key] || !item.files[key].url;
+          })) return denied_('Lampiran pendaftaran belum lengkap.');
+          var filled = existingTeamsForCheck.filter(function(t) { return t.jenjang === item.jenjang && t.status !== 'rejected'; }).length;
+          if (filled >= Number(settings['quota' + item.jenjang] || 18)) return denied_('Kuota jenjang ini sudah penuh.');
+          existing = { id: item.id, email: actor.email, regCode: item.regCode, jenjang: item.jenjang,
+            registeredAt: new Date().toISOString(), status: 'pending', paymentStatus: 'unverified', wave: 2, feeAmount: 400108 };
         }
-        if (existingMatch) {
-          // Pertahankan status otoritatif dari database agar update berkas/roster peserta tidak mereset status verified atau menaikkan status secara ilegal
-          item.status = existingMatch.status || 'pending';
-          item.paymentStatus = existingMatch.paymentStatus || 'unverified';
-          if (existingMatch.queueNumber !== undefined && existingMatch.queueNumber !== '') {
-            item.queueNumber = existingMatch.queueNumber;
-          }
-          if (existingMatch.trialNumber !== undefined && existingMatch.trialNumber !== '') {
-            item.trialNumber = existingMatch.trialNumber;
-          }
-        } else {
-          // Pendaftaran mandiri baru dari publik dipaksa ke status pending & unverified
-          item.status = 'pending';
-          item.paymentStatus = 'unverified';
-        }
+        item = Object.assign({}, existing, pick_(item, 'schoolName schoolBaseName teamUnit teamType homogenGender category platoonName dantonName officialName waNumber address schoolAddress schoolRegion city province files roster vehicleSurveys dantonChangeHistory'));
       }
 
       // KEAMANAN 4: Validasi 1 Peleton 1 Akun Gmail (Mencegah 1 email digunakan 2 peleton)
@@ -490,23 +536,11 @@ function doPost(e) {
       });
     } 
     else if (action === 'bulkSync' || action === 'bulkUpsert') {
-      // Hanya operasi terotorisasi yang boleh bulk sync tabel skor/pengaturan
-      if ((tableName === 'scores' || tableName === 'settings') && !isAuthorized) {
-        return jsonResponse({
-          success: false,
-          error: 'Akses Ditolak: Bulk sync tabel ' + tableName + ' memerlukan otorisasi resmi.'
-        });
-      }
-
       var items = payload.data || payload.items || [];
       if (!Array.isArray(items)) items = [items];
 
       var count = 0;
       items.forEach(function(item) {
-        if (tableName === 'teams' && !isAuthorized) {
-          item.status = 'pending';
-          item.paymentStatus = 'unverified';
-        }
         item = processAndUploadFilesRecursively(item, driveFolder, item.id || item.regCode || tableName);
         if (tableName === 'teams' && item.roster) {
           syncTeamRosterToSeparateSheet(ss, item);
@@ -533,6 +567,9 @@ function doPost(e) {
       }
 
       var deleteId = payload.id || (payload.data && payload.data.id);
+      if (actor.role !== 'superadmin' && rows_(ss, 'scores').some(function(score) {
+        return String(score.teamId || score.id) === String(deleteId) && (score.status === 'finalized' || String(score.isLocked) === 'true');
+      })) return denied_('Nilai terkunci. Hubungi superadmin.');
       var deleted = deleteRecord(sheet, deleteId);
 
       // Hapus juga dari roster sheet jika ada
@@ -584,7 +621,7 @@ function doPost(e) {
   } catch (error) {
     return jsonResponse({
       success: false,
-      error: error.toString()
+      error: 'Operasi database gagal. Coba lagi atau hubungi panitia.'
     });
   } finally {
     lock.releaseLock();
@@ -678,10 +715,24 @@ function syncTeamRosterToSeparateSheet(ss, team) {
     });
   }
 
-  // Masukkan baris ke tab team_roster
-  rows.forEach(function(r) {
-    upsertRecord(rosterSheet, r);
+  // Satu operasi tulis untuk seluruh anggota, termasuk pada saat daftar ulang.
+  if (!rows.length) return;
+  var headers = rosterSheet.getRange(1, 1, 1, rosterSheet.getLastColumn()).getValues()[0];
+  var added = Object.keys(rows[0]).filter(function(key) { return headers.indexOf(key) < 0; });
+  if (added.length) {
+    rosterSheet.getRange(1, headers.length + 1, 1, added.length).setValues([added]);
+    headers = headers.concat(added);
+    formatHeaderRow(rosterSheet, headers.length);
+  }
+  var stamp = new Date().toISOString();
+  var values = rows.map(function(row) {
+    row.createdAt = row.updatedAt = stamp;
+    return headers.map(function(key) {
+      var value = row[key] == null ? '' : String(row[key]);
+      return value.charAt(0) === '=' ? "'" + value : value;
+    });
   });
+  rosterSheet.getRange(rosterSheet.getLastRow() + 1, 1, rows.length, headers.length).setValues(values);
 }
 
 /**
@@ -695,9 +746,6 @@ function getOrCreateDriveFolder(folderName) {
     return folders.next();
   }
   var folder = DriveApp.createFolder(folderName);
-  try {
-    folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  } catch (e) {}
   return folder;
 }
 
@@ -720,6 +768,7 @@ function processAndUploadFilesRecursively(data, folder, prefix) {
       if (typeof val.url === 'string' && isDataUrl(val.url)) {
         var uploadedUrl = uploadBase64ToDrive(val.url, val.name || (prefix + '_' + key), folder);
         var copyVal = Object.assign({}, val);
+        if (copyVal.signatureUrl === val.url) copyVal.signatureUrl = uploadedUrl;
         copyVal.url = uploadedUrl;
         copyVal.isGoogleDrive = true;
         processed[key] = copyVal;
@@ -748,18 +797,18 @@ function uploadBase64ToDrive(dataUrl, fileName, folder) {
     var parts = dataUrl.split(';base64,');
     var contentType = parts[0].replace('data:', '');
     var base64Data = parts[1];
+    if (!/^(image\/(jpeg|jpg|png|webp)|application\/pdf)$/.test(contentType) || base64Data.length > 7 * 1024 * 1024) {
+      throw Error('Jenis atau ukuran berkas tidak didukung.');
+    }
     var decoded = Utilities.base64Decode(base64Data);
 
-    // Pembatasan ukuran file maksimal 5 MB untuk mencegah DoS / Drive exhaustion
-    if (base64Data.length > 7 * 1024 * 1024) {
-      console.warn('Ukuran berkas melebihi 5 MB. Unggahan dibatalkan.');
-      return dataUrl;
-    }
+    if (decoded.length > 5 * 1024 * 1024) throw Error('Maksimum 5 MB.');
+    folder = folder || getOrCreateDriveFolder(CONFIG.DRIVE_FOLDER_NAME);
 
     var extension = '.jpg';
     if (contentType.indexOf('png') > -1) extension = '.png';
     else if (contentType.indexOf('pdf') > -1) extension = '.pdf';
-    else if (contentType.indexOf('svg') > -1) extension = '.svg';
+    else if (contentType.indexOf('webp') > -1) extension = '.webp';
 
     var finalFileName = fileName;
     if (!finalFileName.toLowerCase().endsWith(extension)) {
@@ -770,19 +819,10 @@ function uploadBase64ToDrive(dataUrl, fileName, folder) {
     var blob = Utilities.newBlob(decoded, contentType, finalFileName);
     var file = folder.createFile(blob);
 
-    // UU PDP: Dokumen sensitif (KTP, Bukti Bayar) TIDAK disetel public anyone with link
-    var fnLower = finalFileName.toLowerCase();
-    var isSensitiveDoc = fnLower.includes('ktp') || fnLower.includes('bayar') || fnLower.includes('payment') || fnLower.includes('rekomendasi');
-    if (!isSensitiveDoc) {
-      try {
-        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      } catch (e) {}
-    }
-
+    // Berkas mewarisi akses folder privat panitia. Nama file tidak menentukan izin.
     return file.getUrl();
   } catch (err) {
-    console.error('Gagal upload file ke Drive:', err);
-    return dataUrl;
+    throw Error('Gagal menyimpan lampiran di Drive.');
   }
 }
 
@@ -941,6 +981,7 @@ function upsertRecord(sheet, rawRecord) {
   for (var c = 0; c < currentHeaders.length; c++) {
     var colName = currentHeaders[c];
     var val = record[colName];
+    if (typeof val === 'string' && val.startsWith('=')) val = "'" + val;
     rowValues.push(val === undefined || val === null ? '' : val);
   }
 
@@ -1042,7 +1083,9 @@ function deleteRecordsByField(sheet, fieldName, fieldValue) {
   // Hapus dari bawah ke atas agar index baris tidak bergeser
   for (var r = values.length - 1; r >= 0; r--) {
     if (String(values[r][0]) === String(fieldValue)) {
-      sheet.deleteRow(r + 2);
+      var end = r;
+      while (r > 0 && String(values[r - 1][0]) === String(fieldValue)) r--;
+      sheet.deleteRows(r + 2, end - r + 1);
       deleted = true;
     }
   }

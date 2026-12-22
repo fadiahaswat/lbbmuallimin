@@ -1,3 +1,4 @@
+import { DANTON_BOX_PENALTY } from '../../../context/scoringActions.js';
 import React from 'react';
 import { Minus, Plus, Check, Clock } from 'lucide-react';
 
@@ -312,9 +313,21 @@ export default function PenaltiesSection({
             type: 'stepper',
             title: 'Keluar Garis Kotak Danton',
             desc: 'Menginjak / keluar kotak 1,5 × 1,5 m',
-            rateLabel: '-10 / kejadian',
-            unitPoints: 10,
+            rateLabel: `-${DANTON_BOX_PENALTY} / kejadian`,
+            unitPoints: DANTON_BOX_PENALTY,
           })}
+          <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-xs text-slate-700">
+            <input
+              type="checkbox"
+              disabled={isInputDisabled}
+              checked={Boolean(penalties.dantonSubstituted)}
+              onChange={event => {
+                const checked = event.target.checked;
+                setPenalties(previous => ({ ...previous, dantonSubstituted: checked }));
+              }}
+            />
+            Danton diganti di arena. Pengganti tidak mengikuti perebutan juara Danton (E.4.f).
+          </label>
         </div>
       </div>
 

@@ -19,8 +19,8 @@ import {
 } from 'lucide-react';
 import { NAVBAR } from '../config.js';
 import { useCompetition } from '../context/CompetitionContext.jsx';
-import logoLbb from '../assets/logo-tonti.png';
-import titleLogo from '../assets/title-logo.png';
+import logoLbb from '../assets/logo-tonti-small.webp';
+import titleLogo from '../assets/title-logo-small.webp';
 
 const NAV_LINKS = [
   { href: '#home', id: 'home', label: 'Beranda' },
