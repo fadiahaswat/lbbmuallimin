@@ -1,3 +1,4 @@
+import { loadGoogleIdentity } from '../../../services/googleIdentity.js';
 import { GlassButton } from '@/components/liquid-glass';
 import React, { useState } from 'react';
 import {
@@ -24,6 +25,7 @@ import { checkEmailAvailability } from '../../../services/sheetService.js';
 export default function Step1SchoolAndAccount({
   formData,
   setFormData,
+  registrationToken,
   files,
   handleFileChange,
   quotaSD,
@@ -36,6 +38,7 @@ export default function Step1SchoolAndAccount({
   handleNext,
   teams = []
 }) {
+  React.useEffect(loadGoogleIdentity, []);
   const [isConnectingGoogle, setIsConnectingGoogle] = useState(false);
   const [googleConnectError, setGoogleConnectError] = useState('');
 
@@ -48,6 +51,7 @@ export default function Step1SchoolAndAccount({
     setGoogleConnectError('');
 
     if (!window.google?.accounts?.oauth2) {
+      loadGoogleIdentity();
       setGoogleConnectError('Layanan Google SDK sedang memuat, silakan tunggu beberapa detik dan coba lagi.');
       return;
     }
@@ -58,6 +62,7 @@ export default function Step1SchoolAndAccount({
       const client = window.google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid',
+        error_callback: () => { setIsConnectingGoogle(false); setGoogleConnectError('Jendela Google ditutup atau diblokir. Coba lagi.'); },
         callback: async (tokenResponse) => {
           if (tokenResponse.error) {
             setIsConnectingGoogle(false);
@@ -88,7 +93,12 @@ export default function Step1SchoolAndAccount({
             // Jika belum ada di state lokal dan terkoneksi ke Google Sheet live, cek ke database sheet
             if (!existingTeam) {
               try {
-                const remoteCheck = await checkEmailAvailability(cleanEmail);
+                const remoteCheck = await checkEmailAvailability(cleanEmail, tokenResponse.access_token);
+                if (!remoteCheck?.success) {
+                  setGoogleConnectError('Verifikasi akun belum berhasil. Periksa koneksi dan pilih kembali akun Google.');
+                  setIsConnectingGoogle(false);
+                  return;
+                }
                 if (remoteCheck && remoteCheck.isRegistered && remoteCheck.team) {
                   existingTeam = remoteCheck.team;
                 }
@@ -106,6 +116,7 @@ export default function Step1SchoolAndAccount({
               return;
             }
 
+            registrationToken.current = tokenResponse.access_token;
             setFormData(prev => ({ ...prev, email: cleanEmail }));
             setGoogleConnectError('');
             setIsConnectingGoogle(false);

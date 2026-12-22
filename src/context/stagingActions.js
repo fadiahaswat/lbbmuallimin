@@ -89,7 +89,7 @@ export function createStagingActions({ staging = {}, setStaging, scores = {}, se
     }
 
     if (updatedScoreRecord) {
-      saveRecordToSheet('scores', { id: teamId, ...updatedScoreRecord }).catch(err =>
+      saveRecordToSheet('scores', { id: teamId, ...updatedScoreRecord }, undefined, Object.keys(penaltyUpdates)[0]).catch(err =>
         console.warn('[CompetitionContext] Sync staging penalty to scores failed:', err)
       );
     }

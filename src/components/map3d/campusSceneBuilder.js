@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { batchCampus } from './campusBatches.js';
+import { addFaceDetails, cheerFromStand, clothingShapes, dressPerson, salute, serveAtCounter } from './campusPeople.js';
 import { FLOORS_CONFIG } from '../../data/basecampFloorplanData.js';
 import { buildRealisticTontiAvatar } from './tontiAvatarBuilder.js';
 
@@ -986,6 +988,8 @@ export function buildSkyDome() {
   });
 
   const mesh = new THREE.Mesh(skyGeo, skyMat);
+  // Run the cloud shader only where opaque geometry left the sky visible.
+  mesh.renderOrder = 1000;
   return { mesh, uniforms };
 }
 
@@ -1711,7 +1715,7 @@ export function buildMasjidHajahYuliana(lampMaterials, nightPointLights) {
   uksGroup.add(triageDesk, p3kBox, p3kCross1, p3kCross2);
 
   // Petugas Kesehatan UKS / Poskestren berseragam jas putih siaga menyambut pasien di depan pintu UKS!
-  const uksMedic = createCadetMesh(0xffffff, 0x1e293b, 0x15803d, false);
+  const uksMedic = createPerson(0xffffff, 0x1e293b, 0x15803d, 'medic');
   uksMedic.position.set(-1.35, 0, -0.75);
   uksMedic.rotation.y = -Math.PI / 2;
   uksGroup.add(uksMedic);
@@ -3010,7 +3014,7 @@ function build1918MartComplex(lampMaterials, animatedUpdaters = null) {
     { x: -1.8, z: len / 2 + 7.1, rotY: Math.PI + 0.2, top: 0x3b82f6, bot: 0x78716c, cap: 0x1e3a8a, ph: 0.6 },
     { x: 3.5, z: len / 2 + 6.95, rotY: Math.PI - 0.18, top: 0x86efac, bot: 0x14532d, cap: 0x166534, ph: 2.4 },
   ].forEach((st) => {
-    const buddy = createCadetMesh(st.top, st.bot, st.cap, false);
+    const buddy = createPerson(st.top, st.bot, st.cap);
     buddy.position.set(st.x, 0.1, st.z);
     buddy.rotation.y = st.rotY;
     g.add(buddy);
@@ -4698,10 +4702,11 @@ const buildTorsoLatheGeo = () => {
 };
 
 const CADET_GEO = {
+  ...clothingShapes,
   torso: buildTorsoLatheGeo(),
   collar: new THREE.CylinderGeometry(0.105, 0.128, 0.055, 10),
   pocket: new THREE.BoxGeometry(0.088, 0.082, 0.012),
-  belt: new THREE.CylinderGeometry(0.214, 0.222, 0.075, 12),
+  belt: new THREE.CylinderGeometry(0.233, 0.237, 0.075, 12),
   buckle: new THREE.BoxGeometry(0.082, 0.062, 0.02),
   braid: new THREE.CylinderGeometry(0.254, 0.246, 0.095, 12),
   epaulette: new THREE.CapsuleGeometry(0.028, 0.1, 3, 6),
@@ -4722,7 +4727,7 @@ const CADET_GEO = {
   armCapsule: new THREE.CapsuleGeometry(0.072, 0.36, 4, 8),
   cuff: new THREE.CylinderGeometry(0.075, 0.075, 0.036, 8),
   hand: new THREE.SphereGeometry(0.062, 7, 6),
-  legCapsule: new THREE.CapsuleGeometry(0.092, 0.48, 4, 8),
+  legCapsule: new THREE.CapsuleGeometry(0.098, 0.535, 4, 8),
   shoe: new THREE.CapsuleGeometry(0.074, 0.14, 4, 7),
   shoeSole: new THREE.BoxGeometry(0.142, 0.03, 0.265),
 };
@@ -4777,20 +4782,26 @@ const CADET_CONTACT_SHADOW_GEO = new THREE.CircleGeometry(0.36, 10);
 CADET_CONTACT_SHADOW_GEO.rotateX(-Math.PI / 2);
 const CADET_CONTACT_SHADOW_MAT = createContactShadowMat();
 
-function createCadetMesh(uniformTop = 0x8b1224, uniformBottom = 0xf8fafc, capColor = 0xb91c1c, goldTrim = true) {
+let personIndex = 0;
+function createPerson(uniformTop, uniformBottom, capColor, role = 'visitor') {
   const cadet = new THREE.Group();
   const cShadow = new THREE.Mesh(CADET_CONTACT_SHADOW_GEO, CADET_CONTACT_SHADOW_MAT);
   cShadow.position.y = 0.015;
   cadet.add(cShadow);
-  const variantSeed = Math.abs((uniformTop * 3 + capColor * 7) % 100);
+  const variantSeed = (++personIndex * 47 + 13) % 997;
+  const goldTrim = role === 'cadet' || role === 'commander';
+  const formal = goldTrim || role === 'judge' || role === 'lineJudge' || role === 'security';
+  const width = 1 + (variantSeed % 7 - 3) * (goldTrim ? 0.009 : 0.027);
+  const height = 1 + (variantSeed % 9 - 4) * (goldTrim ? 0.004 : 0.014);
+  cadet.scale.set(width, height, width);
   const skinMat = CADET_SKIN_PALETTE[variantSeed % CADET_SKIN_PALETTE.length];
   const topMat = getCachedCadetMat(uniformTop, 0.66, 0.06);
   const legMat = getCachedCadetMat(uniformBottom, 0.74, 0.04);
   const capMat = getCachedCadetMat(capColor, 0.58, 0.08);
-  const isOfficialRole = !goldTrim && (uniformTop === 0x0f172a || uniformTop === 0xffffff);
-  const outfitStyle = goldTrim ? -1 : isOfficialRole ? -2 : (variantSeed % 5); // 0:Jaket, 1:Kaos, 2:Koko/Peci, 3:Hijab/Tunik, 4:Rompi
+  const isOfficialRole = formal || role === 'staff' || role === 'medic';
+  const outfitStyle = isOfficialRole ? -1 : variantSeed % 5;
   const hasHijab = outfitStyle === 3;
-  const sleeveMat = outfitStyle === 4 ? CADET_WHITE_MAT : topMat;
+  const sleeveMat = role === 'staff' ? capMat : outfitStyle === 4 ? CADET_WHITE_MAT : topMat;
 
   // 1. Kaki Kiri & Kanan (Pivot pinggul y=0.78 + sepatu kulit / sneakers)
   const makeLeg = (side) => {
@@ -4814,17 +4825,23 @@ function createCadetMesh(uniformTop = 0x8b1224, uniformBottom = 0xf8fafc, capCol
   const torso = new THREE.Mesh(CADET_GEO.torso, topMat);
   torso.position.y = 0.75;
   cadet.add(torso);
+  const hips = new THREE.Mesh(clothingShapes.roll, legMat);
+  hips.scale.set(0.226, 0.123, 0.137);
+  hips.position.y = 0.752;
+  cadet.add(hips);
 
-  if (goldTrim || isOfficialRole) {
+  if (isOfficialRole) {
     const collar = new THREE.Mesh(CADET_GEO.collar, goldTrim ? CADET_GOLD_MAT : CADET_WHITE_MAT);
     collar.position.set(0, 1.415, 0);
     cadet.add(collar);
 
-    [-0.095, 0.095].forEach((px) => {
-      const pock = new THREE.Mesh(CADET_GEO.pocket, goldTrim ? CADET_GOLD_MAT : CADET_DARK_LEATHER);
-      pock.position.set(px, 1.19, 0.156);
-      cadet.add(pock);
-    });
+    if (goldTrim) {
+      for (const px of [-0.095, 0.095]) {
+        const pock = new THREE.Mesh(CADET_GEO.pocket, CADET_GOLD_MAT);
+        pock.position.set(px, 1.19, 0.156);
+        cadet.add(pock);
+      }
+    }
 
     const belt = new THREE.Mesh(CADET_GEO.belt, CADET_DARK_LEATHER);
     belt.position.set(0, 0.82, 0);
@@ -4869,11 +4886,32 @@ function createCadetMesh(uniformTop = 0x8b1224, uniformBottom = 0xf8fafc, capCol
     armMesh.position.y = -0.25;
     const hand = new THREE.Mesh(CADET_GEO.hand, handMat);
     hand.position.y = -0.50;
-    pivot.add(sh, armMesh, hand);
+    pivot.add(sh, armMesh);
+    let wrist = pivot;
+    // The model faces +Z, so its own right hand is on the viewer's left.
+    if (goldTrim && side === -1) {
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.29;
+      armMesh.scale.y = 0.65;
+      armMesh.position.y = -0.145;
+      const forearm = new THREE.Mesh(CADET_GEO.armCapsule, sleeveMat);
+      forearm.scale.y = 0.62;
+      forearm.position.y = -0.13;
+      elbow.add(forearm);
+      pivot.add(elbow);
+      pivot.userData.elbow = elbow;
+      wrist = elbow;
+      hand.position.y = -0.292;
+    } else if (goldTrim) {
+      armMesh.scale.y = 1.16;
+      armMesh.position.y = -0.29;
+      hand.position.y = -0.582;
+    }
+    wrist.add(hand);
     if (goldTrim) {
       const cuff = new THREE.Mesh(CADET_GEO.cuff, CADET_GOLD_MAT);
-      cuff.position.y = -0.44;
-      pivot.add(cuff);
+      cuff.position.y = hand.position.y + 0.06;
+      wrist.add(cuff);
     }
     return pivot;
   };
@@ -4916,11 +4954,13 @@ function createCadetMesh(uniformTop = 0x8b1224, uniformBottom = 0xf8fafc, capCol
       headGroup.add(ear);
     });
     const hair = new THREE.Mesh(CADET_GEO.hair, CADET_HAIR_MAT);
-    hair.position.set(0, 0.032, -0.032);
+    const wearsCap = isOfficialRole || [0, 2, 4].includes(outfitStyle);
+    if (wearsCap) hair.scale.y = 0.82;
+    hair.position.set(0, wearsCap ? 0.012 : 0.032, -0.032);
     headGroup.add(hair);
 
     // Variasi tutup kepala: PBB/Official pakai Topi Pet; Koko pakai Peci Hitam; Kasual sebagian bertopi baseball, sebagian berambut bebas!
-    if (goldTrim || isOfficialRole) {
+    if (isOfficialRole) {
       const capCrown = new THREE.Mesh(CADET_GEO.capCrown, capMat);
       capCrown.position.set(0, 0.16, 0.0);
       if (!goldTrim) capCrown.scale.set(0.92, 0.72, 0.94);
@@ -4954,8 +4994,12 @@ function createCadetMesh(uniformTop = 0x8b1224, uniformBottom = 0xf8fafc, capCol
   }
 
   cadet.add(headGroup);
-
-  cadet.userData = { leftLeg, rightLeg, leftArm, rightArm, headGroup };
+  cadet.userData = { role, leftLeg, rightLeg, leftArm, rightArm, headGroup };
+  addFaceDetails(headGroup, variantSeed, formal);
+  dressPerson(cadet, role, outfitStyle, variantSeed, capColor);
+  if (!formal && role !== 'patient' && role !== 'supporter') {
+    headGroup.userData.lookPhase = variantSeed * 0.71;
+  }
   return cadet;
 }
 
@@ -5039,7 +5083,7 @@ function buildAnimatedSeatedDiner(shirtColor = 0x3b82f6, pantsColor = 0x1e293b, 
     headGroup.add(hood, drape);
   } else {
     const hair = new THREE.Mesh(CADET_GEO.hair, CADET_HAIR_MAT);
-    hair.scale.setScalar(0.88);
+    hair.scale.set(0.88, hasPeci ? 0.71 : 0.88, 0.88);
     hair.position.set(0, 0.028, -0.028);
     headGroup.add(hair);
     if (hasPeci) {
@@ -5049,16 +5093,30 @@ function buildAnimatedSeatedDiner(shirtColor = 0x3b82f6, pantsColor = 0x1e293b, 
       headGroup.add(peci);
     }
   }
+  addFaceDetails(headGroup, seed, false, 0.88);
   g.add(headGroup);
 
-  const style = Math.abs(seed) % 3; // 0: menyendok makan, 1: mengobrol & minum, 2: melihat HP & tertawa
+  const style = Math.abs(seed) % 3;
+  const handheld = new THREE.Mesh(style === 2 ? clothingShapes.panel : clothingShapes.band,
+    style === 2 ? CADET_DARK_LEATHER : CADET_WHITE_MAT);
+  handheld.position.set(-0.028, -0.45, 0.038);
+  if (style === 0) {
+    handheld.scale.set(0.012, 0.18, 0.012);
+  } else if (style === 1) {
+    handheld.scale.set(0.054, 0.14, 0.054);
+    handheld.rotation.x = 1;
+  } else {
+    handheld.scale.set(0.095, 0.17, 0.021);
+    handheld.rotation.x = 1.35;
+  }
+  rightArm.add(handheld);
   const phase = seed * 1.37;
   const update = (time) => {
     if (style === 0) {
       // Menyendok makanan dari piring ke mulut secara alami + mengangguk
       const eatWave = Math.sin(time * 2.8 + phase);
       rightArm.rotation.x = -1.15 - Math.max(0, eatWave) * 0.65;
-      rightArm.rotation.z = 0.22;
+      rightArm.rotation.z = -0.5;
       leftArm.rotation.x = -0.82;
       leftArm.rotation.z = -0.12;
       headGroup.rotation.x = 0.12 + Math.max(0, eatWave) * 0.1;
@@ -5069,17 +5127,17 @@ function buildAnimatedSeatedDiner(shirtColor = 0x3b82f6, pantsColor = 0x1e293b, 
       leftArm.rotation.x = -0.95 + talk * 0.28;
       leftArm.rotation.z = -0.18;
       rightArm.rotation.x = -1.05 - talk * 0.22;
-      rightArm.rotation.z = 0.18;
+      rightArm.rotation.z = -0.24;
       headGroup.rotation.y = Math.sin(time * 1.6 + phase) * 0.42;
       headGroup.rotation.x = Math.sin(time * 3.1 + phase) * 0.1;
     } else {
       // Sambil makan ringan & melihat HP / melirik sekitar
       const look = Math.sin(time * 1.3 + phase);
-      leftArm.rotation.x = -1.05;
-      leftArm.rotation.z = -0.22;
-      rightArm.rotation.x = -1.08 + Math.sin(time * 2.4 + phase) * 0.18;
-      rightArm.rotation.z = 0.2;
-      headGroup.rotation.x = 0.18;
+      leftArm.rotation.x = -1.47;
+      leftArm.rotation.z = 0.49;
+      rightArm.rotation.x = -1.47 + Math.sin(time * 2.4 + phase) * 0.05;
+      rightArm.rotation.z = -0.49;
+      headGroup.rotation.x = 0.42;
       headGroup.rotation.y = look * 0.35;
     }
   };
@@ -5109,7 +5167,7 @@ export function buildMarchingPlatoon({
   const baseOffsets = [];
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < 3; col++) {
-      const c = createCadetMesh(topColor, bottomColor, capColor, true);
+      const c = createPerson(topColor, bottomColor, capColor, 'cadet');
       const bx = (col - 1) * 1.25;
       const bz = (row - 2) * 1.32;
       c.position.set(bx, 0, bz);
@@ -5153,7 +5211,7 @@ export function buildMarchingPlatoon({
   }
 
   // Danton (komandan peleton) di samping kanan depan barisan
-  const danton = createCadetMesh(topColor, bottomColor, 0xfacc15, true);
+  const danton = createPerson(topColor, bottomColor, 0xfacc15, 'commander');
   danton.position.set(-2.55, 0, 3.4);
   danton.rotation.y = 0;
   group.add(danton);
@@ -5161,15 +5219,7 @@ export function buildMarchingPlatoon({
   // Panitia Daerah Persiapan (khusus mode 'waiting') yang berkeliling mengecek personel satu per satu membawa clipboard!
   let panitia = null;
   if (mode === 'waiting') {
-    panitia = createCadetMesh(0x0f172a, 0x1e293b, 0xf59e0b, false);
-    // Rompi/tali lanyard panitia kuning emas + papan clipboard putih di tangan kiri
-    const lanyard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.24, 0.06),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 })
-    );
-    lanyard.position.set(0, 1.15, 0.18);
-    panitia.add(lanyard);
-
+    panitia = createPerson(0x0f172a, 0x1e293b, 0xf59e0b, 'staff');
     const clipBoard = new THREE.Mesh(
       new THREE.BoxGeometry(0.26, 0.34, 0.04),
       new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 })
@@ -5202,6 +5252,7 @@ export function buildMarchingPlatoon({
     rightLeg.rotation.z = 0;
     leftArm.rotation.z = 0;
     rightArm.rotation.z = 0;
+    if (leftArm.userData.elbow) salute(leftArm, 0);
 
     if (pose === 'sempurna') {
       c.position.y = 0;
@@ -5213,9 +5264,9 @@ export function buildMarchingPlatoon({
       c.position.y = 0;
       leftLeg.rotation.x = 0;
       rightLeg.rotation.x = 0;
-      leftArm.rotation.x = 0;
-      rightArm.rotation.x = -2.35;
-      rightArm.rotation.z = -0.35;
+      leftArm.rotation.x = -2.35;
+      rightArm.rotation.x = 0;
+      salute(leftArm, 1);
     } else if (pose === 'istirahat') {
       c.position.y = -0.02;
       leftLeg.rotation.x = 0;
@@ -5232,7 +5283,7 @@ export function buildMarchingPlatoon({
       rightLeg.rotation.x = 0;
       leftArm.rotation.x = 0;
       rightArm.rotation.x = 0;
-      rightArm.rotation.z = -1.45;
+      leftArm.rotation.z = -1.45;
     } else if (pose === 'tegap') {
       const f = 5.6;
       const s = Math.sin(time * f + phaseOffset);
@@ -5715,7 +5766,7 @@ function buildPalmTree(scale = 1) {
 const TREE_GEO = {
   trunk: new THREE.CylinderGeometry(0.18, 0.38, 3.1, 8),
   branch: new THREE.CylinderGeometry(0.08, 0.14, 1.45, 6),
-  leaf: new THREE.IcosahedronGeometry(1, 1),
+  leaf: new THREE.IcosahedronGeometry(1, 0),
   groundShadow: new THREE.CircleGeometry(2.35, 12),
 };
 TREE_GEO.groundShadow.rotateX(-Math.PI / 2);
@@ -6200,7 +6251,7 @@ function buildEmbungPark(lampMaterials) {
   });
   g.add(swGazebo);
 
-  // Helper penonton bersorak aktif BERDIRI (model manusia 3D anatomis penuh `createCadetMesh` — nol kotak, lengkap dengan bendera suporter!)
+  // Penonton di undakan barat, sebagian membawa bendera.
   const specShirtColors = [0xdc2626, 0x2563eb, 0xf8fafc, 0xf59e0b, 0x10b981, 0x7c3aed, 0x0ea5e9, 0xec4899];
   const specCapColors = [0x1e293b, 0xf8fafc, 0xb91c1c, 0x0369a1, 0x065f46, 0x5b21b6, 0x92400e, 0x831843];
   const specFlagPoleGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.72, 5);
@@ -6212,7 +6263,7 @@ function buildEmbungPark(lampMaterials) {
   const buildSeatedSpectator = (seed, baseY) => {
     const shirtCol = specShirtColors[seed % specShirtColors.length];
     const capCol = specCapColors[(seed * 3) % specCapColors.length];
-    const sg = createCadetMesh(shirtCol, 0x1e293b, capCol, false);
+    const sg = createPerson(shirtCol, 0x1e293b, capCol, 'supporter');
     const lArmPivot = sg.userData.leftArm;
     const rArmPivot = sg.userData.rightArm;
 
@@ -6226,6 +6277,7 @@ function buildEmbungPark(lampMaterials) {
     }
 
     plazaSpectators.push({
+      hasFlag: seed % 3 === 0,
       sg,
       lArmPivot,
       rArmPivot,
@@ -6622,17 +6674,7 @@ function buildEmbungPark(lampMaterials) {
       waterTex.offset.x = (waterTex.offset.x + dt * 0.022) % 1;
       waterTex.offset.y = (waterTex.offset.y + dt * 0.008) % 1;
       // Animasi sorak-sorai penonton undakan kayu (lompat kecil + angkat tangan + ombak suporter!)
-      for (let i = 0; i < plazaSpectators.length; i++) {
-        const sp = plazaSpectators[i];
-        const cheer = Math.sin(embungTime * sp.speed + sp.phase);
-        const wave = Math.max(0, Math.sin(embungTime * 2.4 - sp.waveIdx * 0.45));
-        const hop = Math.max(0, cheer) * 0.14 + wave * 0.16;
-        sp.sg.position.y = sp.baseY + hop;
-        sp.lArmPivot.rotation.x = -2.45 + cheer * 0.45;
-        sp.lArmPivot.rotation.z = -0.22 - wave * 0.25;
-        sp.rArmPivot.rotation.x = -2.55 - cheer * 0.5;
-        sp.rArmPivot.rotation.z = 0.22 + wave * 0.25;
-      }
+      for (const spectator of plazaSpectators) cheerFromStand(spectator, embungTime);
     },
   };
 }
@@ -7051,7 +7093,7 @@ function buildMotorcycle(color = 0x1e293b, withRider = true) {
 
   if (withRider) {
     // Pengendara anatomis non-kotak: jaket bulat + 2 lengan memegang stang + 2 kaki + ransel + helm full-face bervisor!
-    const jacketMat = getCachedCadetMat(0x334155, 0.65, 0.08);
+    const jacketMat = getCachedCadetMat(color, 0.65, 0.08);
     const pantsMat = getCachedCadetMat(0x0f172a, 0.72, 0.04);
     [-0.14, 0.14].forEach((lz) => {
       const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 4, 7), pantsMat);
@@ -7063,16 +7105,21 @@ function buildMotorcycle(color = 0x1e293b, withRider = true) {
       const rArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.42, 4, 7), jacketMat);
       rArm.rotation.z = 0.95;
       rArm.position.set(0.16, 1.14, lz * 1.45);
-      g.add(thigh, shin, rArm);
+      const boot = new THREE.Mesh(CADET_GEO.shoe, CADET_DARK_LEATHER);
+      boot.rotation.y = Math.PI / 2;
+      boot.position.set(0.18, 0.36, lz);
+      const glove = new THREE.Mesh(CADET_GEO.hand, CADET_DARK_LEATHER);
+      glove.position.set(0.365, 1.0, lz * 1.45);
+      g.add(thigh, shin, rArm, boot, glove);
     });
     const riderTorso = new THREE.Mesh(CADET_GEO.torso, jacketMat);
     riderTorso.rotation.y = Math.PI / 2;
-    riderTorso.rotation.x = 0.22;
+    riderTorso.rotation.z = -0.22;
     riderTorso.position.set(-0.22, 0.84, 0);
     const backpack = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.24, 4, 7), getCachedCadetMat(0x1e293b, 0.7, 0.05));
     backpack.scale.set(0.75, 1.0, 1.15);
     backpack.position.set(-0.36, 1.18, 0);
-    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.205, 12, 10), VEH_SHARED.whiteAcMat);
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.205, 12, 10), color === 0xdc2626 ? CADET_DARK_LEATHER : VEH_SHARED.whiteAcMat);
     helmet.position.set(-0.04, 1.56, 0);
     const helmVisor = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.11, 10, 1, true, -0.75, 1.5), VEH_SHARED.glassMat);
     helmVisor.rotation.y = Math.PI / 2;
@@ -7405,6 +7452,7 @@ export function buildStreetLamp() {
 // ============================================================================
 
 export function populateCampusScene(scene) {
+  personIndex = 0;
   const animatedPlatoonUpdaters = [];
   const lampMaterials = [];
   const nightPointLights = [];
@@ -7412,18 +7460,77 @@ export function populateCampusScene(scene) {
 
   // 1. Expansive Sedayu Rice-Field & Campus Terrain (no empty void!)
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(540, 440),
-    new THREE.MeshStandardMaterial({
+    new THREE.PlaneGeometry(1400, 1400),
+    new THREE.MeshLambertMaterial({
       map: createSedayuTerrainTexture(1024),
-      roughness: 0.92,
-      metalness: 0.02,
     })
   );
+  ground.material.map.repeat.set(16, 16);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
+  // Petak sawah dan rumpun pepohonan di luar denah, dua draw call tambahan.
+  const fields = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial(), 360
+  );
+  const groves = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial(), 1440
+  );
+  const stamp = new THREE.Object3D();
+  const tint = new THREE.Color();
+  let seed = 2027;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  let count = 0;
+  for (let row = -10; row < 10; row++) {
+    for (let col = -9; col < 9; col++) {
+      const x = (col + 0.5) * 40;
+      const z = (row + 0.5) * 30;
+      if (Math.abs(x) < 140 && Math.abs(z) < 165) continue;
+      stamp.rotation.x = -Math.PI / 2;
+      stamp.position.set(x, 0.09, z);
+      stamp.scale.set(39, 29, 1);
+      stamp.updateMatrix();
+      fields.setMatrixAt(count, stamp.matrix);
+      fields.setColorAt(count, tint.setHSL(0.18 + random() * 0.08, 0.38, 0.29 + random() * 0.14));
+      stamp.rotation.x = 0;
+      for (let i = 0; i < 4; i++) {
+        const h = 2 + random() * 4;
+        stamp.position.set(x - 18 + random() * 7, h * 0.6, z - 12 + i * 4);
+        stamp.scale.set(3, h, 3);
+        stamp.updateMatrix();
+        groves.setMatrixAt(count * 4 + i, stamp.matrix);
+        groves.setColorAt(count * 4 + i, tint.setHSL(0.28, 0.43, 0.18 + random() * 0.09));
+      }
+      count++;
+    }
+  }
+  fields.count = count;
+  groves.count = count * 4;
+  scene.add(fields, groves);
+
   // 2. PBR Asphalt Roads + Jl. Sembung & Jl. Soetarto
+  // Reuse the dimensions of the walking surfaces without raycasting the campus.
+  const surfaces = [];
+  function addSurface(mesh) {
+    const { width, height, depth } = mesh.geometry.parameters;
+    const { x, y, z } = mesh.position;
+    const angle = mesh.rotation.y;
+    surfaces.push({ x, z, top: y + height / 2, halfX: width / 2, halfZ: depth / 2,
+      sin: Math.sin(angle), cos: Math.cos(angle) });
+    scene.add(mesh);
+  }
+  function groundHeight(x, z) {
+    let height = 0;
+    for (const s of surfaces) {
+      if (height >= s.top) continue;
+      const dx = x - s.x;
+      const dz = z - s.z;
+      if (Math.abs(dx * s.cos - dz * s.sin) <= s.halfX &&
+          Math.abs(dx * s.sin + dz * s.cos) <= s.halfZ) height = s.top;
+    }
+    return height;
+  }
   const roadMat = new THREE.MeshStandardMaterial({
     map: createAsphaltTexture(512),
     roughness: 0.64,
@@ -7446,7 +7553,7 @@ export function populateCampusScene(scene) {
     m.position.set(r.x, 0.06, r.z);
     if (r.rotY) m.rotation.y = r.rotY;
     m.receiveShadow = true;
-    scene.add(m);
+    addSurface(m);
   });
 
   // Trotoar & kanstin sepanjang jalan utama boulevard + 3 Zebra Cross
@@ -7459,7 +7566,7 @@ export function populateCampusScene(scene) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(sw.w, 0.18, sw.d), sidewalkMat);
     m.position.set(sw.x, 0.09, sw.z);
     m.receiveShadow = true;
-    scene.add(m);
+    addSurface(m);
   });
 
   // Zebra cross di Gerbang Utama, Simpang Sport Center, & depan 1918 Mart
@@ -7479,19 +7586,19 @@ export function populateCampusScene(scene) {
   const westAsramaLane = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.12, 54), westPavingMat);
   westAsramaLane.position.set(-96.5, 0.06, 4);
   westAsramaLane.receiveShadow = true;
-  scene.add(westAsramaLane);
+  addSurface(westAsramaLane);
 
   const asramaDApron = new THREE.Mesh(new THREE.BoxGeometry(24, 0.12, 20), westPavingMat);
   asramaDApron.position.set(-86, 0.06, 22);
   asramaDApron.receiveShadow = true;
-  scene.add(asramaDApron);
+  addSurface(asramaDApron);
 
   // Apron paving penghubung jalan aspal barat (-63.4, 34.0) langsung ke pintu Ruang UKS / Poskestren (-68.8, 42.5)
   const uksAmbulanceApron = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.12, 14.5), westPavingMat);
   uksAmbulanceApron.position.set(-66.8, 0.06, 38.8);
   uksAmbulanceApron.rotation.y = -0.52;
   uksAmbulanceApron.receiveShadow = true;
-  scene.add(uksAmbulanceApron);
+  addSurface(uksAmbulanceApron);
 
   // Tan paved central plaza (Masjid, Pos SD, Pos SMP, Embung)
   const centralPlaza = new THREE.Mesh(
@@ -7500,7 +7607,7 @@ export function populateCampusScene(scene) {
   );
   centralPlaza.position.set(-22, 0.05, 48);
   centralPlaza.receiveShadow = true;
-  scene.add(centralPlaza);
+  addSurface(centralPlaza);
 
   // Campus perimeter concrete fence (Utara, Barat, Selatan, & Timur Jl. Sembung dgn bukaan Gerbang Utara & Gerbang Selatan)
   const fenceMat = new THREE.MeshStandardMaterial({ color: 0x9aa2ac, roughness: 0.85 });
@@ -7722,13 +7829,14 @@ export function populateCampusScene(scene) {
     });
 
     // Penjaga stand di belakang meja
-    const vendor = createCadetMesh(accentHex, 0x1e293b, 0xf8fafc, false);
+    const vendor = createPerson(accentHex, 0x1e293b, 0xf8fafc, 'vendor');
     vendor.position.set(0, 0, -0.2);
     stall.add(vendor);
+    animatedPlatoonUpdaters.push(time => serveAtCounter(vendor, time, idx * 1.6));
 
     // Pengunjung/pembeli anatomis di depan sebagian stand agar terlihat ramai
     if (idx % 2 === 0 || idx === 3 || idx === 7) {
-      const buyer = createCadetMesh(bazarClothColors[(idx + 4) % bazarClothColors.length], 0x1e293b, 0x0f172a, false);
+      const buyer = createPerson(bazarClothColors[(idx + 4) % bazarClothColors.length], 0x1e293b, 0x0f172a);
       buyer.position.set(idx % 3 === 0 ? -0.55 : 0.55, 0, 2.05);
       buyer.rotation.y = Math.PI;
       stall.add(buyer);
@@ -7817,9 +7925,10 @@ export function populateCampusScene(scene) {
   regBooth.add(regTable);
   // 2 Panitia LO di meja Registrasi & Check-In + Tumpukan 1 Dus Air Mineral & Trash Bag Terpilah (Pasal 5 Ayat 3c!)
   [-0.9, 0.9].forEach((lx) => {
-    const lo = createCadetMesh(0x0f172a, 0x1e293b, 0xf59e0b, false);
+    const lo = createPerson(0x0f172a, 0x1e293b, 0xf59e0b, 'staff');
     lo.position.set(lx, 0, -0.15);
     regBooth.add(lo);
+    animatedPlatoonUpdaters.push(time => serveAtCounter(lo, time, lx * 1.8));
   });
   const waterBoxMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.72 });
   const cartonMat = new THREE.MeshStandardMaterial({ color: 0xd6b48a, roughness: 0.85 });
@@ -7869,8 +7978,9 @@ export function populateCampusScene(scene) {
   binYellow.castShadow = true;
   const coTable = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.82, 0.78), new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 }));
   coTable.position.set(1.0, 0.41, 0.85);
-  const coStaff = createCadetMesh(0x14532d, 0x1e293b, 0xfacc15, false);
+  const coStaff = createPerson(0x14532d, 0x1e293b, 0xfacc15, 'staff');
   coStaff.position.set(1.0, 0, -0.15);
+  animatedPlatoonUpdaters.push(time => serveAtCounter(coStaff, time, 2.1));
   checkoutBooth.add(binGreen, binYellow, coTable, coStaff);
   tagZone(checkoutBooth, 'basecamp');
   scene.add(checkoutBooth);
@@ -7942,17 +8052,28 @@ export function populateCampusScene(scene) {
   lapUpacara.add(podiumCarpet);
 
   // Inspektur Upacara berdiri di atas podium merah menghadap Timur ke arah barisan
-  const inspektur = createCadetMesh(0x1e293b, 0x0f172a, 0x1e293b, true);
+  const inspektur = createPerson(0x1e293b, 0x0f172a, 0x1e293b, 'commander');
   inspektur.position.set(-10.8, 0.83, 0);
   inspektur.rotation.y = Math.PI / 2;
   lapUpacara.add(inspektur);
+  const honorGuard = [inspektur];
 
   // 3 Pasukan Pengibar Bendera (Paskibra seragam putih-merah) bersiaga di dekat tiang bendera
   [-1.1, 0, 1.1].forEach((pz) => {
-    const paskibra = createCadetMesh(0xf8fafc, 0xf8fafc, 0x1e293b, true);
+    const paskibra = createPerson(0xf8fafc, 0xf8fafc, 0x1e293b, 'cadet');
     paskibra.position.set(-9.1, 0.18, -7.5 + pz);
     paskibra.rotation.y = -Math.PI / 2;
     lapUpacara.add(paskibra);
+    honorGuard.push(paskibra);
+  });
+  animatedPlatoonUpdaters.push(time => {
+    const t = time % 32;
+    const amount = THREE.MathUtils.smoothstep(t, 7.5, 8) * (1 - THREE.MathUtils.smoothstep(t, 13.6, 14));
+    for (const guard of honorGuard) {
+      const arm = guard.userData.leftArm;
+      arm.rotation.x = -2.35 * amount;
+      salute(arm, amount);
+    }
   });
 
   const flagPlinth = new THREE.Mesh(
@@ -8170,7 +8291,7 @@ export function populateCampusScene(scene) {
         const seed = idx * 3 + step * 7 + standIdx * 13;
         const shirtCol = tribShirtCols[seed % tribShirtCols.length];
         const capCol = tribShirtCols[(seed + 5) % tribShirtCols.length];
-        const sg = createCadetMesh(shirtCol, 0x0f172a, capCol, false);
+        const sg = createPerson(shirtCol, 0x0f172a, capCol, 'supporter');
         const lArmPivot = sg.userData.leftArm;
         const rArmPivot = sg.userData.rightArm;
 
@@ -8187,6 +8308,7 @@ export function populateCampusScene(scene) {
         standGroup.add(sg);
 
         tribunSpectators.push({
+          hasFlag: seed % 3 === 0,
           sg,
           lArmPivot,
           rArmPivot,
@@ -8221,17 +8343,7 @@ export function populateCampusScene(scene) {
   tagZone(spectatorGroup, 'area_penonton');
   scene.add(spectatorGroup);
   animatedPlatoonUpdaters.push((time) => {
-    for (let i = 0; i < tribunSpectators.length; i++) {
-      const sp = tribunSpectators[i];
-      const cheer = Math.sin(time * sp.speed + sp.phase);
-      const wave = Math.max(0, Math.sin(time * 2.6 - sp.waveIdx * 0.42));
-      const hop = Math.max(0, cheer) * 0.14 + wave * 0.18;
-      sp.sg.position.y = sp.baseY + hop;
-      sp.lArmPivot.rotation.x = -2.45 + cheer * 0.48;
-      sp.lArmPivot.rotation.z = -0.22 - wave * 0.28;
-      sp.rArmPivot.rotation.x = -2.55 - cheer * 0.52;
-      sp.rArmPivot.rotation.z = 0.22 + wave * 0.28;
-    }
+    for (const spectator of tribunSpectators) cheerFromStand(spectator, time);
   });
 
   // 6. Pos SD/MI (Lapangan Basket Hijau-Biru-Merah persis drone 23.51.21!)
@@ -8328,7 +8440,7 @@ export function populateCampusScene(scene) {
       { top: 0x111827, bot: 0x0f172a, cap: 0xfacc15, slot: 1.05 },  // Purna/Tonti
     ];
     const judges = judgeSpecs.map((js, ji) => {
-      const jMesh = createCadetMesh(js.top, js.bot, js.cap, true);
+      const jMesh = createPerson(js.top, js.bot, js.cap, 'judge');
       const homeX = tentX + (isFaceX ? -0.35 : js.slot);
       const homeZ = tentZ + (isFaceX ? js.slot : -0.35);
       const homeRot = isFaceX ? Math.PI / 2 : 0;
@@ -8434,7 +8546,7 @@ export function populateCampusScene(scene) {
     pmrStandbyGroup.add(tc1, tc2);
 
     const standbyMedics = [-0.95, 0.95].map((mx) => {
-      const pmrMedic = createCadetMesh(0xffffff, 0x1e293b, 0xffffff, false);
+      const pmrMedic = createPerson(0xffffff, 0x1e293b, 0xffffff, 'medic');
       const badge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.04), redCrossMat);
       badge.position.set(0, 1.08, 0.15);
       pmrMedic.add(badge);
@@ -8446,7 +8558,7 @@ export function populateCampusScene(scene) {
     parent.add(pmrGroup);
 
     // Peserta yang pingsan di dalam arena Pos (jatuh rebah saat penampilan -> dievakuasi oleh Tim PMR!)
-    const faintedInPos = createCadetMesh(clothColor, 0xffffff, clothColor, false);
+    const faintedInPos = createPerson(clothColor, 0xffffff, clothColor, 'patient');
     const collapseX = isFaceX ? -2.6 : -3.2;
     const collapseZ = isFaceX ? 3.2 : -2.2;
     faintedInPos.position.set(collapseX, 0.22, collapseZ);
@@ -8466,15 +8578,15 @@ export function populateCampusScene(scene) {
       const sBed = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.07, 1.75), canvasMat);
       sBed.position.set(0, 0.8, 0);
       sStretcher.add(sBed);
-      const sPatient = createCadetMesh(clothColor, 0xffffff, clothColor, false);
+      const sPatient = createPerson(clothColor, 0xffffff, clothColor, 'patient');
       sPatient.rotation.x = -Math.PI / 2;
       sPatient.position.set(0, 0.94, 0.68);
       sStretcher.add(sPatient);
       smpEvac.add(sStretcher);
 
-      const smFront = createCadetMesh(0xffffff, 0x1e293b, 0xffffff, false);
+      const smFront = createPerson(0xffffff, 0x1e293b, 0xffffff, 'medic');
       smFront.position.set(0, 0, 1.2);
-      const smBack = createCadetMesh(0xffffff, 0x1e293b, 0xffffff, false);
+      const smBack = createPerson(0xffffff, 0x1e293b, 0xffffff, 'medic');
       smBack.position.set(0, 0, -1.2);
       [smFront, smBack].forEach((m) => {
         const b = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.04), redCrossMat);
@@ -8891,13 +9003,7 @@ export function populateCampusScene(scene) {
     const holder = new THREE.Group();
     holder.position.set(cfg.x, 0.14, cfg.z);
     holder.rotation.y = cfg.rotY;
-    const pan = createCadetMesh(0x0f172a, 0x1e293b, 0xf59e0b, false);
-    const lanyard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.24, 0.06),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
-    );
-    lanyard.position.set(0, 1.08, 0.15);
-    pan.add(lanyard);
+    const pan = createPerson(0x0f172a, 0x1e293b, 0xf59e0b, 'staff');
     const clipBoard = new THREE.Mesh(
       new THREE.BoxGeometry(0.26, 0.34, 0.04),
       new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 })
@@ -8999,7 +9105,7 @@ export function populateCampusScene(scene) {
     for (let r = 0; r < 3; r++) {
       for (let c = 0; c < 7; c++) {
         const idx = r * 7 + c;
-        const m = createCadetMesh(topColor, bottomColor, capColor, true);
+        const m = createPerson(topColor, bottomColor, capColor, 'cadet');
         // Teknis resmi Juknis LBB Mu'allimin 2027: Nomor Dada wajib disematkan pada dada personel Saf 2 Banjar 1 (S2B1: r=1, c=0)!
         if (chestNumber && r === 1 && c === 0) {
           m.add(createChestBibMesh(chestNumber));
@@ -9024,7 +9130,7 @@ export function populateCampusScene(scene) {
     tagZone(squadGroup, category === 'sd' ? 'pos_sd' : 'pos_smp');
     scene.add(squadGroup);
 
-    const danton = createCadetMesh(topColor, bottomColor, 0xfacc15, true);
+    const danton = createPerson(topColor, bottomColor, 0xfacc15, 'commander');
     tagZone(danton, category === 'sd' ? 'pos_sd' : 'pos_smp');
     scene.add(danton);
 
@@ -9113,12 +9219,15 @@ export function populateCampusScene(scene) {
       let diff = ((target - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       return cur + diff * alpha;
     };
-    const smoothLimbs = (m, lLeg, rLeg, lArm, rArm, yOff = 0, a = 0.22) => {
+    const smoothLimbs = (m, lLeg, rLeg, lArm, rArm, yOff = 0, saluting = false) => {
+      const a = 0.22;
       m.position.y += (yOff - m.position.y) * a;
       m.userData.leftLeg.rotation.x += (lLeg - m.userData.leftLeg.rotation.x) * a;
       m.userData.rightLeg.rotation.x += (rLeg - m.userData.rightLeg.rotation.x) * a;
       m.userData.leftArm.rotation.x += (lArm - m.userData.leftArm.rotation.x) * a;
       m.userData.rightArm.rotation.x += (rArm - m.userData.rightArm.rotation.x) * a;
+      const arm = m.userData.leftArm;
+      salute(arm, THREE.MathUtils.lerp(arm.userData.saluteAmount ?? 0, saluting ? 1 : 0, a));
     };
 
     let curSquadYaw = null;
@@ -9168,7 +9277,7 @@ export function populateCampusScene(scene) {
           m.position.x += (m.userData.baseX - m.position.x) * 0.12;
           m.position.z += (m.userData.baseZ - m.position.z) * 0.12;
           if (isHormat) {
-            smoothLimbs(m, 0, 0, 0, -2.35, 0);
+            smoothLimbs(m, 0, 0, -2.35, 0, 0, true);
           } else {
             smoothLimbs(m, sw * 0.58, -sw * 0.58, -sw * 0.72, sw * 0.72, bn);
           }
@@ -9176,7 +9285,7 @@ export function populateCampusScene(scene) {
         targetDantonX = -21.6;
         targetDantonZ = 14.2;
         targetDantonYaw = Math.PI / 2;
-        dantonLimbs = [0, 0, 0, isHormat ? -2.35 : -0.45 + Math.sin(time * 4.0) * 0.18, 0];
+        dantonLimbs = [0, 0, isHormat ? -2.35 : 0, isHormat ? 0 : -0.45 + Math.sin(time * 4.0) * 0.18, 0, isHormat];
       } else if (state === 'perform_smp') {
         const pt = ct - t0;
         const sw = Math.sin(time * 6.2);
@@ -9263,7 +9372,7 @@ export function populateCampusScene(scene) {
       }
       danton.position.set(curDantonX, baseY, curDantonZ);
       danton.rotation.y = curDantonYaw;
-      smoothLimbs(danton, dantonLimbs[0], dantonLimbs[1], dantonLimbs[2], dantonLimbs[3], dantonLimbs[4]);
+      smoothLimbs(danton, ...dantonLimbs);
     });
   };
 
@@ -9322,7 +9431,7 @@ export function populateCampusScene(scene) {
   const idleActPool = ['chat', 'phone', 'wave', 'look', 'eat', 'stretch'];
 
   const createCampusNpcMesh = (topColor, bottomColor, capColor, propType) => {
-    const npc = createCadetMesh(topColor, bottomColor, capColor, false);
+    const npc = createPerson(topColor, bottomColor, capColor);
     if (propType === 'bag') {
       const bag = new THREE.Mesh(
         new THREE.BoxGeometry(0.24, 0.3, 0.16),
@@ -9662,7 +9771,7 @@ export function populateCampusScene(scene) {
 
     // Subjek foto berpose (latar belakang Masjid / Monumen!)
     const subjects = subjectColors.map((col, si) => {
-      const m = createCadetMesh(col, 0x1e293b, 0xf8fafc, false);
+      const m = createPerson(col, 0x1e293b, 0xf8fafc);
       const sx = (si - (subjectColors.length - 1) / 2) * 0.85;
       m.position.set(sx, 0, 0);
       pg.add(m);
@@ -9670,7 +9779,7 @@ export function populateCampusScene(scene) {
     });
 
     // Fotografer berdiri di depan subjek memegang kamera + kilatan flash putih!
-    const photog = createCadetMesh(0x0f172a, 0x1e293b, 0xfacc15, false);
+    const photog = createPerson(0x0f172a, 0x1e293b, 0xfacc15, 'photographer');
     photog.position.set(0, 0, camDist);
     photog.rotation.y = Math.PI;
     const camBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.16), camBodyMat);
@@ -9962,19 +10071,19 @@ export function populateCampusScene(scene) {
   });
 
   // 2 Panitia Keamanan / Satpam Asrama bersiaga menghalau pengunjung
-  const asramaGuard1 = createCadetMesh(0x0f172a, 0x1e293b, 0xfacc15, false);
+  const asramaGuard1 = createPerson(0x0f172a, 0x1e293b, 0xfacc15, 'security');
   asramaGuard1.position.set(-1.1, 0, 1.1);
-  const asramaGuard2 = createCadetMesh(0x0f172a, 0x1e293b, 0xfacc15, false);
+  const asramaGuard2 = createPerson(0x0f172a, 0x1e293b, 0xfacc15, 'security');
   asramaGuard2.position.set(1.1, 0, 1.1);
   asramaGuardGroup.add(asramaGuard1, asramaGuard2);
 
   // 5 Pengunjung/peserta BERBEDA (warna baju & pendekatan kiri/tengah/kanan berbeda-beda) yang bergantian mencoba masuk Asrama lalu ditolak!
   const curiousVisitors = [
-    { mesh: createCadetMesh(0xec4899, 0x1e293b, 0xf8fafc, false), startX: 2.2, stopX: 0.4, offset: 0 },
-    { mesh: createCadetMesh(0x0ea5e9, 0x0f172a, 0x1e3a8a, false), startX: -2.4, stopX: -0.7, offset: 9.0 },
-    { mesh: createCadetMesh(0x10b981, 0x1e293b, 0x065f46, false), startX: 0.2, stopX: 0.9, offset: 18.0 },
-    { mesh: createCadetMesh(0xf97316, 0x0f172a, 0x9a3412, false), startX: 3.1, stopX: -0.2, offset: 27.0 },
-    { mesh: createCadetMesh(0x8b5cf6, 0xf8fafc, 0x4c1d95, false), startX: -1.8, stopX: 0.6, offset: 36.0 },
+    { mesh: createPerson(0xec4899, 0x1e293b, 0xf8fafc), startX: 2.2, stopX: 0.4, offset: 0 },
+    { mesh: createPerson(0x0ea5e9, 0x0f172a, 0x1e3a8a), startX: -2.4, stopX: -0.7, offset: 9.0 },
+    { mesh: createPerson(0x10b981, 0x1e293b, 0x065f46), startX: 0.2, stopX: 0.9, offset: 18.0 },
+    { mesh: createPerson(0xf97316, 0x0f172a, 0x9a3412), startX: 3.1, stopX: -0.2, offset: 27.0 },
+    { mesh: createPerson(0x8b5cf6, 0xf8fafc, 0x4c1d95), startX: -1.8, stopX: 0.6, offset: 36.0 },
   ];
   curiousVisitors.forEach((cv) => {
     cv.mesh.visible = false;
@@ -10057,7 +10166,7 @@ export function populateCampusScene(scene) {
 
   // H. SIMULASI PERISTIWA KHUSUS JUKNIS LBB MU'ALLIMIN 2027!
   // 1. PASAL 14 Ayat 3b: Perwakilan peleton membawa 2 Trash Bag Terpilah (Hijau Organik & Kuning Anorganik) dari Basecamp ke Pos Checkout -> lalu ke Registrasi ambil KTP!
-  const trashCarrier = createCadetMesh(0x2563eb, 0x0f172a, 0x1e3a8a, false);
+  const trashCarrier = createPerson(0x2563eb, 0x0f172a, 0x1e3a8a);
   const greenBag = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 }));
   greenBag.scale.set(0.9, 1.25, 0.9);
   greenBag.position.set(0, -0.36, 0.08);
@@ -10084,7 +10193,7 @@ export function populateCampusScene(scene) {
   noSmokeLeg.position.set(0, 0.75, 0);
   noSmokeGroup.add(noSmokeBoard, noSmokeLeg);
 
-  const smokerNpc = createCadetMesh(0x475569, 0x1e293b, 0x0f172a, false);
+  const smokerNpc = createPerson(0x475569, 0x1e293b, 0x0f172a);
   const smokePuffs = [0, 1, 2].map((i) => {
     const puff = new THREE.Mesh(
       new THREE.SphereGeometry(0.11 + i * 0.04, 7, 7),
@@ -10093,7 +10202,7 @@ export function populateCampusScene(scene) {
     smokerNpc.add(puff);
     return puff;
   });
-  const secOfficer = createCadetMesh(0x0f172a, 0x1e293b, 0xfacc15, false);
+  const secOfficer = createPerson(0x0f172a, 0x1e293b, 0xfacc15, 'security');
   const secVest = new THREE.Mesh(
     new THREE.BoxGeometry(0.59, 0.45, 0.35),
     new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 })
@@ -10114,9 +10223,9 @@ export function populateCampusScene(scene) {
   bcSign.position.set(1.9, 1.45, 0);
   const bcLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 6), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
   bcLeg.position.set(1.9, 0.7, 0);
-  const bcLo = createCadetMesh(0x0f172a, 0x1e293b, 0xf59e0b, false);
+  const bcLo = createPerson(0x0f172a, 0x1e293b, 0xf59e0b, 'staff');
   bcLo.position.set(0.6, 0, 0);
-  const bcGuest = createCadetMesh(0x9333ea, 0x1e293b, 0xf8fafc, false);
+  const bcGuest = createPerson(0x9333ea, 0x1e293b, 0xf8fafc);
   basecampCheckGroup.add(bcSign, bcLeg, bcLo, bcGuest);
   scene.add(basecampCheckGroup);
 
@@ -10128,7 +10237,7 @@ export function populateCampusScene(scene) {
     { x: -19.2, z: 69.2, rotY: -Math.PI * 0.75, flagCol: 0xef4444, phase: 0.9 },// Pojok Diagonal Tenggara Pos SMP
     { x: -34.8, z: 43.8, rotY: Math.PI * 0.25, flagCol: 0xfacc15, phase: 2.6 }, // Pojok Diagonal Barat Laut Pos SMP
   ].map((lj) => {
-    const m = createCadetMesh(0x0f172a, 0x1e293b, 0xfacc15, false);
+    const m = createPerson(0x0f172a, 0x1e293b, 0xfacc15, 'lineJudge');
     m.position.set(lj.x, 0.14, lj.z);
     m.rotation.y = lj.rotY;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.75, 6), flagStaffMat);
@@ -10392,15 +10501,15 @@ export function populateCampusScene(scene) {
   evacStretcher.add(eBed);
 
   // Peserta pingsan berbaring telentang di atas tandu
-  const faintedCadet = createCadetMesh(0xdc2626, 0xffffff, 0xb91c1c, false);
+  const faintedCadet = createPerson(0xdc2626, 0xffffff, 0xb91c1c, 'patient');
   faintedCadet.rotation.x = -Math.PI / 2;
   faintedCadet.position.set(0, 0.94, 0.68);
   evacStretcher.add(faintedCadet);
   evacTeam.add(evacStretcher);
 
-  const medicFront = createCadetMesh(0xffffff, 0x1e293b, 0xffffff, false);
+  const medicFront = createPerson(0xffffff, 0x1e293b, 0xffffff, 'medic');
   medicFront.position.set(0, 0, 1.25);
-  const medicBack = createCadetMesh(0xffffff, 0x1e293b, 0xffffff, false);
+  const medicBack = createPerson(0xffffff, 0x1e293b, 0xffffff, 'medic');
   medicBack.position.set(0, 0, -1.25);
   [medicFront, medicBack].forEach((m) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.04), ambRedMat);
@@ -10938,7 +11047,10 @@ export function populateCampusScene(scene) {
   const sunMotes = new THREE.Points(moteGeo, moteMat);
   scene.add(sunMotes);
 
+  const batches = batchCampus(scene, CADET_GEO, CADET_CONTACT_SHADOW_GEO);
   return {
+    batches,
+    groundHeight,
     setVisibleFloor: basecamp.setVisibleFloor,
     lampMaterials,
     nightPointLights,

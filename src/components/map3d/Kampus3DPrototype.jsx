@@ -1,11 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import * as THREE from 'three';
+import { personDetailDistance } from './campusBatches.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { N8AOPass } from 'n8ao';
 import {
   ArrowLeft,
   Camera,
@@ -30,12 +26,14 @@ import {
 } from '../../data/campus3dData.js';
 import { FLOORS_CONFIG } from '../../data/basecampFloorplanData.js';
 import {
+  CAMPUS_COLLIDERS,
   buildSkyDome,
   buildPlayerAvatar,
   populateCampusScene,
   resolveCampusCollision,
 } from './campusSceneBuilder.js';
 import CampusMinimapSvg from './CampusMinimapSvg.jsx';
+import { findCampusZone, arrivalView } from './campusNavigation.js';
 import VirtualJoystick from './VirtualJoystick.jsx';
 import {
   GtaRadar,
@@ -47,19 +45,11 @@ import {
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 const TIME_ORDER = ['siang', 'senja', 'malam'];
-const CAMERA_ORDER = ['bahu', 'ikuti', 'udara'];
+const CAMERA_ORDER = ['bahu', 'ikuti', 'udara', 'dekat'];
 const TIME_CLOCK = {
   siang: { clock: '13:20', label: 'Siang' },
   senja: { clock: '17:50', label: 'Senja' },
   malam: { clock: '20:45', label: 'Malam' },
-};
-const ZONE_RADIUS = {
-  basecamp: 32,
-  lapangan_upacara: 22,
-  masjid: 22,
-  asrama: 38,
-  parkir_r4: 26,
-  parkir_r2: 20,
 };
 
 export default function Kampus3DPrototype({ onBack }) {
@@ -98,9 +88,13 @@ export default function Kampus3DPrototype({ onBack }) {
   const [basecampFloor, setBasecampFloor] = useState('all');
   const [selectedZoneId, setSelectedZoneId] = useState(null);
   const [showLabels, setShowLabels] = useState(false);
-  const [showMinimap, setShowMinimap] = useState(false);
-  const [showMenu, setShowMenu] = useState(false);
-  const [showFloorDrawer, setShowFloorDrawer] = useState(false);
+  const [panel, setPanel] = useState(null);
+  const showMinimap = panel === 'map';
+  const showMenu = panel === 'menu';
+  const showFloorDrawer = panel === 'floors';
+  const togglePanel = useCallback((name) => {
+    setPanel(current => current === name ? null : name);
+  }, []);
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
@@ -130,12 +124,16 @@ export default function Kampus3DPrototype({ onBack }) {
   }, [timeMode]);
 
   useEffect(() => {
-    if (cameraMode === 'udara') {
+    if (cameraMode === 'dekat') {
+      camOrbitRef.current.pitch = 0.18;
+      camOrbitRef.current.dist = 5.6;
+      camOrbitRef.current.focusOverride = null;
+    } else if (cameraMode === 'udara') {
       camOrbitRef.current.pitch = 0.98;
       camOrbitRef.current.dist = 108;
     } else if (cameraMode === 'bahu') {
-      camOrbitRef.current.pitch = 0.32;
-      camOrbitRef.current.dist = 24;
+      camOrbitRef.current.pitch = 0.42;
+      camOrbitRef.current.dist = 15;
       camOrbitRef.current.focusOverride = null;
     } else {
       camOrbitRef.current.pitch = 0.52;
@@ -188,30 +186,23 @@ export default function Kampus3DPrototype({ onBack }) {
     const zone = CAMPUS_ZONES.find((z) => z.id === zoneId);
     if (!zone) return;
     setSelectedZoneId(zoneId);
-    setShowMenu(false);
+    setPanel(zoneId === 'basecamp' ? 'floors' : null);
+    if (zoneId !== 'basecamp') setBasecampFloor('all');
 
     if (teleportAvatar && zone.arrival) {
-      playerRef.current.x = zone.arrival.x;
-      playerRef.current.z = zone.arrival.z;
-      playerRef.current.yaw = Math.atan2(
-        zone.position.x - zone.arrival.x,
-        zone.position.z - zone.arrival.z
-      );
-      camOrbitRef.current.focusOverride = null;
-      camOrbitRef.current.dist = 30;
-      camOrbitRef.current.pitch = 0.36;
+      const { player, orbit } = arrivalView(zone);
+      Object.assign(playerRef.current, player);
+      Object.assign(camOrbitRef.current, orbit);
+      setCameraMode('bahu');
     } else {
       camOrbitRef.current.focusOverride = {
         x: zone.position.x,
         y: zone.id === 'basecamp' ? 8 : 3,
         z: zone.position.z,
       };
-      camOrbitRef.current.dist = zone.id === 'basecamp' ? 62 : 44;
-      camOrbitRef.current.pitch = zone.id === 'basecamp' ? 0.62 : 0.46;
-    }
-
-    if (zoneId === 'basecamp') {
-      setShowFloorDrawer(true);
+      if (zone.id === 'basecamp') camOrbitRef.current.yaw = 0;
+      camOrbitRef.current.dist = zone.id === 'basecamp' ? 72 : 44;
+      camOrbitRef.current.pitch = zone.id === 'basecamp' ? 1.05 : 0.46;
     }
   }, []);
 
@@ -238,7 +229,7 @@ export default function Kampus3DPrototype({ onBack }) {
     }
   }, []);
 
-  // Main Three.js loop — mode BALANCED (tampilan tajam, bayangan halus, refleksi PBR kaya, tetap ringan & mulus 60 FPS!)
+  // Siklus hidup renderer dan kontrol kampus.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
@@ -257,57 +248,21 @@ export default function Kampus3DPrototype({ onBack }) {
     );
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: false,
       preserveDrawingBuffer: false,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileDevice ? 1.0 : 1.25));
+    const maxRatio = () => Math.min(window.devicePixelRatio || 1, container.clientWidth < 768 ? 1 : 1.25);
+    renderer.setPixelRatio(maxRatio());
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !mobileDevice;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.96;
 
-    // Desktop Balanced Zero-Lag Post-Processing: N8AO (Low + halfRes + 1 denoise pass -> 2.5x lebih cepat!) + Selective Bloom + Auto-FPS Guard
-    let composer = null;
-    let bloomPassRef = null;
-    let useComposer = !mobileDevice;
-    if (!mobileDevice) {
-      composer = new EffectComposer(renderer);
-      try {
-        const n8aoPass = new N8AOPass(
-          scene,
-          camera,
-          container.clientWidth,
-          container.clientHeight
-        );
-        n8aoPass.setQualityMode('Low');
-        n8aoPass.configuration.halfRes = true;
-        n8aoPass.configuration.denoiseIterations = 1;
-        n8aoPass.configuration.aoRadius = 2.4;
-        n8aoPass.configuration.distanceFalloff = 1.1;
-        n8aoPass.configuration.intensity = 1.95;
-        n8aoPass.configuration.color = new THREE.Color(0x16202e);
-        n8aoPass.configuration.gammaCorrection = false; // OutputPass menangani ACES tone mapping & sRGB
-        composer.addPass(n8aoPass);
-      } catch (aoErr) {
-        console.warn('N8AOPass fallback ke RenderPass:', aoErr);
-        composer.addPass(new RenderPass(scene, camera));
-      }
-      bloomPassRef = new UnrealBloomPass(
-        new THREE.Vector2(container.clientWidth, container.clientHeight),
-        0.24, // strength lembut sinematik
-        0.38, // radius pendaran
-        0.92  // threshold tinggi agar tidak silau & hemat fill-rate!
-      );
-      composer.addPass(bloomPassRef);
-      composer.addPass(new OutputPass());
-    }
-    renderer.userData = {
-      renderOnce: () => (useComposer && composer ? composer.render() : renderer.render(scene, camera)),
-    };
+    renderer.userData = { renderOnce: () => renderer.render(scene, camera) };
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
@@ -335,8 +290,8 @@ export default function Kampus3DPrototype({ onBack }) {
 
     const sunLight = new THREE.DirectionalLight('#ff964f', 1.24);
     sunLight.position.set(-130, 34, 48);
-    sunLight.castShadow = true;
-    const shadowSize = mobileDevice ? 1024 : 1536;
+    sunLight.castShadow = !mobileDevice;
+    const shadowSize = 1024;
     sunLight.shadow.mapSize.set(shadowSize, shadowSize);
     sunLight.shadow.camera.near = 20;
     sunLight.shadow.camera.far = 360;
@@ -358,7 +313,12 @@ export default function Kampus3DPrototype({ onBack }) {
     let currentZone = null;
 
     // Drag to orbit + click to inspect building
+    const selectable = [];
+    scene.traverse(obj => {
+      if (obj.isMesh && obj.userData.zoneId) selectable.push(obj);
+    });
     const raycaster = new THREE.Raycaster();
+    raycaster.layers.enable(1);
     const pointer = new THREE.Vector2();
     let isDragging = false;
     let pointerDownPos = { x: 0, y: 0 };
@@ -392,7 +352,7 @@ export default function Kampus3DPrototype({ onBack }) {
         pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects(scene.children, true);
+        const hits = raycaster.intersectObjects(selectable, false);
         const hitZone = hits.find((h) => h.object?.userData?.zoneId);
         if (hitZone) {
           focusZone(hitZone.object.userData.zoneId, false);
@@ -405,7 +365,7 @@ export default function Kampus3DPrototype({ onBack }) {
     const onWheel = (e) => {
       e.preventDefault();
       camOrbitRef.current.dist = Math.max(
-        10,
+        4.5,
         Math.min(165, camOrbitRef.current.dist + e.deltaY * 0.05)
       );
     };
@@ -423,11 +383,11 @@ export default function Kampus3DPrototype({ onBack }) {
         e.preventDefault();
         handleJump();
       } else if (e.code === 'KeyM') {
-        setShowMinimap((v) => !v);
+        togglePanel('map');
       } else if (e.code === 'Escape') {
         setSelectedZoneId(null);
-        setShowMenu(false);
-        setShowFloorDrawer(false);
+        setPanel(null);
+        camOrbitRef.current.focusOverride = null;
       }
     };
     const onKeyUp = (e) => {
@@ -447,11 +407,12 @@ export default function Kampus3DPrototype({ onBack }) {
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (w === 0 || h === 0) return;
-      setIsMobile(w < 768);
+      narrow = w < 768;
+      setIsMobile(narrow);
+      renderer.setPixelRatio(maxRatio() * renderScale);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      composer?.setSize(w, h);
     });
     ro.observe(container);
 
@@ -460,6 +421,16 @@ export default function Kampus3DPrototype({ onBack }) {
     const tmpSunPos = new THREE.Vector3();
     const playPos = new THREE.Vector3();
     const playLook = new THREE.Vector3();
+    // Halangi kamera bahu di dinding tanpa menguji semua segitiga setiap frame.
+    const walls = CAMPUS_COLLIDERS.filter(b => b.name !== 'EmbungWater').map(b => {
+      const height = /Basecamp|Asrama|Masjid/.test(b.name) ? 18 : 5;
+      return new THREE.Box3(
+        new THREE.Vector3(b.minX, 0, b.minZ),
+        new THREE.Vector3(b.maxX, height, b.maxZ)
+      );
+    });
+    const sight = new THREE.Ray();
+    const hit = new THREE.Vector3();
     const introPos = new THREE.Vector3();
     const introLook = new THREE.Vector3(-6, 7, 6);
 
@@ -469,20 +440,23 @@ export default function Kampus3DPrototype({ onBack }) {
     let frameCounter = 0;
     let perfSamples = 0;
     let perfDtSum = 0;
-    let perfTier = 0; // 0: N8AO + Bloom, 1: N8AO only, 2: Direct 1-pass (guaranteed zero lag!)
+    let reduced = false;
+    let renderScale = 1;
+    let narrow = mobileDevice;
 
     const animate = (now) => {
       animId = requestAnimationFrame(animate);
       if (document.hidden) {
+        keysRef.current = {};
         lastTime = now;
         return;
       }
       frameCounter++;
-      // Mode Balanced Zero-Lag: update shadow map tiap 6 frame (~10 FPS) — hemat 83% beban shadow pass GPU!
-      if (frameCounter % 6 === 0) {
+      if (frameCounter % (reduced ? 12 : 6) === 0) {
         renderer.shadowMap.needsUpdate = true;
       }
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      const frameSeconds = (now - lastTime) / 1000;
+      const dt = Math.min(frameSeconds, 0.05);
       lastTime = now;
       const elapsed = now * 0.001;
       const intro = introRef.current;
@@ -510,7 +484,9 @@ export default function Kampus3DPrototype({ onBack }) {
           const worldDx = nx * Math.cos(camYaw) + nz * Math.sin(camYaw);
           const worldDz = -nx * Math.sin(camYaw) + nz * Math.cos(camYaw);
           sprinting = Boolean(keys.ShiftLeft || keys.ShiftRight);
-          speed = sprinting ? 32 : 20;
+          // Slow down for close inspection and keep sideways motion in the phone viewport.
+          const travel = THREE.MathUtils.smoothstep(orb.dist, 5.6, 15);
+          speed = sprinting ? THREE.MathUtils.lerp(7, 32, travel) : THREE.MathUtils.lerp(3.6, 20, travel);
           const rawX = Math.max(CAMPUS_WORLD.bounds.minX, Math.min(CAMPUS_WORLD.bounds.maxX, p.x + worldDx * speed * dt));
           const rawZ = Math.max(CAMPUS_WORLD.bounds.minZ, Math.min(CAMPUS_WORLD.bounds.maxZ, p.z + worldDz * speed * dt));
           const resolved = resolveCampusCollision(rawX, rawZ, 0.65);
@@ -529,23 +505,13 @@ export default function Kampus3DPrototype({ onBack }) {
         }
       }
 
-      playerAvatar.group.position.set(p.x, 0, p.z);
+      playerAvatar.group.position.set(p.x, campusCtrl.groundHeight(p.x, p.z), p.z);
       playerAvatar.group.rotation.y = p.yaw;
-      playerAvatar.updateAnim(elapsed, speed, p.jumpY);
+      playerAvatar.updateAnim(elapsed, speed, p.jumpY, dt, sprinting);
 
       // Deteksi zona
       if (!intro) {
-        let best = null;
-        let bestD = Infinity;
-        for (let i = 0; i < CAMPUS_ZONES.length; i++) {
-          const zn = CAMPUS_ZONES[i];
-          const d = Math.hypot(p.x - zn.position.x, p.z - zn.position.z);
-          const rad = ZONE_RADIUS[zn.id] || 16;
-          if (d < rad && d < bestD) {
-            best = zn;
-            bestD = d;
-          }
-        }
+        const best = findCampusZone(p);
         const bestId = best ? best.id : null;
         if (bestId !== currentZone) {
           currentZone = bestId;
@@ -615,7 +581,8 @@ export default function Kampus3DPrototype({ onBack }) {
 
       // 3. Kamera (orbit saat intro -> fly-in mulus ke karakter)
       const goalX = orb.focusOverride ? orb.focusOverride.x : p.x;
-      const goalY = orb.focusOverride ? orb.focusOverride.y : 2.6 + p.jumpY * 0.4;
+      const followHeight = THREE.MathUtils.lerp(1.48, 2.6, THREE.MathUtils.smoothstep(orb.dist, 5.6, 14));
+      const goalY = orb.focusOverride ? orb.focusOverride.y : followHeight + p.jumpY * 0.4;
       const goalZ = orb.focusOverride ? orb.focusOverride.z : p.z;
 
       orb.targetX += (goalX - orb.targetX) * Math.min(1, dt * 8);
@@ -629,6 +596,17 @@ export default function Kampus3DPrototype({ onBack }) {
         orb.targetZ + Math.cos(orb.yaw) * horiz
       );
       playLook.set(orb.targetX, orb.targetY, orb.targetZ);
+      if (!intro && !orb.focusOverride && orb.pitch < 0.85) {
+        sight.origin.copy(playLook);
+        sight.direction.subVectors(playPos, playLook).normalize();
+        let distance = orb.dist;
+        for (const wall of walls) {
+          if (sight.intersectBox(wall, hit)) {
+            distance = Math.min(distance, Math.max(1.2, hit.distanceTo(playLook) - 0.8));
+          }
+        }
+        sight.at(distance, playPos);
+      }
 
       if (introBlendRef.current > 0) {
         const iy = elapsed * 0.09 + 0.6;
@@ -651,28 +629,28 @@ export default function Kampus3DPrototype({ onBack }) {
         camera.lookAt(playLook);
       }
 
-      // Auto-FPS Guard: jaga frame rate tetap mulus tanpa lag di laptop/GPU apa pun!
-      if (useComposer && frameCounter > 45) {
+      // Abaikan kompilasi shader awal. Ukur durasi asli, bukan langkah simulasi.
+      if (frameCounter > 5 && frameSeconds < 0.5) {
         perfSamples++;
-        perfDtSum += dt;
-        if (perfSamples >= 50) {
-          const avgFps = perfSamples / Math.max(0.001, perfDtSum);
-          if (avgFps < 44 && perfTier === 0 && bloomPassRef) {
-            bloomPassRef.enabled = false;
-            perfTier = 1;
-          } else if (avgFps < 38 && perfTier === 1) {
-            useComposer = false;
-            perfTier = 2;
+        perfDtSum += frameSeconds;
+        if (perfSamples >= 10 && perfDtSum >= 1.5) {
+          const fps = perfSamples / perfDtSum;
+          const nextScale = fps < 30 ? Math.max(0.7, renderScale - 0.15)
+            : fps > 52 ? Math.min(1, renderScale + 0.15) : renderScale;
+          if (nextScale !== renderScale) {
+            renderScale = nextScale;
+            reduced = renderScale < 1;
+            renderer.setPixelRatio(maxRatio() * renderScale);
           }
           perfSamples = 0;
           perfDtSum = 0;
         }
       }
 
-      // 4. Animasi kampus (dengan jarak LOD kamera) & render Balanced
       campusCtrl.update(elapsed, dt, camera.position);
-      if (useComposer && composer) composer.render();
-      else renderer.render(scene, camera);
+      playerAvatar.setDetail(camera.position.distanceToSquared(playerAvatar.group.position) < personDetailDistance(narrow || reduced) ** 2);
+      campusCtrl.batches.update(camera, narrow || reduced, elapsed, renderer.shadowMap.enabled);
+      renderer.render(scene, camera);
 
       // 5. Label 3D opsional
       if (showLabelsRef.current) {
@@ -702,7 +680,8 @@ export default function Kampus3DPrototype({ onBack }) {
 
     return () => {
       cancelAnimationFrame(animId);
-      composer?.dispose();
+      campusCtrl.batches.dispose();
+      sunLight.shadow.dispose();
       ro.disconnect();
       dom.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
@@ -715,7 +694,7 @@ export default function Kampus3DPrototype({ onBack }) {
       renderer.dispose();
       if (dom.parentNode) dom.parentNode.removeChild(dom);
     };
-  }, [focusZone, handleJump]);
+  }, [focusZone, handleJump, togglePanel]);
 
   const TimeIcon = timeMode === 'siang' ? Sun : timeMode === 'senja' ? Sunset : Moon;
   const inGame = phase !== 'intro';
@@ -724,7 +703,7 @@ export default function Kampus3DPrototype({ onBack }) {
   return (
     <div className="fixed inset-0 z-50 bg-slate-950 overflow-hidden select-none font-sans">
       {/* VIEWPORT 3D PENUH */}
-      <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+      <div ref={containerRef} className="w-full h-full touch-none cursor-grab active:cursor-grabbing" />
 
       {/* Vignette CSS tipis (zero GPU cost!) */}
       <div
@@ -767,7 +746,7 @@ export default function Kampus3DPrototype({ onBack }) {
               visited={visited.size}
               total={CAMPUS_ZONES.length}
             />
-            {isMobile && (
+            {isMobile && !panel && (
               <GtaRadar
                 x={live.x}
                 z={live.z}
@@ -794,7 +773,7 @@ export default function Kampus3DPrototype({ onBack }) {
           )}
 
           {/* Toast nama lokasi */}
-          {!selectedZone && (
+          {!selectedZone && !panel && (
             <div className={`fixed z-20 ${isMobile ? 'top-16 left-3 max-w-[56vw]' : 'bottom-10 left-[196px]'}`}>
               <GtaZoneToast toast={zoneToast} />
             </div>
@@ -814,7 +793,7 @@ export default function Kampus3DPrototype({ onBack }) {
         <div className="fixed top-3 left-3 z-30 flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={() => setShowMenu((v) => !v)}
+            onClick={() => togglePanel('menu')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
               showMenu
                 ? 'bg-white text-slate-950 border-white'
@@ -827,7 +806,7 @@ export default function Kampus3DPrototype({ onBack }) {
 
           <button
             type="button"
-            onClick={() => setShowMinimap((v) => !v)}
+            onClick={() => togglePanel('map')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
               showMinimap
                 ? 'bg-amber-400 text-slate-950 border-amber-300'
@@ -858,7 +837,7 @@ export default function Kampus3DPrototype({ onBack }) {
 
           <button
             type="button"
-            onClick={() => setShowFloorDrawer((v) => !v)}
+            onClick={() => togglePanel('floors')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center backdrop-blur-md border shadow-lg transition active:scale-95 cursor-pointer ${
               basecampFloor !== 'all' || showFloorDrawer
                 ? 'bg-emerald-500 text-slate-950 border-emerald-300'
@@ -911,6 +890,7 @@ export default function Kampus3DPrototype({ onBack }) {
               >
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: z.accentColor }} />
                 <span className="truncate">{z.shortName}</span>
+                {visited.has(z.id) && <span className="ml-auto text-emerald-300" aria-label="Sudah dikunjungi">✓</span>}
               </button>
             ))}
           </div>
@@ -934,7 +914,7 @@ export default function Kampus3DPrototype({ onBack }) {
 
       {/* PETA BESAR */}
       {inGame && showMinimap && (
-        <div className="fixed top-28 right-3 z-20">
+        <div className={isMobile ? "fixed top-24 left-1/2 -translate-x-1/2 z-20" : "fixed top-28 right-3 z-20"}>
           <CampusMinimapSvg
             playerPos={{ x: live.x, z: live.z, yaw: live.yaw }}
             activeZoneId={selectedZoneId}
@@ -954,7 +934,8 @@ export default function Kampus3DPrototype({ onBack }) {
             </div>
             <button
               type="button"
-              onClick={() => setShowFloorDrawer(false)}
+              aria-label="Tutup pilihan lantai"
+              onClick={() => setPanel(null)}
               className="p-1 rounded-lg hover:bg-white/10 text-slate-300 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -1024,8 +1005,8 @@ export default function Kampus3DPrototype({ onBack }) {
       )}
 
       {/* KARTU INFO ZONA (klik bangunan) */}
-      {inGame && selectedZone && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 w-[min(92vw,420px)]">
+      {inGame && selectedZone && (!isMobile || !panel) && (
+        <div className="fixed bottom-32 md:bottom-4 left-1/2 -translate-x-1/2 z-20 w-[min(92vw,420px)]">
           <div className="rounded-2xl bg-black/82 backdrop-blur-xl border border-white/15 shadow-2xl px-4 py-3 text-white">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -1040,7 +1021,8 @@ export default function Kampus3DPrototype({ onBack }) {
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedZoneId(null)}
+                aria-label="Tutup informasi lokasi"
+                onClick={() => { setSelectedZoneId(null); camOrbitRef.current.focusOverride = null; }}
                 className="p-1 rounded-lg hover:bg-white/15 text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1055,7 +1037,7 @@ export default function Kampus3DPrototype({ onBack }) {
                   size="sm"
                   material="tinted"
                   onClick={() => {
-                    setShowFloorDrawer(true);
+                    focusZone('basecamp', false);
                     if (basecampFloor === 'all') setBasecampFloor(1);
                   }}
                   className="rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black"

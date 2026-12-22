@@ -5,13 +5,13 @@
  * Menguji seluruh alur penyimpanan data (POST/Upsert, Fetch/GET, Update, Delete),
  * modul bisnis nyata (teamActions, stagingActions, scoringActions, sheetService),
  * simulasi VM Google Apps Script (Code.gs), kontrak komponen UI, keamanan,
- * dan konektivitas Live API.
+ * dan simulasi HTTP lokal.
  * ============================================================================
  */
 
 import fs from 'fs';
 import path from 'path';
-import vm from 'vm';
+import { createMockBackend } from './mock-apps-script.mjs';
 import { registerHooks } from 'module';
 
 // Register ESM hook agar import aset gambar (.png, .jpg, .svg, .webp) dari Vite dapat berjalan di Node.js
@@ -30,7 +30,7 @@ registerHooks({
 
 const { createTeamActions } = await import('../src/context/teamActions.js');
 const { createStagingActions } = await import('../src/context/stagingActions.js');
-const { createScoringActions, calculatePenalties } = await import('../src/context/scoringActions.js');
+const { createScoringActions, calculatePenalties, evaluateParticipantScoreRelease } = await import('../src/context/scoringActions.js');
 const { PAYMENT, STAGING_CONFIG, MATERIALS } = await import('../src/config.js');
 const {
   saveRecordToSheet,
@@ -66,25 +66,11 @@ function assert(condition, testName, details = '') {
   }
 }
 
-// Baca .env secara aman
-function readEnv() {
-  const envPath = path.join(process.cwd(), '.env');
-  const env = {};
-  if (fs.existsSync(envPath)) {
-    const lines = fs.readFileSync(envPath, 'utf8').split('\n');
-    for (const line of lines) {
-      const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
-      if (match) {
-        env[match[1]] = (match[2] || '').trim().replace(/^['"]|['"]$/g, '');
-      }
-    }
-  }
-  return env;
-}
+import { comparePeleton, compareDanton, eligibleDanton } from '../src/utils/competitionRanking.js';
 
-const env = readEnv();
-const APPS_SCRIPT_URL = env.VITE_APPS_SCRIPT_URL || '';
-const SCORE_SECRET_KEY = env.VITE_SCORE_SECRET_KEY || '';
+// Semua permintaan menggunakan pengganti fetch di bawah. Jangan baca kredensial produksi.
+globalThis.sessionStorage = { getItem: key => key === 'lbb_last_google_token' ? 'mock' : null };
+globalThis.window = { location: { hostname: 'test.invalid' }, sessionStorage: globalThis.sessionStorage };
 
 // Mock global alert untuk pengujian di Node.js
 globalThis.alert = () => {};
@@ -117,17 +103,8 @@ async function runAllTests() {
   // ---------------------------------------------------------------------------
   console.log(`${BOLD}1. Konfigurasi Lingkungan & Kunci Rahasia${RESET}`);
 
-  assert(
-    Boolean(APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://script.google.com/')),
-    'Google Apps Script Web App URL terkonfigurasi dengan format valid',
-    APPS_SCRIPT_URL ? APPS_SCRIPT_URL.slice(0, 50) + '...' : 'URL kosong'
-  );
-
-  assert(
-    Boolean(SCORE_SECRET_KEY && SCORE_SECRET_KEY.length >= 16),
-    'SCORE_SECRET_KEY memiliki panjang minimal 16 karakter yang kuat',
-    `Panjang kunci: ${SCORE_SECRET_KEY.length} karakter`
-  );
+  const clientConfig = fs.readFileSync('src/config.js', 'utf8');
+  assert(!clientConfig.includes('SCORE_SECRET_KEY'), 'Konfigurasi klien tidak memuat kunci skor bersama');
 
   assert(
     PAYMENT.ACCOUNT_NAME === 'ADMISI HUMAS DAN KERJA SAMA' &&
@@ -141,7 +118,7 @@ async function runAllTests() {
 
   const dantonSubPen = calculatePenalties({ kotakDantonCount: 1, dantonSubstituted: true });
   assert(
-    dantonSubPen.dantonSubstituted === true && dantonSubPen.dantonPenalty === 50,
+    dantonSubPen.dantonSubstituted === true && dantonSubPen.dantonPenalty === 10,
     'calculatePenalties() mempreservasi flag dantonSubstituted (Bab E.4.f Juknis Lapangan) dan menghitung penalti Danton'
   );
 
@@ -150,39 +127,28 @@ async function runAllTests() {
   // ---------------------------------------------------------------------------
   console.log(`\n${BOLD}2. Algoritma Penentuan Juara & Pemecah Seri (Tie-Breaker)${RESET}`);
 
-  function compareRank(a, b) {
-    const scoreDiff = (b.totalScore || 0) - (a.totalScore || 0);
-    if (Math.abs(scoreDiff) > 0.0001) return scoreDiff;
-
-    const pbbDiff = (b.pbbScore || 0) - (a.pbbScore || 0);
-    if (Math.abs(pbbDiff) > 0.0001) return pbbDiff;
-
-    const dantonDiff = (b.dantonScore || 0) - (a.dantonScore || 0);
-    if (Math.abs(dantonDiff) > 0.0001) return dantonDiff;
-
-    return (a.totalPenalty || 0) - (b.totalPenalty || 0);
+  assert(!eligibleDanton({ penalties: dantonSubPen }) && eligibleDanton({}), 'Komandan pengganti tidak masuk klasemen Danton');
+  const announcement = { announcementPublished: true };
+  assert(!evaluateParticipantScoreRelease({status:'draft'}, null, announcement).isReleased &&
+    evaluateParticipantScoreRelease({status:'finalized'}, null, announcement).isReleased,
+    'Pengumuman publik hanya merilis nilai yang sudah disahkan');
+  const rank = { nilaiAkhirPeleton: 500, nilaiMurniPeleton: 550, nilaiAkhirDanton: 200,
+    nilaiMurniDanton: 210, dantonMateri: 240, dantonVokal: 210 };
+  assert(comparePeleton({ ...rank, nilaiAkhirPeleton: 501, nilaiAkhirDanton: 1 }, rank) < 0,
+    'Peringkat peleton tidak memakai nilai gabungan');
+  assert(comparePeleton({ ...rank, nilaiMurniPeleton: 560, nilaiMurniDanton: 120 }, rank) < 0,
+    'Jika nilai akhir sama, nilai murni peleton diutamakan');
+  assert(comparePeleton({ ...rank, nilaiMurniDanton: 220 }, rank) < 0, 'Pemecah seri peleton berikutnya adalah nilai murni Danton');
+  for (const key of ['nilaiAkhirDanton', 'nilaiMurniDanton', 'dantonMateri', 'dantonVokal']) {
+    assert(compareDanton({ ...rank, [key]: rank[key] + 1 }, rank) < 0, 'Kriteria peringkat Danton ' + key);
   }
-
-  const team1 = { id: 'T1', totalScore: 850, pbbScore: 500, dantonScore: 200, totalPenalty: 10 };
-  const team2 = { id: 'T2', totalScore: 840, pbbScore: 510, dantonScore: 210, totalPenalty: 0 };
-  assert(compareRank(team1, team2) < 0, 'Tim dengan total skor lebih tinggi berada di peringkat lebih atas');
-
-  const teamA = { id: 'TA', totalScore: 850, pbbScore: 520, dantonScore: 180, totalPenalty: 20 };
-  const teamB = { id: 'TB', totalScore: 850, pbbScore: 500, dantonScore: 200, totalPenalty: 0 };
-  assert(compareRank(teamA, teamB) < 0, 'Jika total skor sama, tim dengan Nilai Pokok PBB lebih tinggi menang (Kriteria 1)');
-
-  const teamC = { id: 'TC', totalScore: 850, pbbScore: 500, dantonScore: 210, totalPenalty: 20 };
-  const teamD = { id: 'TD', totalScore: 850, pbbScore: 500, dantonScore: 200, totalPenalty: 10 };
-  assert(compareRank(teamC, teamD) < 0, 'Jika PBB sama, tim dengan Nilai Danton lebih tinggi menang (Kriteria 2)');
-
-  const teamE = { id: 'TE', totalScore: 850, pbbScore: 500, dantonScore: 200, totalPenalty: 15 };
-  const teamF = { id: 'TF', totalScore: 850, pbbScore: 500, dantonScore: 200, totalPenalty: 30 };
-  assert(compareRank(teamE, teamF) < 0, 'Jika semua skor sama, tim dengan Penalti lebih kecil menang (Kriteria 3)');
+  assert(compareDanton(rank, rank) === 0 && comparePeleton(rank, rank) === 0, 'Nilai identik tetap seri untuk pleno');
+  assert(calculatePenalties({ kotakDantonCount: 0, dantonPenalty: 10, totalPenalty: 10 }).totalPenalty === 0,
+    'Penghapusan pelanggaran terakhir menghapus penalti lama');
 
   // ---------------------------------------------------------------------------
   // INTERCEPT FETCH UNTUK PENGUJIAN MODUL FRONTEND (OFFLINE / MOCKED NETWORK)
   // ---------------------------------------------------------------------------
-  const realFetch = globalThis.fetch;
   const fetchCalls = [];
   let mockFetchStatus = 200;
   let mockFetchResponse = { success: true };
@@ -228,15 +194,16 @@ async function runAllTests() {
       setUsers: usersState.setState,
     });
 
+  await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;
-  const createdTeam1 = getTeamActions().registerTeam({
+  const createdTeam1 = await getTeamActions().registerTeam({
     schoolName: 'SMP Negeri 1 Yogyakarta',
     jenjang: 'SMP',
     dantonName: 'Ahmad Fauzi',
     officialName: 'Budi Santoso',
     waNumber: '081234567890',
     email: 'smpn1@jogja.sch.id',
-  });
+  }, 'registration-token');
 
   assert(
     createdTeam1.status === 'pending' &&
@@ -248,12 +215,24 @@ async function runAllTests() {
   );
 
   assert(
-    fetchCalls.length === 1 && fetchCalls[0].body?.action === 'upsert' && fetchCalls[0].body?.table === 'teams',
+    fetchCalls.length === 1 && fetchCalls[0].body?.action === 'upsert' && fetchCalls[0].body?.table === 'teams' &&
+      fetchCalls[0].body?.accessToken === 'registration-token',
     'registerTeam() otomatis mengirim request POST upsert ke tabel "teams"',
     `Jumlah panggilan fetch: ${fetchCalls.length}`
   );
 
+  mockFetchResponse = { success: false, error: 'Kuota penuh' };
+  let rejected = false;
+  try {
+    await getTeamActions().registerTeam({ schoolName: 'SD Contoh', jenjang: 'SD', email: 'contoh@example.org' }, 'registration-token');
+  } catch (error) {
+    rejected = error.message === 'Kuota penuh';
+  }
+  assert(rejected && teamsState.value.length === 1, 'Pendaftaran yang ditolak server tidak tersimpan sebagai sukses di klien');
+  mockFetchResponse = { success: true };
+
   // Update berkas termasuk recommendationLetter
+  await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;
   getTeamActions().updateTeamFiles(createdTeam1.id, 'recommendationLetter', {
     name: 'Surat_Rekomendasi.pdf',
@@ -276,6 +255,7 @@ async function runAllTests() {
     { ...createdTeam1, id: 'T-SMP-2', jenjang: 'SMP', status: 'verified' },
     { ...createdTeam1, id: 'T-SMP-3', jenjang: 'SMP', status: 'verified' },
   ];
+  await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;
   const randomizedCount = getTeamActions().randomizeLotNumbers('SMP');
   const assignedLots = teamsState.value.map((t) => t.lotNumber).sort((a, b) => a - b);
@@ -296,6 +276,7 @@ async function runAllTests() {
   // Uji deleteTeam menghapus teams, scores, dan staging sekaligus
   scoresState.value = { 'T-SMP-1': { id: 'T-SMP-1', finalScore: 800 } };
   stagingState.value = { 'T-SMP-1': { id: 'T-SMP-1', checkedIn: true } };
+  await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;
 
   getTeamActions().deleteTeam('T-SMP-1');
@@ -329,6 +310,7 @@ async function runAllTests() {
     });
 
   // 4A: Check-in Basecamp
+  await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;
   const checkInRes = getStagingActions().checkInBasecamp('T-SMP-2', {
     ktpOfficialName: 'Drs. Haryanto',
@@ -349,6 +331,7 @@ async function runAllTests() {
   );
 
   // 4B: DP 1 Single & Batch 25 Personel + Alias Mapping
+  await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;
   const all25Ids = [
     'danton',
@@ -424,6 +407,7 @@ async function runAllTests() {
   scoresState.value = {};
   const makeScoringWithRole = (role, name = 'Petugas') =>
     createScoringActions({
+      scores: scoresState.value,
       setScores: scoresState.setState,
       currentUser: { name, role, email: `${role}@muallimin.sch.id` },
     });
@@ -451,23 +435,21 @@ async function runAllTests() {
       personelKurang: true, // 75
       overTimeBlocks: 2, // 40 (2 x 20 poin per 30 detik sesuai Juknis 2027)
       injakGarisCount: 1, // 50
-      kotakDantonCount: 1, // 50
+      kotakDantonCount: 1, // 10
       yelYelCount: 1, // 50
       rokokCount: 1, // 75 (sesuai Juknis 2027)
       basecampKotor: true, // 150 (sesuai Juknis 2027)
     },
   });
 
-  // Juknis 2027: Akumulasi PBB = 800 + 820 = 1620 (atau jika pos3 juga memiliki total 190: 800 + 820 + 190 = 1810). Danton = 190. Total kotor = 2000.
-  // Total 10 penalti = 150 + 50 + 100 + 75 + 40 + 50 + 50 + 50 + 75 + 150 = 790 (740 peleton + 50 danton).
-  // Final Score = (1810 - 740) + (190 - 50) = 1070 + 140 = 1210.
+  // Rubrik Danton berbobot 35/25/20/20 menghasilkan 78,75 + 83,75 + 73,75.
   const scRecord = scoresState.value['T-SMP-2'];
   assert(
     scRecord?.pbb?.total === 1810 &&
-      scRecord?.danton?.total === 190 &&
-      scRecord?.penalties?.totalPenalty === 790 &&
-      scRecord?.finalScore === 1210,
-    'saveJuryPostScore() menghitung akumulasi PBB (1810), Danton (190), dan seluruh 10 komponen penalti Juknis 2027 (790) -> Skor Akhir 1210',
+      scRecord?.danton?.total === 236.25 &&
+      scRecord?.penalties?.totalPenalty === 750 &&
+      scRecord?.finalScore === 1296.25,
+    'saveJuryPostScore() menghitung akumulasi PBB (1810), Danton (236,25), dan 10 komponen penalti (750) -> Skor Akhir 1296,25',
     `PBB: ${scRecord?.pbb?.total}, Danton: ${scRecord?.danton?.total}, Penalti: ${scRecord?.penalties?.totalPenalty}, Final: ${scRecord?.finalScore}`
   );
   assert(
@@ -481,7 +463,7 @@ async function runAllTests() {
   // 5B: Draft Score oleh Operator Penginput
   scoresState.value = {};
   const penginputActions = makeScoringWithRole('penginput', 'Operator Rekap');
-  penginputActions.saveDraftScore('T-SMP-3', {
+  await penginputActions.saveDraftScore('T-SMP-3', {
     pbb1: { total: 750 },
     pbb2: { total: 770 },
     danton: { total: 180 },
@@ -497,9 +479,10 @@ async function runAllTests() {
   );
 
   // 5C: Verifikasi Skor oleh Verifikator
+  await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;
   const verifikatorActions = makeScoringWithRole('verifikator', 'Tim Verifikator');
-  verifikatorActions.verifyScore('T-SMP-3', true, 'Cocok dengan lembar fisik juri');
+  await verifikatorActions.verifyScore('T-SMP-3', true, 'Cocok dengan lembar fisik juri');
 
   assert(
     scoresState.value['T-SMP-3']?.status === 'verified' &&
@@ -510,7 +493,7 @@ async function runAllTests() {
 
   // 5D: Finalisasi & Penguncian Mutlak oleh Finalisator
   const finalisatorActions = makeScoringWithRole('finalisator', 'Ketua Dewan Juri');
-  finalisatorActions.finalizeScore('T-SMP-3', 'Mayor Inf. Purnomo');
+  await finalisatorActions.finalizeScore('T-SMP-3', 'Mayor Inf. Purnomo');
 
   assert(
     scoresState.value['T-SMP-3']?.status === 'finalized' &&
@@ -520,7 +503,7 @@ async function runAllTests() {
   );
 
   // 5E: Tolak mutasi pada nilai yang sudah dikunci untuk selain Superadmin
-  penginputActions.saveDraftScore('T-SMP-3', {
+  await makeScoringWithRole('penginput').saveDraftScore('T-SMP-3', {
     pbb1: { total: 999 },
     pbb2: { total: 999 },
     danton: { total: 999 },
@@ -532,7 +515,7 @@ async function runAllTests() {
 
   // Superadmin dapat melakukan override darurat
   const superadminActions = makeScoringWithRole('superadmin', 'Super Admin');
-  superadminActions.saveDraftScore('T-SMP-3', {
+  await superadminActions.saveDraftScore('T-SMP-3', {
     pbb1: { total: 760 },
     pbb2: { total: 780 },
     danton: { total: 180 },
@@ -560,11 +543,11 @@ async function runAllTests() {
     'stopAndSaveFieldTimer() membuat record skor baru jika belum ada, mempertahankan 10 komponen penalti, dan menyimpan ke Google Sheet'
   );
 
-  // Verifikasi pemanggilan stopAndSaveFieldTimer di DaerahPersiapanView menyertakan activeTeam.jenjang
-  const dpViewCode = fs.readFileSync(path.join(process.cwd(), 'src/components/staging/DaerahPersiapanView.jsx'), 'utf8');
+  // Verifikasi pemanggilan stopAndSaveFieldTimer di LiveArenaTimerBar menyertakan activeArenaTeam.jenjang
+  const dpViewCode = fs.readFileSync(path.join(process.cwd(), 'src/components/staging/components/LiveArenaTimerBar.jsx'), 'utf8');
   assert(
-    dpViewCode.includes('stopAndSaveFieldTimer(activeTeam.id, activeTeam.jenjang)'),
-    'DaerahPersiapanView.jsx meneruskan parameter activeTeam.jenjang ke stopAndSaveFieldTimer()'
+    dpViewCode.includes('stopAndSaveFieldTimer(activeArenaTeam.id, activeArenaTeam.jenjang)'),
+    'LiveArenaTimerBar.jsx meneruskan parameter activeArenaTeam.jenjang ke stopAndSaveFieldTimer()'
   );
 
   // ---------------------------------------------------------------------------
@@ -573,6 +556,7 @@ async function runAllTests() {
   console.log(`\n${BOLD}7. Pengujian Ketahanan Jaringan & Error Handling: sheetService.js${RESET}`);
 
   // Simulasikan HTTP 500 Internal Server Error
+  await new Promise(resolve => setImmediate(resolve));
   mockFetchStatus = 500;
   const failUpsert = await saveRecordToSheet('teams', { id: 'T1' });
   const failBulk = await bulkSyncToSheet('teams', [{ id: 'T1' }]);
@@ -591,7 +575,7 @@ async function runAllTests() {
 
   const formattedDriveUrl = formatImageUrl('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing');
   assert(
-    formattedDriveUrl === 'https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz=w1000',
+    formattedDriveUrl === 'https://drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOpQrStUvWxYz&sz=w1000',
     'formatImageUrl() mengubah link Google Drive /file/d/.../view menjadi direct thumbnail CDN link'
   );
 
@@ -600,118 +584,7 @@ async function runAllTests() {
   // ---------------------------------------------------------------------------
   console.log(`\n${BOLD}8. Simulasi Mesin Backend Google Apps Script (Code.gs di Node VM)${RESET}`);
 
-  const codeGsContent = fs.readFileSync(path.join(process.cwd(), 'google-apps-script/Code.gs'), 'utf8');
-
-  // Buat In-Memory Mock Spreadsheet untuk menjalankan Code.gs secara nyata di memori
-  function createMockSheet(name) {
-    const grid = [];
-    return {
-      name,
-      grid,
-      getName: () => name,
-      getLastRow: () => grid.length,
-      getLastColumn: () => (grid.length > 0 ? Math.max(...grid.map((r) => r.length), 0) : 0),
-      setTabColor: () => {},
-      setFrozenRows: () => {},
-      appendRow: (rowArr) => {
-        grid.push([...rowArr]);
-      },
-      deleteRow: (rowIndex1Based) => {
-        grid.splice(rowIndex1Based - 1, 1);
-      },
-      getRange: (row1, col1, numRows = 1, numCols = 1) => ({
-        setValues: (values2D) => {
-          for (let r = 0; r < numRows; r++) {
-            const targetRow = row1 - 1 + r;
-            while (grid.length <= targetRow) grid.push([]);
-            for (let c = 0; c < numCols; c++) {
-              const targetCol = col1 - 1 + c;
-              while (grid[targetRow].length <= targetCol) grid[targetRow].push('');
-              grid[targetRow][targetCol] = values2D[r][c];
-            }
-          }
-        },
-        getValues: () => {
-          const out = [];
-          for (let r = 0; r < numRows; r++) {
-            const srcRow = grid[row1 - 1 + r] || [];
-            const rowOut = [];
-            for (let c = 0; c < numCols; c++) {
-              rowOut.push(srcRow[col1 - 1 + c] !== undefined ? srcRow[col1 - 1 + c] : '');
-            }
-            out.push(rowOut);
-          }
-          return out;
-        },
-        setBackground: () => {},
-        setFontColor: () => {},
-        setFontWeight: () => {},
-        setFontFamily: () => {},
-        setHorizontalAlignment: () => {},
-      }),
-    };
-  }
-
-  const mockSheetsMap = {};
-  const mockSpreadsheet = {
-    getName: () => 'Mock_LBB_Spreadsheet_2027',
-    getSheetByName: (n) => mockSheetsMap[n] || null,
-    insertSheet: (n) => {
-      mockSheetsMap[n] = createMockSheet(n);
-      return mockSheetsMap[n];
-    },
-    getSheets: () => Object.values(mockSheetsMap),
-  };
-
-  const vmSandbox = {
-    SpreadsheetApp: { getActiveSpreadsheet: () => mockSpreadsheet },
-    LockService: {
-      getScriptLock: () => ({
-        waitLock: () => {},
-        releaseLock: () => {},
-      }),
-    },
-    ContentService: {
-      MimeType: { JSON: 'application/json' },
-      createTextOutput: (str) => ({
-        _content: str,
-        setMimeType: function () {
-          return this;
-        },
-        getContent: function () {
-          return this._content;
-        },
-      }),
-    },
-    DriveApp: {
-      getFoldersByName: () => ({ hasNext: () => false }),
-      createFolder: () => ({
-        createFile: () => ({
-          setSharing: () => {},
-          getId: () => 'MOCK_DRIVE_ID',
-        }),
-      }),
-      Access: { ANYONE_WITH_LINK: 'ANYONE' },
-      Permission: { VIEW: 'VIEW' },
-    },
-    Utilities: {
-      base64Decode: () => [],
-      newBlob: () => ({}),
-    },
-    console,
-    Date,
-    Math,
-    JSON,
-    Object,
-    Array,
-    String,
-    Number,
-    Boolean,
-    RegExp,
-  };
-
-  vm.createContext(vmSandbox);
-  vm.runInContext(codeGsContent, vmSandbox);
+  const { vmSandbox, mockSpreadsheet } = createMockBackend();
 
   // 8A: Uji prepareRecordForSpreadsheet memetakan file_surat_rekomendasi
   const flattenedTeam = vmSandbox.prepareRecordForSpreadsheet({
@@ -796,8 +669,8 @@ async function runAllTests() {
 
   const rekapViewCode = fs.readFileSync(path.join(process.cwd(), 'src/components/recap/RekapNilaiView.jsx'), 'utf8');
   assert(
-    rekapViewCode.includes('verifyScore(teamId, true,') && rekapViewCode.includes('sc?.paperEvidenceUrl || sc?.photoUrl'),
-    'RekapNilaiView.jsx memanggil verifyScore(teamId, true, note) dan membaca paperEvidenceUrl dengan benar'
+    rekapViewCode.includes('verifyScore(teamId, true,') && rekapViewCode.includes('verifyScore(teamId, false,'),
+    'RekapNilaiView.jsx memanggil verifyScore(teamId, true, note) dan mendukung pengembalian ke draft'
   );
 
   const regStatusModalCode = fs.readFileSync(path.join(process.cwd(), 'src/components/portal/RegistrationStatusModal.jsx'), 'utf8');
@@ -813,83 +686,8 @@ async function runAllTests() {
       contextCode.includes("'finalisator'") &&
       contextCode.includes("bulkSyncToSheet('staging'") &&
       contextCode.includes("bulkSyncToSheet('users'"),
-    'CompetitionContext.jsx menyimpan localStorage untuk penginput/verifikator/finalisator & menyinkronkan tabel staging serta users'
+    'CompetitionContext.jsx mengenali tiga peran rekap serta menyinkronkan staging dan users'
   );
-
-  // Kembalikan globalThis.fetch asli untuk pengujian Live HTTP API
-  globalThis.fetch = realFetch;
-
-  // ---------------------------------------------------------------------------
-  // TEST 10: KONEKTIVITAS & KEAMANAN GOOGLE APPS SCRIPT (LIVE HTTP API TEST)
-  // ---------------------------------------------------------------------------
-  console.log(`\n${BOLD}10. Uji Konektivitas & Keamanan Google Apps Script (Live HTTP)${RESET}`);
-
-  if (!APPS_SCRIPT_URL) {
-    console.log(`  ${YELLOW}[SKIP]${RESET} APPS_SCRIPT_URL tidak ditemukan di .env`);
-  } else {
-    // 10A: Ping test
-    try {
-      const pingRes = await fetch(`${APPS_SCRIPT_URL}?action=ping&t=${Date.now()}`);
-      const pingJson = await pingRes.json();
-      assert(
-        pingJson && pingJson.success === true,
-        'Google Apps Script merespons Ping dengan sukses',
-        `Nama spreadsheet: "${pingJson.spreadsheetName || 'N/A'}"`
-      );
-    } catch (err) {
-      assert(false, 'Google Apps Script merespons Ping', err.message);
-    }
-
-    // 10B: Akses skor publik tanpa kunci rahasia (Wajib Ditolak)
-    try {
-      const scoreRes = await fetch(`${APPS_SCRIPT_URL}?table=scores&t=${Date.now()}`);
-      const scoreJson = await scoreRes.json();
-      const isBlocked = scoreJson.success === false || (Array.isArray(scoreJson.data) && scoreJson.data.length === 0);
-      assert(
-        isBlocked,
-        'Akses GET ke tabel scores tanpa authKey berhasil DIBLOKIR oleh Apps Script',
-        scoreJson.error || 'Akses ditolak / data skor kosong'
-      );
-    } catch (err) {
-      assert(false, 'Pemeriksaan blokir tabel scores', err.message);
-    }
-
-    // 10C: Akses skor resmi dengan kunci rahasia sah
-    try {
-      const authScoreRes = await fetch(
-        `${APPS_SCRIPT_URL}?table=scores&authKey=${encodeURIComponent(SCORE_SECRET_KEY)}&t=${Date.now()}`
-      );
-      const authScoreJson = await authScoreRes.json();
-      assert(
-        authScoreJson && authScoreJson.success === true,
-        'Akses GET ke tabel scores dengan authKey resmi berhasil DITERIMA',
-        `Tabel: ${authScoreJson.table}, Jumlah record: ${authScoreJson.count || 0}`
-      );
-    } catch (err) {
-      assert(false, 'Pemeriksaan akses resmi tabel scores', err.message);
-    }
-
-    // 10D: Sanitasi PII pada akses publik ke tabel teams
-    try {
-      const teamRes = await fetch(`${APPS_SCRIPT_URL}?table=teams&t=${Date.now()}`);
-      const teamJson = await teamRes.json();
-      if (teamJson.success && Array.isArray(teamJson.data) && teamJson.data.length > 0) {
-        const sample = teamJson.data[0];
-        const piiMasked =
-          (sample.waNumber === undefined || sample.waNumber === '[TERLINDUNGI_UU_PDP]') &&
-          (sample.officialKtp === undefined || sample.officialKtp === '[TERLINDUNGI]');
-        assert(
-          piiMasked,
-          'Data PII peserta (WhatsApp, KTP) disanitasi / dimasker saat diakses publik',
-          'Kebijakan UU PDP aktif di backend Apps Script'
-        );
-      } else {
-        assert(teamJson.success === true, 'Query tabel teams publik berhasil tanpa mengekspos PII ilegal');
-      }
-    } catch (err) {
-      assert(false, 'Pemeriksaan sanitasi PII tabel teams', err.message);
-    }
-  }
 
   printSummary();
 }
@@ -904,7 +702,7 @@ function printSummary() {
   console.log(`${BOLD}${CYAN}========================================================================${RESET}\n`);
 
   if (passedTests === totalTests) {
-    console.log(`${GREEN}✓ SELURUH ${totalTests} PENGUJIAN UNIT, INTEGRASI, VM APPS SCRIPT, DAN LIVE API LULUS 100%!${RESET}\n`);
+    console.log(`${GREEN}✓ SELURUH ${totalTests} PENGUJIAN UNIT, INTEGRASI, VM APPS SCRIPT, DAN SIMULASI HTTP LULUS 100%!${RESET}\n`);
     process.exit(0);
   } else {
     console.log(`${RED}⚠ Terdapat ${failedList.length} pengujian yang gagal:${RESET}`);

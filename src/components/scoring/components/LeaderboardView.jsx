@@ -1,3 +1,4 @@
+import { comparePeleton, compareDanton, eligibleDanton } from '@/utils/competitionRanking.js';
 import React, { useState } from 'react';
 import { Trophy, Printer, Award, User, ShieldCheck, Info } from 'lucide-react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -122,7 +123,6 @@ export default function LeaderboardView({
                   nilaiMurniDanton,
                   peletonPenalty,
                   dantonPenalty,
-                  dantonSubstituted: Boolean(s.dantonSubstituted),
                   peletonScore,
                   dantonScore,
                   dantonMateri,
@@ -132,23 +132,9 @@ export default function LeaderboardView({
               });
 
             // Hitung Peringkat Peleton (Bab A.5) & Danton (Bab A.6 & Bab E.4.f)
-            const peletonSorted = [...rawTeams].sort((a, b) => {
-              if (b.peletonScore !== a.peletonScore) return b.peletonScore - a.peletonScore;
-              if (b.nilaiMurniPeleton !== a.nilaiMurniPeleton) return b.nilaiMurniPeleton - a.nilaiMurniPeleton;
-              if (a.peletonPenalty !== b.peletonPenalty) return a.peletonPenalty - b.peletonPenalty;
-              return b.nilaiMurniDanton - a.nilaiMurniDanton;
-            });
+            const peletonSorted = [...rawTeams].sort(comparePeleton);
 
-            const dantonSorted = [...rawTeams].sort((a, b) => {
-              if (Boolean(a.dantonSubstituted) !== Boolean(b.dantonSubstituted)) {
-                return a.dantonSubstituted ? 1 : -1;
-              }
-              if (b.dantonScore !== a.dantonScore) return b.dantonScore - a.dantonScore;
-              if (b.nilaiMurniDanton !== a.nilaiMurniDanton) return b.nilaiMurniDanton - a.nilaiMurniDanton;
-              if (a.dantonPenalty !== b.dantonPenalty) return a.dantonPenalty - b.dantonPenalty;
-              if (b.dantonMateri !== a.dantonMateri) return b.dantonMateri - a.dantonMateri;
-              return b.dantonVokal - a.dantonVokal;
-            });
+            const dantonSorted = [...rawTeams].filter(eligibleDanton).sort(compareDanton);
 
             // Hitung Klasemen Medali Sekolah (Sistem Olimpiade — Bab A.7 & A.8) untuk tab 'umum'
             const getBaseSchool = (name) => {
@@ -218,7 +204,6 @@ export default function LeaderboardView({
             });
 
             dantonSorted.forEach((t, idx) => {
-              if (t.dantonSubstituted) return;
               const rank = idx + 1;
               const sKey = getSchoolKey(t.schoolName);
               const pts = [5, 2, 1][idx] || 0;

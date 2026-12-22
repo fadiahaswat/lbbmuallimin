@@ -1,3 +1,4 @@
+import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
 import React, { useState } from 'react';
 import {
   Trophy,
@@ -63,21 +64,10 @@ export default function AnnouncementPortal() {
   }
 
   // Comparator Resmi Penentuan Juara Peleton (Aturan Tie-Breaker Juknis LBB 2027 Bab A.5):
-  // 1. Nilai Akhir Peleton tertinggi
-  // 2. Nilai Murni Peleton tertinggi (sebelum dikurangi penalti)
-  // 3. Akumulasi pengurangan poin penalti peleton paling sedikit
-  // 4. Perolehan Nilai Murni Komandan tertinggi
-  const compareTeamsTieBreaker = (a, b) => {
-    if (b.pbbScore !== a.pbbScore) return b.pbbScore - a.pbbScore;
-    if (b.nilaiMurniPeleton !== a.nilaiMurniPeleton) return b.nilaiMurniPeleton - a.nilaiMurniPeleton;
-    if (a.peletonPenalty !== b.peletonPenalty) return a.peletonPenalty - b.peletonPenalty;
-    return b.nilaiMurniDanton - a.nilaiMurniDanton;
-  };
-
   // Calculate ranks per jenjang
   const calculateRanking = jenjang => {
     return teams
-      .filter(t => t.jenjang === jenjang && scores[t.id])
+      .filter(t => t.jenjang === jenjang && isFinalScore(scores[t.id]))
       .map(t => {
         const sc = scores[t.id];
         const juries = sc.juries || {};
@@ -119,21 +109,15 @@ export default function AnnouncementPortal() {
           isFinalized: Boolean(sc.status === 'finalized' || sc.isLocked),
         };
       })
-      .sort(compareTeamsTieBreaker);
+      .sort(comparePeleton);
   };
 
   const rankedSD = calculateRanking('SD');
   const rankedSMP = calculateRanking('SMP');
   const currentRanked = activeJenjang === 'SD' ? rankedSD : rankedSMP;
 
-  // Best Danton (Tie-breaker Bab A.6: Nilai Akhir Danton -> Nilai Murni Danton -> Penalti Danton -> Aspek Materi -> Aspek Vokal)
-  const bestDanton = [...currentRanked].sort((a, b) => {
-    if (b.dantonScore !== a.dantonScore) return b.dantonScore - a.dantonScore;
-    if (b.nilaiMurniDanton !== a.nilaiMurniDanton) return b.nilaiMurniDanton - a.nilaiMurniDanton;
-    if (a.dantonPenalty !== b.dantonPenalty) return a.dantonPenalty - b.dantonPenalty;
-    if (b.dantonMateri !== a.dantonMateri) return b.dantonMateri - a.dantonMateri;
-    return b.dantonVokal - a.dantonVokal;
-  })[0] || null;
+  // Best Danton (Tie-breaker Bab A.6: Nilai Akhir Danton -> Nilai Murni Danton -> Aspek Materi -> Aspek Vokal)
+  const bestDanton = [...currentRanked].filter(eligibleDanton).sort(compareDanton)[0] || null;
 
   // Best Pasukan (Juara 1 Peleton Bab A.5)
   const bestPasukan = currentRanked[0] || null;
@@ -192,13 +176,7 @@ export default function AnnouncementPortal() {
       }
     });
 
-    const dantonRankedList = [...list].sort((a, b) => {
-      if (b.dantonScore !== a.dantonScore) return b.dantonScore - a.dantonScore;
-      if (b.nilaiMurniDanton !== a.nilaiMurniDanton) return b.nilaiMurniDanton - a.nilaiMurniDanton;
-      if (a.dantonPenalty !== b.dantonPenalty) return a.dantonPenalty - b.dantonPenalty;
-      if (b.dantonMateri !== a.dantonMateri) return b.dantonMateri - a.dantonMateri;
-      return b.dantonVokal - a.dantonVokal;
-    });
+    const dantonRankedList = [...list].filter(eligibleDanton).sort(compareDanton);
 
     dantonRankedList.forEach((t, idx) => {
       const rank = idx + 1;

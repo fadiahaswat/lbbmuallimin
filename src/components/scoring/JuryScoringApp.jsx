@@ -323,7 +323,7 @@ export default function JuryScoringApp() {
 
       setPaperEvidenceUrl(score.paperEvidenceUrl || '');
       setVerificationNoteInput(score.verificationNotes || '');
-      setPenalties(score.penalties || {
+      setPenalties(score.penalties ? { dantonSubstituted: Boolean(score.dantonSubstituted), ...score.penalties } : {
         upacara: false,
         upacaraTerlambatBlocks: 0,
         dp1: false,
@@ -440,7 +440,7 @@ export default function JuryScoringApp() {
   }
 
   // 1. Simpan Draft Nilai oleh Penginput
-  function handleSaveDraft(e) {
+  async function handleSaveDraft(e) {
     e?.preventDefault();
     if (!selectedTeam) return;
 
@@ -452,7 +452,7 @@ export default function JuryScoringApp() {
       ? `${String(durMinNum).padStart(2, '0')}:${String(durSecNum).padStart(2, '0')}`
       : '';
 
-    saveDraftScore(selectedTeam.id, {
+    const saved = await saveDraftScore(selectedTeam.id, {
       juries: {
         pos1: {
           title: 'Dewan Juri 1',
@@ -483,15 +483,16 @@ export default function JuryScoringApp() {
       paperEvidenceName: `Lembar_Juri_${selectedTeam.regCode}.jpg`,
       notes: juryNotes,
     });
+    if (!saved) return;
 
     const chestLabel = selectedTeam.chestNumber || getChestNumberByLot(selectedTeam.jenjang, selectedTeam.lotNumber) || selectedTeam.lotNumber || '';
     appToast(`Draft nilai Peleton #${chestLabel} (${selectedTeam.jenjang}) berhasil disimpan!`, { variant: 'success' });
   }
 
   // 2. Verifikasi Nilai oleh Verifikator
-  function handleVerifyScoreAction(isApproved) {
+  async function handleVerifyScoreAction(isApproved) {
     if (!selectedTeam) return;
-    verifyScore(selectedTeam.id, isApproved, verificationNoteInput);
+    if (!await verifyScore(selectedTeam.id, isApproved, verificationNoteInput)) return;
     appToast(
       isApproved
         ? `Nilai ${selectedTeam.schoolName} TERVERIFIKASI sah!`
@@ -501,16 +502,16 @@ export default function JuryScoringApp() {
   }
 
   // 3. Finalisasi & Penguncian Nilai oleh Finalisator (Ketua Dewan Juri)
-  function handleFinalizeScoreAction() {
+  async function handleFinalizeScoreAction() {
     if (!selectedTeam) return;
-    finalizeScore(selectedTeam.id, currentUser?.name || 'Ketua Dewan Juri');
+    if (!await finalizeScore(selectedTeam.id, currentUser?.name || 'Ketua Dewan Juri')) return;
     appToast(`Nilai ${selectedTeam.schoolName} dikunci permanen & Berita Acara resmi disahkan!`, { variant: 'success' });
   }
 
   // 4. Buka Kunci Nilai oleh Superadmin
-  function handleUnlockScoreAction() {
+  async function handleUnlockScoreAction() {
     if (!selectedTeam) return;
-    unlockScore(selectedTeam.id);
+    if (!await unlockScore(selectedTeam.id)) return;
     appToast(`Kunci nilai ${selectedTeam.schoolName} dibuka kembali untuk pengeditan.`, { variant: 'info' });
   }
 

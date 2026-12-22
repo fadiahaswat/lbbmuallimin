@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { createServer, preview } from 'vite';
+
+// Local fixtures exercise routing and lazy modules, without contacting the live spreadsheet.
+const cases = [
+  ['admin', 'admin', 'AdminDashboard'],
+  ['juri', 'juri', 'JuryScoringApp'],
+  ['penginput', 'juri', 'JuryScoringApp'],
+  ['verifikator', 'rekap_nilai', 'RekapNilaiView'],
+  ['finalisator', 'rekap_nilai', 'RekapNilaiView'],
+  ['dp', 'dp', 'DaerahPersiapanView'],
+  ['staging', 'staging', 'StagingDashboard'],
+  ['checkin', 'checkin', 'BasecampCheckInView'],
+  ['checkin', 'checkout', 'BasecampCheckOutView'],
+  ['superadmin', 'superadmin', 'SuperadminPanel'],
+  ['superadmin', 'rab', 'RabFinanceView'],
+  ['superadmin', 'staff_home', 'StaffHomeView'],
+  ['peserta', 'tm', 'TechnicalMeetingView'],
+  ['peserta', 'peserta_dashboard', 'ParticipantDashboard'],
+  ['publik', 'field_trial', 'FieldTrialView'],
+  ['publik', 'live_leaderboard', 'LiveLeaderboard'],
+  ['publik', 'admin', 'AuthModal'],
+  ['peserta', 'juri', 'AuthModal'],
+  ['juri', 'superadmin', 'AuthModal'],
+  ['verifikator', 'rab', 'AuthModal'],
+];
+
+const outDir = process.env.STAFF_TEST_DIST;
+const options = { host: '127.0.0.1', port: 5187, open: false };
+let server, browser;
+try {
+  if (outDir) {
+    server = await preview({ build: { outDir }, preview: options });
+  } else {
+    server = await createServer({
+      server: { ...options, hmr: false, watch: null },
+      cacheDir: 'node_modules/.vite-staff-test',
+    });
+    await server.listen();
+  }
+  const origin = server.resolvedUrls.local[0];
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const failures = [];
+  for (const [role, view, component] of cases) {
+    const page = await browser.newPage({ serviceWorkers: 'block' });
+    const errors = [];
+    const scripts = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      if (response.request().resourceType() !== 'script') return;
+      scripts.push(new URL(response.url()).pathname.split('/').pop());
+      if (!response.ok() || !response.headers()['content-type']?.includes('javascript')) {
+        errors.push(response.status() + ' ' + response.url());
+      }
+    });
+    page.on('requestfailed', request => {
+      if (request.resourceType() === 'script' && request.url().startsWith(origin)) errors.push(request.url());
+    });
+    await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+    await page.addInitScript(({ role, view }) => {
+      if (window.top !== window) return;
+      const team = {
+        id: 'test-01', schoolName: 'SMP Simulasi', jenjang: 'SMP',
+        regCode: 'SIM-001', email: 'team@example.invalid', status: 'verified', files: {},
+      };
+      const user = { role, id: role, name: 'Simulasi ' + role, email: role + '@example.invalid' };
+      if (role === 'peserta') {
+        user.teamId = team.id;
+        user.email = team.email;
+        localStorage.setItem('lbb_muallimin_current_team_id_v5', team.id);
+      }
+      if (role !== 'publik') localStorage.setItem('lbb_muallimin_current_user_v4', JSON.stringify(user));
+      localStorage.setItem('lbb_muallimin_teams_v5', JSON.stringify([team]));
+      localStorage.setItem('lbb_muallimin_active_role_v3', role);
+      localStorage.setItem('lbb_muallimin_active_view_v1', view);
+    }, { role, view });
+    try {
+      await page.goto(origin, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => {
+        const text = document.querySelector('#root')?.innerText.trim();
+        return text && !/^memuat tampilan/i.test(text);
+      }, null, { timeout: 15000 });
+      const body = await page.locator('body').innerText();
+      assert.ok(scripts.some(name => name === component + '.jsx' || name.startsWith(component + '-')), component);
+      assert.doesNotMatch(body, /Terjadi Gangguan Sistem|Akses Ditolak/i);
+      assert.deepEqual(errors, []);
+      console.log(role, view, component, 'OK');
+    } catch (error) {
+      failures.push({ role, view, errors, error: error.message, text: (await page.locator('body').innerText()).slice(0, 160) });
+    } finally {
+      await page.close();
+    }
+  }
+  assert.deepEqual(failures, []);
+} finally {
+  await browser?.close();
+  await server?.close();
+}

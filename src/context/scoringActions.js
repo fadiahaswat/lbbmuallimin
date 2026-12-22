@@ -1,3 +1,4 @@
+import { isFinalScore } from '../utils/competitionRanking.js';
 import { saveRecordToSheet } from '../services/sheetService.js';
 import { parseMaterialsList } from '../config.js';
 import { appAlert } from '../utils/appDialog.js';
@@ -22,7 +23,7 @@ export function evaluateParticipantScoreRelease(score, stagingRecord = null, set
   const releaseAtMs = hasValidFinishedAt ? parsedFinishedMs + SCORE_RELEASE_DELAY_MS : null;
   const releaseAtIso = releaseAtMs ? new Date(releaseAtMs).toISOString() : null;
   const remainingMs = releaseAtMs ? Math.max(0, releaseAtMs - nowMs) : 0;
-  const isFinalized = Boolean(score && (score.status === 'finalized' || score.isLocked === true));
+  const isFinalized = isFinalScore(score);
   const hasPerformed = Boolean(
     hasValidFinishedAt ||
     stagingRecord?.stage === 'finished' ||
@@ -31,7 +32,7 @@ export function evaluateParticipantScoreRelease(score, stagingRecord = null, set
 
   // 1. Pengumuman resmi sudah dibuka secara global
   if (announcementPublished) {
-    if (score) {
+    if (isFinalized) {
       return {
         isReleased: true,
         canShowRank: true,
@@ -122,6 +123,8 @@ export function evaluateParticipantScoreRelease(score, stagingRecord = null, set
   };
 }
 
+export const DANTON_BOX_PENALTY = 10;
+
 export function calculatePenalties(penalties = {}) {
   let peletonPenalty = 0;
   let dantonPenalty = 0;
@@ -137,7 +140,7 @@ export function calculatePenalties(penalties = {}) {
   peletonPenalty += (penalties.rokokCount || 0) * 75;
 
   // Danton Penalties (Bab A.3.c & Bab C.5.b: -10 poin per kejadian)
-  dantonPenalty += (penalties.kotakDantonCount || 0) * 10;
+  dantonPenalty += (penalties.kotakDantonCount || 0) * DANTON_BOX_PENALTY;
 
   // Yel-Yel Pelanggaran ke-3 dst: Potong Nilai Peleton (Bab C.10.b & d)
   const yelCount = penalties.yelYelCount !== undefined ? penalties.yelYelCount : (penalties.penyesuaianCount || 0);
@@ -152,10 +155,10 @@ export function calculatePenalties(penalties = {}) {
       'upacara', 'upacaraTerlambatBlocks', 'dp1', 'personelKurang',
       'overTimeBlocks', 'injakGarisCount', 'basecampKotor', 'rokokCount',
       'kotakDantonCount', 'yelYelCount', 'penyesuaianCount'
-    ].some(k => penalties[k] !== undefined && penalties[k] !== false && penalties[k] !== 0);
+    ].some(k => penalties[k] !== undefined);
     if (!hasAnyExplicitFlag) {
-      peletonPenalty = Number(penalties.peletonPenalty ?? penalties.totalPenalty);
       dantonPenalty = Number(penalties.dantonPenalty ?? 0);
+      peletonPenalty = Number(penalties.peletonPenalty ?? Math.max(0, penalties.totalPenalty - dantonPenalty));
       totalPenalty = peletonPenalty + dantonPenalty;
     }
   }
@@ -386,6 +389,7 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
         ...(currentTeamScore.juries || {}),
         [postKey]: {
           ...postScoreData,
+          dantonTotal: postScoreData.dantonTotal ?? calculateDantonScoreFromRubric(postScoreData.dantonRubricScores),
           savedAt: new Date().toISOString(),
         },
       };
@@ -479,9 +483,8 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
     return updatedRecord;
   }
 
-  function saveDraftScore(teamId, draftData) {
+  async function saveDraftScore(teamId, draftData) {
     let prevDraftRecord = null;
-    let createdRecord = null;
     let blockedByLock = false;
 
     const buildDraftRecord = (existing) => {
@@ -498,7 +501,7 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
       // Pertahankan penalti otomatis dari Field Timer jika tidak ada input manual durasi/overtime
       if (
         existing?.fieldTimerData?.overtimeBlocks &&
-        draftData.durationSeconds === undefined &&
+        draftData.durationSeconds == null &&
         !draftData.penalties?.overTimeBlocks
       ) {
         rawPenalties.overTimeBlocks = existing.fieldTimerData.overtimeBlocks;
@@ -606,41 +609,20 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
       };
     };
 
-    setScores(prev => {
-      const existing = prev[teamId];
-      const record = buildDraftRecord(existing);
-      if (!record) return prev;
-      createdRecord = record;
-      return {
-        ...prev,
-        [teamId]: record,
-      };
-    });
-
+    const createdRecord = buildDraftRecord(scores[teamId]);
     if (blockedByLock) {
-      console.warn(`[Security] Nilai peleton ${teamId} sudah dikunci (finalized). Input draft ditolak.`);
-      if (typeof alert === 'function') {
-        appAlert('Peringatan: Nilai peleton ini sudah dikunci (Finalized). Operator tidak dapat menimpa dengan draft baru.', { title: 'Nilai Sudah Dikunci', variant: 'danger' });
-      }
+      appAlert('Nilai sudah dikunci. Muat ulang rekap sebelum melanjutkan.', { title: 'Nilai terkunci', variant: 'danger' });
       return null;
     }
-
-    if (!createdRecord) {
-      createdRecord = buildDraftRecord(scores[teamId]);
-      if (blockedByLock) return null;
-    }
-
-    if (createdRecord) {
-      saveRecordToSheet('scores', { id: teamId, ...createdRecord }).catch(err =>
-        console.warn('[CompetitionContext] Sync draftScore to sheet failed:', err)
-      );
-      recordAuditLog(teamId, 'saveDraftScore', prevDraftRecord, createdRecord, currentUser, 'Input draft lembar fisik juri');
-    }
-
+    if (!createdRecord) return null;
+    const saved = await saveRecordToSheet('scores', { id: teamId, ...createdRecord });
+    if (!saved.success) return null;
+    setScores(prev => ({ ...prev, [teamId]: createdRecord }));
+    recordAuditLog(teamId, 'saveDraftScore', prevDraftRecord, createdRecord, currentUser, 'Input draft lembar fisik juri');
     return createdRecord;
   }
 
-  function verifyScore(teamId, isApproved = true, note = '') {
+  async function verifyScore(teamId, isApproved = true, note = '') {
     if (!['verifikator', 'superadmin'].includes(currentUser?.role)) {
       console.warn('[Security] Unauthorized call to verifyScore:', currentUser);
       if (typeof alert === 'function') {
@@ -651,10 +633,9 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
 
     const approved = typeof isApproved === 'boolean' ? isApproved : Boolean(isApproved);
     let prevRecord = null;
-    let nextRecord = null;
 
     const buildVerifyRecord = (existing) => {
-      if (!existing) return null;
+      if (!existing || existing.isLocked || existing.status === 'finalized') return null;
       prevRecord = existing;
       return {
         ...existing,
@@ -668,30 +649,16 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
       };
     };
 
-    setScores(prev => {
-      const existing = prev[teamId];
-      const updated = buildVerifyRecord(existing);
-      if (!updated) return prev;
-      nextRecord = updated;
-      return {
-        ...prev,
-        [teamId]: updated,
-      };
-    });
-
-    if (!nextRecord && scores[teamId]) {
-      nextRecord = buildVerifyRecord(scores[teamId]);
-    }
-
-    if (nextRecord) {
-      saveRecordToSheet('scores', { id: teamId, ...nextRecord }).catch(err =>
-        console.warn('[CompetitionContext] Sync verifyScore to sheet failed:', err)
-      );
-      recordAuditLog(teamId, approved ? 'verifyScore_approve' : 'verifyScore_reject', prevRecord, nextRecord, currentUser, note);
-    }
+    const nextRecord = buildVerifyRecord(scores[teamId]);
+    if (!nextRecord) return null;
+    const saved = await saveRecordToSheet('scores', { id: teamId, ...nextRecord });
+    if (!saved.success) return null;
+    setScores(prev => ({ ...prev, [teamId]: nextRecord }));
+    recordAuditLog(teamId, approved ? 'verifyScore_approve' : 'verifyScore_reject', prevRecord, nextRecord, currentUser, note);
+    return nextRecord;
   }
 
-  function finalizeScore(teamId, signatureName = null) {
+  async function finalizeScore(teamId, signatureName = null) {
     if (!['finalisator', 'superadmin'].includes(currentUser?.role)) {
       console.warn('[Security] Unauthorized call to finalizeScore:', currentUser);
       if (typeof alert === 'function') {
@@ -701,10 +668,9 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
     }
 
     let prevRecord = null;
-    let nextRecord = null;
 
     const buildFinalizeRecord = (existing) => {
-      if (!existing) return null;
+      if (!existing || existing.status !== 'verified') return null;
       prevRecord = existing;
       return {
         ...existing,
@@ -718,32 +684,18 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
       };
     };
 
-    setScores(prev => {
-      const existing = prev[teamId];
-      const updated = buildFinalizeRecord(existing);
-      if (!updated) return prev;
-      nextRecord = updated;
-      return {
-        ...prev,
-        [teamId]: updated,
-      };
-    });
-
-    if (!nextRecord && scores[teamId]) {
-      nextRecord = buildFinalizeRecord(scores[teamId]);
-    }
-
-    if (nextRecord) {
-      saveRecordToSheet('scores', { id: teamId, ...nextRecord }).catch(err =>
-        console.warn('[CompetitionContext] Sync finalizeScore to sheet failed:', err)
-      );
-      recordAuditLog(teamId, 'finalizeScore', prevRecord, nextRecord, currentUser, `Finalisasi mutlak oleh ${signatureName || currentUser?.name}`);
-    }
+    const nextRecord = buildFinalizeRecord(scores[teamId]);
+    if (!nextRecord) return null;
+    const saved = await saveRecordToSheet('scores', { id: teamId, ...nextRecord });
+    if (!saved.success) return null;
+    setScores(prev => ({ ...prev, [teamId]: nextRecord }));
+    recordAuditLog(teamId, 'finalizeScore', prevRecord, nextRecord, currentUser, `Finalisasi mutlak oleh ${signatureName || currentUser?.name}`);
+    return nextRecord;
   }
 
   // 5. Buka Kunci Nilai (Unlock) oleh Superadmin
-  function unlockScore(teamId) {
-    if (currentUser && currentUser.role !== 'superadmin') {
+  async function unlockScore(teamId) {
+    if (currentUser?.role !== 'superadmin') {
       console.warn('[Security] Unauthorized call to unlockScore:', currentUser);
       if (typeof alert === 'function') {
         appAlert('Akses Ditolak: Hanya Superadmin yang berhak membuka kunci nilai.', { title: 'Akses Ditolak', variant: 'danger' });
@@ -752,7 +704,6 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
     }
 
     let prevRecord = null;
-    let nextRecord = null;
 
     const buildUnlockRecord = (existing) => {
       if (!existing) return null;
@@ -763,32 +714,19 @@ export function createScoringActions({ scores = {}, setScores, currentUser }) {
         teamId,
         status: 'draft',
         isLocked: false,
+        isVerified: false,
         unlockedBy: currentUser?.name || 'Superadmin',
         unlockedAt: new Date().toISOString(),
       };
     };
 
-    setScores(prev => {
-      const existing = prev[teamId];
-      const updated = buildUnlockRecord(existing);
-      if (!updated) return prev;
-      nextRecord = updated;
-      return {
-        ...prev,
-        [teamId]: updated,
-      };
-    });
-
-    if (!nextRecord && scores[teamId]) {
-      nextRecord = buildUnlockRecord(scores[teamId]);
-    }
-
-    if (nextRecord) {
-      saveRecordToSheet('scores', { id: teamId, ...nextRecord }).catch(err =>
-        console.warn('[CompetitionContext] Sync unlockScore to sheet failed:', err)
-      );
-      recordAuditLog(teamId, 'unlockScore', prevRecord, nextRecord, currentUser, `Buka kunci nilai peleton oleh ${currentUser?.name || 'Superadmin'}`);
-    }
+    const nextRecord = buildUnlockRecord(scores[teamId]);
+    if (!nextRecord) return null;
+    const saved = await saveRecordToSheet('scores', { id: teamId, ...nextRecord });
+    if (!saved.success) return null;
+    setScores(prev => ({ ...prev, [teamId]: nextRecord }));
+    recordAuditLog(teamId, 'unlockScore', prevRecord, nextRecord, currentUser, `Buka kunci nilai peleton oleh ${currentUser?.name || 'Superadmin'}`);
+    return nextRecord;
   }
 
   return {

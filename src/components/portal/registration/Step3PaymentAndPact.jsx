@@ -24,6 +24,7 @@ export default function Step3PaymentAndPact({
   setHasSignature,
   handleBack,
   handleSubmit,
+  submitting,
   feeDisplay
 }) {
   const [copiedNote, setCopiedNote] = useState(false);
@@ -326,12 +327,12 @@ export default function Step3PaymentAndPact({
       </div>
 
       <div className="pt-4 flex justify-between items-center gap-2 border-t border-slate-100">
-        <GlassButton type="button" size="md" material="tinted" onClick={handleBack} className="bg-slate-100 text-slate-700 font-bold text-xs uppercase tracking-wider" icon={<ArrowLeft className="w-4 h-4" />} iconPosition="start">
+        <GlassButton type="button" size="md" material="tinted" disabled={submitting} onClick={handleBack} className="bg-slate-100 text-slate-700 font-bold text-xs uppercase tracking-wider" icon={<ArrowLeft className="w-4 h-4" />} iconPosition="start">
           Kembali
         </GlassButton>
 
-        <GlassButton type="submit" size="lg" material="tinted" className="bg-emerald-600 text-white font-black text-xs uppercase tracking-wider" icon={<CheckCircle2 className="w-4 h-4" />}>
-          Kirim Pendaftaran Peleton
+        <GlassButton disabled={submitting} aria-busy={submitting} type="submit" size="lg" material="tinted" className="bg-emerald-600 text-white font-black text-xs uppercase tracking-wider" icon={<CheckCircle2 className="w-4 h-4" />}>
+          {submitting ? 'Menyimpan pendaftaran…' : 'Kirim Pendaftaran Peleton'}
         </GlassButton>
       </div>
     </form>

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { addFaceDetails } from './campusPeople.js';
 
 // ============================================================================
 // STYLIZED HIGH-CRAFT 3D TONTI MU'ALLIMIN PDU OFFICER AVATAR
@@ -93,7 +95,8 @@ function createWingBrevetTexture() {
 export function buildRealisticTontiAvatar() {
   const group = new THREE.Group();
   const character = new THREE.Group();
-  character.scale.setScalar(1.24);
+  const fineDetails = [];
+  character.scale.setScalar(1.06);
   group.add(character);
 
   // Clean PBR Materials (menyamai estetika 3D kampus yang rapi & tegas!)
@@ -125,30 +128,36 @@ export function buildRealisticTontiAvatar() {
     const legPivot = new THREE.Group();
     legPivot.position.set(side * 0.135, 0.76, 0);
 
-    const legMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.102, 0.48, 5, 10), trouserMat);
-    legMesh.position.y = -0.34;
-    legMesh.castShadow = true;
-    legPivot.add(legMesh);
-
-    // Strip merah tegas di sisi luar celana (persis foto 1, 4, 5!)
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.56, 0.042), crimsonMat);
-    stripe.position.set(side * 0.1, -0.34, 0);
-    legPivot.add(stripe);
+    const knee = new THREE.Group();
+    knee.position.y = -0.35;
+    legPivot.add(knee);
+    for (const joint of [legPivot, knee]) {
+      const radius = joint === knee ? 0.092 : 0.103;
+      const section = new THREE.Mesh(new THREE.CapsuleGeometry(radius, 0.237, 3, 9), trouserMat);
+      section.position.y = -0.16;
+      section.castShadow = true;
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.31, 0.042), crimsonMat);
+      stripe.position.set(side * radius, -0.16, 0);
+      joint.add(section, stripe);
+    }
 
     // Sepatu PDH Hitam Mengkilap membulat anatomis
     const shoeGeo = new THREE.CapsuleGeometry(0.082, 0.16, 4, 8);
     shoeGeo.rotateX(Math.PI / 2);
     const shoe = new THREE.Mesh(shoeGeo, shoeMat);
-    shoe.position.set(0, -0.69, 0.055);
+    shoe.position.set(0, -0.34, 0.055);
     shoe.castShadow = true;
-    legPivot.add(shoe);
-
+    knee.add(shoe);
+    legPivot.userData.knee = knee;
     return legPivot;
   };
 
   const leftLeg = createLeg(-1);
   const rightLeg = createLeg(1);
-  character.add(leftLeg, rightLeg);
+  const hips = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), trouserMat);
+  hips.scale.set(0.23, 0.13, 0.137);
+  hips.position.y = 0.766;
+  character.add(leftLeg, rightLeg, hips);
 
   // ============================================================================
   // 2. BADAN ATAS — JAS PDU DOUBLE-BREASTED HITAM, TALI KOMANDO, BREVET & EPAULET
@@ -179,11 +188,14 @@ export function buildRealisticTontiAvatar() {
   collar.position.set(0, 0.77, 0);
   torsoGroup.add(collar);
 
+  const jacketDetails = new THREE.Group();
+  torsoGroup.add(jacketDetails);
+  fineDetails.push(jacketDetails);
   [-0.042, 0.042].forEach((px) => {
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.015, 10), goldMat);
     pin.rotation.x = Math.PI / 2;
     pin.position.set(px, 0.77, 0.122);
-    torsoGroup.add(pin);
+    jacketDetails.add(pin);
   });
 
   // 8 Kancing Emas Double-Breasted (2 kolom x 4 baris)
@@ -191,7 +203,7 @@ export function buildRealisticTontiAvatar() {
     [-0.105, 0.105].forEach((bx) => {
       const btn = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8), goldMat);
       btn.position.set(bx, by, 0.155);
-      torsoGroup.add(btn);
+      jacketDetails.add(btn);
     });
   });
 
@@ -209,7 +221,7 @@ export function buildRealisticTontiAvatar() {
   [0.58, 0.50].forEach((wy) => {
     const wing = new THREE.Mesh(new THREE.PlaneGeometry(0.165, 0.072), wingMat);
     wing.position.set(0.15, wy, 0.156);
-    torsoGroup.add(wing);
+    jacketDetails.add(wing);
   });
 
   // Tali Komando / Aiguillette 3D Merah-Emas Berkelok di Dada Kanan (-X)
@@ -225,16 +237,35 @@ export function buildRealisticTontiAvatar() {
   ]);
   const cordRed = new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 32, 0.019, 7, false), crimsonMat);
   cordRed.castShadow = true;
-  torsoGroup.add(cordRed);
+  jacketDetails.add(cordRed);
 
   // Aksen garis emas halus di tengah tali komando + bandul logam emas
   const cordGold = new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 28, 0.01, 6, false), goldMat);
   cordGold.position.z = 0.012;
-  torsoGroup.add(cordGold);
+  jacketDetails.add(cordGold);
 
   const aglet = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.007, 0.1, 8), goldMat);
   aglet.position.set(-0.06, 0.23, 0.168);
-  torsoGroup.add(aglet);
+  jacketDetails.add(aglet);
+
+  // Piping follows the back of the parade jacket in shoulder view.
+  const yoke = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.263, 0.666, -0.079),
+    new THREE.Vector3(-0.169, 0.609, -0.149),
+    new THREE.Vector3(0, 0.552, -0.177),
+    new THREE.Vector3(0.169, 0.609, -0.149),
+    new THREE.Vector3(0.263, 0.666, -0.079),
+  ]);
+  jacketDetails.add(new THREE.Mesh(new THREE.TubeGeometry(yoke, 18, 0.012, 5), goldMat));
+
+  // Pins, buttons, cords and back trim share a rigid pivot and one draw call.
+  const goldParts = jacketDetails.children.filter(mesh => mesh.material === goldMat);
+  const goldGeometry = mergeGeometries(goldParts.map(mesh => {
+    mesh.updateMatrix();
+    return mesh.geometry.applyMatrix4(mesh.matrix);
+  }));
+  jacketDetails.remove(...goldParts);
+  jacketDetails.add(new THREE.Mesh(goldGeometry, goldMat));
 
   // ============================================================================
   // 3. LENGAN HITAM + SARUNG TANGAN PARADE HITAM
@@ -244,16 +275,26 @@ export function buildRealisticTontiAvatar() {
     armPivot.position.set(side * 0.33, 0.66, 0);
 
     const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), jacketMat);
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.38, 5, 10), jacketMat);
-    sleeve.position.y = -0.24;
+    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.195, 3, 9), jacketMat);
+    sleeve.position.y = -0.135;
     sleeve.castShadow = true;
     armPivot.add(shoulder, sleeve);
 
-    // Sarung tangan hitam membulat di ujung lengan
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.27;
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.077, 0.15, 3, 9), jacketMat);
+    forearm.position.y = -0.108;
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.079, 0.043, 10), goldMat);
+    cuff.position.y = -0.189;
+    elbow.add(forearm, cuff);
+    fineDetails.push(cuff);
+    armPivot.userData.elbow = elbow;
+    armPivot.add(elbow);
+
     const glove = new THREE.Mesh(new THREE.SphereGeometry(0.074, 8, 8), gloveMat);
     glove.scale.set(0.95, 1.15, 0.95);
-    glove.position.y = -0.51;
-    armPivot.add(glove);
+    glove.position.y = -0.257;
+    elbow.add(glove);
 
     return armPivot;
   };
@@ -278,6 +319,11 @@ export function buildRealisticTontiAvatar() {
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), skinMat);
   nose.position.set(0, 0.165, 0.172);
   headGroup.add(neck, head, nose);
+  const face = new THREE.Group();
+  face.position.set(0, 0.18, 0.009);
+  addFaceDetails(face, 1);
+  headGroup.add(face);
+  fineDetails.push(nose, face);
 
   const eyeMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.15 });
   [-0.06, 0.06].forEach((ex) => {
@@ -286,11 +332,13 @@ export function buildRealisticTontiAvatar() {
     const ear = new THREE.Mesh(new THREE.SphereGeometry(0.036, 6, 6), skinMat);
     ear.position.set(ex * 2.75, 0.17, 0);
     headGroup.add(eye, ear);
+    fineDetails.push(eye, ear);
   });
 
   // Rambut pendek hitam rapi di belakang & samping atas (tanpa wajah uncanny!)
-  const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.375, 0.24, 0.18), hairMat);
-  hairBack.position.set(0, 0.25, -0.1);
+  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.182, 12, 8), hairMat);
+  hairBack.scale.set(1, 0.9, 0.68);
+  hairBack.position.set(0, 0.226, -0.085);
   headGroup.add(hairBack);
 
   // TOPI PET PDU RESMI (Mahkota Hitam + Pita Emas + Visor Mengkilap + Emblem Segilima Emas!)
@@ -338,6 +386,7 @@ export function buildRealisticTontiAvatar() {
   crest.position.set(0, 0.135, 0.238);
   crest.rotation.x = -0.18;
   capGroup.add(crest);
+  fineDetails.push(crest, visorGoldTrim);
 
   // ============================================================================
   // 5. CINCIN EMAS PENANDA POSISI
@@ -352,31 +401,43 @@ export function buildRealisticTontiAvatar() {
     })
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.07;
+  ring.position.y = 0.044;
   group.add(ring);
 
   // ============================================================================
   // 6. ANIMASI HALUS (JALAN, LARI, LOMPAT, IDLE)
   // ============================================================================
-  function updateAnim(time, speed, jumpOffset) {
-    character.position.y = jumpOffset;
-    if (speed > 0.1) {
-      const freq = speed > 24 ? 14.5 : 10.5;
-      const s = Math.sin(time * freq);
-      leftLeg.rotation.x = s * 0.68;
-      rightLeg.rotation.x = -s * 0.68;
-      leftArm.rotation.x = -s * 0.68;
-      rightArm.rotation.x = s * 0.68;
-      torsoGroup.rotation.x = speed > 24 ? 0.1 : 0.04;
-    } else {
-      leftLeg.rotation.x *= 0.82;
-      rightLeg.rotation.x *= 0.82;
-      leftArm.rotation.x *= 0.82;
-      rightArm.rotation.x *= 0.82;
-      torsoGroup.rotation.x *= 0.82;
-    }
+  let phase = 0;
+  let stride = 0;
+  let sprint = 0;
+  function updateAnim(time, speed, jumpOffset, dt, sprinting) {
+    const damp = THREE.MathUtils.damp;
+    stride = damp(stride, Math.min(1, speed / 3.6), 14, dt);
+    sprint = damp(sprint, sprinting ? 1 : 0, 10, dt);
+    phase += dt * (9.5 + 4 * sprint) * stride;
+    const lift = THREE.MathUtils.smoothstep(jumpOffset, 0, 0.85);
+    const step = Math.sin(phase) * stride * (1 - lift);
+    const swing = step * (0.48 + sprint * 0.19);
+    const bend = stride * (0.48 + sprint * 0.55) * (1 - lift);
+    leftLeg.rotation.x = swing - 0.9 * lift;
+    rightLeg.rotation.x = -swing - 0.2 * lift;
+    leftLeg.userData.knee.rotation.x = Math.max(0, -Math.cos(phase)) * bend + lift;
+    rightLeg.userData.knee.rotation.x = Math.max(0, Math.cos(phase)) * bend + 0.82 * lift;
+    leftArm.rotation.x = -swing + 0.39 * sprint + 0.35 * lift;
+    rightArm.rotation.x = swing + 0.39 * sprint - 0.95 * lift;
+    leftArm.rotation.z = -0.09 - 0.4 * lift;
+    rightArm.rotation.z = 0.09 + 0.4 * lift;
+    leftArm.userData.elbow.rotation.x = rightArm.userData.elbow.rotation.x = -0.13 - sprint * 0.94 - lift * 0.3;
+    torsoGroup.rotation.set(0.055 * stride + 0.13 * sprint, -step * 0.14, 0.033 * step);
+    torsoGroup.position.y = 0.76 + 0.009 * Math.sin(time * 2.5) * (1 - stride);
+    headGroup.rotation.y = step * 0.11 + (1 - stride) * 0.2 * Math.sin(time * 0.95);
+    character.position.y = jumpOffset + 0.045 * stride * Math.cos(phase * 2) * (1 - lift);
     ring.scale.setScalar(1 + Math.sin(time * 3.5) * 0.04);
   }
 
-  return { group, updateAnim };
+  function setDetail(visible) {
+    if (jacketDetails.visible === visible) return;
+    for (const detail of fineDetails) detail.visible = visible;
+  }
+  return { group, updateAnim, setDetail };
 }

@@ -29,7 +29,7 @@ import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function RundownView({ embedded = false }) {
-  const { setActiveView } = useCompetition();
+  const { setActiveView, currentUser } = useCompetition();
 
   // Tab: 'competition' (Hari-H) | 'tm' (Technical Meeting) | 'trial' (Uji Coba Lapangan)
   const [activeTab, setActiveTab] = useState('competition');
@@ -591,12 +591,7 @@ export default function RundownView({ embedded = false }) {
     return mainContent;
   }
 
-  return (
-    <SimpaskorSidebarLayout
-      activeMenu="rundown"
-      title="Rundown Resmi Kegiatan LBB Mu'allimin 2027"
-      subtitle="Jadwal definitif kronologis: Hari-H Perlombaan (24 Jan), Technical Meeting (9 Jan), dan Uji Coba Lapangan 2 Arena (16 Jan)"
-      rightActions={
+  const actions = (
         <div className="flex items-center gap-2">
           <GlassButton
             type="button"
@@ -623,12 +618,36 @@ export default function RundownView({ embedded = false }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span className="hidden sm:inline">Google Docs</span>
+              <span>Juknis</span>
               <ExternalLink className="w-3 h-3 text-slate-400" />
             </a>
           </GlassButton>
         </div>
-      }
+  );
+
+  if (!currentUser || currentUser.role === 'publik') {
+    return (
+      <main className="min-h-screen bg-slate-50 text-slate-900 p-4 sm:p-8 print:p-0">
+        <div className="max-w-6xl mx-auto">
+          <header className="flex items-center gap-4 justify-between flex-wrap mb-6 print:hidden">
+            <GlassButton type="button" onClick={() => setActiveView('landing')} icon={<ArrowLeft />}>
+              Kembali ke Beranda
+            </GlassButton>
+            {actions}
+          </header>
+          <h1 className="font-black text-xl sm:text-3xl mb-5 print:hidden">Rundown LBB Mu’allimin 2027</h1>
+          {mainContent}
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <SimpaskorSidebarLayout
+      activeMenu="rundown"
+      title="Rundown Resmi Kegiatan LBB Mu'allimin 2027"
+      subtitle="Jadwal definitif kronologis: Hari-H Perlombaan (24 Jan), Technical Meeting (9 Jan), dan Uji Coba Lapangan 2 Arena (16 Jan)"
+      rightActions={actions}
     >
       {mainContent}
     </SimpaskorSidebarLayout>

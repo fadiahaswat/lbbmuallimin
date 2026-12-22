@@ -4,8 +4,23 @@ import viteCompression from 'vite-plugin-compression';
 import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
+  envPrefix: ['VITE_APPS_SCRIPT_URL', 'VITE_GOOGLE_CLIENT_ID'],
   plugins: [
     react(),
+    {
+      name: 'static-campus-entry',
+      apply: 'build',
+      enforce: 'post',
+      generateBundle(_, bundle) {
+        // GitHub Pages serves directories without an SPA fallback.
+        const html = bundle['index.html'].source;
+        this.emitFile({
+          type: 'asset',
+          fileName: 'peta-3d/index.html',
+          source: html.replaceAll('"./assets/', '"../assets/'),
+        });
+      },
+    },
     viteCompression({
       algorithm: 'gzip',
       ext: '.gz',
@@ -35,6 +50,7 @@ export default defineConfig({
       },
       output: {
         manualChunks(id) {
+          if (id.includes('node_modules/three/')) return 'vendor-three';
           if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
             return 'vendor-react';
           }
@@ -48,10 +64,15 @@ export default defineConfig({
   },
   optimizeDeps: {
     include: [
+      'three',
+      'three/addons/utils/BufferGeometryUtils.js',
+      'three/examples/jsm/environments/RoomEnvironment.js',
       'react',
       'react-dom',
       'lucide-react',
       'html5-qrcode',
+      '@ui-sdk/react/button',
+      '@ui-sdk/react/toolbar',
       '@ui-sdk/react/field',
       '@ui-sdk/react/input',
       '@ui-sdk/react/toast',

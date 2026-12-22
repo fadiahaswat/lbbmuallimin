@@ -225,8 +225,9 @@ export default function AdminDashboard() {
   const stage2PendingCount = realTeams.filter(t => t.status === 'registered' || t.status === 'revision').length; // Butuh dicek peleton & rekomendasi
   const stage2VerifiedCount = realTeams.filter(t => ['verified', 'drawn'].includes(t.status)).length;
 
-  function handleQuickVerify(teamId, status, note = '') {
-    verifyTeam(teamId, status, note);
+  async function handleQuickVerify(teamId, status, note = '') {
+    const result = await verifyTeam(teamId, status, note);
+    if (!result?.success) return;
     if (inspectingTeam && inspectingTeam.id === teamId) {
       setInspectingTeam(prev => ({ ...prev, status, revisionNote: note }));
     }

@@ -1,3 +1,4 @@
+import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -443,11 +444,11 @@ export default function LiveLeaderboard() {
     setIsSavingBeritaAcara(true);
     try {
       if (typeof updateSettings === 'function') {
-        updateSettings({
+        if (!await updateSettings({
           beritaAcaraUrlSD: beritaAcaraForm.sd.trim(),
           beritaAcaraUrlSMP: beritaAcaraForm.smp.trim(),
           beritaAcaraUrl: (beritaAcaraForm.sd.trim() || beritaAcaraForm.smp.trim())
-        });
+        })) return;
       }
       setSaveSuccessNotice(true);
       setTimeout(() => {
@@ -543,19 +544,15 @@ export default function LiveLeaderboard() {
   // Saring berdasarkan Jenjang yang dipilih
   const jenjangFilteredTeams = useMemo(() => {
     return teamsWithScores.filter(item => {
+      if (settings?.announcementPublished && !isFinalScore(item.scoreData)) return false;
       if (selectedJenjang === 'ALL') return true;
       return item.team.jenjang === selectedJenjang;
     });
-  }, [teamsWithScores, selectedJenjang]);
+  }, [teamsWithScores, selectedJenjang, settings?.announcementPublished]);
 
   // 1. KLASEMEN PELETON (Sesuai Juknis Bab A Poin 5)
   const rankedPeletonTeams = useMemo(() => {
-    const list = [...jenjangFilteredTeams].sort((a, b) => {
-      if (b.nilaiAkhirPeleton !== a.nilaiAkhirPeleton) return b.nilaiAkhirPeleton - a.nilaiAkhirPeleton;
-      if (b.nilaiMurniPeleton !== a.nilaiMurniPeleton) return b.nilaiMurniPeleton - a.nilaiMurniPeleton;
-      if (a.peletonPenalty !== b.peletonPenalty) return a.peletonPenalty - b.peletonPenalty;
-      return b.nilaiMurniDanton - a.nilaiMurniDanton;
-    });
+    const list = [...jenjangFilteredTeams].sort(comparePeleton);
 
     return list.map((item, idx) => {
       const rank = idx + 1;
@@ -594,17 +591,7 @@ export default function LiveLeaderboard() {
 
   // 2. KLASEMEN KOMANDAN PELETON / DANTON (Sesuai Juknis Bab A Poin 6)
   const rankedDantonTeams = useMemo(() => {
-    const list = [...jenjangFilteredTeams].sort((a, b) => {
-      if (b.nilaiAkhirDanton !== a.nilaiAkhirDanton) return b.nilaiAkhirDanton - a.nilaiAkhirDanton;
-      if (b.nilaiMurniDanton !== a.nilaiMurniDanton) return b.nilaiMurniDanton - a.nilaiMurniDanton;
-      if (a.dantonPenalty !== b.dantonPenalty) return a.dantonPenalty - b.dantonPenalty;
-      if (b.dantonMateri !== a.dantonMateri) return b.dantonMateri - a.dantonMateri;
-      if (b.dantonVokal !== a.dantonVokal) return b.dantonVokal - a.dantonVokal;
-      // Fallback saat nilai masih sama (misal semua 0 poin): prioritaskan danton yang sudah memiliki foto
-      const aHasPhoto = hasValidPhotoUrl(getRawDantonPhoto(a.team)) ? 1 : 0;
-      const bHasPhoto = hasValidPhotoUrl(getRawDantonPhoto(b.team)) ? 1 : 0;
-      return bHasPhoto - aHasPhoto;
-    });
+    const list = [...jenjangFilteredTeams].filter(eligibleDanton).sort(compareDanton);
 
     return list.map((item, idx) => {
       const rank = idx + 1;

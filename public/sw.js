@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lbb-muallimin-v4';
+const CACHE_NAME = 'lbb-muallimin-v5';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -28,7 +28,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key.startsWith('lbb-muallimin-') && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -61,19 +61,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Don't intercept Google Auth, UserInfo, Google APIs, or external dynamic APIs with caching
-  if (
-    url.hostname.includes('accounts.google.com') ||
-    url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('google.com') ||
-    url.hostname.includes('googleusercontent.com') ||
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('script.googleusercontent.com') ||
-    request.headers.has('Authorization') ||
-    Boolean(request.headers.get('Authorization'))
-  ) {
-    return;
-  }
+  // Cache terbatas pada aset aplikasi. Kode QR, dokumen eksternal, dan API tidak disimpan.
+  if (url.origin !== self.location.origin || request.headers.has('Authorization') || url.searchParams.has('reg')) return;
 
   // Navigation requests: Network-First with fallback to cached index.html
   if (request.mode === 'navigate') {
@@ -88,7 +77,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => {
           return caches.match(request).then((cachedResponse) => {
-            return cachedResponse || caches.match('/index.html') || caches.match('/');
+            return cachedResponse || caches.match('/index.html');
           });
         })
     );
@@ -98,6 +87,8 @@ self.addEventListener('fetch', (event) => {
   // Static assets (images, scripts, styles, fonts): Stale-While-Revalidate
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
+      // Nama ber-hash Vite berubah pada setiap revisi. Hindari unduhan ulang.
+      if (cachedResponse && /^\/assets\/.+-[\w-]{8}\.[a-z0-9]+$/i.test(url.pathname)) return cachedResponse;
       const fetchPromise = fetch(request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
@@ -108,7 +99,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => {
           // Network failed, return cached if available
-          return cachedResponse;
+          return cachedResponse || Response.error();
         });
 
       return cachedResponse || fetchPromise;
