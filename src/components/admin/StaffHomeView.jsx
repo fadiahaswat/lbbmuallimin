@@ -25,7 +25,7 @@ import {
   isPaidTeam,
   calculateRegistrationRevenue,
 } from '../../context/competitionHelpers.js';
-import { getImageCandidateUrls } from '../../services/sheetService.js';
+import { getImageCandidateUrls, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 
 const MILESTONES = [
@@ -157,11 +157,11 @@ function buildWhatsAppFollowUpUrl(team) {
 // Try Drive's direct image CDN first; the thumbnail endpoint may redirect or return HTML.
 // Never show the browser's broken-image indicator when all candidates fail.
 function StaffSchoolLogo({ team }) {
-  const rawLogo = [team.file_logo_sekolah, team.files?.schoolLogo?.url, team.logoUrl].find(url => typeof url === 'string' && url.trim() && !url.startsWith('#')) || '';
+  const rawLogo = getOriginalSchoolLogoUrl(team);
   const candidates = useMemo(() => {
     if (!rawLogo || rawLogo === '#') return [];
     const urls = getImageCandidateUrls(rawLogo);
-    const staticLogo = urls.filter(url => url.includes('/school-logos/'));
+    const staticLogo = urls.filter(url => url.includes('/school-logos-original/'));
     const cdn = urls.filter(url => url.startsWith('https://lh3.googleusercontent.com/d/'));
     return [...staticLogo, ...cdn, ...urls.filter(url => !staticLogo.includes(url) && !cdn.includes(url))];
   }, [rawLogo]);

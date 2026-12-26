@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { getChestNumberByLot, isTestingTeam } from '../../context/competitionHelpers.js';
-import { formatImageUrl, getFallbackImageUrl } from '../../services/sheetService.js';
+import { formatImageUrl, getFallbackImageUrl, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
 import { exportScoreRecapPDF } from '../../utils/exportScoreRecapPDF.js';
 import { exportBARekapNilaiDOCX } from '../../utils/exportDocxFromTemplate.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
@@ -44,14 +44,7 @@ function getSchoolInitials(name = '') {
 function BareSchoolLogo({ team, size = 'sm' }) {
   const [imgState, setImgState] = useState('primary');
 
-  const rawLogo =
-    team?.files?.schoolLogo?.url ||
-    team?.file_logo_sekolah ||
-    team?.logoUrl ||
-    team?.schoolLogoUrl ||
-    team?.schoolLogo?.url ||
-    (typeof team?.schoolLogo === 'string' ? team.schoolLogo : null) ||
-    team?.logo;
+  const rawLogo = getOriginalSchoolLogoUrl(team);
 
   const isSD = team?.jenjang === 'SD';
   const validRaw = rawLogo && typeof rawLogo === 'string' && rawLogo !== '#' && !rawLogo.startsWith('#');

@@ -2,7 +2,7 @@ import React from 'react';
 import { X, Search } from 'lucide-react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { GlassInput } from '@/components/liquid-glass/glass-input';
-import { formatImageUrl } from '../../../services/sheetService.js';
+import { formatImageUrl, getOriginalSchoolLogoUrl } from '../../../services/sheetService.js';
 import { getChestNumberByLot } from '../../../context/competitionHelpers.js';
 
 export default function TeamSelectorModal({
@@ -119,7 +119,7 @@ export default function TeamSelectorModal({
                     {/* Logo Sekolah + Nomor Dada */}
                     <div className="relative w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden p-1 shadow-xs">
                       {(() => {
-                        const rawLogo = team?.files?.schoolLogo?.url || team?.file_logo_sekolah || team?.logoUrl || team?.schoolLogo?.url || (typeof team?.schoolLogo === 'string' ? team.schoolLogo : null);
+                        const rawLogo = getOriginalSchoolLogoUrl(team);
                         const logoSrc = rawLogo && rawLogo !== '#' && !rawLogo.startsWith('#') ? formatImageUrl(rawLogo) : null;
                         const chestVal = team.chestNumber || getChestNumberByLot(team.jenjang, team.lotNumber);
                         return (

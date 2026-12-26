@@ -10,7 +10,7 @@
  */
 
 import { BACKEND_CONFIG } from '../config.js';
-import { PUBLIC_SCHOOL_LOGO_IDS } from '../data/publicSchoolLogoIds.js';
+import { PUBLIC_SCHOOL_LOGO_IDS, PUBLIC_SCHOOL_LOGOS_BY_NAME } from '../data/publicSchoolLogoIds.js';
 
 const APPS_SCRIPT_URL = import.meta.env?.VITE_APPS_SCRIPT_URL || BACKEND_CONFIG?.DEFAULT_APPS_SCRIPT_URL || '';
 
@@ -61,6 +61,20 @@ export function extractGoogleDriveFileId(url) {
   return fileIdMatch?.[1] || '';
 }
 
+// Selalu utamakan logo asli pada files.schoolLogo (bukan kolom mirror lama).
+// Bila proyeksi peran menghilangkan berkas, kembalikan hanya logo publik sekolah
+// yang sudah dicocokkan dengan nama persis, tanpa mengembalikan berkas peserta.
+export function getOriginalSchoolLogoUrl(team) {
+  const valid = value => typeof value === 'string' && value.trim() && !value.startsWith('#');
+  const nested = typeof team?.files?.schoolLogo === 'string' ? team.files.schoolLogo : team?.files?.schoolLogo?.url;
+  if (valid(nested)) return nested;
+  const key = String(team?.schoolName || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  const originalId = PUBLIC_SCHOOL_LOGOS_BY_NAME.get(key);
+  if (originalId) return `https://drive.google.com/file/d/${originalId}/view`;
+  return [team?.file_logo_sekolah, team?.logoUrl, team?.schoolLogoUrl, team?.schoolLogo?.url,
+    typeof team?.schoolLogo === 'string' ? team.schoolLogo : '', team?.logo].find(valid) || '';
+}
+
 /**
  * Daftar kandidat URL gambar berurutan untuk Google Drive (primary -> fallback 1 -> fallback 2)
  */
@@ -73,7 +87,7 @@ export function getImageCandidateUrls(url) {
   const fileId = extractGoogleDriveFileId(url);
   if (fileId) {
     return [
-      ...(PUBLIC_SCHOOL_LOGO_IDS.has(fileId) ? [`${import.meta.env?.BASE_URL || '/'}school-logos/${fileId}.webp`] : []),
+      ...(PUBLIC_SCHOOL_LOGO_IDS.has(fileId) ? [`${typeof window !== 'undefined' && window.location?.origin ? window.location.origin : ''}/school-logos-original/${fileId}.webp`] : []),
       `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`,
       `https://lh3.googleusercontent.com/d/${fileId}=w1000`,
       `https://drive.usercontent.google.com/download?id=${fileId}&export=view`,

@@ -33,7 +33,7 @@ import {
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { VENUE } from '../../config.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
-import { formatImageUrl, getFallbackImageUrl } from '../../services/sheetService.js';
+import { formatImageUrl, getFallbackImageUrl, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
 import { getChestNumberByLot, isTestingTeam } from '../../context/competitionHelpers.js';
 import { exportBeritaAcaraPDF } from '../../utils/exportBeritaAcaraPDF.js';
 import { exportSKPemenangDOCX } from '../../utils/exportDocxFromTemplate.js';
@@ -45,14 +45,7 @@ import RankMedal from '../common/RankMedal.jsx';
 function SchoolLogo({ team, schoolName, size = 'table', className = '', isDark = false }) {
   const [hasError, setHasError] = useState(false);
 
-  const rawLogo =
-    team?.files?.schoolLogo?.url ||
-    team?.file_logo_sekolah ||
-    team?.logoUrl ||
-    team?.schoolLogo?.url ||
-    (typeof team?.schoolLogo === 'string' ? team.schoolLogo : null) ||
-    team?.logo ||
-    team?.avatar;
+  const rawLogo = getOriginalSchoolLogoUrl(team) || team?.avatar;
 
   const name = schoolName || team?.schoolName || 'Sekolah';
   const validUrl = !hasError && rawLogo && rawLogo !== '#' && !rawLogo.startsWith('#');
@@ -132,15 +125,7 @@ function hasValidPhotoUrl(val) {
 function DantonAvatar({ team, dantonName, schoolName, size = 'card', rank = null, isDark = false, showSchoolBadge = true, className = '' }) {
   const rawPhoto = getRawDantonPhoto(team);
 
-  const rawLogo =
-    team?.files?.schoolLogo?.url ||
-    team?.file_logo_sekolah ||
-    team?.logoUrl ||
-    team?.schoolLogo?.url ||
-    (typeof team?.schoolLogo === 'string' ? team.schoolLogo : null) ||
-    team?.logo ||
-    team?.avatar ||
-    null;
+  const rawLogo = getOriginalSchoolLogoUrl(team) || team?.avatar;
 
   const isValidRaw = hasValidPhotoUrl;
 
