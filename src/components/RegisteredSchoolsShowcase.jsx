@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useCompetition } from '../context/CompetitionContext.jsx';
-import { formatImageUrl, getFallbackImageUrl } from '../services/sheetService.js';
+import { formatImageUrl, getFallbackImageUrl, getOriginalSchoolLogoUrl } from '../services/sheetService.js';
 
 /**
  * Normalisasi nama sekolah untuk menggabungkan 2 peleton dari 1 sekolah menjadi 1 entri unik.
@@ -74,7 +74,7 @@ export default function RegisteredSchoolsShowcase({ variant = 'strip' }) {
       if (!baseName || isTestingSchool(team, baseName)) return;
 
       const key = `${jenjang}::${baseName.toUpperCase()}`;
-      const rawLogo = team.files?.schoolLogo?.url;
+      const rawLogo = getOriginalSchoolLogoUrl(team);
       const validLogo = rawLogo && rawLogo !== '#' ? rawLogo : '';
 
       if (map.has(key)) {

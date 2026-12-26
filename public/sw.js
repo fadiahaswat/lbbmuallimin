@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lbb-muallimin-v5';
+const CACHE_NAME = 'lbb-muallimin-v6';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
