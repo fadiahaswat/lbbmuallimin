@@ -11,6 +11,7 @@ import {
   saveRecordToSheet,
   bulkSyncToSheet,
   fetchAllDataFromSheet,
+  endStaffSession,
   fetchParticipantTeamScore,
   deleteRecordFromSheet,
   isGoogleSheetConfigured,
@@ -907,7 +908,7 @@ export function CompetitionProvider({ children }) {
 
     const cleanEmail = rawEmail;
     const normEmail = normalizeGmail(cleanEmail);
-    const snapshot = await fetchAllDataFromSheet(false, token);
+    const snapshot = await fetchAllDataFromSheet(false, token, true);
     if (!snapshot?.success || snapshot.identity?.email !== cleanEmail) {
       return { success: false, message: snapshot?.error || 'Server belum mengonfirmasi identitas Google. Coba lagi.' };
     }
@@ -926,6 +927,7 @@ export function CompetitionProvider({ children }) {
       }
 
       sessionStorage.setItem('lbb_last_google_token', token);
+      if (snapshot.identity.sessionExpiresAt) sessionStorage.setItem('lbb_staff_session_expires', String(snapshot.identity.sessionExpiresAt));
       setCurrentUser(user);
       setRole(user.role);
       setCurrentTeamId(null);
@@ -1108,6 +1110,14 @@ export function CompetitionProvider({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!currentUser || currentUser.role === 'peserta') return;
+    const expiresAt = Number(sessionStorage.getItem('lbb_staff_session_expires') || 0);
+    if (!expiresAt) return;
+    const timer = window.setTimeout(() => window.dispatchEvent(new Event('lbb-session-expired')), Math.max(0, expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [currentUser?.email, currentUser?.role]);
+
   function logoutUser() {
     if (!sandbox) {
       setTeams([]);
@@ -1139,9 +1149,13 @@ export function CompetitionProvider({ children }) {
       // 2. Revoke token Google sesi terakhir jika tersedia
       try {
         const lastToken = sessionStorage.getItem('lbb_last_google_token');
-        if (lastToken && window.google?.accounts?.oauth2?.revoke) {
-          window.google.accounts.oauth2.revoke(lastToken, () => {});
+        if (lastToken) {
+          const revoke = () => {
+            if (window.google?.accounts?.oauth2?.revoke) window.google.accounts.oauth2.revoke(lastToken, () => {});
+          };
+          endStaffSession(lastToken).finally(revoke);
         }
+        sessionStorage.removeItem('lbb_staff_session_expires');
         sessionStorage.removeItem('lbb_last_google_token');
       } catch (e) {}
 

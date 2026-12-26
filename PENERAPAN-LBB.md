@@ -30,3 +30,17 @@ Frontend dan Google Apps Script harus diperbarui bersama. Gunakan salinan spread
 ## Saat gangguan
 
 Hentikan penginputan pada modul bermasalah. Catat jam, peran, ID peleton, dan tindakan terakhir tanpa menyertakan token Google atau dokumen pribadi. Pertahankan lembar fisik dan periksa perubahan terakhir pada spreadsheet. Jangan mengaktifkan kembali deployment dengan kunci publik. Setelah pemulihan, cocokkan rekap dari dua perangkat sebelum publikasi.
+
+### Logo sekolah pada Beranda Panitia
+
+- Thumbnail Drive memiliki fallback CDN dan label jenjang jika semua URL gagal.
+- File privat tetap privat. Untuk fallback pratinjau admin/superadmin, setel Script Property `LBB_LOGO_READ_FOLDER_IDS` ke ID folder unggahan lama dan/atau baru yang telah diverifikasi, dipisahkan koma. Jika tidak disetel, endpoint menolak akses; jangan menjadikan semua unggahan publik.
+- Endpoint hanya menerima maksimum enam ID peleton, tidak menerima ID file dari browser, dan mengembalikan thumbnail gambar dari folder terdaftar dengan batas ukuran.
+
+
+### Hardening keamanan (kandidat staging, belum rilis)
+- Aplikasi panitia membuka sesi server saat login Google dan mempunyai batas mutlak 30 menit (atau token lebih cepat kedaluwarsa). Perpanjangan dengan token yang sama ditolak; logout mencabut sesi. Peserta tetap memakai masa berlaku OAuth normal.
+- Fallback status pendaftaran menggunakan anggaran CacheService 120 permintaan/menit global dan 15/menit per kode valid, untuk GET/POST bersama. Apps Script tidak mengungkap IP klien yang tepercaya; ini pembatasan terbaik-usaha, bukan WAF atau mitigasi DDoS sempurna.
+- Google 2-Step Verification diwajibkan melalui kebijakan akun panitia (tidak ada OTP/password buatan aplikasi). Verifikasi kebijakan sebelum rilis.
+- Otorisasi juri per pos adalah mode opt-in staging: isi `juryPosition` (pos1/pos2/pos3) dan `juryJenjang` (SD/SMP) pada setiap akun juri di staff_access berdasarkan penugasan nyata, lalu set `LBB_ENFORCE_JURY_ASSIGNMENT=true`. Jangan mengaktifkan untuk akun yang belum dipetakan. Operator penginput tetap memakai alur input lembar fisik. Mode strict menguji nilai rubrik sah dan menghitung total sendiri, mempertahankan pos lain dan penalti yang sudah tercatat. Nilai lama berbentuk agregat saja harus ditinjau sebelum konversi.
+- Rilis terkoordinasi: frontend yang kompatibel terlebih dahulu, lalu versi Apps Script yang sama dan properti preview logo, uji login kembali untuk staf, cek status peserta, dan baru verifikasi file privat. Jangan ubah izin 381 unggahan lama sampai semua jalur peserta/panitia terbukti berfungsi dan ada rencana rollback. Jangan memindahkan atau menghapus file asli.

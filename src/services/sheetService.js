@@ -205,8 +205,8 @@ export async function searchRecordsFromSheet(table, keyword) {
  * sedangkan seluruh aksi ubah/hapus/simpan tetap diblokir agar tidak berdampak ke data asli.
  * @param {boolean} includeSecretScores - Apakah menyertakan lembar skor rahasia (hanya untuk staff/juri)
  */
-export async function fetchAllDataFromSheet(includeSecretScores = false, token) {
-  const result = await readSheet({ action: 'getAll', includeSecretScores }, token);
+export async function fetchAllDataFromSheet(includeSecretScores = false, token, startSession = false) {
+  const result = await readSheet({ action: 'getAll', includeSecretScores }, token, startSession);
   return isLocalhost() ? { ...result, sandboxClone: true } : result;
 }
 
@@ -215,13 +215,13 @@ function sessionToken() {
 }
 
 // Kirim kredensial di body POST agar tidak tersimpan di URL.
-async function readSheet(query, accessToken = sessionToken()) {
+async function readSheet(query, accessToken = sessionToken(), startSession = false) {
   if (!isGoogleSheetConfigured()) return { success: false, error: 'Server belum dikonfigurasi.' };
   try {
     const response = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'read', query, accessToken }),
+      body: JSON.stringify({ action: 'read', query, accessToken, ...(startSession ? { startSession: true } : {}) }),
       signal: AbortSignal.timeout(30000),
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -233,6 +233,23 @@ async function readSheet(query, accessToken = sessionToken()) {
   } catch (error) {
     return { success: false, error: error.message };
   }
+}
+
+// Pencabutan sesi backend dilakukan sebelum token Google dicabut.
+export async function endStaffSession(token) {
+  if (!token || !isGoogleSheetConfigured() || isLocalhost()) return;
+  try {
+    await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'endSession', accessToken: token }), signal: AbortSignal.timeout(5000) });
+  } catch { /* Google OAuth revoke dan batas waktu server tetap berlaku. */ }
+}
+
+export function fetchSchoolLogoPreviews(teamIds) {
+  // No production call from local sandbox; do not persist preview bytes.
+  if (isLocalhost() || !sessionToken() || !Array.isArray(teamIds) || !teamIds.length) {
+    return Promise.resolve({ success: false, data: {} });
+  }
+  return readSheet({ action: 'schoolLogoPreviews', teamIds: teamIds.slice(0, 6) });
 }
 
 export function fetchRegistrationStatus(regCode) {

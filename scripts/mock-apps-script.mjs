@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import crypto from 'node:crypto';
 
 export function createMockBackend(overrides = {}) {
   const codeGsContent = fs.readFileSync(path.join(process.cwd(), 'google-apps-script/Code.gs'), 'utf8');
@@ -67,7 +68,20 @@ export function createMockBackend(overrides = {}) {
     getSheets: () => Object.values(mockSheetsMap),
   };
 
+  const properties = new Map();
+  const cache = new Map();
+  const clock = overrides.Date || Date;
   const vmSandbox = {
+    PropertiesService: { getScriptProperties: () => ({
+      getProperty: key => properties.get(key) ?? null,
+      setProperty: (key, value) => properties.set(key, String(value)),
+      getProperties: () => Object.fromEntries(properties),
+      deleteProperty: key => properties.delete(key),
+    }) },
+    CacheService: { getScriptCache: () => ({
+      get(key) { const row = cache.get(key); return row && row.expiresAt > clock.now() ? row.value : null; },
+      put(key, value, ttl) { cache.set(key, {value, expiresAt: clock.now() + ttl * 1000}); },
+    }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => mockSpreadsheet },
     LockService: {
       getScriptLock: () => ({
@@ -99,6 +113,10 @@ export function createMockBackend(overrides = {}) {
       Permission: { VIEW: 'VIEW' },
     },
     Utilities: {
+      DigestAlgorithm: { SHA_256: 'sha256' },
+      Charset: { UTF_8: 'utf8' },
+      computeDigest: (algorithm, value) => crypto.createHash(algorithm).update(value).digest(),
+      base64EncodeWebSafe: bytes => Buffer.from(bytes).toString('base64url'),
       base64Decode: () => [],
       newBlob: () => ({}),
     },

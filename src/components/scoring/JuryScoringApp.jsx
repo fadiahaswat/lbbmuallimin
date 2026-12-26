@@ -157,7 +157,7 @@ function TeamSchoolLogo({ team, size = 'card', bare = false }) {
 export default function JuryScoringApp() {
   const {
     currentUser,
-    teams,
+    teams: allTeams,
     scores,
     staging,
     saveDraftScore,
@@ -169,6 +169,11 @@ export default function JuryScoringApp() {
     isLocalhost
   } = useCompetition();
 
+  const restrictedJury = currentUser?.role === 'juri' && currentUser.juryRestricted === true;
+  const validAssignment = ['pos1','pos2','pos3'].includes(currentUser?.juryPosition) && ['SD','SMP'].includes(currentUser?.juryJenjang);
+  const allowedPost = restrictedJury && validAssignment ? currentUser.juryPosition : null;
+  const teams = useMemo(() => restrictedJury ? (validAssignment ? allTeams.filter(t => t.jenjang === currentUser.juryJenjang) : []) : allTeams,
+    [allTeams, restrictedJury, validAssignment, currentUser?.juryJenjang]);
   // Akses Terbatas Khusus: Dewan Juri Lapangan, Operator Penginput, Superadmin
   const hasAccess = currentUser && [
     'juri',
@@ -218,7 +223,8 @@ export default function JuryScoringApp() {
   }
 
   const [activeTab, setActiveTab] = useState('scoring'); // 'scoring' | 'leaderboard'
-  const [activeJuryPost, setActiveJuryPost] = useState('pos1'); // 'pos1' | 'pos2' | 'pos3' | 'penalti' | 'evidence'
+  const [selectedJuryPost, setActiveJuryPost] = useState('pos1');
+  const activeJuryPost = allowedPost || selectedJuryPost; // 'pos1' | 'pos2' | 'pos3' | 'penalti' | 'evidence'
   const [isRecapModalOpen, setIsRecapModalOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
   const [sidebarJenjang, setSidebarJenjang] = useState('ALL'); // 'ALL' | 'SD' | 'SMP'
@@ -442,7 +448,7 @@ export default function JuryScoringApp() {
   // 1. Simpan Draft Nilai oleh Penginput
   async function handleSaveDraft(e) {
     e?.preventDefault();
-    if (!selectedTeam) return;
+    if (!selectedTeam || (restrictedJury && !validAssignment)) return;
 
     const hasDur = durationMinutes !== '' || durationSecondsPart !== '';
     const durMinNum = Math.max(0, parseInt(durationMinutes, 10) || 0);
@@ -656,7 +662,7 @@ export default function JuryScoringApp() {
   // - Juri, Penginput, Admin, Finalisator, Verifikator dapat mengisi nilai selama belum dikunci permanen
   const isSuperadmin = currentUser?.role === 'superadmin';
   const isScoreLocked = Boolean(existingScore?.isLocked || existingScore?.status === 'finalized');
-  const isInputDisabled = !isSuperadmin && isScoreLocked;
+  const isInputDisabled = (!isSuperadmin && isScoreLocked) || (restrictedJury && !validAssignment);
 
   return (
     <SimpaskorSidebarLayout
@@ -1253,7 +1259,7 @@ export default function JuryScoringApp() {
                         </span>
                       ),
                     },
-                  ]}
+                  ].filter(option => !restrictedJury || option.value === allowedPost)}
                 />
               </div>
             </div>
@@ -1434,7 +1440,7 @@ export default function JuryScoringApp() {
                   { id: 'pos2', label: 'Juri 2' },
                   { id: 'pos3', label: 'Juri 3' },
                   { id: 'penalti', label: 'Penalti' },
-                ];
+                ].filter(step => !restrictedJury || step.id === allowedPost);
                 const curIdx = steps.findIndex(s => s.id === activeJuryPost);
                 const prevStep = curIdx > 0 ? steps[curIdx - 1] : null;
                 const nextStep = curIdx >= 0 && curIdx < steps.length - 1 ? steps[curIdx + 1] : null;

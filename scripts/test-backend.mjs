@@ -8,17 +8,18 @@ class TestDate extends Date {
   static now() { return now; }
 }
 const client = 'test-client';
+const properties = new Map([['LBB_GOOGLE_CLIENT_ID', client]]);
 const { vmSandbox: gs, mockSpreadsheet: db } = createMockBackend({
   Date: TestDate,
-  PropertiesService: { getScriptProperties: () => ({ getProperty: key => key === 'LBB_GOOGLE_CLIENT_ID' ? client : null }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: key => properties.get(key) ?? null, setProperty: (k,v) => properties.set(k,v), getProperties: () => Object.fromEntries(properties), deleteProperty: key => properties.delete(key) }) },
   UrlFetchApp: {
     fetch(url) {
       const token = new URL(url).searchParams.get('access_token');
       const info = {
-        email: token + '@example.org', verified_email: token !== 'unverified',
+        email: token.split('|')[0] + '@example.org', verified_email: token !== 'unverified',
         audience: token === 'other-app' ? 'unknown' : client,
         issued_to: token === 'wrong-issuer' ? 'unknown' : client,
-        expires_in: token === 'expired' ? 0 : 300,
+        expires_in: token === 'expired' ? 0 : 3600,
       };
       return { getResponseCode: () => token === 'invalid' ? 401 : 200, getContentText: () => JSON.stringify(info) };
     },
@@ -28,8 +29,21 @@ function seed(table, row) {
   gs.upsertRecord(gs.getOrCreateSheet(db, table), row);
 }
 function get(parameter) { return JSON.parse(gs.doGet({ parameter }).getContent()); }
-function post(accessToken, payload) {
+function rawPost(accessToken, payload) {
   return JSON.parse(gs.doPost({ postData: { contents: JSON.stringify({ accessToken, ...payload }) } }).getContent());
+}
+const staffRoles = ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'];
+const sessions = new Set();
+function post(accessToken, payload) {
+  if (staffRoles.includes(accessToken)) {
+    accessToken += '|' + Math.floor(now / 1800000);
+    if (!sessions.has(accessToken)) {
+      const started = rawPost(accessToken, {action:'read', query:{action:'getAll'}, startSession:true});
+      assert.equal(started.success, true, started.error);
+      sessions.add(accessToken);
+    }
+  }
+  return rawPost(accessToken, payload);
 }
 const read = (token, query) => post(token, { action: 'read', query });
 const write = (token, table, data) => post(token, { action: 'upsert', table, data });
@@ -148,3 +162,76 @@ assert.doesNotMatch(JSON.stringify(announced),/private/);
 assert.equal(ok(read('owner',ownScore)).canShowRank,true);
 assert.equal(ok(read('second',{...ownScore,teamId:other.id})).data,null);
 console.log('Input, verifikasi, pengesahan, penguncian, rilis 1 jam dan pengumuman OK');
+
+// Uji sesi dengan token OAuth simulasi yang tetap valid. Polling/re-login dengan
+// token yang sama tidak dapat memperpanjang sesi; token baru dapat membuka sesi.
+const startAt = now;
+const login = token => rawPost(token, {action:'read',query:{action:'getAll'},startSession:true});
+const poll = token => rawPost(token, {action:'read',query:{action:'getAll'}});
+const oldToken = 'admin|strict-old';
+assert.equal(poll(oldToken).code, 'SESSION_EXPIRED');
+const started = ok(login(oldToken));
+assert.equal(started.identity.sessionExpiresAt, startAt + 1800000);
+now += 1799999;
+assert.equal(ok(poll(oldToken)).identity.sessionExpiresAt, startAt + 1800000);
+assert.equal(ok(login(oldToken)).identity.sessionExpiresAt, startAt + 1800000);
+now++;
+assert.equal(poll(oldToken).code, 'SESSION_EXPIRED');
+assert.equal(login(oldToken).code, 'SESSION_EXPIRED');
+const newToken = 'admin|strict-new';
+ok(login(newToken));
+ok(rawPost(newToken, {action:'endSession'}));
+assert.equal(poll(newToken).code,'SESSION_EXPIRED');
+assert.equal(login(newToken).code,'SESSION_EXPIRED');
+assert.equal(ok(poll('owner')).identity.role,'peserta');
+assert.doesNotMatch(JSON.stringify(Object.fromEntries(properties)), /strict-old|strict-new|admin@example/);
+console.log('Sesi panitia 30 menit, token lama ditolak, logout server dan akses peserta OK');
+
+// Jam berubah agar tidak bergantung pada lookup sebelumnya; per-code dan
+// anggaran global memakai kunci yang sama untuk GET dan POST.
+now += 60000;
+const code = 'LBB27-SD-TEST-1122';
+for (let i=0;i<15;i++) ok(i%2 ? get({action:'registrationStatus',regCode:code}) : rawPost(null,{action:'read',query:{action:'registrationStatus',regCode:code}}));
+assert.equal(get({action:'registrationStatus',regCode:code}).code, 'RATE_LIMITED');
+for(let i=0;i<105;i++) ok(get({action:'registrationStatus',regCode:'LBB27-SD-ABCD-'+String(i).padStart(4,'0')}));
+assert.equal(rawPost(null,{action:'read',query:{action:'registrationStatus',regCode:'LBB27-SD-NEWW-1234'}}).code, 'RATE_LIMITED');
+now += 60000;
+ok(get({action:'registrationStatus',regCode:code}));
+console.log('Rate limit per kode dan global, GET/POST bersama, reset menit OK');
+
+// Rubric drift test: fail if backend's versioned rules differ from frontend.
+const {MATERIALS,parseMaterialsList,DANTON_CRITERIA,DANTON_SCALE,RUBRIC_SCALE_TEMPLATES} = await import('../src/config.js');
+for (const jenjang of ['SD','SMP']) {
+  const expected = Object.fromEntries(parseMaterialsList(MATERIALS[jenjang]).flatMap(r=>r.movements).map(m=>[m.key,m.templateKey]));
+  assert.deepEqual(JSON.parse(JSON.stringify(gs.JURY_RUBRIC_V1.movements[jenjang])),expected);
+}
+for (const key of ['SEDERHANA','MENENGAH','KOMPLEKS']) assert.deepEqual(Array.from(gs.JURY_RUBRIC_V1.scale[key]),RUBRIC_SCALE_TEMPLATES[key].map(r=>r.val));
+assert.deepEqual(Array.from(gs.JURY_RUBRIC_V1.dantonValues),DANTON_SCALE.map(r=>r.val));
+assert.deepEqual(JSON.parse(JSON.stringify(gs.JURY_RUBRIC_V1.danton)),Object.fromEntries(DANTON_CRITERIA.map(r=>[r.id,r.weight])));
+properties.set('LBB_ENFORCE_JURY_ASSIGNMENT','true');
+const juryTeam = 'TEAM-SD-5-CCCC';
+seed('teams',{id:juryTeam,jenjang:'SD',schoolName:'School Test Only'});
+const pos1={rubricScores:{'0_0':50},dantonRubricScores:{materi:50}};
+const pos2={rubricScores:{'0_0':80},dantonRubricScores:{materi:90}};
+const attempted={id:juryTeam,teamId:juryTeam,status:'draft',juries:{pos1,pos2},finalScore:99999,penalties:{basecampKotor:true}};
+denied(write('juri','scores',attempted)); // no assignment
+seed('staff_access',{id:'juri',role:'juri',email:'juri@example.org',juryPosition:'pos1',juryJenjang:'SMP'});
+denied(write('juri','scores',attempted)); // wrong jenjang
+seed('staff_access',{id:'juri',role:'juri',email:'juri@example.org',juryPosition:'pos1',juryJenjang:'SD'});
+denied(write('juri','scores',{...attempted,juries:{pos1:{...pos1,rubricScores:{'0_0':999}}}}));
+denied(write('juri','scores',{...attempted,juries:{pos1:{...pos1,rubricScores:{'bogus':50}}}}));
+denied(write('juri','scores',{...attempted,juries:{pos1:{...pos1,dantonRubricScores:{materi:51}}}}));
+ok(write('juri','scores',attempted));
+let actual=gs.readSheetData(db.getSheetByName('scores')).find(row=>row.id===juryTeam);
+assert.equal(actual.juries.pos1.peletonTotal,50);
+assert.equal(actual.juries.pos1.dantonTotal,17.5);
+assert.equal(actual.juries.pos2,undefined);
+assert.equal(actual.finalScore,67.5);
+assert.equal(actual.penalties?.basecampKotor,undefined);
+seed('staff_access',{id:'juri',role:'juri',email:'juri@example.org',juryPosition:'pos2',juryJenjang:'SD'});
+ok(write('juri','scores',{...attempted,juries:{pos1:{rubricScores:{'0_0':80},dantonRubricScores:{}},pos2}}));
+actual=gs.readSheetData(db.getSheetByName('scores')).find(row=>row.id===juryTeam);
+assert.equal(actual.juries.pos1.peletonTotal,50);
+assert.equal(actual.juries.pos2.peletonTotal,80);
+assert.equal(actual.finalScore,179);
+console.log('Rubrik per-pos terverifikasi, jenjang dan assignment wajib, nilai pos lain/murni/penalti terlindungi OK');
