@@ -210,8 +210,23 @@ export async function fetchAllDataFromSheet(includeSecretScores = false, token, 
   return isLocalhost() ? { ...result, sandboxClone: true } : result;
 }
 
-function sessionToken() {
-  try { return globalThis.sessionStorage?.getItem('lbb_last_google_token') || ''; } catch { return ''; }
+export const APP_SESSION_KEY = 'lbb_app_session_v2';
+const APP_TICKET_PATTERN = /^lbb_session_v2_[0-9a-f-]{72}$/i;
+export function sessionToken() {
+  try {
+    const ticket = globalThis.localStorage?.getItem(APP_SESSION_KEY) || '';
+    return APP_TICKET_PATTERN.test(ticket) ? ticket : '';
+  } catch { return ''; }
+}
+export function storeAppSession(ticket) {
+  if (!APP_TICKET_PATTERN.test(ticket || '')) return false;
+  try {
+    globalThis.localStorage?.setItem(APP_SESSION_KEY, ticket);
+    return sessionToken() === ticket;
+  } catch { return false; }
+}
+export function forgetAppSession() {
+  try { globalThis.localStorage?.removeItem(APP_SESSION_KEY); } catch {}
 }
 
 // Kirim kredensial di body POST agar tidak tersimpan di URL.

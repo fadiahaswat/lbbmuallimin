@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { APP_SESSION_KEY, sessionToken, storeAppSession, forgetAppSession } from '../src/services/sheetService.js';
+const map = new Map();
+globalThis.localStorage={getItem:key=>map.get(key)||null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)};
+const ticket='lbb_session_v2_'+'a'.repeat(72);
+assert.equal(storeAppSession('ya29.google-oauth-token'),false);
+assert.equal(map.size,0);
+assert.equal(storeAppSession(ticket),true);
+assert.equal(sessionToken(),ticket);
+assert.deepEqual([...map.keys()],[APP_SESSION_KEY]);
+forgetAppSession();
+assert.equal(sessionToken(),'');
+assert.equal(map.size,0);
+map.set(APP_SESSION_KEY,'ya29.google-oauth-token');
+assert.equal(sessionToken(),'');
+console.log('Browser storage: only opaque application ticket, never Google token; logout clears ticket.');

@@ -12,6 +12,10 @@ import {
   bulkSyncToSheet,
   fetchAllDataFromSheet,
   endStaffSession,
+  APP_SESSION_KEY,
+  sessionToken,
+  storeAppSession,
+  forgetAppSession,
   fetchParticipantTeamScore,
   deleteRecordFromSheet,
   isGoogleSheetConfigured,
@@ -76,11 +80,13 @@ const privateKeys = [STORAGE_KEYS.TEAMS, STORAGE_KEYS.USERS, STORAGE_KEYS.SCORES
 if (!sandbox) {
   try {
     for (const key of Object.values(STORAGE_KEYS)) localStorage.removeItem(key);
+    sessionStorage.removeItem('lbb_last_google_token');
+    localStorage.removeItem('lbb_last_google_token');
   } catch { /* Penyimpanan browser dibatasi. */ }
 }
 function readItem(key) {
   if (sandbox) return localStorage.getItem(key);
-  if (privateKeys.includes(key) || !sessionStorage.getItem('lbb_last_google_token')) return null;
+  if (privateKeys.includes(key) || !sessionToken()) return null;
   return sessionStorage.getItem(key);
 }
 function safeSetItem(key, value) {
@@ -756,7 +762,7 @@ export function CompetitionProvider({ children }) {
   const liveView = ['announcement', 'live_leaderboard'].includes(activeView);
   // Initial, Role-Based, Periodic & Visibility/Focus Real-Time Cloud Sync
   useEffect(() => {
-    if (!isGoogleSheetConfigured()) return;
+    if (!isGoogleSheetConfigured() || (!sandbox && sessionToken() && !currentUser)) return;
 
     const isStaffOrJury = ['admin', 'juri', 'superadmin', 'penginput', 'verifikator', 'finalisator'].includes(role);
     const allowScoresSync = isStaffOrJury || Boolean(settings.announcementPublished);
@@ -894,7 +900,7 @@ export function CompetitionProvider({ children }) {
     }
   }
 
-  async function loginUser(email, name = null, googleAvatar = null, token) {
+  async function loginUser(email, name = null, googleAvatar = null, token, restoredSnapshot = null) {
     const rawEmail = String(email || '').trim().toLowerCase();
     const normalizeGmail = (e) => {
       const parts = String(e || '').trim().toLowerCase().split('@');
@@ -908,7 +914,7 @@ export function CompetitionProvider({ children }) {
 
     const cleanEmail = rawEmail;
     const normEmail = normalizeGmail(cleanEmail);
-    const snapshot = await fetchAllDataFromSheet(false, token, true);
+    const snapshot = restoredSnapshot || await fetchAllDataFromSheet(false, token, true);
     if (!snapshot?.success || snapshot.identity?.email !== cleanEmail) {
       return { success: false, message: snapshot?.error || 'Server belum mengonfirmasi identitas Google. Coba lagi.' };
     }
@@ -926,8 +932,9 @@ export function CompetitionProvider({ children }) {
         setUsers(prev => prev.map(u => (u.id === user.id ? user : u)));
       }
 
-      sessionStorage.setItem('lbb_last_google_token', token);
-      if (snapshot.identity.sessionExpiresAt) sessionStorage.setItem('lbb_staff_session_expires', String(snapshot.identity.sessionExpiresAt));
+      const appTicket = snapshot.identity.appSession || (restoredSnapshot ? token : '');
+      if (!storeAppSession(appTicket)) return { success: false, message: 'Penyimpanan sesi aplikasi tidak tersedia. Izinkan penyimpanan situs ini.' };
+      sessionStorage.setItem('lbb_staff_session_expires', String(snapshot.identity.sessionExpiresAt));
       setCurrentUser(user);
       setRole(user.role);
       setCurrentTeamId(null);
@@ -977,7 +984,9 @@ export function CompetitionProvider({ children }) {
         };
       }
 
-      sessionStorage.setItem('lbb_last_google_token', token);
+      const appTicket = snapshot.identity.appSession || (restoredSnapshot ? token : '');
+      if (!storeAppSession(appTicket)) return { success: false, message: 'Penyimpanan sesi aplikasi tidak tersedia. Izinkan penyimpanan situs ini.' };
+      sessionStorage.setItem('lbb_staff_session_expires', String(snapshot.identity.sessionExpiresAt));
       applyCloudSnapshot(snapshot, false, sandbox, team.id);
       const schoolLogoUrl = team.files?.schoolLogo?.url && team.files?.schoolLogo?.url !== '#' && !team.files?.schoolLogo?.url.startsWith('#')
         ? team.files.schoolLogo.url
@@ -1093,6 +1102,30 @@ export function CompetitionProvider({ children }) {
   }
 
   useEffect(() => {
+    if (sandbox) return;
+    let active = true;
+    const ticket = sessionToken();
+    if (ticket && !currentUser) {
+      fetchAllDataFromSheet(false, ticket).then(async snapshot => {
+        if (!active || sessionToken() !== ticket) return;
+        if (snapshot?.success && snapshot.identity?.email) {
+          const result = await loginUser(snapshot.identity.email, null, null, ticket, snapshot);
+          if (active && !result.success) logoutUser();
+        } else if (snapshot?.code === 'SESSION_EXPIRED') logoutUser();
+      });
+    }
+    const changed = event => {
+      if (event.key === APP_SESSION_KEY && event.oldValue !== event.newValue) {
+        // Never keep rendering a previous account; refresh and revalidate the new credential.
+        for (const key of [STORAGE_KEYS.CURRENT_USER, STORAGE_KEYS.CURRENT_TEAM_ID, STORAGE_KEYS.ROLE, STORAGE_KEYS.ACTIVE_VIEW, 'lbb_staff_session_expires']) sessionStorage.removeItem(key);
+        window.location.reload();
+      }
+    };
+    window.addEventListener('storage', changed);
+    return () => { active = false; window.removeEventListener('storage', changed); };
+  }, []);
+
+  useEffect(() => {
     const expire = () => {
       logoutUser();
       setActiveView('auth');
@@ -1111,11 +1144,15 @@ export function CompetitionProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!currentUser || currentUser.role === 'peserta') return;
+    if (!currentUser) return;
     const expiresAt = Number(sessionStorage.getItem('lbb_staff_session_expires') || 0);
     if (!expiresAt) return;
-    const timer = window.setTimeout(() => window.dispatchEvent(new Event('lbb-session-expired')), Math.max(0, expiresAt - Date.now()));
-    return () => window.clearTimeout(timer);
+    const check = () => {
+      if (Date.now() >= expiresAt) window.dispatchEvent(new Event('lbb-session-expired'));
+    };
+    check();
+    const timer = window.setInterval(check, 30000);
+    return () => window.clearInterval(timer);
   }, [currentUser?.email, currentUser?.role]);
 
   function logoutUser() {
@@ -1146,17 +1183,13 @@ export function CompetitionProvider({ children }) {
         } catch (e) {}
       }
 
-      // 2. Revoke token Google sesi terakhir jika tersedia
+      // App ticket only; never store a long-lived Google access or refresh token.
       try {
-        const lastToken = sessionStorage.getItem('lbb_last_google_token');
-        if (lastToken) {
-          const revoke = () => {
-            if (window.google?.accounts?.oauth2?.revoke) window.google.accounts.oauth2.revoke(lastToken, () => {});
-          };
-          endStaffSession(lastToken).finally(revoke);
-        }
+        const ticket = sessionToken();
+        forgetAppSession();
         sessionStorage.removeItem('lbb_staff_session_expires');
         sessionStorage.removeItem('lbb_last_google_token');
+        if (ticket) endStaffSession(ticket);
       } catch (e) {}
 
       // 3. Purge cache profil Google dari CacheStorage PWA

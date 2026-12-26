@@ -69,7 +69,8 @@ function assert(condition, testName, details = '') {
 import { comparePeleton, compareDanton, eligibleDanton } from '../src/utils/competitionRanking.js';
 
 // Semua permintaan menggunakan pengganti fetch di bawah. Jangan baca kredensial produksi.
-globalThis.sessionStorage = { getItem: key => key === 'lbb_last_google_token' ? 'mock' : null };
+globalThis.localStorage = { getItem: key => key === 'lbb_app_session_v2' ? 'lbb_session_v2_' + 'a'.repeat(72) : null };
+globalThis.sessionStorage = {getItem: () => null};
 globalThis.window = { location: { hostname: 'test.invalid' }, sessionStorage: globalThis.sessionStorage };
 
 // Mock global alert untuk pengujian di Node.js

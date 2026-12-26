@@ -64,63 +64,73 @@ function identify_(token) {
   if (info.audience !== client || (info.issued_to && info.issued_to !== client) ||
       !info.email || String(info.verified_email) !== 'true' || !(Number(info.expires_in) > 0)) return null;
   var email = info.email.toLowerCase();
-  // Hanya tab yang sudah diaudit boleh menjadi sumber peran panitia.
-  var staff = rows_(SpreadsheetApp.getActiveSpreadsheet(), 'staff_access').find(function(user) {
-    return String(user.email).trim().toLowerCase() === email && String(user.disabled) !== 'true' &&
-      ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'].indexOf(user.role) >= 0;
-  });
-  return { email: email, role: staff ? staff.role : 'peserta', staff: staff, googleExpiresAt: Date.now() + Number(info.expires_in) * 1000 };
+  return currentActor_(email, Date.now() + Number(info.expires_in) * 1000);
 }
 
-// Sesi aplikasi khusus panitia: token OAuth tetap diverifikasi Google pada
-// setiap permintaan, tetapi sesi tidak dapat diperpanjang dengan token lama.
-// Simpan sidik jari saja, bukan token/email mentah, di Script Properties.
-var STAFF_SESSION_MS = 30 * 60 * 1000;
-var STAFF_SESSION_PREFIX = 'LBB_STAFF_SESSION_V1_';
+var APP_SESSION_PREFIX = 'LBB_APP_SESSION_V2_';
+var LOGIN_USED_PREFIX = 'LBB_LOGIN_USED_V2_';
+var APP_TICKET_PREFIX = 'lbb_session_v2_';
+var DAY_MS = 86400000;
+function currentActor_(email, googleExpiresAt) {
+  var staff = rows_(SpreadsheetApp.getActiveSpreadsheet(), 'staff_access').find(function(user) {
+    return String(user.email).trim().toLowerCase() === email &&
+      ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'].indexOf(user.role) >= 0;
+  });
+  if (staff && String(staff.disabled).toLowerCase() === 'true') {
+    return { email: email, role: 'peserta', disabledStaff: true, googleExpiresAt: googleExpiresAt };
+  }
+  return { email: email, role: staff ? staff.role : 'peserta', staff: staff, googleExpiresAt: googleExpiresAt };
+}
 function digest_(value) {
   return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, value, Utilities.Charset.UTF_8)).replace(/=+$/, '');
 }
 function sessionExpired_() {
   return jsonResponse({ success: false, code: 'SESSION_EXPIRED', error: 'Sesi berakhir. Masuk kembali dengan Google.' });
 }
-function staffSession_(actor, token, start, end) {
-  if (!actor.staff) return true;
-  var props = PropertiesService.getScriptProperties();
-  var key = STAFF_SESSION_PREFIX + digest_(token);
-  var now = Date.now();
+function isAppTicket_(token) {
+  return typeof token === 'string' && /^lbb_session_v2_[0-9a-f-]{72}$/i.test(token);
+}
+function participantEligible_(email) {
+  return rows_(SpreadsheetApp.getActiveSpreadsheet(), 'teams').some(function(t) {
+    return normalizeGmailAddress(t.email || '') === normalizeGmailAddress(email) &&
+      t.status !== 'pending' && t.status !== 'rejected';
+  });
+}
+function issueAppSession_(actor, googleToken) {
+  if (!actor.email || actor.disabledStaff || (actor.role === 'peserta' && !participantEligible_(actor.email))) return false;
   var lock = LockService.getScriptLock();
-  if (start || end) lock.waitLock(5000);
+  lock.waitLock(5000);
   try {
-    var stored = props.getProperty(key);
-    var record = stored ? JSON.parse(stored) : null;
-    if (end) {
-      if (record) {
-        record.expiresAt = 0;
-        props.setProperty(key, JSON.stringify(record));
-      }
-      return true;
-    }
-    if (!record && start) {
-      // Bersihkan hanya record sesi yang tidak lagi memiliki token Google valid.
-      // Jangan pernah mencetak nilai properties lain ke log atau respons.
-      var all = props.getProperties();
-      Object.keys(all).forEach(function(k) {
-        if (k.indexOf(STAFF_SESSION_PREFIX) !== 0) return;
-        try { if (JSON.parse(all[k]).retainUntil < now) props.deleteProperty(k); } catch (_) {}
-      });
-      record = {
-        owner: digest_(actor.email),
-        expiresAt: Math.min(now + STAFF_SESSION_MS, actor.googleExpiresAt),
-        retainUntil: Math.max(now + STAFF_SESSION_MS, actor.googleExpiresAt) + 300000
-      };
-      props.setProperty(key, JSON.stringify(record));
-    }
-    if (!record || record.owner !== digest_(actor.email) || !(record.expiresAt > now)) return false;
-    actor.sessionExpiresAt = record.expiresAt;
+    var props = PropertiesService.getScriptProperties(), now = Date.now();
+    var usedKey = LOGIN_USED_PREFIX + digest_(googleToken);
+    if (props.getProperty(usedKey)) return false;
+    var all = props.getProperties();
+    Object.keys(all).forEach(function(k) {
+      if (k.indexOf(APP_SESSION_PREFIX) !== 0 && k.indexOf(LOGIN_USED_PREFIX) !== 0) return;
+      try { if (JSON.parse(all[k]).expiresAt <= now) props.deleteProperty(k); } catch (_) {}
+    });
+    var ticket = APP_TICKET_PREFIX + Utilities.getUuid() + Utilities.getUuid();
+    var expiresAt = now + DAY_MS * (actor.role === 'superadmin' ? 30 : actor.role === 'peserta' ? 7 : 1);
+    props.setProperty(usedKey, JSON.stringify({ expiresAt: actor.googleExpiresAt + 300000 }));
+    props.setProperty(APP_SESSION_PREFIX + digest_(ticket), JSON.stringify({ email: actor.email, role: actor.role, expiresAt: expiresAt }));
+    actor.appSession = ticket;
+    actor.sessionExpiresAt = expiresAt;
     return true;
-  } finally {
-    if (start || end) lock.releaseLock();
+  } finally { lock.releaseLock(); }
+}
+function identifyAppSession_(ticket, end) {
+  var props = PropertiesService.getScriptProperties(), key = APP_SESSION_PREFIX + digest_(ticket);
+  var stored = props.getProperty(key);
+  if (!stored) return null;
+  var record = JSON.parse(stored);
+  if (end) { props.deleteProperty(key); return { email: record.email, role: record.role }; }
+  if (!(record.expiresAt > Date.now())) { props.deleteProperty(key); return null; }
+  var actor = currentActor_(record.email);
+  if (actor.disabledStaff || actor.role !== record.role || (actor.role === 'peserta' && !participantEligible_(actor.email))) {
+    props.deleteProperty(key); return null;
   }
+  actor.sessionExpiresAt = record.expiresAt;
+  return actor;
 }
 // Apps Script tidak menyediakan alamat IP klien yang tepercaya. Batasi khusus
 // lookup publik menurut anggaran global dan kode (bukan IP palsu dari klien).
@@ -408,7 +418,7 @@ function readRequest_(params, actor) {
         if (list) data[name] = list;
       });
       return jsonResponse({ success: true, data: data, identity: { email: actor.email, role: role,
-        user: actor.staff ? Object.assign(pick_(actor.staff, 'id name email role roleLabel avatar juryPosition juryJenjang'), {juryRestricted: role === 'juri' && strictJuryMode_()}) : null, sessionExpiresAt: actor.sessionExpiresAt || null }, timestamp: new Date().toISOString() });
+        user: actor.staff ? Object.assign(pick_(actor.staff, 'id name email role roleLabel avatar juryPosition juryJenjang'), {juryRestricted: role === 'juri' && strictJuryMode_()}) : null, sessionExpiresAt: actor.sessionExpiresAt || null, ...(actor.appSession ? {appSession: actor.appSession} : {}) }, timestamp: new Date().toISOString() });
     }
     if (action !== 'get') return denied_();
     var tableName = params.table || 'teams';
@@ -584,19 +594,23 @@ function doPost(e) {
   var payload, actor;
   try {
     payload = JSON.parse(e.postData.contents);
-    actor = identify_(payload.accessToken);
-  } catch (_) {
-    return denied_('Verifikasi Google gagal. Periksa konfigurasi server atau coba lagi.');
-  }
-  if (!actor) return sessionExpired_();
-  try {
-    if (payload.action === 'endSession') {
-      if (!actor.email) return denied_();
-      staffSession_(actor, payload.accessToken, false, true);
-      return jsonResponse({ success: true });
-    }
+    var token = payload.accessToken;
+    var ticket = isAppTicket_(token);
+    actor = ticket ? identifyAppSession_(token, payload.action === 'endSession') : identify_(token);
+    if (!actor) return sessionExpired_();
+    if (payload.action === 'endSession') return ticket ? jsonResponse({ success: true }) : denied_();
     var start = payload.action === 'read' && payload.query && payload.query.action === 'getAll' && payload.startSession === true;
-    if (!staffSession_(actor, payload.accessToken, start, false)) return sessionExpired_();
+    if (!ticket && actor.email) {
+      if (start && (actor.staff || participantEligible_(actor.email))) {
+        if (!issueAppSession_(actor, token)) return sessionExpired_();
+      } else if (actor.staff || actor.disabledStaff) return sessionExpired_();
+      // Registered participants require an app ticket except for the registration
+      // email availability check. A fresh Google grant can still open a new session.
+      else if (participantEligible_(actor.email) &&
+          !(payload.action === 'read' && payload.query && payload.query.action === 'checkEmail')) return sessionExpired_();
+      // Pending/unregistered participants retain the existing short-lived Google
+      // registration flow while awaiting approval.
+    }
   } catch (_) {
     return denied_('Sesi tidak dapat diverifikasi. Silakan coba masuk kembali.');
   }

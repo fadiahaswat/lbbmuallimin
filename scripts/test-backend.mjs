@@ -33,15 +33,16 @@ function rawPost(accessToken, payload) {
   return JSON.parse(gs.doPost({ postData: { contents: JSON.stringify({ accessToken, ...payload }) } }).getContent());
 }
 const staffRoles = ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'];
-const sessions = new Set();
+const sessions = new Map();
 function post(accessToken, payload) {
   if (staffRoles.includes(accessToken)) {
     accessToken += '|' + Math.floor(now / 1800000);
     if (!sessions.has(accessToken)) {
       const started = rawPost(accessToken, {action:'read', query:{action:'getAll'}, startSession:true});
       assert.equal(started.success, true, started.error);
-      sessions.add(accessToken);
+      sessions.set(accessToken, started.identity.appSession);
     }
+    accessToken = sessions.get(accessToken);
   }
   return rawPost(accessToken, payload);
 }
@@ -60,7 +61,7 @@ for (const token of ['invalid','expired','unverified','other-app','wrong-issuer'
 }
 assert.equal(ok(get(all)).identity.role, 'publik');
 assert.equal(ok(read('owner', all)).identity.role, 'peserta');
-assert.equal(ok(read('disabled', all)).identity.role, 'peserta');
+denied(read('disabled', all));
 assert.equal(ok(read('juri', all)).identity.role, 'juri');
 denied(get({ table: 'staff_access' }));
 denied(get({ table: 'scores' }));
@@ -163,30 +164,55 @@ assert.equal(ok(read('owner',ownScore)).canShowRank,true);
 assert.equal(ok(read('second',{...ownScore,teamId:other.id})).data,null);
 console.log('Input, verifikasi, pengesahan, penguncian, rilis 1 jam dan pengumuman OK');
 
-// Uji sesi dengan token OAuth simulasi yang tetap valid. Polling/re-login dengan
-// token yang sama tidak dapat memperpanjang sesi; token baru dapat membuka sesi.
+// Max TTL enforced by server, old Google token cannot reissue app ticket.
 const startAt = now;
 const login = token => rawPost(token, {action:'read',query:{action:'getAll'},startSession:true});
 const poll = token => rawPost(token, {action:'read',query:{action:'getAll'}});
-const oldToken = 'admin|strict-old';
-assert.equal(poll(oldToken).code, 'SESSION_EXPIRED');
-const started = ok(login(oldToken));
-assert.equal(started.identity.sessionExpiresAt, startAt + 1800000);
-now += 1799999;
-assert.equal(ok(poll(oldToken)).identity.sessionExpiresAt, startAt + 1800000);
-assert.equal(ok(login(oldToken)).identity.sessionExpiresAt, startAt + 1800000);
-now++;
-assert.equal(poll(oldToken).code, 'SESSION_EXPIRED');
-assert.equal(login(oldToken).code, 'SESSION_EXPIRED');
-const newToken = 'admin|strict-new';
-ok(login(newToken));
-ok(rawPost(newToken, {action:'endSession'}));
-assert.equal(poll(newToken).code,'SESSION_EXPIRED');
-assert.equal(login(newToken).code,'SESSION_EXPIRED');
-assert.equal(ok(poll('owner')).identity.role,'peserta');
-assert.doesNotMatch(JSON.stringify(Object.fromEntries(properties)), /strict-old|strict-new|admin@example/);
-console.log('Sesi panitia 30 menit, token lama ditolak, logout server dan akses peserta OK');
+const day = 86400000;
+seed("teams",{...team,status:"verified"});
+const started = {};
+assert.equal(ok(login(null)).identity.appSession,undefined);
+assert.equal(ok(login('second|pending')).identity.appSession,undefined);
+assert.equal(ok(rawPost('second|registration',{action:'read',query:{action:'checkEmail'}})).isRegistered,true);
+for (const role of staffRoles.filter(r=>r!=='superadmin')) {
+  const result=ok(login(role+'|ttl'));
+  assert.equal(result.identity.sessionExpiresAt,startAt+day);
+}
 
+for (const [role, days] of [['superadmin',30],['admin',1],['owner',7]]) {
+  const google = role + '|fixed';
+  const result = ok(login(google));
+  assert.equal(result.identity.sessionExpiresAt, startAt + day * days);
+  assert.match(result.identity.appSession,/^lbb_session_v2_/);
+  started[role] = result.identity.appSession;
+  assert.equal(login(google).code,'SESSION_EXPIRED');
+  assert.equal(poll(google).code,'SESSION_EXPIRED');
+  assert.equal(ok(poll(started[role])).identity.sessionExpiresAt,startAt + day*days);
+}
+now += day;
+assert.equal(poll(started.admin).code,'SESSION_EXPIRED');
+assert.equal(ok(poll(started.superadmin)).identity.role,'superadmin');
+assert.equal(ok(poll(started.owner)).identity.role,'peserta');
+now += day * 6;
+assert.equal(poll(started.owner).code,'SESSION_EXPIRED');
+assert.equal(ok(poll(started.superadmin)).identity.role,'superadmin');
+now += day * 23;
+assert.equal(poll(started.superadmin).code,'SESSION_EXPIRED');
+const revoked = ok(login('superadmin|logout')).identity.appSession;
+ok(rawPost(revoked,{action:'endSession'}));
+assert.equal(poll(revoked).code,'SESSION_EXPIRED');
+const demoted = ok(login('superadmin|demote')).identity.appSession;
+seed('staff_access',{id:'superadmin',role:'admin',email:'superadmin@example.org'});
+assert.equal(poll(demoted).code,'SESSION_EXPIRED');
+seed('staff_access',{id:'superadmin',role:'superadmin',email:'superadmin@example.org'});
+const disabled = ok(login('superadmin|disabled')).identity.appSession;
+seed('staff_access',{id:'superadmin',role:'superadmin',email:'superadmin@example.org',disabled:true});
+assert.equal(poll(disabled).code,'SESSION_EXPIRED');
+assert.doesNotMatch(JSON.stringify(Object.fromEntries(properties)), /\|fixed|\|logout|\|demote|lbb_session_v2_/);
+const deniedParticipant = ok(login('owner|reject')).identity.appSession;
+seed('teams',{...team,status:'rejected'});
+assert.equal(poll(deniedParticipant).code,'SESSION_EXPIRED');
+console.log('Sesi max 30/1/7 hari, publik/pending tanpa tiket, logout, pergantian role, disabled/rejected, tanpa token Google tersimpan OK');
 // Jam berubah agar tidak bergantung pada lookup sebelumnya; per-code dan
 // anggaran global memakai kunci yang sama untuk GET dan POST.
 now += 60000;

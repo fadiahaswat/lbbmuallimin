@@ -113,6 +113,7 @@ export function createMockBackend(overrides = {}) {
       Permission: { VIEW: 'VIEW' },
     },
     Utilities: {
+      getUuid: () => crypto.randomUUID(),
       DigestAlgorithm: { SHA_256: 'sha256' },
       Charset: { UTF_8: 'utf8' },
       computeDigest: (algorithm, value) => crypto.createHash(algorithm).update(value).digest(),
