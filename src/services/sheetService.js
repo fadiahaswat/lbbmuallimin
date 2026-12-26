@@ -221,23 +221,38 @@ export async function searchRecordsFromSheet(table, keyword) {
  * sedangkan seluruh aksi ubah/hapus/simpan tetap diblokir agar tidak berdampak ke data asli.
  * @param {boolean} includeSecretScores - Apakah menyertakan lembar skor rahasia (hanya untuk staff/juri)
  */
-export async function fetchAllDataFromSheet(includeSecretScores = false, token) {
-  const result = await readSheet({ action: 'getAll', includeSecretScores }, token);
+export async function fetchAllDataFromSheet(includeSecretScores = false, token, startSession = false) {
+  const result = await readSheet({ action: 'getAll', includeSecretScores }, token, startSession);
   return isLocalhost() ? { ...result, sandboxClone: true } : result;
 }
 
-function sessionToken() {
-  try { return globalThis.sessionStorage?.getItem('lbb_last_google_token') || ''; } catch { return ''; }
+export const APP_SESSION_KEY = 'lbb_app_session_v2';
+const APP_TICKET_PATTERN = /^lbb_session_v2_[0-9a-f-]{72}$/i;
+export function sessionToken() {
+  try {
+    const ticket = globalThis.localStorage?.getItem(APP_SESSION_KEY) || '';
+    return APP_TICKET_PATTERN.test(ticket) ? ticket : '';
+  } catch { return ''; }
+}
+export function storeAppSession(ticket) {
+  if (!APP_TICKET_PATTERN.test(ticket || '')) return false;
+  try {
+    globalThis.localStorage?.setItem(APP_SESSION_KEY, ticket);
+    return sessionToken() === ticket;
+  } catch { return false; }
+}
+export function forgetAppSession() {
+  try { globalThis.localStorage?.removeItem(APP_SESSION_KEY); } catch {}
 }
 
 // Kirim kredensial di body POST agar tidak tersimpan di URL.
-async function readSheet(query, accessToken = sessionToken()) {
+async function readSheet(query, accessToken = sessionToken(), startSession = false) {
   if (!isGoogleSheetConfigured()) return { success: false, error: 'Server belum dikonfigurasi.' };
   try {
     const response = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'read', query, accessToken }),
+      body: JSON.stringify({ action: 'read', query, accessToken, ...(startSession ? { startSession: true } : {}) }),
       signal: AbortSignal.timeout(30000),
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -249,6 +264,41 @@ async function readSheet(query, accessToken = sessionToken()) {
   } catch (error) {
     return { success: false, error: error.message };
   }
+}
+
+// Pencabutan sesi backend dilakukan sebelum token Google dicabut.
+export async function endStaffSession(token) {
+  if (!token || !isGoogleSheetConfigured() || isLocalhost()) return;
+  try {
+    await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'endSession', accessToken: token }), signal: AbortSignal.timeout(5000) });
+  } catch { /* Google OAuth revoke dan batas waktu server tetap berlaku. */ }
+}
+
+export const isPrivateAttachmentRef = ref => typeof ref === 'string' && ref.startsWith('lbb-attachment://');
+const attachmentRequests = new Map();
+export async function fetchPrivateAttachment(ref) {
+  const match = /^lbb-attachment:\/\/([A-Za-z0-9_-]{1,100})\/([A-Za-z0-9_.]+)\/([A-Za-z0-9_-]+)$/.exec(ref || '');
+  if (!match || !sessionToken() || isLocalhost()) return null;
+  // Deduplicate in-flight requests only, never store bytes in persistent storage.
+  const key = sessionToken() + ':' + ref;
+  if (!attachmentRequests.has(key)) attachmentRequests.set(key,
+    readSheet({ action: 'teamAttachment', teamId: match[1], field: match[2], revision:match[3] })
+      .then(result => {
+        const data = result?.data;
+        if (!result?.success || !data?.base64 || !/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(data.mime)) return null;
+        const raw = atob(data.base64);
+        return new Blob([Uint8Array.from(raw, c => c.charCodeAt(0))], {type:data.mime});
+      }).catch(() => null).finally(() => attachmentRequests.delete(key)));
+  return attachmentRequests.get(key);
+}
+
+export function fetchSchoolLogoPreviews(teamIds) {
+  // No production call from local sandbox; do not persist preview bytes.
+  if (isLocalhost() || !sessionToken() || !Array.isArray(teamIds) || !teamIds.length) {
+    return Promise.resolve({ success: false, data: {} });
+  }
+  return readSheet({ action: 'schoolLogoPreviews', teamIds: teamIds.slice(0, 6) });
 }
 
 export function fetchRegistrationStatus(regCode) {

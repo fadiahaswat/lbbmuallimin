@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   X,
@@ -444,7 +445,7 @@ export default function ReplaceDantonModal({
               <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90">
                 <div className="w-12 h-14 rounded-xl overflow-hidden bg-slate-200 border border-slate-300 flex items-center justify-center shrink-0">
                   {hasValidPhoto(currentDantonPhoto) ? (
-                    <img
+                    <AttachmentImage
                       src={formatImageUrl(currentDantonPhoto)}
                       alt={currentDantonName || 'Danton'}
                       referrerPolicy="no-referrer"
@@ -559,7 +560,7 @@ export default function ReplaceDantonModal({
                             >
                               <div className="w-10 h-11 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0">
                                 {hasValidPhoto(p?.photo) ? (
-                                  <img
+                                  <AttachmentImage
                                     src={formatImageUrl(p.photo)}
                                     alt={p.name}
                                     referrerPolicy="no-referrer"
@@ -633,7 +634,7 @@ export default function ReplaceDantonModal({
                     >
                       {newDanton.photo ? (
                         <>
-                          <img
+                          <AttachmentImage
                             src={newDanton.photo}
                             alt="Preview Danton Baru"
                             className="w-full h-full object-cover object-top"

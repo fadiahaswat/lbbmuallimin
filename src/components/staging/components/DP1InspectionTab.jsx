@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState } from 'react';
 import { appToast } from '../../../utils/appDialog.js';
 import { Tablet, Users, ArrowRight, UserCheck, UserX } from 'lucide-react';
@@ -166,7 +167,7 @@ export default function DP1InspectionTab({
                       {/* Pasfoto */}
                       <div className="w-16 h-20 bg-slate-100 rounded-xl overflow-hidden border border-slate-200 shrink-0 flex items-center justify-center">
                         {person.photo ? (
-                          <img
+                          <AttachmentImage
                             src={person.photo}
                             alt={person.name}
                             className="w-full h-full object-cover"

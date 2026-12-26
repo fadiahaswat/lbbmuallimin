@@ -354,12 +354,12 @@ export default function SuperadminPanel() {
   }
 
   const staffUsers = (users || []).filter(u =>
-    ['superadmin', 'admin', 'penginput', 'verifikator', 'finalisator', 'checkin', 'dp', 'juri'].includes(u.role)
+    ['superadmin', 'admin', 'penginput', 'verifikator', 'finalisator', 'checkin', 'dp', 'juri', 'staging'].includes(u.role)
   );
 
-  function handleAddStaffSubmit(e) {
+  async function handleAddStaffSubmit(e) {
     e.preventDefault();
-    const res = addStaffUser(newStaffForm);
+    const res = await addStaffUser(newStaffForm);
     if (res.success) {
       appToast(res.message, { variant: 'success' });
       setIsAddStaffModalOpen(false);
@@ -384,8 +384,8 @@ export default function SuperadminPanel() {
     });
   }
 
-  function handleSaveEditStaff(userId) {
-    const res = updateStaffUser(userId, editForm);
+  async function handleSaveEditStaff(userId) {
+    const res = await updateStaffUser(userId, editForm);
     if (res.success) {
       appToast(res.message, { variant: 'success' });
       setEditingUserId(null);
@@ -401,7 +401,7 @@ export default function SuperadminPanel() {
       variant: 'danger',
     });
     if (ok) {
-      const res = deleteStaffUser(userId);
+      const res = await deleteStaffUser(userId);
       if (res.success) {
         appToast(res.message, { variant: 'info' });
       } else {
@@ -804,7 +804,8 @@ export default function SuperadminPanel() {
                                 <option value="verifikator">Verifikator Nilai</option>
                                 <option value="finalisator">Finalisator (Ketua Juri)</option>
                                 <option value="checkin">Petugas Basecamp</option>
-                                <option value="dp">Petugas DP 1</option>
+                                <option value="staging">Petugas Lapangan / Antrean</option>
+                          <option value="dp">Petugas DP 1</option>
                                 <option value="juri">Dewan Juri</option>
                                 <option value="admin">Admin Sekretariat</option>
                                 <option value="superadmin">Superadmin</option>
@@ -1314,7 +1315,8 @@ export default function SuperadminPanel() {
                     <option value="verifikator">Verifikator Nilai</option>
                     <option value="finalisator">Finalisator (Ketua Dewan Juri)</option>
                     <option value="checkin">Petugas Basecamp (Check-In/Out)</option>
-                    <option value="dp">Petugas Daerah Persiapan (DP 1)</option>
+                    <option value="staging">Petugas Lapangan / Antrean</option>
+                          <option value="dp">Petugas Daerah Persiapan (DP 1)</option>
                     <option value="juri">Dewan Juri</option>
                     <option value="admin">Admin Sekretariat</option>
                     <option value="superadmin">Superadmin</option>

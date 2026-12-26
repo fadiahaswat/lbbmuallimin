@@ -64,14 +64,94 @@ function identify_(token) {
   if (info.audience !== client || (info.issued_to && info.issued_to !== client) ||
       !info.email || String(info.verified_email) !== 'true' || !(Number(info.expires_in) > 0)) return null;
   var email = info.email.toLowerCase();
-  // Hanya tab yang sudah diaudit boleh menjadi sumber peran panitia.
-  var staff = rows_(SpreadsheetApp.getActiveSpreadsheet(), 'staff_access').find(function(user) {
-    return String(user.email).trim().toLowerCase() === email && String(user.disabled) !== 'true' &&
-      ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'].indexOf(user.role) >= 0;
-  });
-  return { email: email, role: staff ? staff.role : 'peserta', staff: staff };
+  return currentActor_(email, Date.now() + Number(info.expires_in) * 1000);
 }
 
+var APP_SESSION_PREFIX = 'LBB_APP_SESSION_V2_';
+var LOGIN_USED_PREFIX = 'LBB_LOGIN_USED_V2_';
+var APP_TICKET_PREFIX = 'lbb_session_v2_';
+var DAY_MS = 86400000;
+function currentActor_(email, googleExpiresAt) {
+  var staff = rows_(SpreadsheetApp.getActiveSpreadsheet(), 'staff_access').find(function(user) {
+    return String(user.email).trim().toLowerCase() === email &&
+      ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'].indexOf(user.role) >= 0;
+  });
+  if (staff && String(staff.disabled).toLowerCase() === 'true') {
+    return { email: email, role: 'peserta', disabledStaff: true, googleExpiresAt: googleExpiresAt };
+  }
+  return { email: email, role: staff ? staff.role : 'peserta', staff: staff, googleExpiresAt: googleExpiresAt };
+}
+function digest_(value) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, value, Utilities.Charset.UTF_8)).replace(/=+$/, '');
+}
+function sessionExpired_() {
+  return jsonResponse({ success: false, code: 'SESSION_EXPIRED', error: 'Sesi berakhir. Masuk kembali dengan Google.' });
+}
+function isAppTicket_(token) {
+  return typeof token === 'string' && /^lbb_session_v2_[0-9a-f-]{72}$/i.test(token);
+}
+function participantEligible_(email) {
+  return rows_(SpreadsheetApp.getActiveSpreadsheet(), 'teams').some(function(t) {
+    return normalizeGmailAddress(t.email || '') === normalizeGmailAddress(email) &&
+      t.status !== 'pending' && t.status !== 'rejected';
+  });
+}
+function issueAppSession_(actor, googleToken) {
+  if (!actor.email || actor.disabledStaff || (actor.role === 'peserta' && !participantEligible_(actor.email))) return false;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    var props = PropertiesService.getScriptProperties(), now = Date.now();
+    var usedKey = LOGIN_USED_PREFIX + digest_(googleToken);
+    if (props.getProperty(usedKey)) return false;
+    var all = props.getProperties();
+    Object.keys(all).forEach(function(k) {
+      if (k.indexOf(APP_SESSION_PREFIX) !== 0 && k.indexOf(LOGIN_USED_PREFIX) !== 0) return;
+      try { if (JSON.parse(all[k]).expiresAt <= now) props.deleteProperty(k); } catch (_) {}
+    });
+    var ticket = APP_TICKET_PREFIX + Utilities.getUuid() + Utilities.getUuid();
+    var expiresAt = now + DAY_MS * (actor.role === 'superadmin' ? 30 : actor.role === 'peserta' ? 7 : 1);
+    props.setProperty(usedKey, JSON.stringify({ expiresAt: actor.googleExpiresAt + 300000 }));
+    props.setProperty(APP_SESSION_PREFIX + digest_(ticket), JSON.stringify({ email: actor.email, role: actor.role, expiresAt: expiresAt }));
+    actor.appSession = ticket;
+    actor.sessionExpiresAt = expiresAt;
+    return true;
+  } finally { lock.releaseLock(); }
+}
+function identifyAppSession_(ticket, end) {
+  var props = PropertiesService.getScriptProperties(), key = APP_SESSION_PREFIX + digest_(ticket);
+  var stored = props.getProperty(key);
+  if (!stored) return null;
+  var record = JSON.parse(stored);
+  if (end) { props.deleteProperty(key); return { email: record.email, role: record.role }; }
+  if (!(record.expiresAt > Date.now())) { props.deleteProperty(key); return null; }
+  var actor = currentActor_(record.email);
+  if (actor.disabledStaff || actor.role !== record.role || (actor.role === 'peserta' && !participantEligible_(actor.email))) {
+    props.deleteProperty(key); return null;
+  }
+  actor.sessionExpiresAt = record.expiresAt;
+  return actor;
+}
+// Apps Script tidak menyediakan alamat IP klien yang tepercaya. Batasi khusus
+// lookup publik menurut anggaran global dan kode (bukan IP palsu dari klien).
+// CacheService bersifat best-effort; untuk jaminan kuat gunakan gateway/WAF.
+function allowRegistrationLookup_(code) {
+  var now = Date.now();
+  var windowId = Math.floor(now / 60000);
+  var cache = CacheService.getScriptCache();
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(1500);
+    var globalKey = 'LBB_STATUS_GLOBAL_' + windowId;
+    var codeKey = 'LBB_STATUS_CODE_' + windowId + '_' + digest_(code);
+    var total = Number(cache.get(globalKey) || 0), perCode = Number(cache.get(codeKey) || 0);
+    if (total >= 120 || perCode >= 15) return false;
+    cache.put(globalKey, String(total + 1), 75);
+    cache.put(codeKey, String(perCode + 1), 75);
+    return true;
+  } catch (_) { return false; }
+  finally { try { lock.releaseLock(); } catch (_) {} }
+}
 function doGet(e) {
   return readRequest_(e && e.parameter || {}, { role: 'publik' });
 }
@@ -94,6 +174,160 @@ function scoreSummary_(row, own) {
   return result;
 }
 
+// Return tiny school-logo previews to authenticated admins only. No public link
+// is created; clients cannot submit arbitrary Drive IDs. The owner must list the
+// verified upload folder IDs in Script Properties (LBB_LOGO_READ_FOLDER_IDS).
+function readSchoolLogoPreviews_(params, actor, teams) {
+  if (!actor.staff || ['admin','superadmin'].indexOf(actor.role) < 0) return denied_();
+  var requested = params.teamIds;
+  if (!Array.isArray(requested) || !requested.length || requested.length > 6 ||
+      requested.some(function(id) { return typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(id); })) return denied_('Daftar peleton tidak valid.');
+  var allowedFolders = String(PropertiesService.getScriptProperties().getProperty('LBB_LOGO_READ_FOLDER_IDS') || '')
+    .split(',').map(function(id) { return id.trim(); }).filter(Boolean);
+  if (!allowedFolders.length) return denied_('Folder logo belum dikonfigurasi.');
+  var data = Object.create(null);
+  var maxBytes = 256 * 1024;
+  var accepted = /^image\/(png|jpeg|webp)$/;
+  [...new Set(requested)].forEach(function(id) {
+    var team = teams.find(function(t) { return String(t.id) === id && t.status !== 'rejected'; });
+    if (!team) return;
+    var raw = String(team.files?.schoolLogo?.url || team.file_logo_sekolah || '');
+    var match = raw.match(/^https:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,})(?:[/?#]|$)/);
+    if (!match) return;
+    try {
+      var file = DriveApp.getFileById(match[1]);
+      var parents = file.getParents();
+      var authorized = false;
+      while (parents.hasNext()) {
+        if (allowedFolders.indexOf(parents.next().getId()) >= 0) { authorized = true; break; }
+      }
+      if (!authorized || !accepted.test(file.getMimeType()) || file.isTrashed()) return;
+      var preview = file.getThumbnail();
+      if (!preview && file.getSize() <= maxBytes) preview = file.getBlob();
+      if (!preview || !accepted.test(preview.getContentType())) return;
+      var bytes = preview.getBytes();
+      if (bytes.length > maxBytes || !bytes.length) return;
+      data[id] = 'data:' + preview.getContentType() + ';base64,' + Utilities.base64Encode(bytes);
+    } catch (_) { /* Missing permission or deleted logo: keep the app fallback. */ }
+  });
+  return jsonResponse({ success: true, data: data });
+}
+
+
+// Private file access is by server-owned team and attachment slot, never a caller's Drive ID.
+var PRIVATE_TEAM_FILE_KEYS = ['dantonCard','officialKtp','paymentProof','integrityPact','recommendationLetter'];
+var PRIVATE_TEAM_FLAT = {dantonCard:'file_kartu_danton',officialKtp:'file_ktp_official',paymentProof:'file_bukti_bayar',integrityPact:'file_pakta_integritas',recommendationLetter:'file_surat_rekomendasi'};
+function attachmentSlots_(team) {
+  var slots = Object.create(null);
+  PRIVATE_TEAM_FILE_KEYS.forEach(function(key) {
+    var f = team.files && team.files[key] || {};
+    var raw = f.url || team[PRIVATE_TEAM_FLAT[key]] || team['file_' + key];
+    if (raw) slots['files.' + key + '.url'] = raw;
+    if (key === 'integrityPact' && f.signatureUrl) slots['files.' + key + '.signatureUrl'] = f.signatureUrl;
+  });
+  var roster = team.roster || {};
+  if (roster.danton?.photo) slots['roster.danton.photo'] = roster.danton.photo;
+  ['pasukan','cadangan','officials'].forEach(function(key) {
+    if (Array.isArray(roster[key])) roster[key].forEach(function(person, i) {
+      if (person?.photo) slots['roster.' + key + '.' + i + '.photo'] = person.photo;
+    });
+  });
+  return slots;
+}
+function attachmentDriveId_(value) {
+  return typeof value === 'string' && (
+    value.match(/^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]{10,})(?:[/?#]|$)/) ||
+    value.match(/^https:\/\/drive\.google\.com\/open\?id=([A-Za-z0-9_-]{10,})(?:[&#]|$)/)
+  )?.[1] || '';
+}
+function attachmentRef_(team, slot) { return 'lbb-attachment://' + team.id + '/' + slot + '/' + digest_(String(attachmentSlots_(team)[slot])); }
+function setAttachmentSlot_(obj, slot, value) {
+  var parts = slot.split('.'), node = obj;
+  for (var i = 0; i < parts.length - 1; i++) {
+    var k = parts[i];
+    if (!node[k] || typeof node[k] !== 'object') node[k] = {};
+    node = node[k];
+  }
+  node[parts[parts.length - 1]] = value;
+}
+function projectPrivateAttachments_(team) {
+  if (PropertiesService.getScriptProperties().getProperty('LBB_PRIVATE_ATTACHMENT_REFS') !== 'true') return team;
+  var projected = JSON.parse(JSON.stringify(team));
+  var slots = attachmentSlots_(team);
+  Object.keys(slots).forEach(function(slot) {
+    if (!attachmentDriveId_(slots[slot])) return;
+    var value = attachmentRef_(team, slot);
+    setAttachmentSlot_(projected, slot, value);
+    var match = slot.match(/^files\.([A-Za-z]+)\.url$/);
+    if (match) {
+      [PRIVATE_TEAM_FLAT[match[1]], 'file_' + match[1]].forEach(function(key) {
+        if (key && projected[key]) projected[key] = value;
+      });
+    }
+  });
+  return projected;
+}
+function readTeamAttachment_(params, actor, teams) {
+  var id = params.teamId, slot = params.field;
+  if (!actor.email || typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(id) ||
+      typeof slot !== 'string' || !/^(files\.(dantonCard|officialKtp|paymentProof|integrityPact|recommendationLetter)\.(url|signatureUrl)|roster\.(danton|(?:pasukan|cadangan|officials)\.\d{1,2})\.photo)$/.test(slot)) return denied_();
+  var team = teams.find(function(t) { return String(t.id) === id; });
+  if (!team) return denied_();
+  var own = actor.role === 'peserta' && normalizeGmailAddress(actor.email) === normalizeGmailAddress(team.email || '');
+  var admin = ['admin','superadmin'].indexOf(actor.role) >= 0;
+  var rosterStaff = /^roster\./.test(slot) && ['dp','checkin','staging','juri'].indexOf(actor.role) >= 0;
+  if (!own && !admin && !rosterStaff) return denied_();
+  var raw = attachmentSlots_(team)[slot];
+  if (params.revision && params.revision !== digest_(String(raw))) return denied_('Lampiran berubah. Muat ulang.');
+  var fileId = attachmentDriveId_(raw);
+  if (!fileId) return denied_('Lampiran tidak ditemukan.');
+  // Do not serve an attachment if it has been linked to any other team.
+  if (teams.some(function(t) { return String(t.id) !== id && Object.values(attachmentSlots_(t)).some(function(v) { return attachmentDriveId_(v) === fileId; }); })) return denied_();
+  var folders = String(PropertiesService.getScriptProperties().getProperty('LBB_PRIVATE_ATTACHMENT_FOLDER_IDS') || '').split(',').map(function(x){return x.trim();}).filter(Boolean);
+  if (!folders.length) return denied_('Folder lampiran belum dikonfigurasi.');
+  try {
+    var f = DriveApp.getFileById(fileId), parents = f.getParents(), ok = false;
+    while (parents.hasNext()) if (folders.indexOf(parents.next().getId()) >= 0) ok = true;
+    var mime = f.getMimeType();
+    if (!ok || f.isTrashed() || !/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(mime) ||
+        (rosterStaff && !/^image\//.test(mime)) || Number(f.getSize()) > 5 * 1024 * 1024) return denied_();
+    var blob = f.getBlob(), bytes = blob.getBytes();
+    if (blob.getContentType() !== mime || !bytes.length || bytes.length > 5 * 1024 * 1024) return denied_();
+    return jsonResponse({success:true,data:{mime:mime,base64:Utilities.base64Encode(bytes),name:f.getName()}});
+  } catch (_) { return denied_('Lampiran tidak tersedia.'); }
+}
+// Retain only files previously belonging to this exact team; new files must arrive
+// as validated uploads. A roster swap can carry a previously issued photo ref.
+function validateTeamAttachmentWrite_(item, existing) {
+  var old = existing ? attachmentSlots_(existing) : {};
+  var slots = attachmentSlots_(item);
+  var oldIds = Object.values(old).map(attachmentDriveId_).filter(Boolean);
+  Object.keys(slots).forEach(function(slot) {
+    var v = slots[slot];
+    if (v === '#' || !v || isDataUrl(v)) return;
+    if (typeof v !== 'string') throw Error('Lampiran tidak valid.');
+    var prefix = 'lbb-attachment://' + item.id + '/';
+    if (v.indexOf(prefix) === 0) {
+      var source = v.slice(prefix.length).split('/');
+      v = old[source[0]];
+      if (!v || source[1] !== digest_(String(v))) throw Error('Referensi lampiran tidak valid.');
+    }
+    if (!attachmentDriveId_(v) || oldIds.indexOf(attachmentDriveId_(v)) < 0) throw Error('Lampiran harus diunggah melalui formulir.');
+    setAttachmentSlot_(item, slot, v);
+  });
+  // Canonical school logo may stay public, but never copy a private attachment there.
+  var logo = item.files?.schoolLogo?.url;
+  var oldLogo = existing?.files?.schoolLogo?.url || existing?.file_logo_sekolah;
+  if (logo && logo !== '#' && !isDataUrl(logo) && logo !== oldLogo) throw Error('Logo harus diunggah melalui formulir.');
+  // Flat fields are generated from canonical files; do not permit callers to inject arbitrary links.
+  Object.keys(PRIVATE_TEAM_FLAT).forEach(function(key) {
+    delete item[PRIVATE_TEAM_FLAT[key]];
+    delete item['file_' + key];
+  });
+  delete item.file_logo_sekolah;
+  return item;
+}
+
 function readRequest_(params, actor) {
   try {
     var action = params.action || 'get';
@@ -102,14 +336,20 @@ function readRequest_(params, actor) {
     var role = actor.role;
     var admin = role === 'admin' || role === 'superadmin';
     var scoring = admin || ['penginput','juri','verifikator','finalisator'].indexOf(role) >= 0;
-    var teams = rows_(ss, 'teams');
+    if (action === 'schoolLogoPreviews') {
+      if (!admin || !actor.email) return denied_();
+      return readSchoolLogoPreviews_(params, actor, rows_(ss, 'teams'));
+    }
     var teamFields = 'id schoolName jenjang status teamType category lotNumber chestNumber';
     if (action === 'registrationStatus') {
       var code = String(params.regCode || '').trim().toUpperCase();
       if (!/^LBB27-(SD|SMP)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return denied_('Format kode tidak valid.');
-      var found = teams.find(function(t) { return t.regCode === code; });
+      if (!actor.email && !allowRegistrationLookup_(code)) return jsonResponse({ success: false, code: 'RATE_LIMITED', error: 'Terlalu banyak pengecekan status. Coba lagi dalam satu menit.' });
+      var found = rows_(ss, 'teams').find(function(t) { return t.regCode === code; });
       return jsonResponse({ success: true, data: found ? pick_(found, teamFields + ' regCode') : null });
     }
+    var teams = rows_(ss, 'teams');
+    if (action === 'teamAttachment') return readTeamAttachment_(params, actor, teams);
     if (action === 'checkEmail' || action === 'getTeamScore') {
       if (!actor.email) return denied_();
       params.email = actor.email;
@@ -255,8 +495,8 @@ function readRequest_(params, actor) {
     var published = String(settings.announcementPublished) === 'true';
     function project(name) {
       if (name === 'teams') return teams.map(function(t) {
-        if (admin || (actor.email && normalizeGmailAddress(t.email) === normalizeGmailAddress(actor.email))) return t;
-        if (actor.staff) return pick_(t, teamFields + ' regCode basecampNumber estimatedTime dantonName officialName trialNumber' +
+        if (admin || (actor.email && normalizeGmailAddress(t.email) === normalizeGmailAddress(actor.email))) return projectPrivateAttachments_(t);
+        if (actor.staff) return pick_(projectPrivateAttachments_(t), teamFields + ' regCode basecampNumber estimatedTime dantonName officialName trialNumber' +
           (['dp','checkin','staging','juri'].indexOf(role) >= 0 ? ' roster' : ''));
         return pick_(t, teamFields + ' estimatedTime trialNumber');
       });
@@ -294,7 +534,7 @@ function readRequest_(params, actor) {
         if (list) data[name] = list;
       });
       return jsonResponse({ success: true, data: data, identity: { email: actor.email, role: role,
-        user: actor.staff ? pick_(actor.staff, 'id name email role roleLabel avatar') : null }, timestamp: new Date().toISOString() });
+        user: actor.staff ? Object.assign(pick_(actor.staff, 'id name email role roleLabel avatar juryPosition juryJenjang'), {juryRestricted: role === 'juri' && strictJuryMode_()}) : null, sessionExpiresAt: actor.sessionExpiresAt || null, ...(actor.appSession ? {appSession: actor.appSession} : {}) }, timestamp: new Date().toISOString() });
     }
     if (action !== 'get') return denied_();
     var tableName = params.table || 'teams';
@@ -353,6 +593,72 @@ function canWrite_(actor, action, table) {
   return action === 'upsert' && ['admin','juri','verifikator','penginput','finalisator','dp','checkin','staging'].indexOf(role) >= 0;
 }
 
+// Copy of the versioned 2027 rubric in src/config.js, verified by the backend tests.
+// Enable only after staff_access contains the actual juryPosition and juryJenjang.
+// Legacy aggregate-only scores must be reviewed, never silently overwritten.
+var JURY_RUBRIC_V1 = {"movements":{"SD":{"0_0":"SEDERHANA","1_0":"SEDERHANA","2_0":"KOMPLEKS","2_1":"SEDERHANA","3_0":"SEDERHANA","4_0":"SEDERHANA","5_0":"SEDERHANA","6_0":"SEDERHANA","6_1":"SEDERHANA","7_0":"MENENGAH","8_0":"SEDERHANA","8_1":"SEDERHANA","9_0":"MENENGAH","9_1":"SEDERHANA","10_0":"MENENGAH","10_1":"SEDERHANA","11_0":"MENENGAH","12_0":"SEDERHANA","13_0":"SEDERHANA","14_0":"SEDERHANA","15_0":"MENENGAH","16_0":"MENENGAH","16_1":"SEDERHANA","17_0":"MENENGAH","18_0":"KOMPLEKS","19_0":"KOMPLEKS","20_0":"KOMPLEKS","20_1":"SEDERHANA","21_0":"KOMPLEKS","22_0":"KOMPLEKS","22_1":"MENENGAH","23_0":"MENENGAH","23_1":"KOMPLEKS","24_0":"SEDERHANA","24_1":"SEDERHANA","25_0":"SEDERHANA"},"SMP":{"0_0":"SEDERHANA","1_0":"MENENGAH","2_0":"KOMPLEKS","2_1":"SEDERHANA","3_0":"KOMPLEKS","3_1":"KOMPLEKS","4_0":"MENENGAH","4_1":"KOMPLEKS","5_0":"MENENGAH","5_1":"KOMPLEKS","6_0":"KOMPLEKS","7_0":"KOMPLEKS","8_0":"KOMPLEKS","9_0":"MENENGAH","10_0":"KOMPLEKS","10_1":"SEDERHANA","11_0":"KOMPLEKS","12_0":"KOMPLEKS","12_1":"SEDERHANA","13_0":"MENENGAH","13_1":"KOMPLEKS","14_0":"KOMPLEKS","15_0":"KOMPLEKS","15_1":"SEDERHANA","16_0":"KOMPLEKS","17_0":"MENENGAH","18_0":"SEDERHANA","18_1":"MENENGAH","19_0":"MENENGAH","20_0":"MENENGAH","20_1":"SEDERHANA","21_0":"SEDERHANA","21_1":"SEDERHANA","22_0":"SEDERHANA","22_1":"SEDERHANA","23_0":"SEDERHANA","23_1":"MENENGAH","24_0":"SEDERHANA","24_1":"MENENGAH","25_0":"SEDERHANA","25_1":"SEDERHANA","25_2":"SEDERHANA","26_0":"SEDERHANA","26_1":"KOMPLEKS","26_2":"SEDERHANA","27_0":"SEDERHANA"}},"scale":{"SEDERHANA":[50,53,56,59,62,65,68,71,74,77,80],"MENENGAH":[50,53,57,60,64,67,71,74,78,81,85],"KOMPLEKS":[50,54,58,62,66,70,74,78,82,86,90]},"danton":{"materi":0.35,"vokal":0.25,"sikap":0.2,"lapangan":0.2},"dantonValues":[50,54,58,62,66,70,74,78,82,86,90]};
+function strictJuryMode_() {
+  return PropertiesService.getScriptProperties().getProperty('LBB_ENFORCE_JURY_ASSIGNMENT') === 'true';
+}
+function validateJuryRubric_(rubric, allowed) {
+  if (!rubric || typeof rubric !== 'object' || Array.isArray(rubric)) return null;
+  var clean = {};
+  var keys = Object.keys(rubric);
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i], value = rubric[key];
+    if (!Object.prototype.hasOwnProperty.call(allowed, key)) return null;
+    if (value !== null && (typeof value !== 'number' || allowed[key].indexOf(value) === -1)) return null;
+    clean[key] = value;
+  }
+  return clean;
+}
+function assignedJuryScore_(item, existing, actor, team) {
+  if (!team || !actor.staff || ['pos1','pos2','pos3'].indexOf(actor.staff.juryPosition) === -1 ||
+      actor.staff.juryJenjang !== team.jenjang || !JURY_RUBRIC_V1.movements[team.jenjang]) return null;
+  var pos = actor.staff.juryPosition;
+  var submitted = item.juries && item.juries[pos];
+  if (!submitted || typeof submitted !== 'object') return null;
+  var allowed = {};
+  var movementConfig = JURY_RUBRIC_V1.movements[team.jenjang];
+  Object.keys(movementConfig).forEach(function(key) { allowed[key] = JURY_RUBRIC_V1.scale[movementConfig[key]]; });
+  var dantonAllowed = {};
+  Object.keys(JURY_RUBRIC_V1.danton).forEach(function(key) { dantonAllowed[key] = JURY_RUBRIC_V1.dantonValues; });
+  var rubric = validateJuryRubric_(submitted.rubricScores, allowed);
+  var danton = validateJuryRubric_(submitted.dantonRubricScores, dantonAllowed);
+  if (!rubric || !danton) return null;
+  if (existing && !existing.juries && (Number(existing.nilaiMurniPeleton || existing.pbb?.total || 0) > 0 ||
+      Number(existing.nilaiMurniDanton || existing.danton?.total || 0) > 0)) return null;
+  var base = existing || { id: item.id, teamId: item.id, juries: {} };
+  var juries = Object.assign({}, base.juries || {});
+  var peletonTotal = Object.values(rubric).reduce(function(sum, value) { return sum + (value || 0); }, 0);
+  var dantonTotal = Object.keys(JURY_RUBRIC_V1.danton).reduce(function(sum, key) { return sum + (danton[key] || 0) * JURY_RUBRIC_V1.danton[key]; }, 0);
+  juries[pos] = { title: 'Dewan Juri ' + pos.charAt(3), peletonTotal: peletonTotal, total: peletonTotal,
+    dantonTotal: Number(dantonTotal.toFixed(2)), rubricScores: rubric, dantonRubricScores: danton, scoredBy: actor.email, scoredAt: new Date().toISOString() };
+  // Preserve canonical values of other jury positions and all field penalties.
+  var p = [], d = [], aggregateDanton = {};
+  ['pos1','pos2','pos3'].forEach(function(k) {
+    var j = juries[k] || {};
+    p.push(Number(j.peletonTotal ?? j.total ?? 0));
+    d.push(Number(j.dantonTotal || 0));
+    Object.keys(JURY_RUBRIC_V1.danton).forEach(function(key) {
+      aggregateDanton[key] = (aggregateDanton[key] || 0) + Number(j.dantonRubricScores?.[key] || 0);
+    });
+  });
+  if (p.concat(d).some(function(v) { return !Number.isFinite(v) || v < 0; })) return null;
+  var pm = p.reduce(function(a,b){return a+b;},0), dm = Number(d.reduce(function(a,b){return a+b;},0).toFixed(2));
+  var pp = Number(base.peletonPenalty ?? base.penalties?.peletonPenalty ?? 0);
+  var dp = Number(base.dantonPenalty ?? base.penalties?.dantonPenalty ?? 0);
+  if (!Number.isFinite(pp) || !Number.isFinite(dp) || pp < 0 || dp < 0) return null;
+  var pa = Math.max(0, Number((pm - pp).toFixed(2))), da = Math.max(0, Number((dm - dp).toFixed(2)));
+  return Object.assign({}, base, {
+    id:item.id, teamId:item.id, juries:juries,
+    pbb:Object.assign({},base.pbb,{total:pm,nilaiMurni:pm,nilaiAkhir:pa,j1:p[0],j2:p[1],j3:p[2]}),
+    danton:Object.assign({},base.danton,{total:dm,nilaiMurni:dm,nilaiAkhir:da,j1:d[0],j2:d[1],j3:d[2],rubricScores:aggregateDanton}),
+    nilaiMurniPeleton:pm,nilaiAkhirPeleton:pa,nilaiMurniDanton:dm,nilaiAkhirDanton:da,
+    finalScore:Number((pa+da).toFixed(2)),inputBy:actor.email,inputAt:new Date().toISOString()
+  });
+}
+
 function validateScore_(item, existing, actor, fieldChange) {
   if (actor.role === 'superadmin' && !fieldChange) return item;
   if (existing && (existing.status === 'finalized' || String(existing.isLocked) === 'true')) return null;
@@ -404,11 +710,26 @@ function doPost(e) {
   var payload, actor;
   try {
     payload = JSON.parse(e.postData.contents);
-    actor = identify_(payload.accessToken);
+    var token = payload.accessToken;
+    var ticket = isAppTicket_(token);
+    actor = ticket ? identifyAppSession_(token, payload.action === 'endSession') : identify_(token);
+    if (!actor) return sessionExpired_();
+    if (payload.action === 'endSession') return ticket ? jsonResponse({ success: true }) : denied_();
+    var start = payload.action === 'read' && payload.query && payload.query.action === 'getAll' && payload.startSession === true;
+    if (!ticket && actor.email) {
+      if (start && (actor.staff || participantEligible_(actor.email))) {
+        if (!issueAppSession_(actor, token)) return sessionExpired_();
+      } else if (actor.staff || actor.disabledStaff) return sessionExpired_();
+      // Registered participants require an app ticket except for the registration
+      // email availability check. A fresh Google grant can still open a new session.
+      else if (participantEligible_(actor.email) &&
+          !(payload.action === 'read' && payload.query && payload.query.action === 'checkEmail')) return sessionExpired_();
+      // Pending/unregistered participants retain the existing short-lived Google
+      // registration flow while awaiting approval.
+    }
   } catch (_) {
-    return denied_('Verifikasi Google gagal. Periksa konfigurasi server atau coba lagi.');
+    return denied_('Sesi tidak dapat diverifikasi. Silakan coba masuk kembali.');
   }
-  if (!actor) return jsonResponse({ success: false, code: 'SESSION_EXPIRED', error: 'Sesi berakhir. Masuk kembali dengan Google.' });
   if (payload.action === 'read') return readRequest_(payload.query || {}, actor);
   var action = payload.action || 'upsert';
   var tableName = payload.table || 'teams';
@@ -437,6 +758,15 @@ function doPost(e) {
     if (action === 'upsert') {
       var item = payload.data || payload.item || {};
 
+      if (tableName === 'users') {
+        var staffRows = readSheetData(sheet);
+        if (!item.id || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(item.email || '')) ||
+          ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'].indexOf(item.role) < 0) return denied_('Data petugas tidak valid.');
+        if (staffRows.some(function(u){return String(u.id) !== String(item.id) && String(u.email).toLowerCase() === String(item.email).toLowerCase();})) return denied_('Email petugas sudah digunakan.');
+        if (staffRows.filter(function(u){return u.role === 'superadmin' && String(u.disabled).toLowerCase() !== 'true' && String(u.id) !== String(item.id);}).length === 0 &&
+            (item.role !== 'superadmin' || String(item.disabled).toLowerCase() === 'true')) return denied_('Setidaknya satu superadmin aktif wajib tersedia.');
+        item = Object.assign({}, item, {email:String(item.email).trim().toLowerCase()});
+      }
       if (tableName === 'settings') {
         var current = readSheetData(sheet)[0] || { id: 'competition_settings' };
         if (actor.role === 'checkin') item = pick_(item, 'basecampPublished basecampRatifiedAt');
@@ -449,8 +779,16 @@ function doPost(e) {
         if (['juri','penginput'].indexOf(actor.role) >= 0 && !payload.fieldChange &&
             String(rows_(ss, 'settings')[0]?.scoringOpen) === 'false') return denied_('Penilaian sedang ditutup.');
         var old = readSheetData(sheet).find(function(row) { return String(row.id || row.teamId) === String(item.id); });
-        item = validateScore_(item, old, actor, payload.fieldChange);
-        if (!item) return denied_('Status atau hak akses nilai sudah berubah. Muat ulang rekap.');
+        var checked = validateScore_(item, old, actor, payload.fieldChange);
+        if (!checked) return denied_('Status atau hak akses nilai sudah berubah. Muat ulang rekap.');
+        if (actor.role === 'juri' && !payload.fieldChange && strictJuryMode_()) {
+          var team = rows_(ss, 'teams').find(function(row) { return String(row.id) === String(item.id); });
+          checked = assignedJuryScore_(checked, old, actor, team);
+          if (!checked) return denied_('Pos juri, jenjang, data lama, atau rubrik tidak valid. Hubungi panitia.');
+          checked = validateScore_(checked, old, actor, false);
+          if (!checked) return denied_();
+        }
+        item = checked;
       }
 
       // KEAMANAN 3: Pencegahan Bypass Status Pendaftaran & Perlindungan Status Terverifikasi
@@ -516,6 +854,10 @@ function doPost(e) {
         }
       }
       
+      // Validate all incoming team references while holding the write lock.
+      if (tableName === 'teams') {
+        item = validateTeamAttachmentWrite_(item, existingTeamsForCheck.find(function(t){return String(t.id) === String(item.id);}));
+      }
       // 1. OTOMATIS UPLOAD BASE64 KE GOOGLE DRIVE
       item = processAndUploadFilesRecursively(item, driveFolder, item.id || item.regCode || tableName);
 
@@ -536,10 +878,15 @@ function doPost(e) {
       });
     } 
     else if (action === 'bulkSync' || action === 'bulkUpsert') {
+      if (tableName === 'users') return denied_('Perbarui petugas satu per satu.');
       var items = payload.data || payload.items || [];
       if (!Array.isArray(items)) items = [items];
 
       var count = 0;
+      if (tableName === 'teams') {
+        var priorTeams = readSheetData(sheet);
+        items.forEach(function(item) { validateTeamAttachmentWrite_(item, priorTeams.find(function(t){return String(t.id) === String(item.id);})); });
+      }
       items.forEach(function(item) {
         item = processAndUploadFilesRecursively(item, driveFolder, item.id || item.regCode || tableName);
         if (tableName === 'teams' && item.roster) {
@@ -567,6 +914,7 @@ function doPost(e) {
       }
 
       var deleteId = payload.id || (payload.data && payload.data.id);
+      if (tableName === 'users' && !readSheetData(sheet).some(function(u){return u.role === 'superadmin' && String(u.disabled).toLowerCase() !== 'true' && String(u.id) !== String(deleteId);})) return denied_('Setidaknya satu superadmin aktif wajib tersedia.');
       if (actor.role !== 'superadmin' && rows_(ss, 'scores').some(function(score) {
         return String(score.teamId || score.id) === String(deleteId) && (score.status === 'finalized' || String(score.isLocked) === 'true');
       })) return denied_('Nilai terkunci. Hubungi superadmin.');
@@ -803,6 +1151,10 @@ function uploadBase64ToDrive(dataUrl, fileName, folder) {
     var decoded = Utilities.base64Decode(base64Data);
 
     if (decoded.length > 5 * 1024 * 1024) throw Error('Maksimum 5 MB.');
+    var properties = PropertiesService.getScriptProperties();
+    var uploadFolderId = properties.getProperty('LBB_PRIVATE_UPLOAD_FOLDER_ID');
+    if (!folder && uploadFolderId) folder = DriveApp.getFolderById(uploadFolderId);
+    if (!folder && properties.getProperty('LBB_PRIVATE_ATTACHMENT_REFS') === 'true') throw Error('Folder privat belum dikonfigurasi.');
     folder = folder || getOrCreateDriveFolder(CONFIG.DRIVE_FOLDER_NAME);
 
     var extension = '.jpg';

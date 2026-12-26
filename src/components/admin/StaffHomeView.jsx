@@ -117,7 +117,7 @@ function getTeamDocScore(team) {
   const f = team?.files || {};
   const checks = [
     hasValidFile(f.paymentProof, team?.file_bukti_bayar),
-    hasValidFile(f.dantonIdCard, team?.file_kartu_danton),
+    hasValidFile(f.dantonCard || f.dantonIdCard, team?.file_kartu_danton || team?.file_dantonCard),
     hasValidFile(f.schoolLogo, team?.file_logo_sekolah),
     hasValidFile(f.integrityPact, team?.file_pakta_integritas),
   ];

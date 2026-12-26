@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -430,7 +431,7 @@ export default function RosterTab({
                     return (
                       <div className="group/dcard relative aspect-3/4 w-full rounded-2xl overflow-hidden border border-slate-200/90 hover:border-red-400 shadow-2xs hover:shadow-lg transition-all duration-300 bg-linear-to-b from-slate-100 to-slate-200/90">
                         {hasDantonPhoto ? (
-                          <img
+                          <AttachmentImage
                             src={formatImageUrl(dantonPhotoUrl)}
                             alt={dantonName || 'Danton'}
                             referrerPolicy="no-referrer"
@@ -542,7 +543,7 @@ export default function RosterTab({
                           className="group/offcard relative aspect-3/4 w-full rounded-2xl overflow-hidden border border-slate-200/90 hover:border-blue-400 shadow-2xs hover:shadow-lg transition-all duration-300 bg-slate-100"
                         >
                           {hasPhoto ? (
-                            <img
+                            <AttachmentImage
                               src={formatImageUrl(off.photo)}
                               alt={off.name}
                               referrerPolicy="no-referrer"
@@ -666,7 +667,7 @@ export default function RosterTab({
                         title="Klik untuk unggah pasfoto Danton"
                       >
                         {hasDantonPhoto ? (
-                          <img
+                          <AttachmentImage
                             src={formatImageUrl(dantonPhotoUrl)}
                             alt={dantonName || 'Danton'}
                             referrerPolicy="no-referrer"
@@ -791,7 +792,7 @@ export default function RosterTab({
                             title="Klik untuk unggah pasfoto pendamping"
                           >
                             {hasPhoto ? (
-                              <img
+                              <AttachmentImage
                                 src={formatImageUrl(off.photo)}
                                 alt={off.name || 'Pendamping'}
                                 referrerPolicy="no-referrer"
@@ -973,7 +974,7 @@ export default function RosterTab({
                                   }`}
                                 >
                                   {hasPhoto ? (
-                                    <img
+                                    <AttachmentImage
                                       src={formatImageUrl(person.photo)}
                                       alt={person.name}
                                       referrerPolicy="no-referrer"
@@ -1148,7 +1149,7 @@ export default function RosterTab({
                                   title="Klik untuk unggah foto anggota"
                                 >
                                   {person.photo && typeof person.photo === 'string' && person.photo !== '#' && !person.photo.startsWith('#') && !person.photo.includes('drive.google.com/open?id=') ? (
-                                    <img
+                                    <AttachmentImage
                                       src={formatImageUrl(person.photo)}
                                       alt={person.name}
                                       className="w-full h-full object-cover"
@@ -1293,7 +1294,7 @@ export default function RosterTab({
                           }`}
                         >
                           {hasCPhoto ? (
-                            <img
+                            <AttachmentImage
                               src={formatImageUrl(c.photo)}
                               alt={c.name}
                               referrerPolicy="no-referrer"
@@ -1424,7 +1425,7 @@ export default function RosterTab({
                           title="Klik untuk unggah pasfoto cadangan"
                         >
                           {c.photo && typeof c.photo === 'string' && c.photo !== '#' && !c.photo.startsWith('#') && !c.photo.includes('drive.google.com/open?id=') ? (
-                            <img
+                            <AttachmentImage
                               src={formatImageUrl(c.photo)}
                               alt={c.name}
                               className="w-full h-full object-cover"

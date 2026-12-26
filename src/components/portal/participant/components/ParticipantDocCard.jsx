@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect } from 'react';
 import { Upload, FileText } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
@@ -22,7 +23,7 @@ export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, b
 
   // Kandidat gambar: base64, blob, URL drive non-pdf, atau ekstensi gambar
   const isImageCandidate = hasFile && !isPdf && typeof rawUrl === 'string' && (
-    rawUrl.startsWith('data:image') ||
+    rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
     rawUrl.startsWith('blob:') ||
     rawUrl.startsWith('http://') ||
     rawUrl.startsWith('https://') ||
@@ -54,14 +55,14 @@ export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, b
         <div className="h-32 bg-white rounded-xl border border-slate-200 flex flex-col items-center justify-center overflow-hidden p-2 relative group">
           {hasFile ? (
             isImageCandidate && !imgFailed ? (
-              <a
+              <AttachmentLink
                 href={rawUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Buka file asli di tab baru"
                 className="w-full h-full flex items-center justify-center"
               >
-                <img
+                <AttachmentImage
                   src={formatImageUrl(rawUrl)}
                   alt={title}
                   referrerPolicy="no-referrer"
@@ -75,9 +76,9 @@ export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, b
                   }}
                   className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
                 />
-              </a>
+              </AttachmentLink>
             ) : isPdf ? (
-              <a
+              <AttachmentLink
                 href={rawUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -93,9 +94,9 @@ export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, b
                 <span className="text-[10px] text-red-700 font-bold bg-red-50 px-2 py-0.5 rounded-full mt-1 border border-red-200">
                   Dokumen PDF (Klik Buka)
                 </span>
-              </a>
+              </AttachmentLink>
             ) : (
-              <a
+              <AttachmentLink
                 href={rawUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -111,7 +112,7 @@ export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, b
                 <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full mt-1 border border-emerald-200">
                   Berkas Terlampir (Klik Buka)
                 </span>
-              </a>
+              </AttachmentLink>
             )
           ) : (
             <div className="flex flex-col items-center justify-center text-center p-2 text-slate-400">

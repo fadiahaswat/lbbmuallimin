@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect } from 'react';
 import { appAlert } from '../../../utils/appDialog.js';
 import {
@@ -265,7 +266,7 @@ export default function TeamInspectionPage({
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             {/* Unframed School Logo */}
             {team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? (
-              <img
+              <AttachmentImage
                 src={formatImageUrl(team.files.schoolLogo.url)}
                 alt={team.schoolName}
                 referrerPolicy="no-referrer"
@@ -906,7 +907,7 @@ export default function TeamInspectionPage({
                                   }`}
                                 >
                                   {hasImg ? (
-                                    <img
+                                    <AttachmentImage
                                       src={formatImageUrl(row.photo)}
                                       alt={row.name}
                                       referrerPolicy="no-referrer"
@@ -973,7 +974,7 @@ export default function TeamInspectionPage({
                         }`}
                       >
                         {isValidPhoto(danton?.photo) ? (
-                          <img
+                          <AttachmentImage
                             src={formatImageUrl(danton.photo)}
                             alt="Danton"
                             referrerPolicy="no-referrer"
@@ -1024,7 +1025,7 @@ export default function TeamInspectionPage({
                             }`}
                           >
                             {hasOPhoto ? (
-                              <img
+                              <AttachmentImage
                                 src={formatImageUrl(o.photo)}
                                 alt={o.name}
                                 referrerPolicy="no-referrer"
@@ -1092,7 +1093,7 @@ export default function TeamInspectionPage({
                                 }`}
                               >
                                 {hasPPhoto ? (
-                                  <img
+                                  <AttachmentImage
                                     src={formatImageUrl(p.photo)}
                                     alt={p.name}
                                     referrerPolicy="no-referrer"
@@ -1160,7 +1161,7 @@ export default function TeamInspectionPage({
                               }`}
                             >
                               {hasCPhoto ? (
-                                <img
+                                <AttachmentImage
                                   src={formatImageUrl(c.photo)}
                                   alt={c.name}
                                   referrerPolicy="no-referrer"
@@ -1220,7 +1221,7 @@ export default function TeamInspectionPage({
               </button>
             </div>
             <div className={`flex items-center justify-center max-h-[70vh] overflow-hidden ${zoomedPerson.isRawDataUrl ? 'bg-white p-6' : 'bg-slate-950'}`}>
-              <img
+              <AttachmentImage
                 src={zoomedPerson.isRawDataUrl ? zoomedPerson.photo : formatImageUrl(zoomedPerson.photo)}
                 alt={zoomedPerson.name}
                 referrerPolicy="no-referrer"
