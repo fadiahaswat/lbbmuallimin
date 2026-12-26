@@ -304,6 +304,7 @@ export function normalizeTeamData(team) {
     t.files = {};
   }
 
+  if (!t.files.schoolLogo && typeof t.schoolLogoUrl === 'string' && t.schoolLogoUrl.startsWith('lbb-logo://')) t.files.schoolLogo = {url:t.schoolLogoUrl,name:'Logo_Sekolah.png'};
   if (!t.files.schoolLogo && (t.file_logo_sekolah || t.file_schoolLogo)) {
     t.files.schoolLogo = { url: t.file_logo_sekolah || t.file_schoolLogo, name: 'Logo_Sekolah.png' };
   }

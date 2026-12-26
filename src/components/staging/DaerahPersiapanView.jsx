@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -662,7 +663,7 @@ export default function DaerahPersiapanView() {
                                   <td className="py-3 px-4 border-r border-slate-100 align-middle">
                                     <div className="flex items-center gap-3 min-w-0">
                                       {logoUrl ? (
-                                        <img
+                                        <AttachmentImage
                                           src={logoUrl}
                                           alt={team.schoolName}
                                           className="w-8 h-8 object-contain shrink-0"
@@ -814,7 +815,7 @@ export default function DaerahPersiapanView() {
 
                 {/* Logo Sekolah tanpa wadah */}
                 {getTeamLogoUrl(activeTeam) ? (
-                  <img
+                  <AttachmentImage
                     src={getTeamLogoUrl(activeTeam)}
                     alt={activeTeam.schoolName}
                     className="w-9 h-9 object-contain shrink-0"

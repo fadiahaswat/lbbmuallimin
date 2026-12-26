@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { appConfirm } from '../../../utils/appDialog.js';
 import {
@@ -44,7 +45,7 @@ function PersonAvatarImg({ photo, name, className = 'w-full h-full object-cover 
   if (!src) return fallback;
 
   return (
-    <img
+    <AttachmentImage
       src={src}
       alt={name || 'Personel'}
       draggable={false}

@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo } from 'react';
 import {
   Award,
@@ -256,7 +257,7 @@ export default function ScoresTab({ teamScore: propTeamScore, currentTeam, score
               return (
                 <div className="px-4 sm:px-5 py-3.5 border-b border-slate-800/80 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
+                    <AttachmentImage
                       src={logoRaw ? formatImageUrl(logoRaw) : fallbackAvatar}
                       alt={schoolName}
                       className="w-9 h-9 object-contain shrink-0"

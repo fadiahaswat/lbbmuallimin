@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { appConfirm } from '../../../utils/appDialog.js';
 import { ExternalLink, FileText, AlertTriangle, Upload, Trash2 } from 'lucide-react';
@@ -30,7 +31,7 @@ export default function DocumentFileCard({
   const isImageExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(fileExt);
 
   const isImageCandidate = hasFile && typeof rawUrl === 'string' && (
-    rawUrl.startsWith('data:image') ||
+    rawUrl.startsWith('lbb-logo:') || rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
     rawUrl.startsWith('blob:') ||
     rawUrl.startsWith('http://') ||
     rawUrl.startsWith('https://') ||
@@ -168,13 +169,13 @@ export default function DocumentFileCard({
       <div className="h-40 bg-slate-50/80 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[14px_14px] flex flex-col items-center justify-center overflow-hidden p-3 relative">
         {hasFile ? (
           isImageCandidate && !imgFailed ? (
-            <a
+            <AttachmentLink
               href={rawUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full h-full flex items-center justify-center relative"
             >
-              <img
+              <AttachmentImage
                 src={formatImageUrl(rawUrl)}
                 alt={title}
                 referrerPolicy="no-referrer"
@@ -192,9 +193,9 @@ export default function DocumentFileCard({
                 <span>Lihat</span>
                 <ExternalLink className="w-2.5 h-2.5" />
               </span>
-            </a>
+            </AttachmentLink>
           ) : (
-            <a
+            <AttachmentLink
               href={rawUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -204,7 +205,7 @@ export default function DocumentFileCard({
                 <FileText className="w-5 h-5" />
               </div>
               <span className="text-[11px] font-bold text-slate-700">Dokumen Terlampir</span>
-            </a>
+            </AttachmentLink>
           )
         ) : (
           <div className="flex flex-col items-center justify-center text-center p-2 text-slate-400">
@@ -231,7 +232,7 @@ export default function DocumentFileCard({
           {hasFile ? 'Tersedia' : 'Wajib dilengkapi'}
         </span>
         {hasFile && (
-          <a
+          <AttachmentLink
             href={rawUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -239,7 +240,7 @@ export default function DocumentFileCard({
           >
             <span>Buka</span>
             <ExternalLink className="w-3 h-3" />
-          </a>
+          </AttachmentLink>
         )}
       </div>
     </div>

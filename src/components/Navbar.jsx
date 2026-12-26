@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { GlassButton } from '@/components/liquid-glass';
 import {
@@ -238,7 +239,7 @@ export default function Navbar({ onOpenMobileMenu }) {
                     : 'bg-white/8 hover:bg-white/[0.14] border border-white/10 text-white'
                 }`}
               >
-                <img
+                <AttachmentImage
                   src={avatarUrl}
                   alt={currentUser.name}
                   referrerPolicy="no-referrer"
@@ -286,7 +287,7 @@ export default function Navbar({ onOpenMobileMenu }) {
                 <div className="absolute right-0 mt-3 w-72 max-h-[85vh] overflow-y-auto bg-slate-950/95 backdrop-blur-2xl border border-slate-800 rounded-2xl p-2.5 shadow-2xl z-50 text-white text-xs space-y-1.5 ring-1 ring-white/10">
                   {/* Profile Header */}
                   <div className="px-3 py-2.5 bg-slate-900/90 border border-slate-800 rounded-xl flex items-center gap-3">
-                    <img
+                    <AttachmentImage
                       src={avatarUrl}
                       alt={currentUser.name}
                       referrerPolicy="no-referrer"

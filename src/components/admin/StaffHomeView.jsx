@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -117,7 +118,7 @@ function getTeamDocScore(team) {
   const f = team?.files || {};
   const checks = [
     hasValidFile(f.paymentProof, team?.file_bukti_bayar),
-    hasValidFile(f.dantonIdCard, team?.file_kartu_danton),
+    hasValidFile(f.dantonCard || f.dantonIdCard, team?.file_kartu_danton || team?.file_dantonCard),
     hasValidFile(f.schoolLogo, team?.file_logo_sekolah),
     hasValidFile(f.integrityPact, team?.file_pakta_integritas),
   ];
@@ -130,8 +131,8 @@ function getTeamDocScore(team) {
 }
 
 function getTeamRosterCount(team) {
-  const members = Array.isArray(team?.roster?.members) ? team.roster.members : [];
-  const filledInti = members.filter(m => m && String(m.name || '').trim().length > 0).length;
+  const members = Array.isArray(team?.roster?.pasukan) ? team.roster.pasukan : Array.isArray(team?.roster?.members) ? team.roster.members : [];
+  const filledInti = members.filter(m => { const name = String(m?.name || '').trim(); return name.length > 0 && name !== '-' && name.toLowerCase() !== 'belum diisi'; }).length;
   return { filledInti, targetInti: 21 };
 }
 
@@ -169,7 +170,7 @@ function StaffSchoolLogo({ team }) {
   useEffect(() => { setIndex(0); }, [rawLogo]);
   const src = candidates[index] || '';
   return src ? (
-    <img
+    <AttachmentImage
       key={src}
       src={src}
       alt=""

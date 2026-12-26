@@ -1,3 +1,4 @@
+import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect } from 'react';
 import {
   FileText,
@@ -214,7 +215,7 @@ export default function DocumentsTab({
           const isPdf = fileExt === '.pdf' || (typeof rawUrl === 'string' && (rawUrl.includes('.pdf') || rawUrl.startsWith('data:application/pdf')));
           const isImageExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'].includes(fileExt);
           const isImageCandidate = isAttached && !isPdf && typeof rawUrl === 'string' && (
-            rawUrl.startsWith('data:image') ||
+            rawUrl.startsWith('lbb-logo:') || rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
             rawUrl.startsWith('blob:') ||
             rawUrl.startsWith('http://') ||
             rawUrl.startsWith('https://') ||
@@ -269,7 +270,7 @@ export default function DocumentsTab({
                     title="Klik untuk melihat preview berkas"
                   >
                     {isImageCandidate && !imgErrors[item.id] ? (
-                      <img
+                      <AttachmentImage
                         src={formatImageUrl(rawUrl)}
                         alt={item.title}
                         referrerPolicy="no-referrer"
@@ -440,7 +441,7 @@ export default function DocumentsTab({
 
               <div className="flex items-center gap-2 shrink-0">
                 {previewDoc.file?.url && (
-                  <a
+                  <AttachmentLink
                     href={previewDoc.file.url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -448,7 +449,7 @@ export default function DocumentsTab({
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Buka Asli</span>
-                  </a>
+                  </AttachmentLink>
                 )}
                 <button
                   type="button"
@@ -463,14 +464,14 @@ export default function DocumentsTab({
             {/* Modal Body */}
             <div className="p-4 sm:p-6 flex-1 overflow-auto flex items-center justify-center bg-slate-900/5 min-h-[300px]">
               {previewDoc.isPdf ? (
-                <iframe
+                <AttachmentFrame
                   src={previewDoc.file?.url}
                   title={previewDoc.title}
                   className="w-full h-[60vh] rounded-2xl border border-slate-200 bg-white"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center p-2 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[16px_16px] rounded-2xl">
-                  <img
+                  <AttachmentImage
                     src={formatImageUrl(previewDoc.file?.url)}
                     alt={previewDoc.title}
                     className="max-h-[65vh] max-w-full object-contain rounded-xl shadow-md"

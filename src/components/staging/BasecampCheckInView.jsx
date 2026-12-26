@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -1345,7 +1346,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                                 {/* Peleton / Sekolah */}
                                 <td className="py-2 px-3 align-middle">
                                   <div className="flex items-center gap-2.5 min-w-0">
-                                    <img
+                                    <AttachmentImage
                                       src={getTeamLogo(team)}
                                       alt={team.schoolName}
                                       className="w-7 h-7 object-contain shrink-0"
@@ -1540,7 +1541,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                 {/* Dark Obsidian Modal Header */}
                 <div className="px-5 py-4 bg-[#0d1421] text-white flex items-center justify-between gap-3 shrink-0">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <img
+                    <AttachmentImage
                       src={getTeamLogo(modalTeam)}
                       alt={modalTeam.schoolName}
                       className="w-11 h-11 object-contain shrink-0 drop-shadow-xs"

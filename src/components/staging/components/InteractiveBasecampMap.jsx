@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Building2,
@@ -373,7 +374,7 @@ export default function InteractiveBasecampMap({
         {hasTeam ? (
           <div className="min-w-0 flex-1 flex flex-col justify-between gap-2 pt-0.5">
             <div className="flex flex-col items-start gap-1.5 min-w-0 w-full">
-              <img
+              <AttachmentImage
                 src={getTeamLogo(team)}
                 alt={displaySchoolName}
                 className="w-7 h-7 object-contain shrink-0"
@@ -663,7 +664,7 @@ export default function InteractiveBasecampMap({
             <div className="flex items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {primaryTeam ? (
-                  <img
+                  <AttachmentImage
                     src={getTeamLogo(primaryTeam)}
                     alt={primaryTeam.schoolName}
                     className="w-9 h-9 object-contain shrink-0"

@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import { comparePeleton, compareDanton, eligibleDanton } from '@/utils/competitionRanking.js';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -58,7 +59,7 @@ function BareSchoolLogo({ team, size = 'sm' }) {
 
   if (src) {
     return (
-      <img
+      <AttachmentImage
         src={src}
         alt={team?.schoolName || 'Logo Sekolah'}
         className={`${dimClass} object-contain shrink-0`}

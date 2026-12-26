@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React from 'react';
 import { X, Search } from 'lucide-react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -125,7 +126,7 @@ export default function TeamSelectorModal({
                         return (
                           <>
                             {logoSrc ? (
-                              <img
+                              <AttachmentImage
                                 src={logoSrc}
                                 alt={team.schoolName}
                                 className="w-full h-full object-contain"

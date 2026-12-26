@@ -435,6 +435,7 @@ export default function Step1SchoolAndAccount({
               4. Logo Sekolah <span className="text-red-600 font-bold">*</span>
             </span>
           </label>
+          <p className="mb-2 text-[11px] text-slate-600">Logo sekolah ditampilkan pada halaman publik setelah pendaftaran diterima. Jangan unggah kartu pelajar atau dokumen pribadi pada bagian ini.</p>
           <div className="p-4 bg-slate-50/70 border-2 border-dashed border-slate-200 hover:border-red-400 rounded-2xl transition-all text-center group">
             {files.schoolLogo ? (
               <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">

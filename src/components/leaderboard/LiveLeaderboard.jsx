@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -46,6 +47,7 @@ function SchoolLogo({ team, schoolName, size = 'table', className = '', isDark =
   const [hasError, setHasError] = useState(false);
 
   const rawLogo = getOriginalSchoolLogoUrl(team) || team?.avatar;
+  useEffect(()=>setHasError(false),[rawLogo]);
 
   const name = schoolName || team?.schoolName || 'Sekolah';
   const validUrl = !hasError && rawLogo && rawLogo !== '#' && !rawLogo.startsWith('#');
@@ -64,7 +66,7 @@ function SchoolLogo({ team, schoolName, size = 'table', className = '', isDark =
   // Jika ada file logo resmi: render gambar logo murni transparan tanpa wadah kotak
   if (logoUrl) {
     return (
-      <img
+      <AttachmentImage
         src={logoUrl}
         alt={name}
         loading="lazy"
@@ -222,7 +224,7 @@ function DantonAvatar({ team, dantonName, schoolName, size = 'card', rank = null
 
       {/* Logo Sekolah Bersih (Tanpa Wadah) di Pojok Kanan Bawah */}
       {showSchoolBadge && size !== 'table' && logoSrc && !logoError && (
-        <img
+        <AttachmentImage
           src={logoSrc}
           alt={displaySchool}
           referrerPolicy="no-referrer"
