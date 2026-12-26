@@ -10,6 +10,7 @@
  */
 
 import { BACKEND_CONFIG } from '../config.js';
+import { PUBLIC_SCHOOL_LOGO_IDS } from '../data/publicSchoolLogoIds.js';
 
 const APPS_SCRIPT_URL = import.meta.env?.VITE_APPS_SCRIPT_URL || BACKEND_CONFIG?.DEFAULT_APPS_SCRIPT_URL || '';
 
@@ -72,6 +73,7 @@ export function getImageCandidateUrls(url) {
   const fileId = extractGoogleDriveFileId(url);
   if (fileId) {
     return [
+      ...(PUBLIC_SCHOOL_LOGO_IDS.has(fileId) ? [`${import.meta.env?.BASE_URL || '/'}school-logos/${fileId}.webp`] : []),
       `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`,
       `https://lh3.googleusercontent.com/d/${fileId}=w1000`,
       `https://drive.usercontent.google.com/download?id=${fileId}&export=view`,

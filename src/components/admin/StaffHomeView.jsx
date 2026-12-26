@@ -25,7 +25,7 @@ import {
   isPaidTeam,
   calculateRegistrationRevenue,
 } from '../../context/competitionHelpers.js';
-import { formatImageUrl } from '../../services/sheetService.js';
+import { getImageCandidateUrls } from '../../services/sheetService.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 
 const MILESTONES = [
@@ -154,6 +154,37 @@ function buildWhatsAppFollowUpUrl(team) {
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 }
 
+// Try Drive's direct image CDN first; the thumbnail endpoint may redirect or return HTML.
+// Never show the browser's broken-image indicator when all candidates fail.
+function StaffSchoolLogo({ team }) {
+  const rawLogo = [team.file_logo_sekolah, team.files?.schoolLogo?.url, team.logoUrl].find(url => typeof url === 'string' && url.trim() && !url.startsWith('#')) || '';
+  const candidates = useMemo(() => {
+    if (!rawLogo || rawLogo === '#') return [];
+    const urls = getImageCandidateUrls(rawLogo);
+    const staticLogo = urls.filter(url => url.includes('/school-logos/'));
+    const cdn = urls.filter(url => url.startsWith('https://lh3.googleusercontent.com/d/'));
+    return [...staticLogo, ...cdn, ...urls.filter(url => !staticLogo.includes(url) && !cdn.includes(url))];
+  }, [rawLogo]);
+  const [index, setIndex] = useState(0);
+  useEffect(() => { setIndex(0); }, [rawLogo]);
+  const src = candidates[index] || '';
+  return src ? (
+    <img
+      key={src}
+      src={src}
+      alt=""
+      referrerPolicy="no-referrer"
+      decoding="async"
+      onError={() => setIndex(current => current + 1)}
+      className="w-8 h-8 rounded-xl bg-white border border-slate-100 p-0.5 object-contain shrink-0"
+    />
+  ) : (
+    <span aria-label="Logo sekolah tidak tersedia" className="w-8 h-8 rounded-xl bg-[#0d1421] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+      {team.jenjang}
+    </span>
+  );
+}
+
 export default function StaffHomeView() {
   const {
     teams = [],
@@ -180,7 +211,7 @@ export default function StaffHomeView() {
   const [hoveredBarIdx, setHoveredBarIdx] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [opsModeOverride, setOpsModeOverride] = useState(null); // null (auto) | 'pra_lomba' | 'hari_h'
+  const [opsModeOverride, setOpsModeOverride] = useState(null);
 
   const defaultMilestoneIndex = useMemo(() => {
     const now = Date.now();
@@ -471,6 +502,7 @@ export default function StaffHomeView() {
       .map(({ team }) => team)
       .slice(0, 6);
   }, [teams, jenjangFilter, searchQuery, statusFilter]);
+
 
   // Semi-circle gauge SVG calculation
   const countdownProgress = Math.max(
@@ -1261,8 +1293,8 @@ export default function StaffHomeView() {
                 Tidak ada peleton yang cocok dengan filter ini.
               </div>
             ) : (
-              <table className="w-full text-left border-collapse">
-                <thead>
+              <table className="block w-full text-left border-collapse sm:table">
+                <thead className="hidden sm:table-header-group">
                   <tr className="bg-[#F6F7F9] text-[11px] font-semibold text-slate-500">
                     <th className="py-2.5 pl-3.5 pr-2 rounded-l-xl">Sekolah</th>
                     <th className="py-2.5 px-2 hidden sm:table-cell">Jenjang</th>
@@ -1272,11 +1304,10 @@ export default function StaffHomeView() {
                     <th className="py-2.5 pl-2 pr-3.5 text-right rounded-r-xl">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="block divide-y divide-slate-100 text-xs sm:table-row-group">
                   {recentTeams.map(team => {
                     const isSah = ['verified', 'drawn'].includes(team.status);
                     const isPending = team.status === 'pending';
-                    const logoUrl = team.files?.schoolLogo?.url;
                     const docScore = getTeamDocScore(team);
                     const rosterInfo = getTeamRosterCount(team);
                     const waUrl = buildWhatsAppFollowUpUrl(team);
@@ -1285,27 +1316,16 @@ export default function StaffHomeView() {
                       <tr
                         key={team.id}
                         onClick={() => openTeamInspection(team)}
-                        className="group hover:bg-slate-50/80 transition-colors cursor-pointer"
+                        className="group grid grid-cols-[minmax(0,1fr)_auto] items-center py-3 gap-y-2 hover:bg-slate-50/80 transition-colors cursor-pointer sm:table-row sm:py-0 sm:gap-0"
                       >
-                        <td className="py-3 pl-3.5 pr-2">
+                        <td className="col-span-2 min-w-0 px-2 sm:py-3 sm:pl-3.5 sm:pr-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            {logoUrl && logoUrl !== '#' ? (
-                              <img
-                                src={formatImageUrl(logoUrl)}
-                                alt=""
-                                referrerPolicy="no-referrer"
-                                className="w-8 h-8 rounded-xl bg-white border border-slate-100 p-0.5 object-contain shrink-0"
-                              />
-                            ) : (
-                              <span className="w-8 h-8 rounded-xl bg-[#0d1421] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                                {team.jenjang}
-                              </span>
-                            )}
+                            <StaffSchoolLogo team={team} />
                             <div className="min-w-0">
-                              <p className="font-semibold text-slate-900 leading-snug wrap-break-word">
+                              <p className="font-semibold text-slate-900 leading-snug whitespace-normal break-normal">
                                 {team.schoolName}
                               </p>
-                              <p className="text-[10.5px] font-mono text-slate-400">
+                              <p className="text-[10.5px] font-mono text-slate-400 whitespace-normal">
                                 {team.regCode}
                               </p>
                             </div>
@@ -1341,7 +1361,7 @@ export default function StaffHomeView() {
                           </span>
                           <span className="text-[10.5px] text-slate-400 ml-1">inti</span>
                         </td>
-                        <td className="py-3 px-2 whitespace-nowrap">
+                        <td className="pl-[50px] pr-1 whitespace-nowrap sm:py-3 sm:px-2">
                           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
                             <span className={`h-1.5 w-1.5 rounded-full ${
                               isSah ? 'bg-emerald-500' : isPending ? 'bg-amber-500' : 'bg-blue-500'
@@ -1349,7 +1369,7 @@ export default function StaffHomeView() {
                             {isSah ? 'Sah' : isPending ? 'Pending' : team.status === 'revision' ? 'Revisi' : 'Terdaftar'}
                           </span>
                         </td>
-                        <td className="py-3 pl-2 pr-3.5 text-right whitespace-nowrap">
+                        <td className="px-2 text-right whitespace-nowrap sm:py-3 sm:pl-2 sm:pr-3.5">
                           <div className="inline-flex items-center gap-1.5">
                             {waUrl && (
                               <a
