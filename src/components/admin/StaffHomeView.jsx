@@ -130,8 +130,8 @@ function getTeamDocScore(team) {
 }
 
 function getTeamRosterCount(team) {
-  const members = Array.isArray(team?.roster?.members) ? team.roster.members : [];
-  const filledInti = members.filter(m => m && String(m.name || '').trim().length > 0).length;
+  const members = Array.isArray(team?.roster?.pasukan) ? team.roster.pasukan : Array.isArray(team?.roster?.members) ? team.roster.members : [];
+  const filledInti = members.filter(m => { const name = String(m?.name || '').trim(); return name.length > 0 && name !== '-' && name.toLowerCase() !== 'belum diisi'; }).length;
   return { filledInti, targetInti: 21 };
 }
 

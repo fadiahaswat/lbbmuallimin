@@ -111,7 +111,7 @@ export function CompetitionProvider({ children }) {
       const parsed = saved ? JSON.parse(saved) : INITIAL_USERS;
       if (Array.isArray(parsed)) {
         return parsed.map(u => {
-          const matchInit = INITIAL_USERS.find(iu => iu.email?.toLowerCase() === u.email?.toLowerCase());
+          const matchInit = sandbox && INITIAL_USERS.find(iu => iu.email?.toLowerCase() === u.email?.toLowerCase());
           return matchInit ? { ...u, role: matchInit.role, roleLabel: matchInit.roleLabel } : u;
         });
       }
@@ -127,7 +127,7 @@ export function CompetitionProvider({ children }) {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
-          const matchInit = INITIAL_USERS.find(iu => iu.email?.toLowerCase() === parsed.email?.toLowerCase());
+          const matchInit = sandbox && INITIAL_USERS.find(iu => iu.email?.toLowerCase() === parsed.email?.toLowerCase());
           if (matchInit) {
             return { ...parsed, role: matchInit.role, roleLabel: matchInit.roleLabel };
           }
@@ -176,7 +176,7 @@ export function CompetitionProvider({ children }) {
       const savedRole = readItem(STORAGE_KEYS.ROLE);
       if (savedUser) {
         const parsed = JSON.parse(savedUser);
-        const matchInit = INITIAL_USERS.find(iu => iu.email?.toLowerCase() === parsed?.email?.toLowerCase());
+        const matchInit = sandbox && INITIAL_USERS.find(iu => iu.email?.toLowerCase() === parsed?.email?.toLowerCase());
         if (matchInit) {
           if (matchInit.role === 'superadmin' && savedRole) return savedRole;
           return matchInit.role;

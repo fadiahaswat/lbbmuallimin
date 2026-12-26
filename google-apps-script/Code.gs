@@ -226,10 +226,10 @@ function attachmentSlots_(team) {
     if (key === 'integrityPact' && f.signatureUrl) slots['files.' + key + '.signatureUrl'] = f.signatureUrl;
   });
   var roster = team.roster || {};
-  if (roster.danton?.photo) slots['roster.danton.photo'] = roster.danton.photo;
+  if (roster.danton?.photo) slots['roster.danton.photo'] = typeof roster.danton.photo === 'object' ? roster.danton.photo.url : roster.danton.photo;
   ['pasukan','cadangan','officials'].forEach(function(key) {
     if (Array.isArray(roster[key])) roster[key].forEach(function(person, i) {
-      if (person?.photo) slots['roster.' + key + '.' + i + '.photo'] = person.photo;
+      if (person?.photo) slots['roster.' + key + '.' + i + '.photo'] = typeof person.photo === 'object' ? person.photo.url : person.photo;
     });
   });
   return slots;
@@ -762,7 +762,7 @@ function doPost(e) {
         var staffRows = readSheetData(sheet);
         if (!item.id || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(item.email || '')) ||
           ['admin','superadmin','penginput','verifikator','finalisator','juri','dp','checkin','staging'].indexOf(item.role) < 0) return denied_('Data petugas tidak valid.');
-        if (staffRows.some(function(u){return String(u.id) !== String(item.id) && String(u.email).toLowerCase() === String(item.email).toLowerCase();})) return denied_('Email petugas sudah digunakan.');
+        if (staffRows.some(function(u){return String(u.id) !== String(item.id) && normalizeGmailAddress(u.email) === normalizeGmailAddress(item.email);})) return denied_('Email petugas sudah digunakan.');
         if (staffRows.filter(function(u){return u.role === 'superadmin' && String(u.disabled).toLowerCase() !== 'true' && String(u.id) !== String(item.id);}).length === 0 &&
             (item.role !== 'superadmin' || String(item.disabled).toLowerCase() === 'true')) return denied_('Setidaknya satu superadmin aktif wajib tersedia.');
         item = Object.assign({}, item, {email:String(item.email).trim().toLowerCase()});

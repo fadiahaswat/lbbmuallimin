@@ -29,6 +29,7 @@ assert.equal(read(actor('checkin'),'roster.danton.photo').success,true);
 assert.equal(read(actor('admin'),'files.paymentProof.url').success,false);
 assert.equal(read(actor('admin'),'files.recommendationLetter.url').success,false);
 assert.equal(read(actor('admin'),'files.dantonCard.url',team.id,[team,{...other,files:team.files}]).success,false);
+assert.equal(read(actor('admin'),'roster.danton.photo',team.id,[{...team,roster:{danton:{photo:{url:team.roster.danton.photo}}}},other]).success,true);
 const projected=gs.projectPrivateAttachments_(team);
 assert.match(projected.files.dantonCard.url,/^lbb-attachment:\/\//);
 assert.equal(projected.files.schoolLogo.url,team.files.schoolLogo.url);
