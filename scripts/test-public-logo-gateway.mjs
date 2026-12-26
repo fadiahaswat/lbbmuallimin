@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import { createMockBackend } from './mock-apps-script.mjs';
+const logoFolder='private_logo_folder', privateFolder='private_docs_folder', files={}, uploads=[];
+let folderPrivate=true, counter=0;
+const png=[137,80,78,71,13,10,26,10,0,0,0,0], base64=Buffer.from(png).toString('base64');
+function makeFile(id,{folder=logoFolder,mime='image/png',bytes=png,trashed=false,size=bytes.length}={}){
+ const blob={getContentType:()=>mime,getBytes:()=>bytes};
+ files[id]={getUrl:()=> 'https://drive.google.com/file/d/'+id+'/view',getParents:()=>{let x=false;return{hasNext:()=>!x,next:()=>{x=true;return{getId:()=>folder}}}},getMimeType:()=>mime,isTrashed:()=>trashed,getSize:()=>size,getBlob:()=>blob,getThumbnail:()=>blob};
+ return files[id];
+}
+const {vmSandbox:gs,mockSpreadsheet:db}=createMockBackend({UrlFetchApp:{fetch(){return{getResponseCode:()=>200,getContentText:()=>JSON.stringify({email:'participant@example.test',audience:'mock-client',verified_email:true,expires_in:3600})}}},DriveApp:{
+ Access:{PRIVATE:'PRIVATE'},getFolderById(id){return{getSharingAccess:()=>folderPrivate?'PRIVATE':'ANYONE',createFile(){uploads.push(id);return makeFile('synthetic_logo_file_'+(++counter),{folder:id});}}},
+ getFileById(id){if(!files[id])throw Error('not found');return files[id];}
+}});
+const props=gs.PropertiesService.getScriptProperties(), set=(k,v)=>props.setProperty(k,v);
+set('LBB_PUBLIC_LOGO_FOLDER_ID',logoFolder);set('LBB_PRIVATE_UPLOAD_FOLDER_ID',privateFolder);set('LBB_PRIVATE_ATTACHMENT_FOLDER_IDS',privateFolder);
+const owner={role:'peserta',email:'owner@example.test'}, admin={role:'admin',email:'admin@example.test'}, publicActor={role:'publik'};
+const fixture={id:'TEAM-SD-1-AAAA',email:owner.email,status:'registered',schoolName:'SD Synthetic',jenjang:'SD',files:{schoolLogo:{url:'data:image/png;base64,'+base64,name:'synthetic.png'},dantonCard:{url:'data:image/png;base64,'+base64}},schoolLogoApprovedDigest:'forged',schoolLogoUrl:'forged'};
+const team=gs.prepareSchoolLogo_(fixture,null);
+assert.deepEqual(uploads,[logoFolder],'Only logo, not private card, uploaded to logo store');
+assert.equal(team.files.dantonCard.url,'data:image/png;base64,'+base64);
+assert.equal(team.schoolLogoUrl,undefined);
+const raw=team.files.schoolLogo.url, ref=gs.publishedLogoRef_(team), revision=ref.split('/').pop();
+assert.match(ref,/^lbb-logo:\/\//);
+const visible=gs.projectLogo_(team,publicActor,false);
+assert.equal(visible.schoolLogoUrl,ref);
+const full=gs.projectLogo_(team,admin,true);
+assert.equal(full.files.schoolLogo.url,ref);
+assert.equal(JSON.stringify(full).includes(raw),false);
+assert.equal(gs.validateTeamAttachmentWrite_(full,team).files.schoolLogo.url,raw);
+assert.throws(()=>gs.validateTeamAttachmentWrite_({...team,files:{schoolLogo:{url:'https://drive.google.com/file/d/another_private_id/view'}}},team));
+const read=(actor=publicActor,rows=[team],r=revision,id=team.id)=>JSON.parse(gs.readPublicSchoolLogo_({teamId:id,revision:r},actor,rows).getContent());
+assert.deepEqual(read().data,{mime:'image/png',base64});
+assert.equal(read(publicActor,[{...team,status:'pending'}]).success,false);
+assert.equal(read(owner,[{...team,status:'pending'}]).success,true);
+assert.equal(read(admin,[{...team,status:'pending'}]).success,true);
+assert.equal(read(publicActor,[{...team,status:'rejected'}]).success,false);
+assert.equal(read(publicActor,[team],'a'.repeat(43)).success,false);
+assert.equal(read(publicActor,[team],revision,'arbitraryDriveId').success,false);
+assert.equal(read(publicActor,[{...team,schoolLogoApprovedDigest:'forged'}]).success,false);
+assert.equal(gs.projectLogo_({...team,schoolLogoApprovedDigest:'forged',schoolLogoUrl:'private-url'},publicActor,false).schoolLogoUrl,undefined);
+assert.equal(read(publicActor,[{...team,files:{...team.files,dantonCard:{url:raw}}}]).success,false);
+assert.equal(read(publicActor,[team,{id:'OTHER',files:{paymentProof:{url:raw}}}]).success,false);
+const id=gs.attachmentDriveId_(raw);
+for(const bad of [{folder:privateFolder},{mime:'text/html'},{trashed:true}]){makeFile(id,bad);assert.equal(read().success,false);}
+makeFile(id); folderPrivate=false;
+assert.equal(read().success,false);assert.throws(()=>gs.prepareSchoolLogo_({id:'new',files:{schoolLogo:{url:'data:image/png;base64,'+base64}}},null));
+folderPrivate=true;
+set('LBB_PUBLIC_LOGO_FOLDER_ID',privateFolder);assert.equal(read().success,false);assert.throws(()=>gs.prepareSchoolLogo_({id:'new',files:{schoolLogo:{url:'data:image/png;base64,'+base64}}},null));
+set('LBB_PUBLIC_LOGO_FOLDER_ID',logoFolder);
+assert.throws(()=>gs.prepareSchoolLogo_({id:'new',files:{schoolLogo:{url:'data:image/svg+xml;base64,'+base64}}},null));
+assert.throws(()=>gs.prepareSchoolLogo_({id:'new',files:{schoolLogo:{url:'data:image/png;base64,PGh0bWw+'}}},null));
+const existingLegacy={id:'LEGACY',status:'registered',schoolLogoUrl:'not-approved',files:{schoolLogo:{url:'https://drive.google.com/file/d/old_logo_file/view'}}};
+assert.equal(gs.projectLogo_(existingLegacy,publicActor,false).schoolLogoUrl,undefined);
+gs.upsertRecord(gs.getOrCreateSheet(db,'teams'),team);
+const publicData=JSON.parse(gs.doGet({parameter:{action:'getAll'}}).getContent()).data.teams[0];
+assert.equal(publicData.schoolLogoUrl,ref);assert.equal(publicData.files,undefined);assert.equal(JSON.stringify(publicData).includes(raw),false);
+let limited=false;for(let i=0;i<120;i++) if(read().code==='RATE_LIMITED') limited=true;assert.equal(limited,true);
+set('LBB_GOOGLE_CLIENT_ID','mock-client');
+gs.upsertRecord(gs.getOrCreateSheet(db,'settings'),{id:'settings',registrationOpen:true,eventDates:{registrationStart:'2020-01-01'},quotaSD:18,quotaSMP:18});
+const newTeam={id:'TEAM-SD-2-BBBB',regCode:'LBB27-SD-ABCD-BBBB',schoolName:'SD Synthetic B',jenjang:'SD',email:'participant@example.test',files:Object.fromEntries(['schoolLogo','dantonCard','paymentProof','integrityPact'].map(k=>[k,{url:'data:image/png;base64,'+base64}]))};
+const pre=uploads.length;
+const registered=JSON.parse(gs.doPost({postData:{contents:JSON.stringify({accessToken:'mock-token',action:'upsert',table:'teams',data:newTeam})}}).getContent());
+assert.equal(registered.success,true,registered.error);
+assert.deepEqual(uploads.slice(pre),[logoFolder,privateFolder,privateFolder,privateFolder]);
+const row=gs.readSheetData(db.getSheetByName('teams')).find(t=>t.id===newTeam.id);
+assert.equal(row.status,'pending');assert.match(gs.publishedLogoRef_(row),/^lbb-logo:\/\//);
+const publicPending=JSON.parse(gs.doGet({parameter:{action:'getAll'}}).getContent()).data.teams.find(t=>t.id===row.id);
+assert.equal(publicPending.schoolLogoUrl,undefined);
+console.log('Future logo gateway: dedicated private store, full registration, server-issued slot/revision, public/owner/admin scope, same/other private file rejection, no raw ID or private fields, valid raster, independent folder, forged metadata denial, rate limit, legacy preservation OK');

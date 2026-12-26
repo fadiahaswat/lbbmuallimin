@@ -68,6 +68,7 @@ export function getOriginalSchoolLogoUrl(team) {
   const valid = value => typeof value === 'string' && value.trim() && !value.startsWith('#');
   const nested = typeof team?.files?.schoolLogo === 'string' ? team.files.schoolLogo : team?.files?.schoolLogo?.url;
   if (valid(nested)) return nested;
+  if (isPublicLogoRef(team?.schoolLogoUrl)) return team.schoolLogoUrl;
   const key = String(team?.schoolName || '').trim().toUpperCase().replace(/\s+/g, ' ');
   const originalId = PUBLIC_SCHOOL_LOGOS_BY_NAME.get(key);
   if (originalId) return `https://drive.google.com/file/d/${originalId}/view`;
@@ -273,6 +274,40 @@ export async function endStaffSession(token) {
     await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'endSession', accessToken: token }), signal: AbortSignal.timeout(5000) });
   } catch { /* Google OAuth revoke dan batas waktu server tetap berlaku. */ }
+}
+
+export const isPublicLogoRef = ref => typeof ref === 'string' && /^lbb-logo:\/\/[A-Za-z0-9_-]{1,100}\/[A-Za-z0-9_-]{43}$/.test(ref);
+const publicLogoRequests = new Map();
+const publicLogoCache = new Map();
+export async function fetchPublicSchoolLogo(ref) {
+  if (!isPublicLogoRef(ref)) return null;
+  const [,teamId,revision] = /^lbb-logo:\/\/([A-Za-z0-9_-]{1,100})\/([A-Za-z0-9_-]{43})$/.exec(ref);
+  const now=Date.now(), cached=publicLogoCache.get(ref);
+  if (cached && cached.expires>now) return cached.blob;
+  if (cached) publicLogoCache.delete(ref);
+  const requestKey=ref+':'+sessionToken();
+  if (!publicLogoRequests.has(requestKey)) {
+    const query={action:'publicSchoolLogo',teamId,revision};
+    publicLogoRequests.set(requestKey,(async()=>{
+      let r=await readSheet(query,''); const publiclyVisible=Boolean(r?.success);
+      if (!r?.success && sessionToken() && r?.code!=='RATE_LIMITED') r=await readSheet(query);
+      const d=r?.data;
+      if (!r?.success || !d?.base64 || d.base64.length>350000 || !/^image\/(png|jpeg|webp)$/.test(d.mime)) return null;
+      const raw=atob(d.base64),blob=new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:d.mime});
+      if (publiclyVisible) {
+        if(publicLogoCache.size>=48) publicLogoCache.delete(publicLogoCache.keys().next().value);
+        publicLogoCache.set(ref,{blob,expires:Date.now()+300000});
+      }
+      return blob;
+    })().catch(()=>null).finally(()=>publicLogoRequests.delete(requestKey)));
+  }
+  return publicLogoRequests.get(requestKey);
+}
+export async function resolveSchoolLogoForExport(ref) {
+  if (!isPublicLogoRef(ref) && !isPrivateAttachmentRef(ref)) return ref;
+  const blob=await (isPublicLogoRef(ref)?fetchPublicSchoolLogo(ref):fetchPrivateAttachment(ref));
+  if(!blob)return '';
+  return new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve('');reader.readAsDataURL(blob);});
 }
 
 export const isPrivateAttachmentRef = ref => typeof ref === 'string' && ref.startsWith('lbb-attachment://');

@@ -296,6 +296,129 @@ function readTeamAttachment_(params, actor, teams) {
     return jsonResponse({success:true,data:{mime:mime,base64:Utilities.base64Encode(bytes),name:f.getName()}});
   } catch (_) { return denied_('Lampiran tidak tersedia.'); }
 }
+
+// School-logo publication: a dedicated approved private Drive folder, with the
+// public API exposing only a server-issued reference to the exact schoolLogo slot.
+var PUBLIC_LOGO_MAX_BYTES = 256 * 1024;
+function publicLogoFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = String(props.getProperty('LBB_PUBLIC_LOGO_FOLDER_ID') || '').trim();
+  var privateIds = String(props.getProperty('LBB_PRIVATE_ATTACHMENT_FOLDER_IDS') || '').split(',').map(function(v){return v.trim();});
+  var uploadId = String(props.getProperty('LBB_PRIVATE_UPLOAD_FOLDER_ID') || '').trim();
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id) || !uploadId || privateIds.indexOf(uploadId)<0 || privateIds.indexOf(id) >= 0 || uploadId === id) return '';
+  return id;
+}
+function logoMimeMatches_(mime, bytes) {
+  var m = Array.prototype.map.call(bytes.slice(0,12), function(v){return v & 255;});
+  if (mime === 'image/png') return [137,80,78,71,13,10,26,10].every(function(v,i){return m[i]===v;});
+  if (mime === 'image/jpeg') return m[0]===255 && m[1]===216 && m[2]===255;
+  if (mime === 'image/webp') return m[0]===82 && m[1]===73 && m[2]===70 && m[3]===70 && m[8]===87 && m[9]===69 && m[10]===66 && m[11]===80;
+  return false;
+}
+function logoDigest_(teamId, raw) {return digest_(String(teamId) + '|' + String(raw));}
+function publishedLogoRef_(team) {
+  if (!publicLogoFolder_()) return '';
+  var raw = team.files?.schoolLogo?.url;
+  if (!attachmentDriveId_(raw)) return '';
+  var rev = logoDigest_(team.id, raw);
+  if (team.schoolLogoApprovedDigest !== rev) return '';
+  return 'lbb-logo://' + team.id + '/' + rev;
+}
+function publicLogoEligible_(team) { return ['registered','verified','drawn'].indexOf(String(team.status)) >= 0; }
+function projectLogo_(team, actor, full) {
+  var ref = publishedLogoRef_(team);
+  if (!ref || (!full && !publicLogoEligible_(team))) {
+    if(full) return team;
+    var safe=Object.assign({},team); delete safe.schoolLogoUrl; return safe;
+  }
+  var projected = JSON.parse(JSON.stringify(team));
+  projected.schoolLogoUrl = ref;
+  if (full) {
+    projected.files.schoolLogo.url = ref;
+    if (projected.file_logo_sekolah) projected.file_logo_sekolah = ref;
+    if (projected.file_schoolLogo) projected.file_schoolLogo = ref;
+    delete projected.schoolLogoApprovedDigest;
+  }
+  return projected;
+}
+function prepareSchoolLogo_(record, existing) {
+  // Ignore all client-supplied publication flags; only this function sets them.
+  delete record.schoolLogoUrl;
+  record.schoolLogoApprovedDigest = existing?.schoolLogoApprovedDigest || '';
+  if (!record.files || !Object.prototype.hasOwnProperty.call(record.files,'schoolLogo')) return record;
+  var slot = record.files.schoolLogo;
+  var raw = slot?.url;
+  var old = existing?.files?.schoolLogo?.url || existing?.file_logo_sekolah;
+  if (raw === old) return record;
+  record.schoolLogoApprovedDigest = '';
+  if (!isDataUrl(raw)) return record;
+  var id = publicLogoFolder_();
+  if (!id) {
+    if (PropertiesService.getScriptProperties().getProperty('LBB_PUBLIC_LOGO_FOLDER_ID')) throw Error('Folder logo terpisah tidak valid.');
+    return record; // Existing workflow until explicitly configured.
+  }
+  var parts = raw.split(';base64,');
+  var mime = parts[0].replace(/^data:/,'');
+  if (!/^(image\/(png|jpeg|webp))$/.test(mime) || !parts[1] || parts[1].length > 7 * 1024 * 1024) throw Error('Logo wajib PNG, JPG atau WebP.');
+  var bytes = Utilities.base64Decode(parts[1]);
+  if (!bytes.length || bytes.length > 5 * 1024 * 1024 || !logoMimeMatches_(mime, bytes)) throw Error('Logo bukan gambar yang valid.');
+  // Only this explicitly designated upload slot reaches the dedicated folder.
+  var folder = DriveApp.getFolderById(id);
+  if (folder.getSharingAccess() !== DriveApp.Access.PRIVATE) throw Error('Folder logo harus privat.');
+  var url = uploadBase64ToDrive(raw, String(record.id) + '_school_logo', folder);
+  if (!attachmentDriveId_(url)) throw Error('Logo gagal disimpan.');
+  record.files.schoolLogo = Object.assign({},slot,{url:url,isGoogleDrive:true});
+  record.schoolLogoApprovedDigest = logoDigest_(record.id,url);
+  return record;
+}
+function allowPublicLogoRead_(teamId) {
+  var lock = LockService.getScriptLock(), cache = CacheService.getScriptCache();
+  try {
+    lock.waitLock(1500);
+    var minute = Math.floor(Date.now()/60000);
+    var keys = ['LBB_LOGO_PUBLIC_GLOBAL_'+minute,'LBB_LOGO_PUBLIC_TEAM_'+minute+'_'+digest_(teamId)];
+    var totals = keys.map(function(k){return Number(cache.get(k)||0);});
+    if (totals[0]>=600 || totals[1]>=120) return false;
+    keys.forEach(function(k,i){cache.put(k,String(totals[i]+1),75);});
+    return true;
+  } catch (_) {return false;} finally {try{lock.releaseLock();}catch(_){}}
+}
+function readPublicSchoolLogo_(params, actor, teams) {
+  var id = params.teamId, rev = params.revision;
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(id) ||
+      typeof rev !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(rev)) return denied_();
+  if (!allowPublicLogoRead_(id)) return jsonResponse({success:false,code:'RATE_LIMITED',error:'Coba lagi dalam satu menit.'});
+  var team = teams.find(function(t){return String(t.id)===id;});
+  var folderId = publicLogoFolder_();
+  if (!team || !folderId || publishedLogoRef_(team) !== 'lbb-logo://' + id + '/' + rev) return denied_();
+  var owner = actor.email && normalizeGmailAddress(actor.email) === normalizeGmailAddress(team.email||'');
+  if (!publicLogoEligible_(team) && !owner && ['admin','superadmin'].indexOf(actor.role)<0) return denied_();
+  var fileId = attachmentDriveId_(team.files.schoolLogo.url);
+  // Never proxy any document also referenced by a private field, even by this team.
+  if (teams.some(function(t){return Object.values(attachmentSlots_(t)).some(function(v){return attachmentDriveId_(v)===fileId;});})) return denied_();
+  try {
+    if (DriveApp.getFolderById(folderId).getSharingAccess() !== DriveApp.Access.PRIVATE) return denied_();
+    var file = DriveApp.getFileById(fileId), parents = file.getParents(), ids=[];
+    while(parents.hasNext()) ids.push(parents.next().getId());
+    var mime = file.getMimeType();
+    if (ids.length!==1 || ids[0]!==folderId || file.isTrashed() || !/^image\/(png|jpeg|webp)$/.test(mime)) return denied_();
+    var cache = CacheService.getScriptCache(), key='LBB_PUBLIC_LOGO_BYTES_'+rev;
+    var cached=cache.get(key);
+    if (cached) return jsonResponse({success:true,data:JSON.parse(cached)});
+    // Prefer original (preserving PNG transparency); larger originals use only a
+    // bounded raster thumbnail. Never send file names, Drive IDs, or other fields.
+    if (Number(file.getSize())>5*1024*1024) return denied_();
+    var blob=Number(file.getSize())<=PUBLIC_LOGO_MAX_BYTES?file.getBlob():file.getThumbnail();
+    if (!blob) return denied_();
+    var contentType=blob.getContentType(), bytes=blob.getBytes();
+    if (!bytes.length || bytes.length>PUBLIC_LOGO_MAX_BYTES || !logoMimeMatches_(contentType,bytes)) return denied_();
+    var data={mime:contentType,base64:Utilities.base64Encode(bytes)};
+    var encoded=JSON.stringify(data);
+    if (encoded.length<95000) cache.put(key,encoded,300);
+    return jsonResponse({success:true,data:data});
+  } catch (_) {return denied_('Logo tidak tersedia.');}
+}
+
 // Retain only files previously belonging to this exact team; new files must arrive
 // as validated uploads. A roster swap can carry a previously issued photo ref.
 function validateTeamAttachmentWrite_(item, existing) {
@@ -318,6 +441,9 @@ function validateTeamAttachmentWrite_(item, existing) {
   // Canonical school logo may stay public, but never copy a private attachment there.
   var logo = item.files?.schoolLogo?.url;
   var oldLogo = existing?.files?.schoolLogo?.url || existing?.file_logo_sekolah;
+  if (typeof logo==='string' && logo.indexOf('lbb-logo://')===0 && existing && logo===publishedLogoRef_(existing)) {
+    item.files.schoolLogo.url=oldLogo; logo=oldLogo;
+  }
   if (logo && logo !== '#' && !isDataUrl(logo) && logo !== oldLogo) throw Error('Logo harus diunggah melalui formulir.');
   // Flat fields are generated from canonical files; do not permit callers to inject arbitrary links.
   Object.keys(PRIVATE_TEAM_FLAT).forEach(function(key) {
@@ -350,6 +476,7 @@ function readRequest_(params, actor) {
     }
     var teams = rows_(ss, 'teams');
     if (action === 'teamAttachment') return readTeamAttachment_(params, actor, teams);
+    if (action === 'publicSchoolLogo') return readPublicSchoolLogo_(params, actor, teams);
     if (action === 'checkEmail' || action === 'getTeamScore') {
       if (!actor.email) return denied_();
       params.email = actor.email;
@@ -495,10 +622,10 @@ function readRequest_(params, actor) {
     var published = String(settings.announcementPublished) === 'true';
     function project(name) {
       if (name === 'teams') return teams.map(function(t) {
-        if (admin || (actor.email && normalizeGmailAddress(t.email) === normalizeGmailAddress(actor.email))) return projectPrivateAttachments_(t);
-        if (actor.staff) return pick_(projectPrivateAttachments_(t), teamFields + ' regCode basecampNumber estimatedTime dantonName officialName trialNumber' +
+        if (admin || (actor.email && normalizeGmailAddress(t.email) === normalizeGmailAddress(actor.email))) return projectLogo_(projectPrivateAttachments_(t),actor,true);
+        if (actor.staff) return pick_(projectLogo_(projectPrivateAttachments_(t),actor,false), teamFields + ' schoolLogoUrl regCode basecampNumber estimatedTime dantonName officialName trialNumber' +
           (['dp','checkin','staging','juri'].indexOf(role) >= 0 ? ' roster' : ''));
-        return pick_(t, teamFields + ' estimatedTime trialNumber');
+        return pick_(projectLogo_(t,actor,false), teamFields + ' schoolLogoUrl estimatedTime trialNumber');
       });
       if (name === 'users' && role === 'superadmin') return rows_(ss, 'staff_access');
       if (name === 'settings') return [admin ? settings : pick_(settings,
@@ -856,7 +983,8 @@ function doPost(e) {
       
       // Validate all incoming team references while holding the write lock.
       if (tableName === 'teams') {
-        item = validateTeamAttachmentWrite_(item, existingTeamsForCheck.find(function(t){return String(t.id) === String(item.id);}));
+        var previousTeam=existingTeamsForCheck.find(function(t){return String(t.id) === String(item.id);});
+        item = prepareSchoolLogo_(validateTeamAttachmentWrite_(item,previousTeam),previousTeam);
       }
       // 1. OTOMATIS UPLOAD BASE64 KE GOOGLE DRIVE
       item = processAndUploadFilesRecursively(item, driveFolder, item.id || item.regCode || tableName);
@@ -885,7 +1013,8 @@ function doPost(e) {
       var count = 0;
       if (tableName === 'teams') {
         var priorTeams = readSheetData(sheet);
-        items.forEach(function(item) { validateTeamAttachmentWrite_(item, priorTeams.find(function(t){return String(t.id) === String(item.id);})); });
+        items.forEach(function(item) { var previous=priorTeams.find(function(t){return String(t.id)===String(item.id);}); validateTeamAttachmentWrite_(item,previous); });
+        items.forEach(function(item) { var previous=priorTeams.find(function(t){return String(t.id)===String(item.id);}); prepareSchoolLogo_(item,previous); });
       }
       items.forEach(function(item) {
         item = processAndUploadFilesRecursively(item, driveFolder, item.id || item.regCode || tableName);

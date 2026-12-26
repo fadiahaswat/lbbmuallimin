@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect } from 'react';
 import { GlassButton } from '@/components/liquid-glass';
 import { appAlert } from '../../../../utils/appDialog.js';
@@ -403,7 +404,7 @@ export default function TeamProfileHeader({
             <div className="relative shrink-0">
               {hasLogo && !logoLoadFailed ? (
                 <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center shadow-2xs">
-                  <img
+                  <AttachmentImage
                     src={logoFormattedUrl}
                     alt="Logo Sekolah"
                     referrerPolicy="no-referrer"

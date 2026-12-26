@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React from 'react';
 import { appAlert } from '../../../utils/appDialog.js';
 import {
@@ -130,7 +131,7 @@ export default function VerificationTab({
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 min-w-0">
                     {team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? (
-                      <img
+                      <AttachmentImage
                         src={formatImageUrl(team.files.schoolLogo.url)}
                         alt="Logo"
                         referrerPolicy="no-referrer"
@@ -286,7 +287,7 @@ export default function VerificationTab({
                     <td className="py-3 px-4 align-middle">
                       <div className="flex items-center gap-3">
                         {team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? (
-                          <img
+                          <AttachmentImage
                             src={formatImageUrl(team.files.schoolLogo.url)}
                             alt={team.schoolName}
                             referrerPolicy="no-referrer"

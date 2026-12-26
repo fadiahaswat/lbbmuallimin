@@ -31,7 +31,7 @@ export default function DocumentFileCard({
   const isImageExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(fileExt);
 
   const isImageCandidate = hasFile && typeof rawUrl === 'string' && (
-    rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
+    rawUrl.startsWith('lbb-logo:') || rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
     rawUrl.startsWith('blob:') ||
     rawUrl.startsWith('http://') ||
     rawUrl.startsWith('https://') ||

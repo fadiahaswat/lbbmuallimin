@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -169,7 +170,7 @@ function StaffSchoolLogo({ team }) {
   useEffect(() => { setIndex(0); }, [rawLogo]);
   const src = candidates[index] || '';
   return src ? (
-    <img
+    <AttachmentImage
       key={src}
       src={src}
       alt=""

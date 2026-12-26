@@ -215,7 +215,7 @@ export default function DocumentsTab({
           const isPdf = fileExt === '.pdf' || (typeof rawUrl === 'string' && (rawUrl.includes('.pdf') || rawUrl.startsWith('data:application/pdf')));
           const isImageExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'].includes(fileExt);
           const isImageCandidate = isAttached && !isPdf && typeof rawUrl === 'string' && (
-            rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
+            rawUrl.startsWith('lbb-logo:') || rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
             rawUrl.startsWith('blob:') ||
             rawUrl.startsWith('http://') ||
             rawUrl.startsWith('https://') ||

@@ -23,7 +23,7 @@ export default function ParticipantDocCard({ title, file, uploadKey, btnLabel, b
 
   // Kandidat gambar: base64, blob, URL drive non-pdf, atau ekstensi gambar
   const isImageCandidate = hasFile && !isPdf && typeof rawUrl === 'string' && (
-    rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
+    rawUrl.startsWith('lbb-logo:') || rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
     rawUrl.startsWith('blob:') ||
     rawUrl.startsWith('http://') ||
     rawUrl.startsWith('https://') ||

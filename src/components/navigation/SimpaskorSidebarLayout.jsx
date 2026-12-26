@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Home,
@@ -694,7 +695,7 @@ export default function SimpaskorSidebarLayout({
             <div className="flex flex-col items-center gap-2">
               <div className="relative flex h-10 w-10 shrink-0 items-center justify-center" title={displayName}>
                 {isSchoolLogo && schoolLogoFormatted && !sidebarLogoFailed ? (
-                  <img
+                  <AttachmentImage
                     src={schoolLogoFormatted}
                     alt={displayName}
                     referrerPolicy="no-referrer"
@@ -702,7 +703,7 @@ export default function SimpaskorSidebarLayout({
                     onError={handleSchoolLogoError}
                   />
                 ) : !isPeserta && avatarUrl ? (
-                  <img
+                  <AttachmentImage
                     src={avatarUrl}
                     alt={displayName}
                     className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/15 shadow-md"
@@ -734,7 +735,7 @@ export default function SimpaskorSidebarLayout({
               <div className="flex items-center gap-3">
                 <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                   {isSchoolLogo && schoolLogoFormatted && !sidebarLogoFailed ? (
-                    <img
+                    <AttachmentImage
                       src={schoolLogoFormatted}
                       alt={displayName}
                       referrerPolicy="no-referrer"
@@ -742,7 +743,7 @@ export default function SimpaskorSidebarLayout({
                       onError={handleSchoolLogoError}
                     />
                   ) : !isPeserta && avatarUrl ? (
-                    <img
+                    <AttachmentImage
                       src={avatarUrl}
                       alt={displayName}
                       className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/15 shadow-md"
@@ -869,7 +870,7 @@ export default function SimpaskorSidebarLayout({
                 <div className="flex items-center gap-3">
                   <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                     {isSchoolLogo && schoolLogoFormatted && !sidebarLogoFailed ? (
-                      <img
+                      <AttachmentImage
                         src={schoolLogoFormatted}
                         alt={displayName}
                         referrerPolicy="no-referrer"
@@ -877,7 +878,7 @@ export default function SimpaskorSidebarLayout({
                         onError={handleSchoolLogoError}
                       />
                     ) : !isPeserta && avatarUrl ? (
-                      <img
+                      <AttachmentImage
                         src={avatarUrl}
                         alt={displayName}
                         className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/15 shadow-md"
@@ -989,7 +990,7 @@ export default function SimpaskorSidebarLayout({
               {isPeserta && currentTeam ? (
                 <>
                   {hasSchoolLogo && schoolLogoFormatted && !sidebarLogoFailed ? (
-                    <img
+                    <AttachmentImage
                       src={schoolLogoFormatted}
                       alt={currentTeam?.schoolName || 'Logo Sekolah'}
                       referrerPolicy="no-referrer"
@@ -1012,7 +1013,7 @@ export default function SimpaskorSidebarLayout({
                 </>
               ) : (
                 <>
-                  <img
+                  <AttachmentImage
                     src={avatarUrl}
                     alt={displayName}
                     className="h-8 w-8 rounded-full object-cover ring-1 ring-white/20 shrink-0"

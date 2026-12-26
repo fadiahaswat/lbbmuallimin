@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React from 'react';
 import { appConfirm } from '../../../utils/appDialog.js';
 import {
@@ -172,7 +173,7 @@ export default function RegistrationTab({
               <div key={team.id} className="p-4 space-y-3 hover:bg-slate-50/60 transition-colors">
                 <div className="flex items-start gap-2.5">
                   {team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? (
-                    <img
+                    <AttachmentImage
                       src={formatImageUrl(team.files.schoolLogo.url)}
                       alt="Logo"
                       referrerPolicy="no-referrer"
@@ -342,7 +343,7 @@ export default function RegistrationTab({
                     <td className="py-3 px-4 align-middle">
                       <div className="flex items-center gap-3">
                         {team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? (
-                          <img
+                          <AttachmentImage
                             src={formatImageUrl(team.files.schoolLogo.url)}
                             alt={team.schoolName}
                             referrerPolicy="no-referrer"

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useCompetition } from '../context/CompetitionContext.jsx';
 import { formatImageUrl, getFallbackImageUrl, getOriginalSchoolLogoUrl } from '../services/sheetService.js';
 
@@ -25,10 +26,11 @@ function SchoolLogoImage({ school, sizeClass = 'w-10 h-10', onBroken }) {
   const [triedFallback, setTriedFallback] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  useEffect(()=>{setImgSrc(school.logoUrl ? formatImageUrl(school.logoUrl) : "");setTriedFallback(false);setFailed(false);},[school.logoUrl]);
   if (!imgSrc || failed) return null;
 
   return (
-    <img
+    <AttachmentImage
       src={imgSrc}
       alt={`Logo ${school.name}`}
       loading="lazy"
@@ -43,7 +45,7 @@ function SchoolLogoImage({ school, sizeClass = 'w-10 h-10', onBroken }) {
           }
         }
         setFailed(true);
-        if (onBroken) onBroken(school.key);
+        if (onBroken) onBroken(school.key + "|" + school.logoUrl);
       }}
       className={`${sizeClass} object-contain shrink-0 select-none`}
     />
@@ -95,7 +97,7 @@ export default function RegisteredSchoolsShowcase({ variant = 'strip' }) {
     });
 
     return Array.from(map.values())
-      .filter(s => Boolean(s.logoUrl) && !brokenKeys[s.key])
+      .filter(s => Boolean(s.logoUrl) && !brokenKeys[s.key + "|" + s.logoUrl])
       .sort((a, b) => {
         if (a.jenjang !== b.jenjang) return a.jenjang === 'SD' ? -1 : 1;
         return a.name.localeCompare(b.name, 'id');

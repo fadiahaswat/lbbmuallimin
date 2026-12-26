@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appConfirm, appToast, appAlert } from '../../utils/appDialog.js';
@@ -833,7 +834,7 @@ export default function TechnicalMeetingView() {
 
                         {/* Logo / Monogram */}
                         {logoSrc ? (
-                          <img
+                          <AttachmentImage
                             src={logoSrc}
                             alt={team.schoolName}
                             className="w-8 h-8 object-contain shrink-0"
@@ -1105,7 +1106,7 @@ export default function TechnicalMeetingView() {
                                 <GripVertical className="w-3.5 h-3.5 text-slate-300 group-hover/slot:text-slate-500 shrink-0 hidden sm:block" />
                               )}
                               {logoSrc ? (
-                                <img
+                                <AttachmentImage
                                   src={logoSrc}
                                   alt={assignedTeam.schoolName}
                                   className="w-8 h-8 object-contain shrink-0"
@@ -1420,7 +1421,7 @@ export default function TechnicalMeetingView() {
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {logoSrc ? (
-                          <img src={logoSrc} alt={team.schoolName} className="w-8 h-8 object-contain shrink-0" />
+                          <AttachmentImage src={logoSrc} alt={team.schoolName} className="w-8 h-8 object-contain shrink-0" />
                         ) : (
                           <span className="w-8 h-8 flex items-center justify-center font-black text-xs font-mono text-slate-600 uppercase shrink-0">
                             {initials}

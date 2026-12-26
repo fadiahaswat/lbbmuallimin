@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -93,7 +94,7 @@ function TeamSchoolLogo({ team, size = 'card', bare = false }) {
   if (bare) {
     const bareSize = size === 'sm' ? 'w-8 h-8' : 'w-10 h-10';
     return src ? (
-      <img
+      <AttachmentImage
         src={src}
         alt={team?.schoolName || 'Logo Sekolah'}
         className={`${bareSize} object-contain shrink-0`}
@@ -123,7 +124,7 @@ function TeamSchoolLogo({ team, size = 'card', bare = false }) {
   return (
     <div className={`${boxSize} bg-white border border-slate-200/90 shadow-xs flex items-center justify-center shrink-0 overflow-hidden p-1.5`}>
       {src ? (
-        <img
+        <AttachmentImage
           src={src}
           alt={team?.schoolName || 'Logo Sekolah'}
           className="w-full h-full object-contain"

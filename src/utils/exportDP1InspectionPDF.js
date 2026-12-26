@@ -1,3 +1,4 @@
+import { resolveSchoolLogoForExport, getOriginalSchoolLogoUrl } from '../services/sheetService.js';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { getChestNumberByLot } from '../context/competitionHelpers.js';
@@ -214,17 +215,7 @@ async function loadImageAsDataUrl(url) {
   });
 }
 
-function getRawTeamLogoUrl(team) {
-  if (!team) return '';
-  return (
-    (team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? team.files.schoolLogo.url : '') ||
-    (typeof team.files?.schoolLogo === 'string' && team.files.schoolLogo.length > 5 ? team.files.schoolLogo : '') ||
-    team.file_logo_sekolah ||
-    team.logoUrl ||
-    team.avatar ||
-    ''
-  );
-}
+function getRawTeamLogoUrl(team) { return getOriginalSchoolLogoUrl(team) || team?.avatar || ''; }
 
 function tryLoadSquareLogoPng(url, timeoutMs = 2800) {
   return new Promise((resolve) => {
@@ -683,14 +674,14 @@ export async function exportDP1InspectionPDF({
         );
       }
 
-      const logoPromise = resolveRemoteImage(getRawTeamLogoUrl(team), tryLoadSquareLogoPng).then(
+      const logoPromise = resolveSchoolLogoForExport(getRawTeamLogoUrl(team)).then(raw=>resolveRemoteImage(raw, tryLoadSquareLogoPng)).then(
         (res) => res || createMonogramDataUrl(team.schoolName, team.jenjang)
       );
 
       const photoMap = new Map();
       await runWithConcurrency(structured.all, 8, async (person) => {
         if (person.photo) {
-          const loaded = await resolveRemoteImage(person.photo, tryLoadPortraitPhotoJpg);
+          const loaded = await resolveRemoteImage(await resolveSchoolLogoForExport(person.photo), tryLoadPortraitPhotoJpg);
           if (loaded) {
             photoMap.set(person.id, loaded);
             return;

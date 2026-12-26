@@ -1,3 +1,4 @@
+import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appConfirm, appAlert } from '../../utils/appDialog.js';
@@ -1066,7 +1067,7 @@ export default function FieldTrialView() {
 
                           {/* Body Kotak: Logo Sekolah + Nama Sekolah & Danton */}
                           <div className="flex items-center gap-2.5 min-w-0 my-0.5">
-                            <img
+                            <AttachmentImage
                               src={
                                 (item.team.files?.schoolLogo?.url || item.team.file_logo_sekolah || item.team.logoUrl)
                                   ? formatImageUrl(item.team.files?.schoolLogo?.url || item.team.file_logo_sekolah || item.team.logoUrl)
@@ -1227,7 +1228,7 @@ export default function FieldTrialView() {
                 {/* Header Ringkas */}
                 <div className="px-4 sm:px-5 py-3.5 border-b border-slate-800/80 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
+                    <AttachmentImage
                       src={myLogoRaw ? formatImageUrl(myLogoRaw) : myFallbackAvatar}
                       alt={currentTeam.schoolName}
                       className="w-9 h-9 object-contain shrink-0"
@@ -1576,7 +1577,7 @@ export default function FieldTrialView() {
                                 {/* Kolom 5: Peleton / Sekolah */}
                                 <td className="py-2.5 px-4 align-middle">
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <img
+                                    <AttachmentImage
                                       src={logoRaw ? formatImageUrl(logoRaw) : fallbackAvatar}
                                       alt={team.schoolName}
                                       className="w-8 h-8 object-contain shrink-0"
@@ -2073,7 +2074,7 @@ export default function FieldTrialView() {
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       {/* Logo */}
-                      <img
+                      <AttachmentImage
                         src={
                           (team.files?.schoolLogo?.url || team.file_logo_sekolah || team.logoUrl)
                             ? formatImageUrl(team.files?.schoolLogo?.url || team.file_logo_sekolah || team.logoUrl)

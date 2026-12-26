@@ -1,3 +1,4 @@
+import { resolveSchoolLogoForExport, getOriginalSchoolLogoUrl } from '../services/sheetService.js';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { LOTTERY_CHEST_MAP, getChestNumberByLot } from '../context/competitionHelpers.js';
@@ -136,17 +137,7 @@ async function loadImageAsDataUrl(url) {
   });
 }
 
-function getRawTeamLogoUrl(team) {
-  if (!team) return '';
-  return (
-    (team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? team.files.schoolLogo.url : '') ||
-    (typeof team.files?.schoolLogo === 'string' && team.files.schoolLogo.length > 5 ? team.files.schoolLogo : '') ||
-    team.file_logo_sekolah ||
-    team.logoUrl ||
-    team.avatar ||
-    ''
-  );
-}
+function getRawTeamLogoUrl(team) { return getOriginalSchoolLogoUrl(team) || team?.avatar || ''; }
 
 function tryLoadRemoteImageToSquarePng(url, timeoutMs = 3000) {
   return new Promise((resolve) => {
@@ -261,7 +252,7 @@ async function preloadTeamLogos(teams) {
   const urlCache = new Map();
 
   const tasks = teams.map(async (team) => {
-    const raw = getRawTeamLogoUrl(team);
+    const raw = await resolveSchoolLogoForExport(getRawTeamLogoUrl(team));
     if (!raw) {
       logoMap.set(team.id, createMonogramDataUrl(team.schoolName, team.jenjang));
       return;
@@ -273,7 +264,7 @@ async function preloadTeamLogos(teams) {
       return;
     }
 
-    const candidates = [];
+    const candidates = getImageCandidateUrls(raw).filter(u=>u.includes('/school-logos-original/'));
     const driveId = extractGoogleDriveFileId(raw);
     if (driveId) {
       candidates.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=w400`);
