@@ -15,7 +15,7 @@
     "test:backend": "node scripts/test-backend.mjs",
     "test:public": "node scripts/test-public-browser.mjs",
     "test:staff": "node scripts/test-staff-browser.mjs",
-    "test:security": "node scripts/test-suite.mjs",
+    "test:security": "node scripts/test-suite.mjs && node scripts/test-public-school-logos.mjs",
     "test:map": "node scripts/test-campus-navigation.mjs && node scripts/test-campus-browser.mjs"
   },
   "dependencies": {

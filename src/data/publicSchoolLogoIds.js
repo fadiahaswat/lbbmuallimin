@@ -1,0 +1,31 @@
+// Public school identity artwork only: exact verified Drive source file IDs.
+// No participant documents or uploads are exposed through this list.
+export const PUBLIC_SCHOOL_LOGO_IDS = new Set([
+  "10ryTXnQ9J7ONkllw61qa6aDw5Ak1QTan",
+  "11cndR8R7Ss0vyVj9O_5qZEKKgKzHi2Xl",
+  "131h6xYJzD4ElkWJNZKbGwjSVe41wuAvG",
+  "13kEe9c1GT97Sc4fTNhTNUzQcnXOoLlih",
+  "17vVdUJpMCUf6s9lriCOOBKHPejPaWYyY",
+  "18-BDn5AWTk471BQLvWLCQhP4Unzvw-IY",
+  "1FuN-Kl9zdpXPO_OYoMIVFfF2JHI_uJk_",
+  "1H4AQjUzsfq2tAgYlsjAFydc1JqPKlHjb",
+  "1LI-bEAdEVQFQWn8LKJt1uQnrNUXNwFQg",
+  "1NgBc7NSXWoJI-G8GyNvxyv7iyR-mFb3i",
+  "1Q0F4FEc0vSb0vGd92v_WAFksL1k520X2",
+  "1RWHAScwNutAYBoVE5uPa4un2HiPfrk0y",
+  "1RzezMflKQmXxMMLb7Iwf95xPhJXS0vJG",
+  "1YIxe7Nkf112n6EmB4WYPhJ77BQax6sEo",
+  "1aAKLZIzR0Utx16IE8MS57vNOgZEnmnhM",
+  "1i5WxItkBr3dXhwyFhxXeFGtUVt3GK5fH",
+  "1j3K-iGSeMnkGistvUUOBQcteTwXte8ho",
+  "1jNVNlI4uaROcfUG9MD1_TGJHyxaPPVZZ",
+  "1mrlkwpr-Bbjgqbc1o6vZC4HI300sJCmj",
+  "1oxt0tJ90C_c9KMD-YYHNxwB-SKNtz8Fe",
+  "1oyjw-xEjD566AmKDFBD_nMHhml3PAwUU",
+  "1pl-U6-e6C0qHoCqb9kLZlIaPElOI20Za",
+  "1rJre9NezdjgkXn8nOUSqZ0zRE0fHpuqf",
+  "1txM96pW3aT2RYebMiv3K5DbVR4Wzrjv6",
+  "1uFxR2Yx_n5gjIroDdDILJRziPfqqebWA",
+  "1wQDb42Npl_RbYkJrwt0KcKJIcgwcp6pb",
+  "1ySDqKt7LzcqJJEpgByk-nn9NVNWC2Vc5"
+]);
