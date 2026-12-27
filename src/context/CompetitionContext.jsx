@@ -26,7 +26,7 @@ import { EVENT, PAYMENT } from '../config.js';
 
 function normalizeEventDates(mergedDates = {}) {
   const result = {
-    ...INITIAL_SETTINGS.eventDates,
+    ...BOOT_SETTINGS.eventDates,
     ...(mergedDates || {}),
   };
   if (EVENT.REGISTRATION_OPEN_UNTIL_QUOTA_FULL) {
@@ -75,6 +75,13 @@ cleanLegacyStorage();
 
 // Browser produksi hanya menyimpan sesi tab. Data lomba dibaca kembali dari server.
 const sandbox = isLocalhostEnvironment();
+// Fail closed on first render in production. The fresh server snapshot may explicitly reopen registration.
+// Keep the development seed unchanged for local simulations and align the public TM fallback with the confirmed schedule.
+const BOOT_SETTINGS = sandbox ? INITIAL_SETTINGS : {
+  ...INITIAL_SETTINGS,
+  registrationOpen: false,
+  eventDates: { ...INITIAL_SETTINGS.eventDates, technicalMeetingTime: '13.00 - 16.30 WIB' },
+};
 const INITIAL_USERS = sandbox ? LOCAL_USERS : [];
 const privateKeys = [STORAGE_KEYS.TEAMS, STORAGE_KEYS.USERS, STORAGE_KEYS.SCORES, STORAGE_KEYS.STAGING, STORAGE_KEYS.SETTINGS];
 if (!sandbox) {
@@ -268,8 +275,9 @@ export function CompetitionProvider({ children }) {
       const saved = readItem(STORAGE_KEYS.SETTINGS);
       const parsed = saved ? JSON.parse(saved) : {};
       const base = {
-        ...INITIAL_SETTINGS,
+        ...BOOT_SETTINGS,
         ...parsed,
+        registrationOpen: sandbox ? (parsed.registrationOpen ?? BOOT_SETTINGS.registrationOpen) : false,
         currentWave: PAYMENT.ACTIVE_WAVE || 2,
         // Pastikan INITIAL_SETTINGS menjadi default dasar dan perubahan jadwal dari Cloud / Superadmin menjadi acuan utama
         eventDates: normalizeEventDates(parsed.eventDates)
@@ -284,7 +292,7 @@ export function CompetitionProvider({ children }) {
       base.basecampRatifiedAt = parsed.basecampRatifiedAt || null;
       return base;
     } catch {
-      return INITIAL_SETTINGS;
+      return BOOT_SETTINGS;
     }
   });
 
@@ -678,7 +686,7 @@ export function CompetitionProvider({ children }) {
       if (Array.isArray(sheetSettings) && sheetSettings.length > 0 && sheetSettings[0]) {
         const remoteSettings = sheetSettings[0];
         setSettings(prev => ({
-          ...INITIAL_SETTINGS,
+          ...BOOT_SETTINGS,
           ...remoteSettings,
           currentWave: PAYMENT.ACTIVE_WAVE || 2,
           eventDates: normalizeEventDates(remoteSettings.eventDates),
@@ -739,7 +747,7 @@ export function CompetitionProvider({ children }) {
       const remoteSettings = sheetSettings[0];
       if (remoteSettings) {
         setSettings(prev => ({
-          ...INITIAL_SETTINGS,
+          ...BOOT_SETTINGS,
           ...prev,
           ...remoteSettings,
           currentWave: PAYMENT.ACTIVE_WAVE || 2,
@@ -1162,7 +1170,7 @@ export function CompetitionProvider({ children }) {
       setStaging({});
       setScores({});
       setParticipantScoreMeta(null);
-      setSettings(INITIAL_SETTINGS);
+      setSettings(BOOT_SETTINGS);
     }
     setCurrentUser(null);
     setCurrentTeamId(null);
@@ -1510,7 +1518,7 @@ export function CompetitionProvider({ children }) {
   function resetToSeedData() {
     setTeams(INITIAL_TEAMS);
     setScores(INITIAL_SCORES);
-    setSettings(INITIAL_SETTINGS);
+    setSettings(BOOT_SETTINGS);
     setStaging(INITIAL_STAGING);
     resetFieldTimer();
     setRole('publik');
@@ -1558,7 +1566,7 @@ export function CompetitionProvider({ children }) {
     setTeams([]);
     setStaging({});
     setScores({});
-    setSettings(INITIAL_SETTINGS);
+    setSettings(BOOT_SETTINGS);
     removeItem(STORAGE_KEYS.TEAMS);
     removeItem(STORAGE_KEYS.STAGING);
     removeItem(STORAGE_KEYS.SCORES);

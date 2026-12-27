@@ -2,6 +2,7 @@ import { loadGoogleIdentity } from '../../services/googleIdentity.js';
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   AlertCircle,
   Clock,
   Loader2,
@@ -221,6 +222,7 @@ export default function AuthModal() {
   // Shared Auth Action Controls (Senada 100% antara Mobile & Desktop — Pill Geometry + Brand Palette)
   const renderAuthActions = () => (
     <div className="space-y-4">
+      <p className="text-sm text-slate-600 leading-relaxed">Gunakan akun Google yang telah terdaftar atau diberi akses oleh panitia.</p>
       {/* Error Message Banner */}
       {loginError && (
         <div className={`p-3.5 rounded-2xl border text-xs leading-relaxed text-left ${
@@ -245,13 +247,13 @@ export default function AuthModal() {
       )}
 
       {/* Primary Pill Button: Sign in with Google */}
-      <GlassButton
+      <button
         type="button"
-        material="tinted"
-        size="lg"
         onClick={handleGoogleSignIn}
         disabled={isSigningIn}
-        icon={
+        className="w-full min-h-12 px-4 rounded-xl border border-slate-800 bg-slate-950 text-white font-bold text-sm flex justify-center items-center gap-3 hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-60 disabled:cursor-wait transition-colors"
+      >
+        {
           isSigningIn ? (
             <Loader2 className="w-4 h-4 animate-spin text-[#FFD700]" />
           ) : (
@@ -275,35 +277,28 @@ export default function AuthModal() {
             </svg>
           )
         }
-        iconPosition="start"
-        className="w-full h-12 px-5 bg-[#0d1421] hover:bg-slate-800 text-white font-bold text-sm border border-slate-800 shadow-[0_8px_20px_rgba(13,20,33,0.18)] hover:shadow-[0_10px_24px_rgba(13,20,33,0.25)] transition-all gap-3 group"
-      >
-        {isSigningIn ? 'Menghubungkan Google...' : 'Masuk dengan Google'}
-      </GlassButton>
+                {isSigningIn ? 'Menghubungkan Google...' : 'Masuk dengan Google'}
+      </button>
 
-      {/* Clean Divider */}
-      <div className="flex items-center gap-3 text-[11px] font-medium text-slate-400">
+      <div className="relative flex items-center gap-3 text-[11px] font-medium text-slate-400 py-0.5">
         <span className="flex-1 h-px bg-slate-200" />
-        <span>atau</span>
+        <span>atau cek status</span>
         <span className="flex-1 h-px bg-slate-200" />
       </div>
 
-      {/* Secondary Pill Actions */}
       <div className="space-y-2.5">
-        <GlassButton
+        <button
           type="button"
-          material="tinted"
-          size="md"
           onClick={() => {
             handleClose();
             setActiveView('status_check');
           }}
-          icon={<SearchCheck className="w-4 h-4 text-slate-500" />}
-          iconPosition="start"
-          className="w-full h-11 px-5 bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-950 font-bold text-xs"
+          className="w-full min-h-12 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
         >
-          Cek Status Pendaftaran
-        </GlassButton>
+          <SearchCheck className="w-5 h-5 shrink-0 text-red-800" />
+          <span className="flex-1 text-left">Cek Status Pendaftaran</span>
+          <ArrowRight className="w-4 h-4 shrink-0 text-slate-400" />
+        </button>
 
         {settings?.registrationOpen !== false && <GlassButton
           type="button"
@@ -313,17 +308,13 @@ export default function AuthModal() {
             handleClose();
             setActiveView('register');
           }}
-          className="w-full h-12 px-5 bg-[#8B0000] hover:bg-[#7f1d1d] text-white font-bold text-sm shadow-xs hover:shadow-md"
+          className="w-full h-12 px-5 bg-[#8B0000] hover:bg-[#7f1d1d] text-white font-bold text-sm"
         >
           Daftar Peleton Baru
         </GlassButton>}
       </div>
 
-      {/* Minimal Centered Helper & Support Link */}
-      <div className="pt-2 text-center space-y-2">
-        <p className="text-[11px] text-slate-500 leading-relaxed">
-          Gunakan akun Google dengan email yang didaftarkan saat registrasi lomba.
-        </p>
+      <div className="pt-4 mt-1 border-t border-slate-100 text-center">
         <p className="text-xs text-slate-600">
           Butuh bantuan login?{' '}
           <a
@@ -357,82 +348,46 @@ export default function AuthModal() {
       {/* ============================================================== */}
       {/* MOBILE LAYOUT (< lg): Full-Screen Edge-to-Edge Native App Feel */}
       {/* ============================================================== */}
-      <main className="lg:hidden w-full min-h-screen relative z-10 flex flex-col bg-white">
-        {/* Top Full-Bleed Brand Photo Header */}
-        <div className="relative bg-linear-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 px-6 pt-5 pb-14 text-center overflow-hidden min-h-[270px] flex flex-col justify-between">
+      <main className="lg:hidden w-full min-h-screen supports-[height:100svh]:min-h-svh relative z-10 flex flex-col bg-slate-950">
+        <div className="relative bg-linear-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 px-5 pt-5 pb-12 text-center overflow-hidden">
           {renderBrandPhotoBackdrop()}
-
-          {/* Top Bar: Minimal Back Pill + Slide Dots */}
           <div className="relative z-10 flex items-center justify-between">
-            <GlassButton
+            <button
               type="button"
-              material="clear"
-              size="sm"
               onClick={handleClose}
-              icon={<ArrowLeft className="w-3.5 h-3.5" />}
-              iconPosition="start"
-              className="text-xs font-bold px-3 bg-slate-950/50 hover:bg-slate-950/70 text-white border border-white/15"
+              className="inline-flex items-center gap-2 min-h-10 rounded-xl px-3 text-xs font-bold border border-white/20 bg-slate-950/45 text-white hover:bg-slate-950/70"
             >
-              Beranda
-            </GlassButton>
-
-            {loadedSlides.length > 1 && (
-              <div className="flex items-center gap-1.5">
-                {loadedSlides.map((url, idx) => (
-                  <button
-                    key={url}
-                    type="button"
-                    onClick={() => setActiveSlidePos(idx)}
-                    aria-label={`Foto ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      idx === currentSlideIdx ? 'w-5 bg-amber-400' : 'w-1.5 bg-white/35'
-                    }`}
-                  />
-                ))}
-              </div>
-            )}
+              <ArrowLeft className="w-4 h-4" /> Beranda
+            </button>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Portal resmi</span>
           </div>
-
-          {/* Center Brand Lockup & Title */}
-          <div className="relative z-10 flex flex-col items-center gap-2.5 pt-6">
-            <div className="flex items-center justify-center gap-2.5">
-              <img
-                src={logoImg}
-                alt="Logo Tonti Mu'allimin"
-                className="h-11 w-auto drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
-                width="44"
-                height="44"
-                decoding="async"
-              />
-              <img
-                src={titleLogoImg}
-                alt="LBB Mu'allimin 2027"
-                className="h-8 w-auto object-contain max-w-[180px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
-                decoding="async"
-              />
+          <div className="relative z-10 flex flex-col items-center gap-4 pt-9 pb-1">
+            <div className="flex items-center justify-center gap-3">
+              <img src={logoImg} alt="Logo LBB Mu'allimin" className="h-12 w-auto" width="48" height="48" decoding="async" />
+              <img src={titleLogoImg} alt="LBB Mu'allimin 2027" className="h-9 w-auto object-contain max-w-[185px]" decoding="async" />
             </div>
-
-            <div className="pt-1 space-y-0.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/80">
-                Portal Resmi Kontingen {SITE.YEAR}
-              </p>
-              <h1 className="text-2xl font-extrabold text-white tracking-tight leading-tight drop-shadow-xs">
-                Masuk Portal Tim
-              </h1>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/85">Kontingen {SITE.YEAR}</p>
+              <h1 className="mt-1 text-[clamp(1.65rem,6.8vw,2.1rem)] font-black text-white tracking-tight leading-tight">Masuk Portal Tim</h1>
             </div>
           </div>
         </div>
 
-        {/* Full-Height Overlapping White Sheet Body */}
-        <div className="-mt-7 relative z-10 flex-1 rounded-t-[30px] bg-white px-6 sm:px-8 pt-8 pb-8 flex flex-col justify-between shadow-[0_-12px_32px_rgba(0,0,0,0.2)]">
-          <div className="max-w-[380px] w-full mx-auto">
-            {renderAuthActions()}
-          </div>
-
-          <p className="text-center text-[10.5px] text-slate-400 pt-8">
-            © {SITE.YEAR} Madrasah Mu'allimin Muhammadiyah Yogyakarta
-          </p>
+        <div className="-mt-5 relative z-10 mx-4 sm:mx-auto w-[calc(100%-2rem)] max-w-lg rounded-[1.5rem] border border-white/10 bg-white px-5 sm:px-7 py-6 shadow-[0_18px_48px_rgba(0,0,0,0.35)]">
+          {renderAuthActions()}
         </div>
+        <div className="mx-auto max-w-lg w-full px-5 mt-6">
+          <div className="flex items-center justify-center gap-2.5 text-[10px] font-semibold text-slate-300 flex-wrap">
+            <span className="inline-flex items-center gap-1.5"><QrCode className="w-3.5 h-3.5 text-amber-300" /> Berkas &amp; QR Pass</span>
+            <span className="w-px h-3 bg-white/20" />
+            <span className="inline-flex items-center gap-1.5"><CalendarCheck className="w-3.5 h-3.5 text-amber-300" /> Jadwal Lomba</span>
+            <span className="w-px h-3 bg-white/20" />
+            <span className="inline-flex items-center gap-1.5"><Trophy className="w-3.5 h-3.5 text-amber-300" /> Rekap Nilai</span>
+          </div>
+        </div>
+        <p className="mt-auto text-center text-[10.5px] text-slate-400 px-5 pt-8 pb-6">
+          © {SITE.YEAR} Madrasah Mu'allimin Muhammadiyah Yogyakarta
+        </p>
       </main>
 
       {/* ============================================================== */}

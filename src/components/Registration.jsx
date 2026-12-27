@@ -13,6 +13,8 @@ import {
   School,
   GraduationCap,
   Clock,
+  CalendarDays,
+  MapPin,
   ArrowRight,
   FileCheck2,
   ShieldAlert,
@@ -159,20 +161,64 @@ export default function Registration() {
 
   if (!isRegOpenMaster) {
     const dates = settings?.eventDates || {};
+    const venue = (dates.technicalMeetingVenue || 'Aula Kampus Induk Madrasah Mu’allimin Muhammadiyah Yogyakarta, Jalan Letjen S. Parman No. 68, Wirobrajan, Kota Yogyakarta').split(',');
+    const venueName = venue.shift();
+    const venueAddress = venue.join(',').trim();
+
     return (
-      <section id="registration" className="py-16 lg:py-24 bg-slate-950 text-white border-t border-slate-900 font-sans">
-        <div className="container mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="rounded-3xl border border-amber-400/25 bg-slate-900/80 p-6 sm:p-10 text-center shadow-xl">
-            <p className="text-xs font-black uppercase tracking-widest text-amber-300">Pendaftaran telah ditutup</p>
-            <h2 className="mt-3 text-2xl sm:text-4xl font-black leading-tight">Sampai jumpa pada Technical Meeting!</h2>
-            <p className="mt-3 text-sm text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027.</p>
-            <div className="mt-6 max-w-lg mx-auto rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1 text-sm">
-              <p className="font-bold text-amber-300">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Sabtu, 9 Januari 2027'}</p>
-              <p>{dates.technicalMeetingTime || '13.00–16.30 WIB'}</p>
-              <p className="text-slate-300">{dates.technicalMeetingVenue || 'Aula Kampus Induk Madrasah Mu’allimin, Wirobrajan, Yogyakarta'}</p>
+      <section id="registration" className="relative py-14 lg:py-24 overflow-hidden bg-slate-950 text-white border-t border-slate-900 font-sans">
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_left,rgba(153,27,27,0.18),transparent_55%)]" />
+        <div className="container relative mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-linear-to-br from-[#1c1018] via-slate-900 to-slate-950 shadow-2xl">
+            <div className="h-1 bg-linear-to-r from-red-800 via-amber-400 to-red-800" />
+            <div className="p-5 sm:p-8 lg:p-10">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-5 sm:mb-7">
+                <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-[10px] sm:text-xs font-black uppercase tracking-[0.12em] text-amber-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" /> Pendaftaran ditutup
+                </span>
+                <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-slate-400">Agenda berikutnya</span>
+              </div>
+              <div className="grid gap-6 lg:grid-cols-2 lg:gap-10 items-start">
+                <div>
+                  <h2 className="font-black text-[clamp(1.7rem,5vw,2.75rem)] leading-[1.08] tracking-tight">Sampai jumpa pada <span className="text-amber-300">Technical Meeting!</span></h2>
+                  <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027.</p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-black/20 px-4 sm:px-5">
+                  <div className="flex gap-3 py-3.5 items-start border-b border-white/10">
+                    <CalendarDays className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Tanggal</span>
+                      <p className="mt-0.5 text-sm sm:text-base font-extrabold">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Sabtu, 9 Januari 2027'}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 py-3.5 items-start border-b border-white/10">
+                    <Clock className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Waktu</span>
+                      <p className="mt-0.5 text-sm sm:text-base font-extrabold">{dates.technicalMeetingTime || '13.00–16.30 WIB'}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 py-3.5 items-start">
+                    <MapPin className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Lokasi</span>
+                      <p className="mt-0.5 text-sm font-bold leading-snug">{venueName}</p>
+                      {venueAddress && <p className="mt-1 text-xs text-slate-400 leading-relaxed">{venueAddress}</p>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex gap-2.5 items-start">
+                  <FileCheck2 className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm font-bold">Persiapan Technical Meeting</p>
+                    <p className="text-xs leading-relaxed text-slate-400 mt-1">Lengkapi berkas di portal dan siapkan dokumen fisik sesuai juknis.</p>
+                  </div>
+                </div>
+                <GlassButton type="button" size="lg" material="tinted" onClick={() => openModal('auth', { tab: 'login' })} className="w-full sm:w-auto shrink-0 bg-amber-400 text-slate-950 font-black" icon={<ArrowRight />} iconPosition="end">Masuk Portal Peserta</GlassButton>
+              </div>
             </div>
-            <p className="mt-4 text-xs sm:text-sm text-slate-400">Peserta terdaftar dapat melengkapi berkas melalui portal peserta.</p>
-            <GlassButton type="button" size="lg" material="tinted" onClick={() => openModal('auth', { tab: 'login' })} className="mt-5 mx-auto bg-amber-400 text-slate-950 font-black" icon={<ArrowRight />}>Masuk Portal Peserta</GlassButton>
           </div>
           <div className="mt-8"><RegisteredSchoolsShowcase variant="grid" /></div>
         </div>

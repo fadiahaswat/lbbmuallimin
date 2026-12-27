@@ -233,14 +233,6 @@ export default function Hero() {
               <strong className="text-white font-semibold">SMP/MTs sederajat</strong> se-Daerah Istimewa Yogyakarta oleh Madrasah Mu&apos;allimin Muhammadiyah Yogyakarta.
             </p>
 
-            {registrationClosed && (
-              <div className="w-full max-w-xl rounded-2xl border border-amber-400/30 bg-slate-950/60 px-4 py-3 text-center lg:text-left" role="status">
-                <p className="text-xs sm:text-sm font-black uppercase tracking-widest text-amber-300">Pendaftaran telah ditutup</p>
-                <p className="mt-1 text-base sm:text-lg font-bold text-white">Sampai jumpa pada Technical Meeting!</p>
-                <p className="mt-1 text-xs sm:text-sm text-slate-300">{tmDateText} · {settings?.eventDates?.technicalMeetingTime || EVENT.TECHNICAL_MEETING_TIME || '13.00–16.30 WIB'}</p>
-              </div>
-            )}
-
             {/* 5. Primary & Secondary CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto pt-1">
               <GlassButton
