@@ -42,6 +42,53 @@ const CADET_FIGURES = [
   },
 ];
 
+const INDONESIAN_MONTHS = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
+
+export function getCompetitionStartMs(dateLabel, timeRange) {
+  const dateMatch = String(dateLabel || '').match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  const timeMatch = String(timeRange || '').match(/(\d{1,2})[.:](\d{2})/);
+  const day = dateMatch ? Number(dateMatch[1]) : 24;
+  const month = dateMatch ? INDONESIAN_MONTHS.indexOf(dateMatch[2].toLowerCase()) : 0;
+  const year = dateMatch ? Number(dateMatch[3]) : 2027;
+  const hour = timeMatch ? Number(timeMatch[1]) : 6;
+  const minute = timeMatch ? Number(timeMatch[2]) : 0;
+  if (month < 0 || day < 1 || day > 31 || hour > 23 || minute > 59) return Date.parse('2027-01-24T06:00:00+07:00');
+  return Date.UTC(year, month, day, hour - 7, minute);
+}
+
+function EventDayCountdown({ dateLabel, timeRange }) {
+  const target = getCompetitionStartMs(dateLabel, timeRange);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [target]);
+
+  const seconds = Math.max(0, Math.floor((target - now) / 1000));
+  const items = [
+    { value: Math.floor(seconds / 86400), label: 'Hari' },
+    { value: Math.floor(seconds % 86400 / 3600), label: 'Jam' },
+    { value: Math.floor(seconds % 3600 / 60), label: 'Menit' },
+    { value: seconds % 60, label: 'Detik' }
+  ];
+  return (
+    <div className="w-full max-w-lg pt-4 border-t border-white/10 text-center lg:text-left" aria-label="Hitung mundur menuju hari-H lomba">
+      <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] text-amber-300 mb-3">{seconds ? 'Menuju Hari-H Lomba' : 'Hari-H Lomba'}</p>
+      <div className="grid grid-cols-4 max-w-sm mx-auto lg:ml-0 text-center rounded-2xl bg-slate-950/30 border border-white/10 py-3 divide-x divide-white/10">
+        {items.map(({ value, label }) => (
+          <div key={label} className="min-w-0 px-1">
+            <span className="block tabular-nums font-mono text-2xl sm:text-3xl font-black leading-none text-white">{String(value).padStart(2, '0')}</span>
+            <span className="mt-1.5 block text-[10px] sm:text-xs text-slate-300">{label}</span>
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-white/55 mt-2">{dateLabel || 'Ahad, 24 Januari 2027'} · Sedayu, Bantul</p>
+    </div>
+  );
+}
+
 export default function Hero() {
   const { openModal, settings, canAccessRegistration } = useCompetition();
   const registrationClosed = settings?.registrationOpen === false;
@@ -261,39 +308,7 @@ export default function Hero() {
               </GlassButton>
             </div>
 
-            {/* 6. Minimal Editorial Key-Facts Strip (Zero Box Clutter) */}
-            <div className="pt-3 sm:pt-4 border-t border-white/10 w-full max-w-lg flex items-center justify-center lg:justify-start gap-5 sm:gap-7 text-left">
-              <div>
-                <span className="text-sm sm:text-base font-black text-white font-mono leading-none block">
-                  36 Peleton
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block mt-1">
-                  Kuota Se-DIY
-                </span>
-              </div>
-
-              <div className="h-7 w-px bg-white/15 shrink-0" />
-
-              <div>
-                <span className="text-sm sm:text-base font-black text-white leading-none block">
-                  SD &amp; SMP
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block mt-1">
-                  2 Jenjang Resmi
-                </span>
-              </div>
-
-              <div className="h-7 w-px bg-white/15 shrink-0" />
-
-              <div>
-                <span className="text-sm sm:text-base font-black text-amber-400 leading-none block">
-                  24 Jan 2027
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block mt-1">
-                  Sedayu, Bantul
-                </span>
-              </div>
-            </div>
+            <EventDayCountdown dateLabel={compDateText} timeRange={settings?.eventDates?.competitionTimeRange || EVENT.COMPETITION_TIME_RANGE} />
           </div>
 
           {/* RIGHT COLUMN: DRAMATIC CADET STAGE (5 Cols) */}
