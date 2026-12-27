@@ -38,6 +38,7 @@ import { LOTTERY_CHEST_MAP, getChestNumberByLot, checkTeamVerificationEligibilit
 import { HARI_H_SCHEDULE } from '../../data/scheduleMatrices.js';
 import { formatImageUrl } from '../../services/sheetService.js';
 import { exportLotteryPDF } from '../../utils/exportLotteryPDF.js';
+import { downloadTMAttendancePDF, getTMAttendanceRows } from '../../utils/tmAttendance.js';
 import titleLogoImg from '../../assets/title-logo.png';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 
@@ -56,6 +57,12 @@ export default function TechnicalMeetingView() {
 
   const userRole = currentUser?.role || role || 'publik';
   const canManageLottery = ['admin', 'superadmin'].includes(userRole);
+  const tmAttendanceRows = useMemo(() => canManageLottery ? getTMAttendanceRows(teams) : [], [teams, canManageLottery]);
+  const handleAttendanceDownload = async () => {
+    if (!canManageLottery || !tmAttendanceRows.length) return;
+    try { await downloadTMAttendancePDF(tmAttendanceRows); }
+    catch { appAlert('Gagal mengunduh daftar hadir. Silakan coba kembali.'); }
+  };
 
   const [selectedJenjang, setSelectedJenjang] = useState('SD');
   const [searchQuery, setSearchQuery] = useState('');
@@ -417,11 +424,34 @@ export default function TechnicalMeetingView() {
     <SimpaskorSidebarLayout
       activeMenu="tm"
       title="Pengundian Nomor Urut Tampil & Nomor Dada"
-      subtitle="Gladi pengundian nomor tampil 36 peleton & distribusi nomor dada peserta"
+      subtitle="Pengundian, nomor dada, dan jadwal tampil Hari-H"
       fullWidth
       hideHeader={true}
     >
       <div className="space-y-4 w-full pb-10">
+        {canManageLottery && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3" aria-label="Persiapan Technical Meeting">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-black text-slate-950">Technical Meeting • Sabtu, 9 Januari 2027</h2>
+              <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-bold">Registrasi 12.30–13.00 WIB</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3 text-xs leading-relaxed text-slate-600">
+              <div><p className="font-bold text-slate-900 mb-1">1. Registrasi & berkas fisik</p><p>Catat kehadiran perwakilan (maks. 2 per sekolah), cek surat tugas/rekomendasi asli berstempel basah dan pakta integritas bertanda tangan basah. Gunakan daftar hadir cetak di bawah; tidak tersinkron otomatis.</p></div>
+              <div><p className="font-bold text-slate-900 mb-1">2. Pengundian tim sah</p><p>Pastikan verifikasi akhir sebelum memasang nomor undi. {totalUnassignedAll} peleton SD/SMP siap diundi.</p></div>
+              <div><p className="font-bold text-slate-900 mb-1">3. Jadwal Hari-H</p><p>Cocokkan nomor undi, nomor dada, dan slot tampil pada tabel sebelum mengekspor hasil. Jadwal mengikuti matriks Hari-H; belum ada tombol pengesahan terpisah.</p></div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <div className="text-xs text-slate-500">
+                <p>TM 13.00–16.30 WIB · Aula Kampus Induk Mu’allimin, Wirobrajan</p>
+                <p>{tmAttendanceRows.length} sekolah · {tmAttendanceRows.reduce((sum, row) => sum + row.peletons, 0)} peleton terdaftar/sah</p>
+              </div>
+              <button type="button" disabled={!tmAttendanceRows.length} onClick={handleAttendanceDownload}
+                className="rounded-xl bg-slate-950 px-3.5 py-2.5 text-xs text-white font-bold flex items-center gap-2 disabled:opacity-50">
+                <Printer className="w-4 h-4" /> Unduh Daftar Hadir (PDF)
+              </button>
+            </div>
+          </section>
+        )}
         {/* MASTER HEADER + FLUSH DIVISION TABS (1 KARTU RINGKAS, TANPA BAR GANDA) */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-visible">
           <div className="p-4 sm:px-6 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100">

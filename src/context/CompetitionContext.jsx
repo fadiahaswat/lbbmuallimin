@@ -972,7 +972,9 @@ export function CompetitionProvider({ children }) {
       return {
         success: false,
         error: 'not_registered',
-        message: `Email "${cleanEmail}" belum terdaftar di pendaftaran lomba. Silakan daftarkan peleton sekolah Anda terlebih dahulu melalui menu Formulir Pendaftaran.`
+        message: settings?.registrationOpen === false
+          ? `Email "${cleanEmail}" belum terdaftar. Pendaftaran telah ditutup. Gunakan akun Google yang didaftarkan atau hubungi panitia apabila terdapat kendala akses.`
+          : `Email "${cleanEmail}" belum terdaftar di pendaftaran lomba. Silakan daftarkan peleton sekolah Anda terlebih dahulu melalui menu Formulir Pendaftaran.`
       };
     }
 

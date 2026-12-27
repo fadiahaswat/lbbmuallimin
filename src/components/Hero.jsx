@@ -74,17 +74,17 @@ function EventDayCountdown({ dateLabel, timeRange }) {
     { value: seconds % 60, label: 'Detik' }
   ];
   return (
-    <div className="w-full max-w-lg pt-4 border-t border-white/10 text-center lg:text-left" aria-label="Hitung mundur menuju hari-H lomba">
-      <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] text-amber-300 mb-3">{seconds ? 'Menuju Hari-H Lomba' : 'Hari-H Lomba'}</p>
-      <div className="grid grid-cols-4 max-w-sm mx-auto lg:ml-0 text-center rounded-2xl bg-slate-950/30 border border-white/10 py-3 divide-x divide-white/10">
+    <div className="w-full max-w-lg pt-3 border-t border-white/10 text-center lg:text-left" aria-label="Hitung mundur menuju hari-H lomba">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50 mb-2">{seconds ? 'Menuju Hari-H Lomba' : 'Hari-H Lomba'}</p>
+      <div className="grid grid-cols-4 max-w-[280px] mx-auto lg:ml-0 text-center divide-x divide-white/12">
         {items.map(({ value, label }) => (
           <div key={label} className="min-w-0 px-1">
-            <span className="block tabular-nums font-mono text-2xl sm:text-3xl font-black leading-none text-white">{String(value).padStart(2, '0')}</span>
-            <span className="mt-1.5 block text-[10px] sm:text-xs text-slate-300">{label}</span>
+            <span className="block tabular-nums font-mono text-lg sm:text-xl font-bold leading-none text-amber-100/90">{String(value).padStart(2, '0')}</span>
+            <span className="mt-1 block text-[10px] text-white/55">{label}</span>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-white/55 mt-2">{dateLabel || 'Ahad, 24 Januari 2027'} · Sedayu, Bantul</p>
+      <p className="text-[10px] text-white/45 mt-2">{dateLabel || 'Ahad, 24 Januari 2027'} · Sedayu, Bantul</p>
     </div>
   );
 }

@@ -384,7 +384,7 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
                   </h4>
                   <p className="text-sm mt-1 max-w-md mx-auto">
                     {status === 'missing'
-                      ? 'Periksa jenjang dan kode ' + fullTargetCode + '. Jika baru mendaftar, tunggu sebentar lalu periksa ulang.'
+                      ? 'Periksa jenjang dan kode ' + fullTargetCode + '. ' + (settings?.registrationOpen === false ? 'Jika kode sudah benar, hubungi panitia.' : 'Jika baru mendaftar, tunggu sebentar lalu periksa ulang.')
                       : 'Tidak dapat terhubung ke layanan pendaftaran. Periksa koneksi internet dan coba lagi.'}
                   </p>
                   <button type="button" className="mt-4 font-bold text-red-700" onClick={retry}>Periksa ulang</button>
@@ -467,8 +467,8 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
         {/* Bottom Call To Action */}
         <div className="bg-white border border-slate-200 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-2xs">
           <div>
-            <h4 className="font-black text-slate-900 text-sm">Sekolah Anda Belum Terdaftar?</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Segera daftarkan peleton terbaik Anda sebelum kuota peleton terpenuhi.</p>
+            <h4 className="font-black text-slate-900 text-sm">{settings?.registrationOpen === false ? 'Sudah terdaftar?' : 'Sekolah Anda Belum Terdaftar?'}</h4>
+            <p className="text-xs text-slate-500 mt-0.5">{settings?.registrationOpen === false ? 'Masuk dengan akun Google yang terdaftar untuk melengkapi berkas dan persiapan Technical Meeting.' : 'Segera daftarkan peleton terbaik Anda sebelum kuota peleton terpenuhi.'}</p>
           </div>
           <button
             type="button"

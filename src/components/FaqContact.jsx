@@ -25,6 +25,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { CONTACT, EVENT, VENUE, VENUE_INDUK } from '../config.js';
+import { useCompetition } from '../context/CompetitionContext.jsx';
 
 const CATEGORIES = [
   { id: 'Semua', label: 'Semua Topik' },
@@ -90,10 +91,20 @@ const FAQ_DATA = [
     id: 4,
     category: 'Administrasi',
     tag: 'Mitigasi Server',
-    q: 'Bagaimana jika terjadi kendala teknis server saat mendaftar atau mengunggah berkas di portal?',
+    q: 'Bagaimana jika terjadi kendala login atau unggah berkas di portal?',
     summary: 'Tersedia jalur verifikasi darurat manual via WhatsApp Helpdesk khusus untuk gangguan sistem portal.',
     a: 'Apabila peserta mengalami gagal login atau gagal unggah berkas akibat gangguan teknis pada server portal resmi, panitia menyediakan mekanisme verifikasi dan pengumpulan berkas darurat secara manual melalui koordinasi WhatsApp Helpdesk resmi. Namun, keterlambatan akibat kelalaian peserta hingga melewati batas waktu atau kehabisan kuota tidak termasuk cakupan mitigasi ini.',
     ref: 'Juknis Pendaftaran Bab A.11',
+  },
+
+  {
+    id: 'ucl',
+    category: 'Administrasi',
+    tag: 'Opsional',
+    q: 'Apakah Uji Coba Lapangan (UCL) wajib diikuti oleh peleton lengkap?',
+    summary: 'Tidak wajib dan tidak harus membawa peleton lengkap. UCL tidak termasuk penilaian lomba.',
+    a: 'UCL hanya fasilitas dari panitia agar peserta mengenali medan perlombaan, alur masuk dan keluar arena, serta perpindahan antarpos. Konfirmasi keikutsertaan dilakukan saat Technical Meeting.',
+    ref: 'Ketentuan panitia',
   },
 
   // --- LAPANGAN & PENALTI ---
@@ -212,6 +223,20 @@ const FAQ_DATA = [
 ];
 
 export default function FaqContact() {
+  const { settings } = useCompetition();
+  const registrationClosed = settings?.registrationOpen === false;
+  const faqData = useMemo(() => registrationClosed ? [
+    {
+      id: 'registration-closed',
+      category: 'Administrasi',
+      tag: 'Pendaftaran Ditutup',
+      q: 'Apakah masih ada penambahan atau pengalihan kuota peserta?',
+      summary: 'Tidak. Pendaftaran telah ditutup dan tidak ada penambahan atau pengalihan kuota.',
+      a: 'Berdasarkan hasil rapat panitia pada 27 Desember 2026, tidak ada penambahan atau pengalihan kuota pendaftaran ke jenjang lain.',
+      ref: 'Keputusan panitia, 27 Desember 2026',
+    },
+    ...FAQ_DATA,
+  ] : FAQ_DATA, [registrationClosed]);
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [openIds, setOpenIds] = useState({});
@@ -226,16 +251,16 @@ export default function FaqContact() {
   }
 
   const categoryCounts = useMemo(() => {
-    const counts = { Semua: FAQ_DATA.length };
-    for (const item of FAQ_DATA) {
+    const counts = { Semua: faqData.length };
+    for (const item of faqData) {
       counts[item.category] = (counts[item.category] || 0) + 1;
     }
     return counts;
-  }, []);
+  }, [faqData]);
 
   const filteredFaqs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return FAQ_DATA.filter(item => {
+    return faqData.filter(item => {
       const matchCat = selectedCategory === 'Semua' || item.category === selectedCategory;
       if (!matchCat) return false;
       if (!q) return true;
@@ -247,7 +272,7 @@ export default function FaqContact() {
         item.ref.toLowerCase().includes(q)
       );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [faqData, selectedCategory, searchQuery]);
 
   const allVisibleOpen =
     filteredFaqs.length > 0 && filteredFaqs.every(item => Boolean(openIds[item.id]));

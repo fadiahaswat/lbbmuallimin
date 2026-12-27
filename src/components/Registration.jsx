@@ -93,6 +93,7 @@ export default function Registration() {
     teams,
     settings,
     canAccessRegistration,
+    setActiveView,
   } = useCompetition();
 
   const [activeTab, setActiveTab] = useState('payment');
@@ -181,7 +182,7 @@ export default function Registration() {
               <div className="grid gap-6 lg:grid-cols-2 lg:gap-10 items-start">
                 <div>
                   <h2 className="font-black text-[clamp(1.7rem,5vw,2.75rem)] leading-[1.08] tracking-tight">Sampai jumpa pada <span className="text-amber-300">Technical Meeting!</span></h2>
-                  <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027.</p>
+                  <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027. Pendaftaran telah ditutup tanpa penambahan kuota.</p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/20 px-4 sm:px-5">
                   <div className="flex gap-3 py-3.5 items-start border-b border-white/10">
@@ -195,7 +196,8 @@ export default function Registration() {
                     <Clock className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Waktu</span>
-                      <p className="mt-0.5 text-sm sm:text-base font-extrabold">{dates.technicalMeetingTime || '13.00–16.30 WIB'}</p>
+                      <p className="mt-0.5 text-sm font-extrabold">12.30–13.00 WIB <span className="font-normal text-slate-300">· Registrasi &amp; berkas fisik</span></p>
+                      <p className="mt-1 text-sm font-extrabold">{dates.technicalMeetingTime || '13.00–16.30 WIB'} <span className="font-normal text-slate-300">· Sesi TM</span></p>
                     </div>
                   </div>
                   <div className="flex gap-3 py-3.5 items-start">
@@ -213,10 +215,18 @@ export default function Registration() {
                   <FileCheck2 className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-sm font-bold">Persiapan Technical Meeting</p>
-                    <p className="text-xs leading-relaxed text-slate-400 mt-1">Lengkapi berkas di portal dan siapkan dokumen fisik sesuai juknis.</p>
+                    <p className="text-sm leading-relaxed text-slate-300 mt-1">Lengkapi data personel dan berkas digital paling lambat <strong className="text-amber-300">8 Januari 2027, 23.59 WIB.</strong></p>
+                    <p className="text-sm leading-relaxed text-slate-300 mt-2">Maksimal 2 perwakilan per sekolah, termasuk sekolah dengan 2 peleton. Bawa dua dokumen fisik asli:</p>
+                    <ol className="list-decimal pl-5 mt-2 space-y-1 text-sm text-slate-300">
+                      <li>Surat Tugas/Rekomendasi Kepala Sekolah berstempel basah, dengan daftar personel dan pendamping.</li>
+                      <li>Pakta Integritas bertanda tangan basah Official.</li>
+                    </ol>
                   </div>
                 </div>
-                <GlassButton type="button" size="lg" material="tinted" onClick={() => openModal('auth', { tab: 'login' })} className="w-full sm:w-auto shrink-0 bg-amber-400 text-slate-950 font-black" icon={<ArrowRight />} iconPosition="end">Masuk Portal Peserta</GlassButton>
+                <div className="flex flex-col gap-2 shrink-0">
+                  <GlassButton type="button" size="lg" material="tinted" onClick={() => openModal('auth', { tab: 'login' })} className="w-full sm:w-auto bg-amber-400 text-slate-950 font-black" icon={<ArrowRight />} iconPosition="end">Masuk Portal Peserta</GlassButton>
+                  <button type="button" onClick={() => setActiveView('rundown')} className="py-2 text-sm font-semibold text-amber-300 hover:text-amber-100">Lihat Rundown Kegiatan</button>
+                </div>
               </div>
             </div>
           </div>

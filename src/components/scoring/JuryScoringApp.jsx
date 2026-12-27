@@ -150,25 +150,7 @@ function TeamSchoolLogo({ team, size = 'card', bare = false }) {
 }
 
 export default function JuryScoringApp() {
-  const {
-    currentUser,
-    teams: allTeams,
-    scores,
-    staging,
-    saveDraftScore,
-    verifyScore,
-    finalizeScore,
-    unlockScore,
-    setActiveView,
-    openModal,
-    isLocalhost
-  } = useCompetition();
-
-  const restrictedJury = currentUser?.role === 'juri' && currentUser.juryRestricted === true;
-  const validAssignment = ['pos1','pos2','pos3'].includes(currentUser?.juryPosition) && ['SD','SMP'].includes(currentUser?.juryJenjang);
-  const allowedPost = restrictedJury && validAssignment ? currentUser.juryPosition : null;
-  const teams = useMemo(() => restrictedJury ? (validAssignment ? allTeams.filter(t => t.jenjang === currentUser.juryJenjang) : []) : allTeams,
-    [allTeams, restrictedJury, validAssignment, currentUser?.juryJenjang]);
+  const { currentUser, setActiveView, openModal } = useCompetition();
   // Akses Terbatas Khusus: Dewan Juri Lapangan, Operator Penginput, Superadmin
   const hasAccess = currentUser && [
     'juri',
@@ -216,6 +198,31 @@ export default function JuryScoringApp() {
       </div>
     );
   }
+
+  return <JuryScoringAppContent />;
+}
+
+function JuryScoringAppContent() {
+  const {
+    currentUser,
+    teams: allTeams,
+    scores,
+    staging,
+    saveDraftScore,
+    verifyScore,
+    finalizeScore,
+    unlockScore,
+    setActiveView,
+    openModal,
+    isLocalhost
+  } = useCompetition();
+
+  const restrictedJury = currentUser?.role === 'juri' && currentUser.juryRestricted === true;
+  const validAssignment = ['pos1','pos2','pos3'].includes(currentUser?.juryPosition) && ['SD','SMP'].includes(currentUser?.juryJenjang);
+  const allowedPost = restrictedJury && validAssignment ? currentUser.juryPosition : null;
+  const teams = useMemo(() => restrictedJury ? (validAssignment ? allTeams.filter(t => t.jenjang === currentUser.juryJenjang) : []) : allTeams,
+    [allTeams, restrictedJury, validAssignment, currentUser?.juryJenjang]);
+  const hasAccess = true;
 
   const [activeTab, setActiveTab] = useState('scoring'); // 'scoring' | 'leaderboard'
   const [selectedJuryPost, setActiveJuryPost] = useState('pos1');

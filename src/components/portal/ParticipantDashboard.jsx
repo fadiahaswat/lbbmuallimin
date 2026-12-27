@@ -254,7 +254,9 @@ export default function ParticipantDashboard() {
         </div>
         <h3 className="text-2xl font-black text-slate-900 uppercase">Belum Ada Peleton Terdaftar</h3>
         <p className="text-slate-500 text-sm max-w-md mt-1 mb-6">
-          Akun Anda belum memiliki peleton yang didaftarkan. Daftarkan peleton sekolah Anda sekarang untuk mengikuti perlombaan.
+          {settings?.registrationOpen === true
+            ? 'Akun Anda belum memiliki peleton yang didaftarkan. Daftarkan peleton sekolah Anda untuk mengikuti perlombaan.'
+            : 'Pendaftaran telah ditutup. Masuk dengan akun Google yang terdaftar atau hubungi panitia jika peleton Anda tidak ditemukan.'}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <GlassButton
@@ -266,7 +268,7 @@ export default function ParticipantDashboard() {
           >
             Masuk Akun Peleton
           </GlassButton>
-          <GlassButton
+          {settings?.registrationOpen === true && <GlassButton
             type="button"
             material="tinted"
             size="md"
@@ -274,7 +276,7 @@ export default function ParticipantDashboard() {
             className="px-6 bg-red-700 hover:bg-red-600 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md"
           >
             Daftar Peleton Sekarang
-          </GlassButton>
+          </GlassButton>}
           <GlassButton
             type="button"
             material="tinted"

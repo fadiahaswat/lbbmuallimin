@@ -41,7 +41,8 @@ export default function MobileMenu({ isOpen, onClose }) {
     currentUser,
     openAuthModal,
     logoutUser,
-    getUserAvatar
+    getUserAvatar,
+    settings
   } = useCompetition();
 
   const [activeSection, setActiveSection] = useState('home');
@@ -103,7 +104,7 @@ export default function MobileMenu({ isOpen, onClose }) {
   const links = [
     { href: '#home', id: 'home', label: 'Beranda', icon: Home, desc: 'Halaman utama kompetisi' },
     { href: '#about', id: 'about', label: 'Informasi', icon: Info, desc: 'Sejarah, tema, jadwal & venue' },
-    { href: '#registration', id: 'registration', label: 'Pendaftaran', icon: ClipboardList, desc: 'Alur pendaftaran digital & kuota' },
+    { href: '#registration', id: 'registration', label: settings?.registrationOpen === false ? 'Technical Meeting' : 'Pendaftaran', icon: ClipboardList, desc: settings?.registrationOpen === false ? 'Jadwal TM & persiapan peserta' : 'Alur pendaftaran digital & kuota' },
     { href: '#rules', id: 'rules', label: 'Petunjuk Teknis', icon: BookOpen, desc: 'Juknis lapangan, materi & penilaian' },
     { href: '#prizes', id: 'prizes', label: 'Kejuaraan', icon: Trophy, desc: 'Kategori juara, trofi & penghargaan' },
     { href: '#contact', id: 'contact', label: 'Kontak & Lokasi', icon: Phone, desc: 'Denah arena & narahubung resmi' },
@@ -270,7 +271,7 @@ export default function MobileMenu({ isOpen, onClose }) {
                 }
                 iconPosition="start"
               >
-                Daftar / Masuk Akun Peleton
+                {settings?.registrationOpen === false ? 'Masuk Portal Peserta' : 'Daftar / Masuk Akun Peleton'}
               </GlassButton>
 
               <button

@@ -20,22 +20,7 @@ import RegistrationTab from './tabs/RegistrationTab.jsx';
 import VerificationTab from './tabs/VerificationTab.jsx';
 
 export default function AdminDashboard() {
-  const {
-    teams,
-    verifyTeam,
-    deleteTeam,
-    exportTeamsCSV,
-    setActiveView,
-    pullFromGoogleSheet,
-    adminActiveTab,
-    setAdminActiveTab,
-    currentUser,
-    role,
-    settings,
-    openAuthModal,
-    isLocalhost
-  } = useCompetition();
-
+  const { currentUser, role, setActiveView, openAuthModal } = useCompetition();
   const userRole = currentUser?.role || role;
   if (!['admin', 'superadmin'].includes(userRole)) {
     return (
@@ -82,6 +67,28 @@ export default function AdminDashboard() {
       </div>
     );
   }
+
+  return <AdminDashboardContent />;
+}
+
+function AdminDashboardContent() {
+  const {
+    teams,
+    verifyTeam,
+    deleteTeam,
+    exportTeamsCSV,
+    setActiveView,
+    pullFromGoogleSheet,
+    adminActiveTab,
+    setAdminActiveTab,
+    currentUser,
+    role,
+    settings,
+    openAuthModal,
+    isLocalhost
+  } = useCompetition();
+
+  const userRole = currentUser?.role || role;
 
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -192,8 +199,11 @@ export default function AdminDashboard() {
       })
       .sort((a, b) => {
         // 1. Prioritaskan jika ada status 'pending' yang butuh tindakan segera
-        const aPending = a.status === 'pending';
-        const bPending = b.status === 'pending';
+        const needsAction = (team) => activeTab === 'verification'
+          ? ['registered', 'revision'].includes(team.status)
+          : team.status === 'pending';
+        const aPending = needsAction(a);
+        const bPending = needsAction(b);
         if (aPending && !bPending) return -1;
         if (!aPending && bPending) return 1;
 
@@ -267,7 +277,7 @@ export default function AdminDashboard() {
       val: String(countSD).padStart(2, '0'),
       max: String(targetQuotaSD).padStart(2, '0'),
       pct: sdPct,
-      note: countSD >= targetQuotaSD ? 'Kuota Penuh' : `${targetQuotaSD - countSD} Slot Tersisa`,
+      note: settings?.registrationOpen === false ? 'Pendaftaran Ditutup' : countSD >= targetQuotaSD ? 'Kuota Penuh' : `${targetQuotaSD - countSD} Slot Tersisa`,
       statusColor: countSD >= targetQuotaSD ? 'text-emerald-400' : countSD > 0 ? 'text-amber-400' : 'text-slate-400',
       dotColor: countSD >= targetQuotaSD ? 'bg-emerald-400' : 'bg-rose-500',
       barColor: countSD >= targetQuotaSD ? 'bg-emerald-400' : 'bg-rose-500',
@@ -277,7 +287,7 @@ export default function AdminDashboard() {
       val: String(countSMP).padStart(2, '0'),
       max: String(targetQuotaSMP).padStart(2, '0'),
       pct: smpPct,
-      note: countSMP >= targetQuotaSMP ? 'Kuota Penuh' : `${targetQuotaSMP - countSMP} Slot Tersisa`,
+      note: settings?.registrationOpen === false ? 'Pendaftaran Ditutup' : countSMP >= targetQuotaSMP ? 'Kuota Penuh' : `${targetQuotaSMP - countSMP} Slot Tersisa`,
       statusColor: countSMP >= targetQuotaSMP ? 'text-emerald-400' : countSMP > 0 ? 'text-blue-400' : 'text-slate-400',
       dotColor: countSMP >= targetQuotaSMP ? 'bg-emerald-400' : 'bg-blue-500',
       barColor: countSMP >= targetQuotaSMP ? 'bg-emerald-400' : 'bg-blue-500',
@@ -334,7 +344,7 @@ export default function AdminDashboard() {
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">
                   {activeTab === 'registration'
                     ? 'Tahap 1: Pemeriksaan bukti transfer BSI, kartu pelajar danton, logo sekolah, dan pakta integritas.'
-                    : 'Tahap 2: Pemeriksaan kelengkapan 25 personel peleton (1 danton, 21 inti, 3 cadangan) & surat rekomendasi.'}
+                    : 'Tahap 2: Pemeriksaan daftar personel (1 danton, 21 inti, hingga 3 cadangan), official, pendukung & surat rekomendasi.'}
                 </p>
               </div>
             </div>

@@ -32,13 +32,6 @@ export default function JuknisPenilaianSection({ embedded = false }) {
     'bab-d': false,
   });
 
-  // Jika belum disahkan oleh superadmin:
-  // - Pengunjung publik & peserta: sembunyikan section sepenuhnya (return null)
-  // - Superadmin: tetap dapat melihat pratinjau dengan banner mode draf & aksi pengesahan
-  if (!isRatified && !isSuperadmin) {
-    return null;
-  }
-
   function toggleAccordion(id) {
     setOpenAccordions(prev => ({
       ...prev,
@@ -70,6 +63,13 @@ export default function JuknisPenilaianSection({ embedded = false }) {
       'bab-d': babDText.includes(query),
     };
   }, [query]);
+
+  // Jika belum disahkan oleh superadmin:
+  // - Pengunjung publik & peserta: sembunyikan section sepenuhnya (return null)
+  // - Superadmin: tetap dapat melihat pratinjau dengan banner mode draf & aksi pengesahan
+  if (!isRatified && !isSuperadmin) {
+    return null;
+  }
 
   const docDownloadUrl = DOWNLOADS.find(d => d.id === 'juknis-penilaian')?.url || "https://docs.google.com/document/d/1BN1RuwDcEiuibVvoBG4-5R7Rq8neV5st3nAZoISVQi0/edit?usp=sharing";
 
