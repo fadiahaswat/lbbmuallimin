@@ -26,17 +26,17 @@ const NAV_ITEMS = [
 ];
 
 export default function Footer() {
-  const { setActiveView, openAuthModal } = useCompetition();
+  const { setActiveView, openAuthModal, settings } = useCompetition();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const portalItems = [
-    { label: 'Formulir Pendaftaran', action: () => setActiveView('register') },
+    ...(settings?.registrationOpen === false ? [] : [{ label: 'Formulir Pendaftaran', action: () => setActiveView('register') }]),
     { label: 'Cek Status Peleton', action: () => setActiveView('status_check') },
     { label: 'Rundown Kegiatan', action: () => setActiveView('rundown') },
-    { label: 'Masuk Akun Google', action: () => openAuthModal('login') },
+    { label: settings?.registrationOpen === false ? 'Masuk Portal Peserta' : 'Masuk Akun Google', action: () => openAuthModal('login') },
     { label: 'Pengumuman Juara', action: () => setActiveView('announcement') },
   ];
 

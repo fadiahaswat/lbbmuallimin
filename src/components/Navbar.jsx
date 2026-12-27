@@ -180,7 +180,7 @@ export default function Navbar({ onOpenMobileMenu }) {
                         }`}
                       />
                     )}
-                    <span>{link.label}</span>
+                    <span>{link.id === 'registration' && settings?.registrationOpen === false ? 'TM Peserta' : link.label}</span>
                   </span>
                 </a>
               );

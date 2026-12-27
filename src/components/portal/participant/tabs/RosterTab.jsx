@@ -118,32 +118,33 @@ export default function RosterTab({
     const cadanganList = Array.isArray(activeRoster?.cadangan) ? activeRoster.cadangan : [];
     const cadanganFilled = cadanganList.filter(isFilled).length;
     const cadanganPhotos = cadanganList.filter(c => hasPhoto(c?.photo)).length;
+    const incompleteCadangan = cadanganList.filter(c => hasValidName(c?.name) !== hasPhoto(c?.photo)).length;
 
     // 4. Official (3 orang)
     const officialsList = Array.isArray(activeRoster?.officials) ? activeRoster.officials : [];
     const officialsFilled = officialsList.filter(isFilled).length;
     const officialsPhotos = officialsList.filter(o => hasPhoto(o?.photo)).length;
 
-    // Total Personel Peleton (1 Danton + 21 Pasukan + 3 Cadangan = 25)
-    const totalFilled = (dantonFilled ? 1 : 0) + pasukanFilled + cadanganFilled;
-    const totalMax = 25;
+    // Total wajib: 1 Danton + 21 Pasukan. Cadangan opsional.
+    const totalFilled = (dantonFilled ? 1 : 0) + pasukanFilled;
+    const totalMax = 22;
     const totalPct = Math.round((totalFilled / totalMax) * 100);
-    const totalPhotos = (dantonPhoto ? 1 : 0) + pasukanPhotos + cadanganPhotos;
+    const totalPhotos = (dantonPhoto ? 1 : 0) + pasukanPhotos;
 
     return {
       total: {
         val: String(totalFilled).padStart(2, '0'),
-        max: '25',
+        max: '22',
         filled: totalFilled,
-        target: 25,
+        target: 22,
         pct: totalPct,
         photos: totalPhotos,
-        label: 'Personel Aktif',
-        note: totalFilled === 25 ? 'Lengkap (25)' : totalFilled === 0 ? 'Belum Diisi' : `${25 - totalFilled} Belum Lengkap`,
-        isComplete: totalFilled === 25,
-        statusColor: totalFilled === 25 ? 'text-emerald-400' : totalFilled > 0 ? 'text-amber-400' : 'text-slate-400',
-        dotColor: totalFilled === 25 ? 'bg-emerald-400' : totalFilled > 0 ? 'bg-amber-400' : 'bg-slate-500',
-        barColor: totalFilled === 25 ? 'bg-emerald-400' : totalFilled >= 12 ? 'bg-amber-400' : 'bg-rose-500',
+        label: 'Personel Wajib',
+        note: totalFilled === 22 ? 'Lengkap (22)' : totalFilled === 0 ? 'Belum Diisi' : `${22 - totalFilled} Belum Lengkap`,
+        isComplete: totalFilled === 22,
+        statusColor: totalFilled === 22 ? 'text-emerald-400' : totalFilled > 0 ? 'text-amber-400' : 'text-slate-400',
+        dotColor: totalFilled === 22 ? 'bg-emerald-400' : totalFilled > 0 ? 'bg-amber-400' : 'bg-slate-500',
+        barColor: totalFilled === 22 ? 'bg-emerald-400' : totalFilled >= 12 ? 'bg-amber-400' : 'bg-rose-500',
       },
       pasukan: {
         val: String(pasukanFilled).padStart(2, '0'),
@@ -166,12 +167,12 @@ export default function RosterTab({
         target: 3,
         pct: Math.round((cadanganFilled / 3) * 100),
         photos: cadanganPhotos,
-        label: 'Cadangan',
-        note: cadanganFilled === 3 ? 'Siap Tugas (3)' : cadanganFilled === 0 ? 'Belum Diisi' : `${3 - cadanganFilled} Belum Diisi`,
-        isComplete: cadanganFilled === 3,
-        statusColor: cadanganFilled === 3 ? 'text-emerald-400' : cadanganFilled > 0 ? 'text-amber-400' : 'text-slate-400',
-        dotColor: cadanganFilled === 3 ? 'bg-emerald-400' : cadanganFilled > 0 ? 'bg-amber-400' : 'bg-slate-500',
-        barColor: cadanganFilled === 3 ? 'bg-emerald-400' : cadanganFilled > 0 ? 'bg-amber-400' : 'bg-slate-600',
+        label: 'Cadangan (Opsional)',
+        note: incompleteCadangan > 0 ? `${incompleteCadangan} belum lengkap` : cadanganFilled === 0 ? 'Tidak digunakan' : `${cadanganFilled} terisi`,
+        isComplete: incompleteCadangan === 0,
+        statusColor: incompleteCadangan > 0 ? 'text-amber-400' : cadanganFilled > 0 ? 'text-emerald-400' : 'text-slate-400',
+        dotColor: incompleteCadangan > 0 ? 'bg-amber-400' : cadanganFilled > 0 ? 'bg-emerald-400' : 'bg-slate-500',
+        barColor: incompleteCadangan > 0 ? 'bg-amber-400' : cadanganFilled > 0 ? 'bg-emerald-400' : 'bg-slate-600',
       },
       officials: {
         val: String(officialsFilled).padStart(2, '0'),
@@ -364,7 +365,7 @@ export default function RosterTab({
                   </div>
                   <div className="mt-1.5 flex items-center justify-between text-[8px] sm:text-[9px]">
                     <span className={`font-semibold transition-colors ${m.statusColor}`}>{m.note}</span>
-                    <span className="text-slate-400 font-mono text-[8px] font-bold">{m.pct}%</span>
+                    <span className="text-slate-400 font-mono text-[8px] font-bold">{m === rosterProgress.cadangan ? 'Opsional' : `${m.pct}%`}</span>
                   </div>
                 </div>
               </div>

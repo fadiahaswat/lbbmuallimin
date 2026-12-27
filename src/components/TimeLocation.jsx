@@ -23,6 +23,7 @@ import { useCompetition } from '../context/CompetitionContext.jsx';
 export default function TimeLocation({ onOpenPeta3D }) {
   const { settings, setActiveView } = useCompetition();
   const eventDates = settings?.eventDates || {};
+  const registrationClosed = settings?.registrationOpen === false;
 
   const regRange = eventDates.registrationRangeText || EVENT.REGISTRATION_RANGE;
   const compDate = eventDates.competitionDate || EVENT.COMPETITION_DATE;
@@ -44,14 +45,14 @@ export default function TimeLocation({ onOpenPeta3D }) {
   const milestones = [
     {
       step: '01',
-      eyebrow: 'Tahap Registrasi',
-      title: 'Pendaftaran Peleton',
-      badge: 'Daring',
-      date: regRange,
-      time: 'Portal daring resmi 24 jam',
+      eyebrow: registrationClosed ? 'Persiapan Peserta' : 'Tahap Registrasi',
+      title: registrationClosed ? 'Batas Kelengkapan Berkas' : 'Pendaftaran Peleton',
+      badge: registrationClosed ? 'H-1 TM' : 'Daring',
+      date: registrationClosed ? 'Jumat, 8 Januari 2027' : regRange,
+      time: registrationClosed ? 'Batas unggah berkas 23.59 WIB' : 'Portal daring resmi 24 jam',
       locationLabel: 'Online • lbb.tontimuallimin.com',
       locationIcon: Globe,
-      desc: 'Pengisian formulir digital, unggah berkas persyaratan, dan verifikasi pembayaran (kuota terbatas 36 peleton).',
+      desc: registrationClosed ? 'Tidak ada penambahan kuota. Peserta terdaftar melengkapi data personel dan berkas melalui portal sebelum Technical Meeting.' : 'Pengisian formulir digital, unggah berkas persyaratan, dan verifikasi pembayaran (kuota terbatas 36 peleton).',
       campusTarget: null,
       accentNode: 'bg-sky-600 text-white border-sky-200',
       badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
@@ -63,10 +64,10 @@ export default function TimeLocation({ onOpenPeta3D }) {
       title: 'Technical Meeting (TM)',
       badge: 'Wajib',
       date: tmDate,
-      time: tmTime,
+      time: `Registrasi 12.30–13.00 WIB · Sesi TM ${tmTime}`,
       locationLabel: 'Kampus Induk Wirobrajan',
       locationIcon: Building2,
-      desc: 'Pengundian nomor urut tampil, verifikasi berkas fisik asli berstempel basah, dan penegasan tata tertib lomba.',
+      desc: 'Maksimal 2 perwakilan per sekolah. Registrasi sekaligus penyerahan Surat Tugas/Rekomendasi dan Pakta Integritas asli, dilanjutkan pengundian nomor urut tampil dan penegasan tata tertib lomba.',
       campusTarget: 'induk',
       accentNode: 'bg-blue-700 text-white border-blue-200',
       badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -76,12 +77,12 @@ export default function TimeLocation({ onOpenPeta3D }) {
       step: '03',
       eyebrow: 'Orientasi Arena',
       title: 'Uji Coba Lapangan',
-      badge: 'Orientasi',
+      badge: 'Opsional',
       date: trialDate,
       time: trialTime,
       locationLabel: 'Kampus Terpadu Sedayu',
       locationIcon: Compass,
-      desc: 'Adaptasi tekstur lantai arena pos SD/MI & SMP/MTs serta simulasi alur masuk/keluar arena (tanpa penilaian juri).',
+      desc: 'Fasilitas untuk mengenali medan, alur masuk/keluar arena dan perpindahan antarpos. Tidak wajib, tidak dinilai, dan tidak harus diikuti peleton lengkap. Konfirmasi saat TM.',
       campusTarget: 'sedayu',
       accentNode: 'bg-indigo-600 text-white border-indigo-200',
       badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',

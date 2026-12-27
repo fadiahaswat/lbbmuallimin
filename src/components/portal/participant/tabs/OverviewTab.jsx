@@ -39,6 +39,7 @@ import { EVENT, VENUE, DOWNLOADS } from '../../../../config.js';
 import { HARI_H_SCHEDULE, UJI_COBA_SCHEDULE } from '../../../../data/scheduleMatrices.js';
 import { calculateDynamicTrialSchedule } from '../../../../context/competitionHelpers.js';
 import { generateSmartTrialPlan, TRIAL_TIME_SLOTS } from '../../../trial/trialPlanGenerator.js';
+import { requiredReadiness, nextAgenda, countdownParts } from '../readiness.mjs';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function OverviewTab({
@@ -77,6 +78,11 @@ export default function OverviewTab({
   // Wajib hanya Foto + Nama (field lainnya opsional)
   const filledPasukan = allPasukan.filter(p => hasValidRosterName(p?.name) && hasValidRosterPhoto(p?.photo)).length;
   const filledCadangan = allCadangan.filter(c => hasValidRosterName(c?.name) && hasValidRosterPhoto(c?.photo)).length;
+  const incompleteCadangan = allCadangan.filter(c => {
+    const hasName = hasValidRosterName(c?.name);
+    const hasPhoto = hasValidRosterPhoto(c?.photo);
+    return hasName !== hasPhoto;
+  }).length;
 
   const danton = currentTeam.roster?.danton;
   const dantonName = danton?.name || currentTeam.dantonName || '';
@@ -90,9 +96,8 @@ export default function OverviewTab({
   }).length;
 
   // Total readiness score calculation (100% scale)
-  const totalItems = 1 + 21 + 3 + 4; // 29 items total
-  const completedItems = (hasDanton ? 1 : 0) + filledPasukan + filledCadangan + filledDocs;
-  const readinessPercent = Math.min(100, Math.round((completedItems / totalItems) * 100));
+  const readinessPercent = requiredReadiness(hasDanton, filledPasukan, filledDocs);
+  const hasDantonCard = Boolean(currentTeam.files?.dantonCard?.url && !currentTeam.files.dantonCard.url.startsWith('#'));
 
   // Lookup jadwal hari-H berdasarkan nomor undian (lotNumber)
   const lotIdx = currentTeam.lotNumber ? parseInt(currentTeam.lotNumber, 10) - 1 : -1;
@@ -238,9 +243,9 @@ export default function OverviewTab({
       id: 'tm',
       label: 'Technical Meeting & Pengundian',
       shortLabel: 'TM (9 Jan)',
-      dateText: '09 Jan 2027 • 13.00 WIB',
+      dateText: '09 Jan 2027 • Registrasi 12.30 WIB',
       location: "Kampus Induk Mu'allimin",
-      targetMs: new Date('2027-01-09T13:00:00+07:00').getTime(),
+      targetMs: new Date('2027-01-09T12:30:00+07:00').getTime(),
       badgeClass: 'bg-purple-500/10 text-purple-300 border-purple-500/30',
       accentColor: 'purple',
       glowColor: 'from-purple-600/20',
@@ -250,9 +255,9 @@ export default function OverviewTab({
       id: 'trial',
       label: 'Uji Coba Lapangan (UCL)',
       shortLabel: 'UCL (16 Jan)',
-      dateText: '16 Jan 2027 • 07.00 WIB',
+      dateText: '16 Jan 2027 • Awal hari UCL',
       location: 'Kampus Terpadu Sedayu',
-      targetMs: new Date('2027-01-16T07:00:00+07:00').getTime(),
+      targetMs: new Date('2027-01-16T00:00:00+07:00').getTime(),
       badgeClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
       accentColor: 'emerald',
       glowColor: 'from-emerald-600/20',
@@ -262,7 +267,7 @@ export default function OverviewTab({
       id: 'competition',
       label: 'Hari Perlombaan (Hari-H)',
       shortLabel: 'Hari-H (24 Jan)',
-      dateText: '24 Jan 2027 • 06.00 WIB',
+      dateText: '24 Jan 2027 • Daftar ulang 06.00 WIB',
       location: 'Arena Sedayu',
       targetMs: new Date('2027-01-24T06:00:00+07:00').getTime(),
       badgeClass: 'bg-red-500/10 text-red-300 border-red-500/30',
@@ -272,26 +277,13 @@ export default function OverviewTab({
     }
   ], []);
 
-  const [selectedCountdownId, setSelectedCountdownId] = useState('deadline');
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-
-  const activeTarget = AGENDA_TARGETS.find(a => a.id === selectedCountdownId) || AGENDA_TARGETS[0];
-
+  const [agendaNow, setAgendaNow] = useState(() => Date.now());
+  const activeTarget = nextAgenda(AGENDA_TARGETS, agendaNow);
+  const timeLeft = countdownParts(activeTarget, agendaNow);
   React.useEffect(() => {
-    const updateCountdown = () => {
-      const now = Date.now();
-      const diff = Math.max(0, activeTarget.targetMs - now);
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-      setTimeLeft({ days, hours, minutes, seconds });
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
+    const interval = setInterval(() => setAgendaNow(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [activeTarget]);
+  }, []);
 
   const currentTab = scheduleTab || 'tm';
 
@@ -319,9 +311,9 @@ export default function OverviewTab({
       year: '2027',
       label: 'Uji Coba Lapangan',
       shortLabel: 'Uji Coba (UCL)',
-      time: trialTime || '07.00 – 13.00 WIB',
+      time: 'Jadwal sesuai pengesahan panitia',
       title: 'Uji Coba Lapangan (UCL) & Orientasi Arena',
-      copy: 'Pengenalan pos arena perlombaan, pos DP 1, DP 2, dan area steril demi kesiapan teknis peleton sebelum Hari-H.',
+      copy: 'UCL bersifat opsional, bukan bagian penilaian. Peleton tidak wajib hadir lengkap. Kenali medan, alur keluar-masuk arena dan perpindahan antarpos; slot mengikuti jadwal yang disahkan panitia.',
       venueName: 'Kampus Terpadu Mu’allimin Sedayu',
       venueAddress: 'Dusun Bandut Lor, Argorejo, Kec. Sedayu, Bantul',
       mapLabel: 'Kampus Terpadu Sedayu',
@@ -412,20 +404,20 @@ export default function OverviewTab({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-white">
-                  Batas Berkas &amp; Daftar Personel
+                  {activeTarget?.label || 'Agenda terjadwal telah dimulai'}
                 </h2>
                 <span className="rounded-md border border-amber-400/20 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-300">
-                  H-1 TM
+                  {activeTarget?.shortLabel || 'Hari-H'}
                 </span>
               </div>
               <p className="mt-0.5 text-xs font-medium text-slate-400 tabular-nums">
-                08 Jan 2027 · 23.59 WIB
+                {activeTarget?.dateText || 'Lihat jadwal dan informasi resmi di portal.'}
               </p>
             </div>
           </div>
 
           {/* Kanan: 4 Tile Countdown */}
-          <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0">
+          {timeLeft && <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0">
             {[
               { label: 'Hari', val: timeLeft.days, accent: true },
               { label: 'Jam', val: timeLeft.hours, accent: false },
@@ -452,9 +444,42 @@ export default function OverviewTab({
                 </span>
               </div>
             ))}
-          </div>
+          </div>}
         </div>
       </section>
+
+      {/* TM preparation is actionable before the meeting, without implying verification. */}
+      {agendaNow < new Date('2027-01-09T16:30:00+07:00').getTime() && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-widest text-red-700">Langkah berikutnya</p>
+            <h2 className="mt-1 text-xl font-black text-slate-900">Persiapan Technical Meeting</h2>
+            <p className="mt-1 text-sm text-slate-600">Sabtu, 9 Januari 2027 · Registrasi 12.30–13.00 WIB · TM 13.00–16.30 WIB</p>
+            <p className="mt-1 text-sm text-slate-600">Aula Kampus Induk Mu’allimin, Jl. Letjen S. Parman No. 68. Maks. 2 utusan resmi per sekolah.</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-3">
+            <p className="text-sm font-bold text-slate-900">{agendaNow < AGENDA_TARGETS[0].targetMs ? 'Selesaikan paling lambat 8 Januari 2027, pukul 23.59 WIB' : 'Batas H-1 TM telah lewat. Hubungi panitia jika ada kendala.'}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-slate-700">Nama &amp; foto Danton dan pasukan inti ({Number(hasDanton) + filledPasukan}/22). Cadangan 0–3 opsional.</span>
+              <button type="button" onClick={() => setActiveTab('roster')} className="font-bold text-red-700 underline">Lihat personel</button>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="text-slate-700">Kartu pelajar Danton / surat keterangan ({hasDantonCard ? 'terunggah' : 'belum terunggah'}).</span>
+              <button type="button" onClick={() => setActiveTab('documents')} className="font-bold text-red-700 underline">Lihat berkas</button>
+            </div>
+            {incompleteCadangan > 0 && <p className="text-sm font-semibold text-amber-700">{incompleteCadangan} cadangan yang sudah diisi belum lengkap nama/fotonya. Lengkapi atau kosongkan slot jika tidak digunakan.</p>}
+            <p className="text-xs text-slate-500">Perubahan personel wajib dilaporkan ke panitia dan disesuaikan dengan Surat Tugas resmi.</p>
+          </div>
+          <div className="text-sm leading-relaxed text-slate-700">
+            <p className="font-bold text-slate-900 mb-1">Bawa dua berkas fisik asli saat registrasi TM:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li>Surat Tugas/Rekomendasi Kepala Sekolah dengan stempel basah, memuat seluruh personel dan pendamping.</li>
+              <li>Pakta Integritas bertanda tangan basah Official.</li>
+            </ul>
+            {onOpenPactModal && <button type="button" onClick={onOpenPactModal} disabled={isDownloadingPact} className="mt-2 font-bold text-red-700 underline">{isDownloadingPact ? 'Mengunduh…' : 'Unduh Pakta Integritas'}</button>}
+          </div>
+        </section>
+      )}
 
       {/* 1. RACE CONTROL - STATUS KOMPETISI PELETON */}
       {(() => {
@@ -1127,10 +1152,10 @@ export default function OverviewTab({
                     READINESS SCORE
                   </p>
                   <h3 className="mt-1 text-base font-black tracking-tight text-white">
-                    {readinessPercent >= 100 ? 'Kontingen Siap Berlaga' : 'Kelengkapan Berkas'}
+                    {readinessPercent >= 100 ? (incompleteCadangan > 0 ? 'Lengkapi Cadangan Terisi' : 'Data Wajib Lengkap') : 'Kelengkapan Berkas'}
                   </h3>
                   <p className="mt-0.5 text-[9.5px] font-medium text-slate-400">
-                    {readinessPercent >= 100 ? 'Persyaratan utama & berkas terpenuhi sah' : 'Lengkapi personel & berkas administrasi'}
+                    {readinessPercent >= 100 ? (incompleteCadangan > 0 ? 'Data wajib lengkap; cadangan terisi masih perlu diperiksa' : 'Menunggu / mengikuti verifikasi panitia') : 'Lengkapi data wajib; cadangan opsional'}
                   </p>
                 </div>
 
@@ -1215,8 +1240,8 @@ export default function OverviewTab({
                       <span>Lengkap</span>
                     </span>
                   ) : (
-                    <span className="mt-1 inline-flex items-center gap-0.5 text-[8.5px] font-bold text-amber-600">
-                      <span>Opsional</span>
+                    <span className="mt-1 inline-flex items-center gap-0.5 text-[8.5px] font-bold text-slate-500">
+                      <span>{incompleteCadangan > 0 ? `${incompleteCadangan} belum lengkap` : 'Opsional'}</span>
                     </span>
                   )}
                 </div>

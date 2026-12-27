@@ -25,6 +25,7 @@ import {
   getEffectiveTeamFee,
   isPaidTeam,
   calculateRegistrationRevenue,
+  checkTeamVerificationEligibility,
 } from '../../context/competitionHelpers.js';
 import { getImageCandidateUrls, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
@@ -40,7 +41,7 @@ const MILESTONES = [
   },
   {
     id: 'tm',
-    label: 'Technical Meeting',
+    label: 'Registrasi Technical Meeting',
     short: 'TM Peserta',
     dateShort: '09 Jan 2027',
     targetIso: '2027-01-09T12:30:00+07:00',
@@ -262,8 +263,8 @@ export default function StaffHomeView() {
       sessionStorage.setItem('lbb_admin_inspect_team_id', String(team.id));
       sessionStorage.setItem('lbb_admin_inspect_stage', stage);
     } catch {}
-    if (setAdminActiveTab) setAdminActiveTab(stage);
     goStage('pendaftaran', 'admin');
+    if (setAdminActiveTab) setAdminActiveTab(stage);
   };
 
   // --- Ringkasan Metrik Real (Responsif terhadap filter jenjang) ---
@@ -285,6 +286,14 @@ export default function StaffHomeView() {
     const stage1Pending = scopedTeams.filter(t => t.status === 'pending').length;
     const stage2Pending = scopedTeams.filter(t => ['registered', 'revision'].includes(t.status)).length;
     const verifiedCount = scopedTeams.filter(t => ['verified', 'drawn'].includes(t.status)).length;
+    const drawEligibleTeams = scopedTeams.filter(t => {
+      if (t.status === 'drawn') return true;
+      if (t.status !== 'verified') return false;
+      // Do not let malformed legacy roster data crash the staff home.
+      try { return checkTeamVerificationEligibility(t).isEligible; }
+      catch { return false; }
+    });
+    const pendingEligibleDraw = drawEligibleTeams.filter(t => !t.lotNumber).length;
     const drawnCount = scopedTeams.filter(t => Boolean(t.lotNumber)).length;
     const plottedBasecampCount = scopedTeams.filter(t => Boolean(t.basecampNumber)).length;
 
@@ -382,6 +391,7 @@ export default function StaffHomeView() {
       totalPending: stage1Pending + stage2Pending,
       verifiedCount,
       drawnCount,
+      pendingEligibleDraw,
       undrawnCount: Math.max(0, totalFilled - drawnCount),
       plottedBasecampCount,
       unplottedBasecampCount: Math.max(0, totalFilled - plottedBasecampCount),
@@ -436,43 +446,52 @@ export default function StaffHomeView() {
         count: `${metrics.stage1Pending} tim`,
         dot: 'bg-amber-500',
         onClick: () => {
-          if (setAdminActiveTab) setAdminActiveTab('registration');
           goStage('pendaftaran', 'admin');
+          if (setAdminActiveTab) setAdminActiveTab('registration');
         },
       });
     }
     if (metrics.stage2Pending > 0 && canAccess('pendaftaran')) {
       items.push({
         id: 'acc_roster',
-        label: 'Verifikasi Daftar Personel & rekomendasi',
+        label: 'Verifikasi akhir personel & rekomendasi',
         count: `${metrics.stage2Pending} tim`,
         dot: 'bg-rose-500',
         onClick: () => {
-          if (setAdminActiveTab) setAdminActiveTab('verification');
           goStage('pendaftaran', 'admin');
+          if (setAdminActiveTab) setAdminActiveTab('verification');
         },
       });
     }
-    if (metrics.undrawnCount > 0 && canAccess('tm')) {
+    if (canAccess('tm')) {
       items.push({
         id: 'undian_tm',
-        label: 'Undian nomor tampil TM',
-        count: `${metrics.undrawnCount} belum`,
+        label: 'TM & jadwal Hari-H (undian)',
+        count: metrics.pendingEligibleDraw ? `${metrics.pendingEligibleDraw} siap diundi` : 'Lihat TM',
         dot: 'bg-blue-500',
         onClick: () => goStage('tm', 'tm'),
       });
     }
-    if (metrics.unplottedBasecampCount > 0 && canAccess('checkin')) {
+    if (canAccess('checkin')) {
       items.push({
         id: 'plot_basecamp',
-        label: 'Plot ruang basecamp',
-        count: `${metrics.unplottedBasecampCount} belum`,
+        label: 'Plot & sahkan denah basecamp',
+        count: settings?.basecampPublished && settings?.basecampRatifiedAt ? 'Sah' : 'Draft',
         dot: 'bg-emerald-500',
         onClick: () => goStage('checkin', 'checkin'),
       });
     }
-    return items.slice(0, 4);
-  }, [metrics, userRole]);
+    if (canAccess('uji_coba')) {
+      items.push({
+        id: 'jadwal_ucl',
+        label: 'Persiapan & jadwal UCL',
+        count: settings?.trialSchedulePublished && settings?.trialScheduleRatifiedAt ? 'Sah' : 'Draft',
+        dot: 'bg-amber-500',
+        onClick: () => goStage('uji_coba', 'field_trial'),
+      });
+    }
+    return items;
+  }, [metrics, userRole, settings, canAccessStage, navigateToStage, setActiveView, setAdminActiveTab]);
 
   // --- Tabel Pendaftar Terbaru (paling baru di paling atas) ---
   const recentTeams = useMemo(() => {
@@ -996,7 +1015,7 @@ export default function StaffHomeView() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[#8B0000]" />
-                  <h2 className="text-base font-bold text-slate-900">Fokus Tindakan</h2>
+                  <h2 className="text-base font-bold text-slate-900">{settings?.registrationOpen === false ? 'Persiapan TM & Hari-H' : 'Fokus Tindakan'}</h2>
                 </div>
                 {actionItems.length > 0 && (
                   <span className="rounded-full bg-lbb-red-50 border border-lbb-red-200 px-2.5 py-0.5 text-[11px] font-semibold text-[#8B0000]">
@@ -1008,7 +1027,7 @@ export default function StaffHomeView() {
               {actionItems.length === 0 ? (
                 <div className="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-4 flex items-center gap-2.5 text-xs font-semibold text-emerald-800">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Semua tahapan saat ini sudah beres.</span>
+                  <span>Belum ada tindakan dalam akses Anda saat ini.</span>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -1021,7 +1040,7 @@ export default function StaffHomeView() {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className={`h-2 w-2 rounded-full shrink-0 ${item.dot}`} />
-                        <span className="text-xs font-semibold text-slate-800 truncate">
+                        <span className="text-xs font-semibold text-slate-800 break-words">
                           {item.label}
                         </span>
                       </div>
@@ -1041,17 +1060,19 @@ export default function StaffHomeView() {
             <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => canAccess('uji_coba') && goStage('uji_coba', 'field_trial')}
+                disabled={!canAccess('uji_coba')}
+                onClick={() => goStage('uji_coba', 'field_trial')}
                 className="rounded-xl bg-[#F6F7F9] hover:bg-slate-100 px-3 py-2 flex items-center justify-between text-[11px] cursor-pointer transition-colors"
               >
                 <span className="font-medium text-slate-500">Jadwal UCL</span>
-                <span className={`font-bold ${settings?.trialSchedulePublished ? 'text-emerald-600' : 'text-amber-600'}`}>
-                  {settings?.trialSchedulePublished ? 'Sah' : 'Draft'}
+                <span className={`font-bold ${(settings?.trialSchedulePublished && settings?.trialScheduleRatifiedAt) ? 'text-emerald-600' : 'text-amber-600'}`}>
+                  {(settings?.trialSchedulePublished && settings?.trialScheduleRatifiedAt) ? 'Sah' : 'Draft'}
                 </span>
               </button>
               <button
                 type="button"
-                onClick={() => canAccess('klasemen') && goStage('klasemen', 'live_leaderboard')}
+                disabled={!canAccess('klasemen')}
+                onClick={() => goStage('klasemen', 'live_leaderboard')}
                 className="rounded-xl bg-[#F6F7F9] hover:bg-slate-100 px-3 py-2 flex items-center justify-between text-[11px] cursor-pointer transition-colors"
               >
                 <span className="font-medium text-slate-500">Klasemen</span>
@@ -1143,7 +1164,8 @@ export default function StaffHomeView() {
                     <span className="text-xs font-semibold text-slate-700">Survei Uji Coba (UCL)</span>
                     <button
                       type="button"
-                      onClick={() => canAccess('uji_coba') && goStage('uji_coba', 'field_trial')}
+                      disabled={!canAccess('uji_coba')}
+                      onClick={() => goStage('uji_coba', 'field_trial')}
                       className="text-[11px] font-semibold text-slate-500 hover:text-[#8B0000] inline-flex items-center gap-0.5 cursor-pointer"
                     >
                       <span>Atur UCL</span>
@@ -1193,7 +1215,8 @@ export default function StaffHomeView() {
                     <span className="text-xs font-bold text-slate-800">Top 3 Sementara</span>
                     <button
                       type="button"
-                      onClick={() => canAccess('klasemen') && goStage('klasemen', 'live_leaderboard')}
+                      disabled={!canAccess('klasemen')}
+                onClick={() => goStage('klasemen', 'live_leaderboard')}
                       className="text-[11px] font-semibold text-slate-500 hover:text-slate-900 inline-flex items-center gap-0.5 cursor-pointer"
                     >
                       <span>Klasemen</span>

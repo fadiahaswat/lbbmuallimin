@@ -31,14 +31,7 @@ import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 
 export default function RabFinanceView() {
-  const {
-    teams,
-    currentUser,
-    role,
-    settings,
-    setActiveView
-  } = useCompetition();
-
+  const { currentUser, role, setActiveView } = useCompetition();
   const userRole = currentUser?.role || role;
   if (userRole !== 'superadmin') {
     return (
@@ -74,6 +67,20 @@ export default function RabFinanceView() {
       </div>
     );
   }
+
+  return <RabFinanceViewContent />;
+}
+
+function RabFinanceViewContent() {
+  const {
+    teams,
+    currentUser,
+    role,
+    settings,
+    setActiveView
+  } = useCompetition();
+
+  const userRole = currentUser?.role || role;
 
   const [activeTab, setActiveTab] = useState('pengeluaran'); // 'pengeluaran' | 'pemasukan'
   const [expandedDiv, setExpandedDiv] = useState(null);
