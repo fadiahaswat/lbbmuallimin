@@ -22,7 +22,7 @@ import logoImg from '../../assets/logo-tonti-small.webp';
 import titleLogoImg from '../../assets/title-logo.png';
 
 export default function RegistrationStatusModal({ isOpen, onClose }) {
-  const { currentUser, currentTeam, openAuthModal, navigateTo, goBack } = useCompetition();
+  const { currentUser, currentTeam, openAuthModal, navigateTo, goBack, settings } = useCompetition();
 
   const [jenjang, setJenjang] = useState('SMP');
   const [otpValues, setOtpValues] = useState(Array(8).fill(''));
@@ -474,11 +474,12 @@ export default function RegistrationStatusModal({ isOpen, onClose }) {
             type="button"
             onClick={() => {
               if (onClose) onClose();
-              navigateTo('register');
+              if (settings?.registrationOpen === false) openAuthModal('login');
+              else navigateTo('register');
             }}
             className="px-6 py-2.5 bg-linear-to-r from-yellow-400 via-amber-400 to-yellow-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider rounded-xl shadow-2xs transition-all shrink-0"
           >
-            Daftar Sekarang →
+            {settings?.registrationOpen === false ? 'Masuk Portal Peserta →' : 'Daftar Sekarang →'}
           </button>
         </div>
       </main>

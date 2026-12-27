@@ -5,7 +5,8 @@ import { CONTACT, DOWNLOADS } from '../config.js';
 import { GlassButton } from '@/components/liquid-glass';
 
 export default function StickyCta({ isVisible }) {
-  const { openModal, canAccessRegistration } = useCompetition();
+  const { openModal, canAccessRegistration, settings } = useCompetition();
+  const registrationClosed = settings?.registrationOpen === false;
 
   return (
     <div
@@ -52,9 +53,9 @@ export default function StickyCta({ isVisible }) {
         material="tinted"
         className="flex-[1.55] min-w-0 bg-lbb-red-800 text-white font-bold"
         icon={<ArrowRight />}
-        onClick={() => openModal('regWizard')}
+        onClick={() => registrationClosed ? openModal('auth', { tab: 'login' }) : openModal('regWizard')}
       >
-        {canAccessRegistration ? 'Daftar Sekarang!' : 'Buka 26 Okt'}
+        {registrationClosed ? 'Portal Peserta' : canAccessRegistration ? 'Daftar Sekarang!' : 'Buka 26 Okt'}
       </GlassButton>
     </div>
   );

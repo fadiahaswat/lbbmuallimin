@@ -648,6 +648,25 @@ export default function RegistrationWizard({ isOpen, onClose }) {
   const activeTier = PAYMENT.FEE_TIERS.find(t => t.wave === 2) || PAYMENT.FEE_TIERS[0];
   const feeDisplay = `Rp${activeTier?.amountWithCode || PAYMENT.FEE_DISPLAY}`;
 
+  if (!isRegOpenMaster && step !== 4) {
+    const dates = settings?.eventDates || {};
+    return (
+      <main className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center px-4 py-12 font-sans">
+        <div className="w-full max-w-xl bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 text-center space-y-4 shadow-xl">
+          <img src={logoImg} alt="Logo LBB Mu’allimin" className="w-16 h-16 object-contain mx-auto" />
+          <p className="text-xs font-black uppercase tracking-widest text-red-700">Pendaftaran telah ditutup</p>
+          <h1 className="text-2xl sm:text-3xl font-black">Sampai jumpa pada Technical Meeting!</h1>
+          <p className="text-sm text-slate-600">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Sabtu, 9 Januari 2027'} · {dates.technicalMeetingTime || '13.00–16.30 WIB'}</p>
+          <p className="text-sm text-slate-600">Peserta terdaftar tetap dapat mengakses portal peserta.</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <GlassButton type="button" material="tinted" size="md" onClick={() => openAuthModal('login')} className="bg-red-700 text-white font-bold">Masuk Portal Peserta</GlassButton>
+            <GlassButton type="button" size="md" onClick={handleClose} className="font-bold">Kembali ke Beranda</GlassButton>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   // JIKA BELUM 26 OKTOBER & BUKAN LOCALHOST: TAMPILKAN LAYAR INFORMASI JADWAL PENDAFTARAN
   if (!canAccessRegistration) {
     return (

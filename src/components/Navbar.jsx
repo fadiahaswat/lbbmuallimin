@@ -33,7 +33,7 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar({ onOpenMobileMenu }) {
-  const { currentUser, openAuthModal, logoutUser, setActiveView, getUserAvatar } = useCompetition();
+  const { currentUser, openAuthModal, logoutUser, setActiveView, getUserAvatar, settings } = useCompetition();
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
@@ -226,7 +226,7 @@ export default function Navbar({ onOpenMobileMenu }) {
               }
               iconPosition="start"
             >
-              Masuk / Daftar
+              {settings?.registrationOpen === false ? 'Masuk' : 'Masuk / Daftar'}
             </GlassButton>
           ) : (
             <div className="relative" ref={dropdownRef}>

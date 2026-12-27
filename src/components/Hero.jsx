@@ -44,6 +44,7 @@ const CADET_FIGURES = [
 
 export default function Hero() {
   const { openModal, settings, canAccessRegistration } = useCompetition();
+  const registrationClosed = settings?.registrationOpen === false;
   const [activeCadetIndex, setActiveCadetIndex] = useState(0);
   const [scheduleIndex, setScheduleIndex] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() => {
@@ -72,7 +73,7 @@ export default function Hero() {
 
   const schedules = [
     { label: 'Hari-H Lomba', date: compDateText },
-    { label: 'Pendaftaran', date: regRangeText },
+    { label: 'Pendaftaran', date: registrationClosed ? 'Ditutup' : regRangeText },
     { label: 'TM Peserta', date: tmDateText },
     { label: 'Uji Coba', date: trialDateText },
   ];
@@ -232,6 +233,14 @@ export default function Hero() {
               <strong className="text-white font-semibold">SMP/MTs sederajat</strong> se-Daerah Istimewa Yogyakarta oleh Madrasah Mu&apos;allimin Muhammadiyah Yogyakarta.
             </p>
 
+            {registrationClosed && (
+              <div className="w-full max-w-xl rounded-2xl border border-amber-400/30 bg-slate-950/60 px-4 py-3 text-center lg:text-left" role="status">
+                <p className="text-xs sm:text-sm font-black uppercase tracking-widest text-amber-300">Pendaftaran telah ditutup</p>
+                <p className="mt-1 text-base sm:text-lg font-bold text-white">Sampai jumpa pada Technical Meeting!</p>
+                <p className="mt-1 text-xs sm:text-sm text-slate-300">{tmDateText} · {settings?.eventDates?.technicalMeetingTime || EVENT.TECHNICAL_MEETING_TIME || '13.00–16.30 WIB'}</p>
+              </div>
+            )}
+
             {/* 5. Primary & Secondary CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto pt-1">
               <GlassButton
@@ -241,9 +250,9 @@ export default function Hero() {
                 className="bg-amber-400 text-slate-950 font-black uppercase tracking-wider"
                 icon={<ArrowRight />}
                 iconPosition="end"
-                onClick={() => openModal('regWizard')}
+                onClick={() => registrationClosed ? openModal('auth', { tab: 'login' }) : openModal('regWizard')}
               >
-                {canAccessRegistration ? 'Daftar Sekarang' : 'Daftar (Buka 26 Okt)'}
+                {registrationClosed ? 'Masuk Portal Peserta' : canAccessRegistration ? 'Daftar Sekarang' : 'Daftar (Buka 26 Okt)'}
               </GlassButton>
 
               <GlassButton asChild size="lg" className="text-white font-bold uppercase tracking-wider" icon={<Download />} iconPosition="end">
