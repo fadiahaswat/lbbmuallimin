@@ -29,6 +29,7 @@ export default function AuthModal() {
     goBack,
     activeView,
     setActiveView,
+    settings,
   } = useCompetition();
 
   useEffect(loadGoogleIdentity, []);
@@ -304,7 +305,7 @@ export default function AuthModal() {
           Cek Status Pendaftaran
         </GlassButton>
 
-        <GlassButton
+        {settings?.registrationOpen !== false && <GlassButton
           type="button"
           material="tinted"
           size="lg"
@@ -315,7 +316,7 @@ export default function AuthModal() {
           className="w-full h-12 px-5 bg-[#8B0000] hover:bg-[#7f1d1d] text-white font-bold text-sm shadow-xs hover:shadow-md"
         >
           Daftar Peleton Baru
-        </GlassButton>
+        </GlassButton>}
       </div>
 
       {/* Minimal Centered Helper & Support Link */}

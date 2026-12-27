@@ -157,6 +157,29 @@ export default function Registration() {
 
   const calculatedAmount = platoonCalc === 2 ? '800.108' : PAYMENT.FEE_DISPLAY || '400.108';
 
+  if (!isRegOpenMaster) {
+    const dates = settings?.eventDates || {};
+    return (
+      <section id="registration" className="py-16 lg:py-24 bg-slate-950 text-white border-t border-slate-900 font-sans">
+        <div className="container mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="rounded-3xl border border-amber-400/25 bg-slate-900/80 p-6 sm:p-10 text-center shadow-xl">
+            <p className="text-xs font-black uppercase tracking-widest text-amber-300">Pendaftaran telah ditutup</p>
+            <h2 className="mt-3 text-2xl sm:text-4xl font-black leading-tight">Sampai jumpa pada Technical Meeting!</h2>
+            <p className="mt-3 text-sm text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027.</p>
+            <div className="mt-6 max-w-lg mx-auto rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1 text-sm">
+              <p className="font-bold text-amber-300">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Sabtu, 9 Januari 2027'}</p>
+              <p>{dates.technicalMeetingTime || '13.00–16.30 WIB'}</p>
+              <p className="text-slate-300">{dates.technicalMeetingVenue || 'Aula Kampus Induk Madrasah Mu’allimin, Wirobrajan, Yogyakarta'}</p>
+            </div>
+            <p className="mt-4 text-xs sm:text-sm text-slate-400">Peserta terdaftar dapat melengkapi berkas melalui portal peserta.</p>
+            <GlassButton type="button" size="lg" material="tinted" onClick={() => openModal('auth', { tab: 'login' })} className="mt-5 mx-auto bg-amber-400 text-slate-950 font-black" icon={<ArrowRight />}>Masuk Portal Peserta</GlassButton>
+          </div>
+          <div className="mt-8"><RegisteredSchoolsShowcase variant="grid" /></div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       id="registration"
