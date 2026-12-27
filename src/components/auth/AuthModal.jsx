@@ -1,26 +1,9 @@
 import { loadGoogleIdentity } from '../../services/googleIdentity.js';
 import React, { useState, useEffect } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  AlertCircle,
-  Clock,
-  Loader2,
-  SearchCheck,
-  QrCode,
-  CalendarCheck,
-  Trophy
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertCircle, Clock, Loader2, SearchCheck } from 'lucide-react';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import logoImg from '../../assets/logo-tonti.png';
-import titleLogoImg from '../../assets/title-logo.png';
 import { SITE, GOOGLE_AUTH } from '../../config.js';
-import { GlassButton } from '@/components/liquid-glass';
-
-// Foto resolusi tinggi 4K (section-tentang) untuk latar belakang progresif
-const AUTH_BG_SLIDES = [
-  { webp: '/section-tentang.webp', fallback: '/section-tentang.jpg' },
-];
 
 export default function AuthModal() {
   const {
@@ -37,61 +20,8 @@ export default function AuthModal() {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [errorType, setErrorType] = useState('');
-  const [loadedSlides, setLoadedSlides] = useState([]);
-  const [activeSlidePos, setActiveSlidePos] = useState(0);
 
   const isOpen = activeView === 'auth' || Boolean(authModal?.isOpen);
-
-  // Preload foto HD secara bertahap; hanya tampilkan jika sudah terload sempurna
-  useEffect(() => {
-    if (!isOpen) return;
-    let cancelled = false;
-
-    const preloadOne = (slide) =>
-      new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          if (typeof img.decode === 'function') {
-            img.decode().catch(() => {}).finally(() => resolve(slide.webp));
-          } else {
-            resolve(slide.webp);
-          }
-        };
-        img.onerror = () => {
-          const fb = new Image();
-          fb.onload = () => resolve(slide.fallback);
-          fb.onerror = () => resolve(null);
-          fb.src = slide.fallback;
-        };
-        img.src = slide.webp;
-      });
-
-    (async () => {
-      for (const slide of AUTH_BG_SLIDES) {
-        if (cancelled) break;
-        const readyUrl = await preloadOne(slide);
-        if (!cancelled && readyUrl) {
-          setLoadedSlides((prev) => (prev.includes(readyUrl) ? prev : [...prev, readyUrl]));
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen]);
-
-  // Rotasi lembut hanya antar foto yang sudah benar-benar siap
-  useEffect(() => {
-    if (!isOpen || loadedSlides.length <= 1) return;
-    const timer = setInterval(() => {
-      setActiveSlidePos((prev) => (prev + 1) % loadedSlides.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, [isOpen, loadedSlides.length]);
-
-  const hasPhotoBg = loadedSlides.length > 0;
-  const currentSlideIdx = hasPhotoBg ? activeSlidePos % loadedSlides.length : 0;
 
   const clientId = GOOGLE_AUTH.CLIENT_ID;
 
@@ -183,81 +113,64 @@ export default function AuthModal() {
 
   if (!isOpen) return null;
 
-  // Shared Brand Photo Backdrop (Dipakai senada di Header Mobile & Panel Kiri Desktop)
-  const renderBrandPhotoBackdrop = () => (
-    <>
-      {/* Fallback Crimson-Obsidian Gradient & Ghost Milad (Tampil Instan Sebelum Foto Siap) */}
-      <div className={`absolute inset-0 pointer-events-none transition-opacity duration-1000 ${hasPhotoBg ? 'opacity-0' : 'opacity-100'}`}>
-        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-amber-400/20 blur-3xl" />
-        <div className="absolute -bottom-20 -left-16 w-64 h-64 rounded-full bg-red-600/30 blur-3xl" />
-        <img
-          src="/logo-milad-red.svg"
-          alt=""
-          aria-hidden="true"
-          className="absolute -bottom-10 -right-10 w-52 h-auto object-contain opacity-[0.09] saturate-[0.3] select-none"
+  const registrationOpen = settings?.registrationOpen !== false;
+
+  return (
+    <main className="relative isolate min-h-screen supports-[height:100svh]:min-h-svh flex flex-col bg-[#181719] text-white overflow-x-hidden font-sans">
+      {/* An original luminous halo, inspired by the reference, using the LBB crimson/gold palette. */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+        <div className="absolute inset-0" style={{background: 'linear-gradient(180deg, #201b1c 0%, #181719 45%, #171619 100%)'}} />
+        <div
+          className="absolute left-1/2 -translate-x-1/2 top-[max(2rem,6vh)]"
+          style={{
+            width: 'min(130vw, 1080px)',
+            height: 'clamp(250px, 48vh, 480px)',
+            background: 'radial-gradient(ellipse 49% 76% at 50% 86%, #181719 0 44%, #32121b 50%, #841e29 57%, #d84c43 62%, #efb361 69%, #fde5bb 73%, rgba(248,204,146,.26) 79%, transparent 88%)',
+            filter: 'blur(14px)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 56%, transparent 95%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 56%, transparent 95%)',
+            opacity: 0.94,
+          }}
         />
+        <div className="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-[#181719] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#181719] via-[#181719]/95 to-transparent" />
       </div>
+      <header className="relative z-10 mx-auto w-full max-w-6xl flex items-center justify-between gap-3 px-5 sm:px-8 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
+        <button
+          type="button"
+          onClick={handleClose}
+          className="min-h-11 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white/75 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-lg py-1 px-1 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" /> Beranda
+        </button>
+        <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-white/55">LBB Mu’allimin {SITE.YEAR}</span>
+      </header>
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-end px-6 sm:px-8 pt-[clamp(6.5rem,20vh,13rem)] pb-[max(2rem,env(safe-area-inset-bottom))] lg:justify-center lg:pt-24 lg:pb-12">
+        <div className="w-full max-w-[400px] text-center">
+          <img src={logoImg} alt="Logo LBB Mu’allimin 2027" width="80" height="80" className="mx-auto h-[72px] sm:h-20 w-auto object-contain mb-7" loading="eager" decoding="async" />
+          <h1 className="text-[clamp(1.8rem,6.5vw,2.4rem)] leading-[1.12] tracking-tight font-extrabold text-white">Masuk Portal Tim</h1>
+          <p className="mt-3 text-sm sm:text-base leading-relaxed text-white/70 max-w-[330px] mx-auto">
+            Gunakan akun Google yang terdaftar atau diberi akses oleh panitia LBB Mu’allimin.
+          </p>
 
-      {/* Progressive HD Photo Slideshow */}
-      {hasPhotoBg && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-          {loadedSlides.map((url, idx) => (
-            <img
-              key={url}
-              src={url}
-              alt=""
-              className={`absolute inset-0 w-full h-full object-cover scale-[1.03] transition-opacity duration-1000 ease-in-out ${
-                idx === currentSlideIdx ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          ))}
-          {/* Lapisan Gelap Frosted + Brand Crimson-Obsidian Scrim agar teks & elemen selalu tajam */}
-          <div className="absolute inset-0 bg-slate-950/55 backdrop-blur-xs" />
-          <div className="absolute inset-0 bg-linear-to-t from-slate-950/95 via-[#450a0a]/55 to-slate-950/60" />
-        </div>
-      )}
-    </>
-  );
-
-  // Shared Auth Action Controls (Senada 100% antara Mobile & Desktop — Pill Geometry + Brand Palette)
-  const renderAuthActions = () => (
-    <div className="space-y-4">
-      <p className="text-sm text-slate-600 leading-relaxed">Gunakan akun Google yang telah terdaftar atau diberi akses oleh panitia.</p>
-      {/* Error Message Banner */}
-      {loginError && (
-        <div className={`p-3.5 rounded-2xl border text-xs leading-relaxed text-left ${
-          errorType === 'pending_approval'
-            ? 'bg-amber-50 border-amber-300 text-amber-950'
-            : 'bg-rose-50 border-rose-200 text-rose-800'
-        }`}>
-          <div className="flex items-start gap-2.5">
-            {errorType === 'pending_approval' ? (
-              <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-            )}
-            <div className="space-y-1">
-              <span className="font-bold block">
-                {errorType === 'pending_approval' ? 'Menunggu Persetujuan Admin' : 'Tidak Dapat Masuk'}
-              </span>
-              <p>{loginError}</p>
+          {loginError && (
+            <div role="alert" className={`mt-5 rounded-xl border p-3.5 text-sm text-left leading-relaxed flex gap-2.5 ${errorType === 'pending_approval' ? 'border-amber-400/35 bg-amber-950/50 text-amber-100' : 'border-red-500/40 bg-red-950/50 text-rose-100'}`}>
+              {errorType === 'pending_approval' ? <Clock className="w-4 h-4 shrink-0 mt-0.5" /> : <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />}
+              <div>
+                <p className="font-bold">{errorType === 'pending_approval' ? 'Menunggu Persetujuan Admin' : 'Tidak Dapat Masuk'}</p>
+                <p className="mt-1 text-xs">{loginError}</p>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {/* Primary Pill Button: Sign in with Google */}
-      <button
-        type="button"
-        onClick={handleGoogleSignIn}
-        disabled={isSigningIn}
-        className="w-full min-h-12 px-4 rounded-xl border border-slate-800 bg-slate-950 text-white font-bold text-sm flex justify-center items-center gap-3 hover:bg-slate-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-60 disabled:cursor-wait transition-colors"
-      >
-        {
-          isSigningIn ? (
-            <Loader2 className="w-4 h-4 animate-spin text-[#FFD700]" />
-          ) : (
-            <svg className="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" viewBox="0 0 24 24">
+          <div className="mt-7 sm:mt-9 space-y-3">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isSigningIn}
+              className="w-full min-h-[54px] px-5 rounded-full border border-white/80 bg-white text-[#181719] font-bold text-sm sm:text-base flex justify-center items-center gap-3 shadow-[0_0_24px_rgba(255,255,255,.16)] hover:bg-amber-50 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 disabled:opacity-65 disabled:cursor-wait transition-all"
+            >
+              {isSigningIn ? <Loader2 className="w-5 h-5 animate-spin text-slate-700" /> : (<svg className="w-5 h-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"
                 d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
@@ -274,251 +187,33 @@ export default function AuthModal() {
                 fill="#EA4335"
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
               />
-            </svg>
-          )
-        }
-                {isSigningIn ? 'Menghubungkan Google...' : 'Masuk dengan Google'}
-      </button>
+            </svg>)}
+              {isSigningIn ? 'Menghubungkan Google...' : 'Masuk dengan Google'}
+            </button>
 
-      <div className="relative flex items-center gap-3 text-[11px] font-medium text-slate-400 py-0.5">
-        <span className="flex-1 h-px bg-slate-200" />
-        <span>atau cek status</span>
-        <span className="flex-1 h-px bg-slate-200" />
-      </div>
-
-      <div className="space-y-2.5">
-        <button
-          type="button"
-          onClick={() => {
-            handleClose();
-            setActiveView('status_check');
-          }}
-          className="w-full min-h-12 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center gap-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-        >
-          <SearchCheck className="w-5 h-5 shrink-0 text-red-800" />
-          <span className="flex-1 text-left">Cek Status Pendaftaran</span>
-          <ArrowRight className="w-4 h-4 shrink-0 text-slate-400" />
-        </button>
-
-        {settings?.registrationOpen !== false && <GlassButton
-          type="button"
-          material="tinted"
-          size="lg"
-          onClick={() => {
-            handleClose();
-            setActiveView('register');
-          }}
-          className="w-full h-12 px-5 bg-[#8B0000] hover:bg-[#7f1d1d] text-white font-bold text-sm"
-        >
-          Daftar Peleton Baru
-        </GlassButton>}
-      </div>
-
-      <div className="pt-4 mt-1 border-t border-slate-100 text-center">
-        <p className="text-xs text-slate-600">
-          Butuh bantuan login?{' '}
-          <a
-            href={`https://wa.me/6281947491505?text=Halo%20Panitia%20LBB%20Mu'allimin%202027,%20saya%20butuh%20bantuan%20login%20portal.`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold text-red-800 underline underline-offset-2 hover:text-red-950 transition-colors"
-          >
-            Hubungi Panitia (WA)
-          </a>
-        </p>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen bg-slate-950 flex flex-col lg:items-center lg:justify-center lg:px-4 lg:py-8 selection:bg-red-700 selection:text-white font-sans relative overflow-hidden">
-      {/* Subtle Brand Ambient Backdrop (Desktop) */}
-      <div className="hidden lg:block absolute inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-        <div
-          className="absolute inset-0 opacity-[0.12]"
-          style={{
-            backgroundImage: 'radial-gradient(#475569 1px, transparent 1px)',
-            backgroundSize: '26px 26px',
-          }}
-        />
-        <div className="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full bg-red-900/20 blur-[130px]" />
-        <div className="absolute -bottom-32 -right-24 w-[420px] h-[420px] rounded-full bg-amber-500/10 blur-[130px]" />
-      </div>
-
-      {/* ============================================================== */}
-      {/* MOBILE LAYOUT (< lg): Full-Screen Edge-to-Edge Native App Feel */}
-      {/* ============================================================== */}
-      <main className="lg:hidden w-full min-h-screen supports-[height:100svh]:min-h-svh relative z-10 flex flex-col bg-slate-950">
-        <div className="relative bg-linear-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 px-5 pt-5 pb-12 text-center overflow-hidden">
-          {renderBrandPhotoBackdrop()}
-          <div className="relative z-10 flex items-center justify-between">
             <button
               type="button"
-              onClick={handleClose}
-              className="inline-flex items-center gap-2 min-h-10 rounded-xl px-3 text-xs font-bold border border-white/20 bg-slate-950/45 text-white hover:bg-slate-950/70"
+              onClick={() => {
+                handleClose();
+                setActiveView('status_check');
+              }}
+              className="mx-auto min-h-11 px-3 inline-flex items-center justify-center gap-2 text-sm text-white/80 font-semibold hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-lg"
             >
-              <ArrowLeft className="w-4 h-4" /> Beranda
+              <SearchCheck className="w-4 h-4" /> Cek Status Pendaftaran <ArrowRight className="w-3.5 h-3.5 opacity-70" />
             </button>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Portal resmi</span>
+            {registrationOpen && (
+              <button type="button" onClick={() => { handleClose(); setActiveView('register'); }} className="mx-auto block min-h-11 px-3 rounded-lg text-sm font-semibold text-amber-300 hover:text-amber-100">
+                Daftar Peleton Baru
+              </button>
+            )}
           </div>
-          <div className="relative z-10 flex flex-col items-center gap-4 pt-9 pb-1">
-            <div className="flex items-center justify-center gap-3">
-              <img src={logoImg} alt="Logo LBB Mu'allimin" className="h-12 w-auto" width="48" height="48" decoding="async" />
-              <img src={titleLogoImg} alt="LBB Mu'allimin 2027" className="h-9 w-auto object-contain max-w-[185px]" decoding="async" />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200/85">Kontingen {SITE.YEAR}</p>
-              <h1 className="mt-1 text-[clamp(1.65rem,6.8vw,2.1rem)] font-black text-white tracking-tight leading-tight">Masuk Portal Tim</h1>
-            </div>
+          <div className="mt-5 pt-5 border-t border-white/10 text-xs sm:text-sm text-white/55">
+            Butuh bantuan login?{' '}
+            <a href="https://wa.me/6281947491505?text=Halo%20Panitia%20LBB%20Mu'allimin%202027,%20saya%20butuh%20bantuan%20login%20portal." target="_blank" rel="noopener noreferrer" className="text-white/90 font-semibold underline underline-offset-4 hover:text-amber-200">Hubungi Panitia (WA)</a>
           </div>
+          <p className="mt-7 text-[10px] leading-relaxed text-white/35">© {SITE.YEAR} Madrasah Mu’allimin Muhammadiyah Yogyakarta</p>
         </div>
-
-        <div className="-mt-5 relative z-10 mx-4 sm:mx-auto w-[calc(100%-2rem)] max-w-lg rounded-[1.5rem] border border-white/10 bg-white px-5 sm:px-7 py-6 shadow-[0_18px_48px_rgba(0,0,0,0.35)]">
-          {renderAuthActions()}
-        </div>
-        <div className="mx-auto max-w-lg w-full px-5 mt-6">
-          <div className="flex items-center justify-center gap-2.5 text-[10px] font-semibold text-slate-300 flex-wrap">
-            <span className="inline-flex items-center gap-1.5"><QrCode className="w-3.5 h-3.5 text-amber-300" /> Berkas &amp; QR Pass</span>
-            <span className="w-px h-3 bg-white/20" />
-            <span className="inline-flex items-center gap-1.5"><CalendarCheck className="w-3.5 h-3.5 text-amber-300" /> Jadwal Lomba</span>
-            <span className="w-px h-3 bg-white/20" />
-            <span className="inline-flex items-center gap-1.5"><Trophy className="w-3.5 h-3.5 text-amber-300" /> Rekap Nilai</span>
-          </div>
-        </div>
-        <p className="mt-auto text-center text-[10.5px] text-slate-400 px-5 pt-8 pb-6">
-          © {SITE.YEAR} Madrasah Mu'allimin Muhammadiyah Yogyakarta
-        </p>
-      </main>
-
-      {/* ============================================================== */}
-      {/* DESKTOP LAYOUT (lg+): White Framed Shell + Inset Photo Panel   */}
-      {/* ============================================================== */}
-      <main className="hidden lg:flex w-full max-w-[1040px] relative z-10 flex-col items-center gap-5">
-        <div className="w-full rounded-[32px] bg-white p-3 shadow-[0_32px_90px_rgba(0,0,0,0.55)] grid grid-cols-12 min-h-[600px]">
-          
-          {/* LEFT INSET PANEL: Brand Photo Showcase (Senada 100% dengan Header Mobile) */}
-          <div className="col-span-6 rounded-[24px] relative overflow-hidden bg-linear-to-br from-[#7f1d1d] via-[#450a0a] to-slate-950 p-8 flex flex-col justify-between text-white">
-            {renderBrandPhotoBackdrop()}
-
-            {/* Top Left Official Logo Lockup + Slide Dots */}
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-2.5">
-                <img
-                  src={logoImg}
-                  alt="Logo Tonti Mu'allimin"
-                  className="h-10 w-auto drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
-                  width="40"
-                  height="40"
-                  decoding="async"
-                />
-                <img
-                  src={titleLogoImg}
-                  alt="LBB Mu'allimin 2027"
-                  className="h-8 w-auto object-contain max-w-[175px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
-                  decoding="async"
-                />
-              </div>
-
-              {loadedSlides.length > 1 && (
-                <div className="flex items-center gap-1.5">
-                  {loadedSlides.map((url, idx) => (
-                    <button
-                      key={url}
-                      type="button"
-                      onClick={() => setActiveSlidePos(idx)}
-                      aria-label={`Foto ${idx + 1}`}
-                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                        idx === currentSlideIdx ? 'w-5 bg-amber-400' : 'w-1.5 bg-white/35 hover:bg-white/60'
-                      }`}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Editorial Title + 3 Uniform Frosted Glass Cards */}
-            <div className="relative z-10 space-y-5">
-              <div className="space-y-1.5">
-                <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-white/75">
-                  Portal Resmi Kontingen {SITE.YEAR}
-                </p>
-                <h2 className="text-[30px] font-extrabold tracking-tight text-white leading-tight">
-                  Kelola Peleton Anda
-                </h2>
-                <p className="text-xs text-white/80 leading-relaxed max-w-sm">
-                  Layanan terpadu kontingen peserta yang telah disetujui (ACC) oleh panitia.
-                </p>
-              </div>
-
-              {/* 3 Uniform Airy Frosted Glass Tiles */}
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-2xl bg-white/12 border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
-                  <span className="w-8 h-8 rounded-xl bg-white/15 border border-white/15 text-[#FFD700] flex items-center justify-center">
-                    <QrCode className="w-4 h-4" />
-                  </span>
-                  <p className="text-[11.5px] font-semibold leading-snug text-white/95 mt-3">
-                    Personel, Berkas &amp; QR Pass
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-white/12 border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
-                  <span className="w-8 h-8 rounded-xl bg-white/15 border border-white/15 text-[#FFD700] flex items-center justify-center">
-                    <CalendarCheck className="w-4 h-4" />
-                  </span>
-                  <p className="text-[11.5px] font-semibold leading-snug text-white/95 mt-3">
-                    Jadwal UCL, Materi &amp; Basecamp
-                  </p>
-                </div>
-
-                <div className="rounded-2xl bg-white/12 border border-white/20 backdrop-blur-md text-white p-3.5 flex flex-col justify-between min-h-[104px]">
-                  <span className="w-8 h-8 rounded-xl bg-white/15 border border-white/15 text-[#FFD700] flex items-center justify-center">
-                    <Trophy className="w-4 h-4" />
-                  </span>
-                  <p className="text-[11.5px] font-semibold leading-snug text-white/95 mt-3">
-                    Rekap Nilai &amp; Klasemen Resmi
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT CLEAN WHITE AUTH PANEL */}
-          <div className="col-span-6 px-10 xl:px-14 py-10 flex flex-col justify-center">
-            <div className="max-w-[360px] w-full mx-auto space-y-6">
-              <div className="text-center space-y-1.5">
-                <h1 className="text-2xl font-black text-slate-950 tracking-tight">
-                  Masuk Portal Tim
-                </h1>
-                <p className="text-xs text-slate-500">
-                  Autentikasi resmi kontingen LBB Mu'allimin {SITE.YEAR}
-                </p>
-              </div>
-
-              {renderAuthActions()}
-            </div>
-          </div>
-
-        </div>
-
-        {/* Clean Minimal Back Button & Footer Underneath Frame */}
-        <div className="w-full flex items-center justify-between px-2">
-          <GlassButton
-            type="button"
-            material="clear"
-            size="sm"
-            onClick={handleClose}
-            icon={<ArrowLeft className="w-3.5 h-3.5 text-slate-300 group-hover:text-white group-hover:-translate-x-0.5 transition-transform" />}
-            iconPosition="start"
-            className="text-xs font-bold px-4 text-slate-200 hover:text-white group"
-          >
-            Kembali ke Beranda
-          </GlassButton>
-
-          <span className="text-[11px] text-slate-500">
-            © {SITE.YEAR} Madrasah Mu'allimin Muhammadiyah Yogyakarta
-          </span>
-        </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }

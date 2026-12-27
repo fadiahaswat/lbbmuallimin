@@ -70,7 +70,7 @@ try {
       await page.getByAltText('QR Code ' + code).waitFor();
       await fits();
       await click('Masuk ke Portal Peserta');
-      await show(width < 640 ? 'Masuk Portal Tim' : 'Kelola Peleton Anda');
+      await show('Masuk Portal Tim');
 
       await home();
       await click('Cek Status Peleton');
