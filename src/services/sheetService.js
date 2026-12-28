@@ -340,6 +340,13 @@ export function fetchRegistrationStatus(regCode) {
   return readSheet({ action: 'registrationStatus', regCode }, '');
 }
 
+export function fetchSignedRegistrationReceipt(teamId) {
+  if (!sessionToken() || typeof teamId !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(teamId)) {
+    return Promise.resolve({success:false,error:'Sesi atau peleton tidak valid.'});
+  }
+  return readSheet({action:'registrationReceipt',teamId});
+}
+
 export function fetchParticipantTeamScore(teamId) {
   return readSheet({ action: 'getTeamScore', teamId });
 }
