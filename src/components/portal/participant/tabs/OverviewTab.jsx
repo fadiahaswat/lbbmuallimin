@@ -40,6 +40,7 @@ import { HARI_H_SCHEDULE, UJI_COBA_SCHEDULE } from '../../../../data/scheduleMat
 import { calculateDynamicTrialSchedule } from '../../../../context/competitionHelpers.js';
 import { generateSmartTrialPlan, TRIAL_TIME_SLOTS } from '../../../trial/trialPlanGenerator.js';
 import { requiredReadiness, nextAgenda, countdownParts } from '../readiness.mjs';
+import RegistrationReceiptCard from '../components/RegistrationReceiptCard.jsx';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function OverviewTab({
@@ -1292,6 +1293,8 @@ export default function OverviewTab({
               </GlassButton>
             </div>
           </article>
+
+          <RegistrationReceiptCard currentTeam={currentTeam} />
 
           {/* PENDAMPING PELETON - LO & POSKO BANTUAN */}
           <article className="overflow-hidden rounded-[24px] border border-slate-200/90 bg-white shadow-[0_14px_34px_rgba(15,23,42,0.055)]">
