@@ -254,7 +254,7 @@ async function readSheet(query, accessToken = sessionToken(), startSession = fal
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: 'read', query, accessToken, ...(startSession ? { startSession: true } : {}) }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(query.action === 'registrationReceipt' ? 90000 : 30000),
     });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const result = await response.json();
