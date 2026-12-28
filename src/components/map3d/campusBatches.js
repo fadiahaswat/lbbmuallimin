@@ -41,7 +41,7 @@ export function batchCampus(scene, parts, contactGeometry) {
     const key = [geometry.id, materialKey, mesh.castShadow, mesh.receiveShadow, level].join(':');
     if (!groups.has(key)) groups.set(key, { geometry, mat, plain, level, entries: [] });
     const group = groups.get(key);
-    if (level !== 'world' && !mesh.children.length) {
+    if ((level === 'near' || level === 'far') && !mesh.children.length) {
       if (!pivots.has(mesh.parent)) pivots.set(mesh.parent, {near: [], far: []});
       pivots.get(mesh.parent)[level].push({mesh, group});
     } else {
@@ -61,6 +61,11 @@ export function batchCampus(scene, parts, contactGeometry) {
       return;
     }
     if (mesh.material.isShaderMaterial) return;
+    if (geo.userData.campusLod) {
+      collect(mesh, geo, null, 'foliageNear');
+      collect(mesh, geo.userData.campusLod, null, 'foliageFar');
+      return;
+    }
     const p = geo.parameters;
     if (geo.isBufferGeometry && geo.type === 'BoxGeometry' && geo.attributes.position.count === 24 &&
         p.width > 0 && p.height > 0 && p.depth > 0) {
@@ -130,6 +135,7 @@ export function batchCampus(scene, parts, contactGeometry) {
       camera.updateMatrixWorld();
       frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       const detailSq = personDetailDistance(compact) ** 2;
+      const foliageSq = (compact ? 24 : 48) ** 2;
       const minRadiusSq = compact ? 0.000016 : 0.000004;
       for (const mesh of smallProps) {
         sphere.copy(mesh.geometry.boundingSphere).applyMatrix4(mesh.matrixWorld);
@@ -174,6 +180,7 @@ export function batchCampus(scene, parts, contactGeometry) {
           if (cull && !frustum.intersectsSphere(sphere)) continue;
           const d2 = sphere.center.distanceToSquared(camera.position);
           if (level === 'world' && sphere.radius ** 2 < d2 * minRadiusSq) continue;
+          if (level === 'foliageNear' && d2 > foliageSq || level === 'foliageFar' && d2 <= foliageSq) continue;
           if (level === 'near' && d2 > detailSq || level === 'far' && d2 <= detailSq) continue;
           let node = parent;
           while (node && node.visible) node = node.parent;
