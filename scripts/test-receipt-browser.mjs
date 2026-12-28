@@ -71,12 +71,10 @@ try {
       return route.abort();
     });
     await page.goto(origin);
-    const countdown=page.getByLabel('Hitung mundur menuju hari-H lomba');
-    await countdown.waitFor({timeout:30000});
-    for(const label of ['Hari','Jam','Menit','Detik'])await countdown.getByText(label,{exact:true}).waitFor();
-    assert.equal(await countdown.getByText('Menuju Hari-H Lomba',{exact:true}).count(),0);
-    assert.equal(await countdown.getByText(/Sedayu, Bantul/).count(),0);
-    await page.screenshot({path:'/tmp/countdown-'+width+'.png'});
+    await page.locator('#home').waitFor({timeout:30000});
+    assert.equal(await page.locator('#home').getByLabel('Hitung mundur menuju hari-H lomba').count(),0);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({path:'/tmp/hero-without-countdown-'+width+'.png'});
     const button=page.getByText('Masuk Portal Peserta',{exact:true}).first();
     await button.click();
     await page.getByRole('heading',{name:'Masuk Portal Tim'}).waitFor();
@@ -85,7 +83,7 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errs,[]);
     await page.screenshot({path:'/tmp/login-dark-'+width+'.png'});
-    console.log('countdown and OLED login '+width+'px OK');
+    console.log('hero without countdown and OLED login '+width+'px OK');
     await page.close();
   }
 }finally{await browser?.close();await server.close();}
