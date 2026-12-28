@@ -475,6 +475,7 @@ function readRequest_(params, actor) {
       return jsonResponse({ success: true, data: found ? pick_(found, teamFields + ' regCode') : null });
     }
     var teams = rows_(ss, 'teams');
+    if (action === 'registrationReceipt') return readSignedRegistrationReceipt_(params, actor, teams);
     if (action === 'teamAttachment') return readTeamAttachment_(params, actor, teams);
     if (action === 'publicSchoolLogo') return readPublicSchoolLogo_(params, actor, teams);
     if (action === 'checkEmail' || action === 'getTeamScore') {
@@ -1658,4 +1659,105 @@ function cleanupDeadColumnsInSheet(sheet, deadColumnNames) {
     }
   }
   return removed;
+}
+
+
+/**
+ * Signed receipt issuance. The private archive and approval manifest are
+ * configured ONLY in Script Properties; no asset ID or approval data is
+ * shipped to the client or committed to git. ZIP entries are flattened PDFs.
+ */
+function signedReceiptHex_(bytes) {
+  return Array.from(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)).map(function(b) {
+    return ('0' + ((Number(b) + 256) % 256).toString(16)).slice(-2);
+  }).join('');
+}
+function receiptFeeInt_(value) {
+  var s=String(value == null ? '' : value).trim();
+  if (!/^[0-9]+$/.test(s) && !/^\d{1,3}(\.\d{3})+$/.test(s)) return null;
+  var amount=Number(s.replace(/\./g,''));
+  return Number.isSafeInteger(amount) && amount>0 ? amount:null;
+}
+function receiptName_(value) {return String(value || '').trim().replace(/\s+/g,' ');}
+function receiptEligibleTeam_(params, actor, teams) {
+  if (!actor || actor.role!=='peserta' || actor.disabledStaff || !actor.email ||
+      !(Number(actor.sessionExpiresAt)>Date.now()) ||
+      typeof params.teamId!=='string' || !/^[A-Za-z0-9_-]{1,100}$/.test(params.teamId)) return null;
+  var owned=teams.filter(function(t) {
+    return String(t.id)===params.teamId && normalizeGmailAddress(t.email || '')===normalizeGmailAddress(actor.email);
+  });
+  if (owned.length!==1) return null;
+  var team=owned[0], code=String(team.regCode || '').trim().toUpperCase();
+  if (team.isDummy===true || String(team.isDummy).toLowerCase()==='true' ||
+      code==='LBB27-SD-8S1P-UQRD' ||
+      /\b(TESTING|TEST|DUMMY|COBA)\b/i.test([team.schoolName,team.schoolBaseName,team.platoonName].join(' ')) ||
+      !/^LBB27-(SD|SMP)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code) ||
+      ['registered','verified','drawn'].indexOf(String(team.status).toLowerCase())<0 ||
+      ['paid','verified'].indexOf(String(team.paymentStatus).toLowerCase())<0 ||
+      ['SD','SMP'].indexOf(team.jenjang)<0 || !receiptName_(team.schoolName)) return null;
+  return team;
+}
+function allowReceiptDownload_(teamId) {
+  var cache=CacheService.getScriptCache(), lock=LockService.getScriptLock();
+  try {
+    lock.waitLock(1500);
+    var windowKey=Math.floor(Date.now()/60000);
+    var globalKey='LBB_RECEIPT_GLOBAL_'+windowKey;
+    var teamKey='LBB_RECEIPT_TEAM_'+windowKey+'_'+digest_(teamId);
+    var globalCount=Number(cache.get(globalKey)||0), teamCount=Number(cache.get(teamKey)||0);
+    if (globalCount>=40 || teamCount>=4) return false;
+    cache.put(globalKey,String(globalCount+1),75);
+    cache.put(teamKey,String(teamCount+1),75);
+    return true;
+  } catch (_) { return false; }
+  finally {try{lock.releaseLock();}catch(_){}}
+}
+function readPrivateReceiptBlob_(props,idKey,hashKey,maxBytes,mime) {
+  var id=String(props.getProperty(idKey)||''), sha=String(props.getProperty(hashKey)||'').toLowerCase();
+  var folder=String(props.getProperty('LBB_SIGNED_RECEIPTS_FOLDER_ID')||'');
+  if (!/^[A-Za-z0-9_-]{15,100}$/.test(id)||!/^[a-f0-9]{64}$/.test(sha)||!/^[A-Za-z0-9_-]{15,100}$/.test(folder)) throw Error('Receipt configuration incomplete');
+  var f=DriveApp.getFileById(id), parents=f.getParents(), bound=false;
+  while(parents.hasNext()) if(parents.next().getId()===folder) bound=true;
+  if(!bound||f.isTrashed()||f.getMimeType()!==mime||f.getSharingAccess()!==DriveApp.Access.PRIVATE||
+      Number(f.getSize())<1||Number(f.getSize())>maxBytes) throw Error('Receipt file not private or invalid');
+  var owner=f.getOwner().getEmail();
+  var others=f.getEditors().concat(f.getViewers()).some(function(u){return !owner || u.getEmail()!==owner;});
+  if(others)throw Error('Receipt source has unexpected grantees');
+  var blob=f.getBlob();
+  if(signedReceiptHex_(blob.getBytes())!==sha)throw Error('Receipt source integrity mismatch');
+  return blob;
+}
+function readSignedRegistrationReceipt_(params,actor,teams) {
+  var team=receiptEligibleTeam_(params,actor,teams);
+  if(!team) return denied_('Kuitansi tidak tersedia untuk akun atau status pembayaran ini.');
+  if(!allowReceiptDownload_(String(team.id))) return jsonResponse({success:false,code:'RATE_LIMITED',error:'Terlalu banyak unduhan. Coba lagi dalam satu menit.'});
+  var props=PropertiesService.getScriptProperties();
+  if(props.getProperty('LBB_SIGNED_RECEIPTS_ENABLED')!=='true')return denied_('Kuitansi resmi belum diterbitkan. Hubungi panitia.');
+  try {
+    var manifest=JSON.parse(readPrivateReceiptBlob_(props,'LBB_SIGNED_RECEIPTS_MANIFEST_ID','LBB_SIGNED_RECEIPTS_MANIFEST_SHA256',100000,'application/json').getDataAsString('UTF-8'));
+    var code=String(team.regCode).trim().toUpperCase(), approved=manifest && manifest.receipts && Object.prototype.hasOwnProperty.call(manifest.receipts,code)?manifest.receipts[code]:null;
+    if(!approved||manifest.version!==1||!approved.schoolName||
+        approved.teamId!==String(team.id)||receiptName_(team.schoolName)!==approved.schoolName||
+        team.jenjang!==approved.jenjang||receiptFeeInt_(team.feeAmount)!==approved.sourceFeeAmount||
+        [350000,350108,400000,400108].indexOf(approved.amount)<0) {
+      return denied_('Identitas atau nominal telah berubah. Hubungi panitia untuk penerbitan ulang.');
+    }
+    var archive=readPrivateReceiptBlob_(props,'LBB_SIGNED_RECEIPTS_ZIP_ID','LBB_SIGNED_RECEIPTS_ZIP_SHA256',16000000,'application/zip');
+    var items=Utilities.unzip(archive);
+    if(!Array.isArray(items)||items.length!==Object.keys(manifest.receipts).length+1||items.length>40)throw Error('Invalid archive');
+    var manifests=items.filter(function(b){return b.getName()==='manifest.json';});
+    if(manifests.length!==1)throw Error('Invalid archive manifest');
+    var inside=JSON.parse(manifests[0].getDataAsString('UTF-8'));
+    var issue=inside && inside.receipts && Object.prototype.hasOwnProperty.call(inside.receipts,code)?inside.receipts[code]:null;
+    var filename='Kuitansi-'+code+'.pdf';
+    if(!issue||inside.version!==1||issue.teamId!==approved.teamId||issue.schoolName!==approved.schoolName||
+        issue.jenjang!==approved.jenjang||issue.amount!==approved.amount||issue.fileName!==filename||
+        !/^[a-f0-9]{64}$/.test(issue.sha256))throw Error('Archive approval mismatch');
+    var matches=items.filter(function(b){return b.getName()===filename;});
+    if(matches.length!==1)throw Error('Missing approved PDF');
+    var bytes=matches[0].getBytes();
+    if(bytes.length<100||bytes.length>1500000||String.fromCharCode.apply(null,bytes.slice(0,5))!=='%PDF-'||
+        signedReceiptHex_(bytes)!==issue.sha256)throw Error('Invalid PDF');
+    return jsonResponse({success:true,data:{mime:'application/pdf',fileName:filename,base64:Utilities.base64Encode(bytes)},timestamp:new Date().toISOString()});
+  } catch (_) {return denied_('Kuitansi belum dapat diunduh. Hubungi panitia.');}
 }
