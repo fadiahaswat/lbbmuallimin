@@ -42,51 +42,6 @@ const CADET_FIGURES = [
   },
 ];
 
-const INDONESIAN_MONTHS = ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember'];
-
-export function getCompetitionStartMs(dateLabel, timeRange) {
-  const dateMatch = String(dateLabel || '').match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-  const timeMatch = String(timeRange || '').match(/(\d{1,2})[.:](\d{2})/);
-  const day = dateMatch ? Number(dateMatch[1]) : 24;
-  const month = dateMatch ? INDONESIAN_MONTHS.indexOf(dateMatch[2].toLowerCase()) : 0;
-  const year = dateMatch ? Number(dateMatch[3]) : 2027;
-  const hour = timeMatch ? Number(timeMatch[1]) : 6;
-  const minute = timeMatch ? Number(timeMatch[2]) : 0;
-  if (month < 0 || day < 1 || day > 31 || hour > 23 || minute > 59) return Date.parse('2027-01-24T06:00:00+07:00');
-  return Date.UTC(year, month, day, hour - 7, minute);
-}
-
-function EventDayCountdown({ dateLabel, timeRange }) {
-  const target = getCompetitionStartMs(dateLabel, timeRange);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const update = () => setNow(Date.now());
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [target]);
-
-  const seconds = Math.max(0, Math.floor((target - now) / 1000));
-  const items = [
-    { value: Math.floor(seconds / 86400), label: 'Hari' },
-    { value: Math.floor(seconds % 86400 / 3600), label: 'Jam' },
-    { value: Math.floor(seconds % 3600 / 60), label: 'Menit' },
-    { value: seconds % 60, label: 'Detik' }
-  ];
-  return (
-    <div className="w-full max-w-lg pt-3 border-t border-white/10 text-center lg:text-left" aria-label="Hitung mundur menuju hari-H lomba">
-      <div className="grid grid-cols-4 max-w-[280px] mx-auto lg:ml-0 text-center divide-x divide-white/12">
-        {items.map(({ value, label }) => (
-          <div key={label} className="min-w-0 px-1">
-            <span className="block tabular-nums font-mono text-lg sm:text-xl font-bold leading-none text-amber-100/90">{String(value).padStart(2, '0')}</span>
-            <span className="mt-1 block text-[10px] text-white/55">{label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function Hero() {
   const { openModal, settings, canAccessRegistration } = useCompetition();
   const registrationClosed = settings?.registrationOpen === false;
@@ -305,8 +260,6 @@ export default function Hero() {
                 </a>
               </GlassButton>
             </div>
-
-            <EventDayCountdown dateLabel={compDateText} timeRange={settings?.eventDates?.competitionTimeRange || EVENT.COMPETITION_TIME_RANGE} />
           </div>
 
           {/* RIGHT COLUMN: DRAMATIC CADET STAGE (5 Cols) */}
