@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import * as THREE from 'three';
 import { personDetailDistance } from './campusBatches.js';
+import { createCampusCinematic, campusGrade } from './campusCinematic.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   ArrowLeft,
@@ -304,6 +305,7 @@ export default function Kampus3DPrototype({ onBack }) {
     scene.add(sunLight);
 
     const campusCtrl = populateCampusScene(scene);
+    const cinematic = createCampusCinematic(scene, campusCtrl);
     sceneCtrlRef.current = campusCtrl;
 
     const playerAvatar = buildPlayerAvatar();
@@ -562,14 +564,12 @@ export default function Kampus3DPrototype({ onBack }) {
       hemiLight.color.lerp(tmpColor.set(tPreset.hemiSky), lerpAmt);
       hemiLight.groundColor.lerp(tmpColor.set(tPreset.hemiGround), lerpAmt);
       hemiLight.intensity += (tPreset.hemiIntensity - hemiLight.intensity) * lerpAmt;
-      scene.fog.color.lerp(tmpColor.set(tPreset.fogColor), lerpAmt);
-      const targetFogDensity = tPreset.id === 'malam' ? 0.0029 : tPreset.id === 'senja' ? 0.0021 : 0.0016;
-      scene.fog.density += (targetFogDensity - scene.fog.density) * lerpAmt;
-      const targetEnvInt = tPreset.id === 'malam' ? 0.14 : tPreset.id === 'senja' ? 0.24 : 0.34;
-      scene.environmentIntensity += (targetEnvInt - scene.environmentIntensity) * lerpAmt;
-      const targetFillInt = tPreset.id === 'malam' ? 0.14 : tPreset.id === 'senja' ? 0.26 : 0.32;
-      fillLight.intensity += (targetFillInt - fillLight.intensity) * lerpAmt;
-      renderer.toneMappingExposure += (tPreset.exposure - renderer.toneMappingExposure) * lerpAmt;
+      const grade = campusGrade(tPreset.id);
+      scene.fog.color.lerp(tmpColor.set(grade.fog), lerpAmt);
+      scene.fog.density += (grade.density - scene.fog.density) * lerpAmt;
+      scene.environmentIntensity += (grade.env - scene.environmentIntensity) * lerpAmt;
+      fillLight.intensity += (grade.fill - fillLight.intensity) * lerpAmt;
+      renderer.toneMappingExposure += (grade.exposure - renderer.toneMappingExposure) * lerpAmt;
 
       campusCtrl.lampMaterials.forEach((mat) => {
         mat.emissiveIntensity += (tPreset.lampGlow - mat.emissiveIntensity) * lerpAmt;
@@ -650,6 +650,7 @@ export default function Kampus3DPrototype({ onBack }) {
       campusCtrl.update(elapsed, dt, camera.position);
       playerAvatar.setDetail(camera.position.distanceToSquared(playerAvatar.group.position) < personDetailDistance(narrow || reduced) ** 2);
       campusCtrl.batches.update(camera, narrow || reduced, elapsed, renderer.shadowMap.enabled);
+      cinematic.update(camera, elapsed, dt, tPreset, narrow || reduced, intro);
       renderer.render(scene, camera);
 
       // 5. Label 3D opsional
@@ -680,6 +681,7 @@ export default function Kampus3DPrototype({ onBack }) {
 
     return () => {
       cancelAnimationFrame(animId);
+      cinematic.dispose();
       campusCtrl.batches.dispose();
       sunLight.shadow.dispose();
       ro.disconnect();
