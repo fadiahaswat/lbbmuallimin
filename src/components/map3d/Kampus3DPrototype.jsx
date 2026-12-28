@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { personDetailDistance } from './campusBatches.js';
 import { createCampusCinematic, campusGrade } from './campusCinematic.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { createOutdoorLighting } from './campusRealism.js';
 import {
   ArrowLeft,
   Camera,
@@ -268,12 +269,26 @@ export default function Kampus3DPrototype({ onBack }) {
     rendererRef.current = renderer;
 
     // PMREM IBL sekali di awal (nol beban per-frame) agar kaca, bodi kendaraan, piala, & louver masjid berkilau realistis!
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envRT = pmrem.fromScene(roomEnv, 0.04);
-    roomEnv.dispose();
-    scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.24;
+    const outdoor = createOutdoorLighting(renderer, campusGrade);
+    let indoorFallback = null;
+    let environmentPreset = null;
+    const setEnvironment = preset => {
+      if (environmentPreset === preset.id) return;
+      environmentPreset = preset.id;
+      try {
+        scene.environment = outdoor.get(preset);
+      } catch {
+        if (!indoorFallback) {
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          const room = new RoomEnvironment();
+          indoorFallback = pmrem.fromScene(room, .04);
+          room.dispose(); pmrem.dispose();
+        }
+        scene.environment = indoorFallback.texture;
+      }
+    };
+    setEnvironment(TIME_PRESETS.senja);
+    scene.environmentIntensity = 0.42;
 
     const sky = buildSkyDome();
     scene.add(sky.mesh);
@@ -549,6 +564,7 @@ export default function Kampus3DPrototype({ onBack }) {
       // 2. Transisi waktu (Siang / Senja / Malam)
       const tPreset = timeTargetRef.current;
       const grade = campusGrade(tPreset.id);
+      setEnvironment(tPreset);
       const lerpAmt = Math.min(1, dt * 3.5);
       sky.uniforms.uTime.value = elapsed;
       sky.uniforms.uTopColor.value.lerp(tmpColor.set(grade.skyTop || tPreset.skyTop), lerpAmt);
@@ -684,6 +700,7 @@ export default function Kampus3DPrototype({ onBack }) {
       cancelAnimationFrame(animId);
       cinematic.dispose();
       campusCtrl.batches.dispose();
+      campusCtrl.surfaceDetail.dispose();
       sunLight.shadow.dispose();
       ro.disconnect();
       dom.removeEventListener('pointerdown', onPointerDown);
@@ -692,8 +709,8 @@ export default function Kampus3DPrototype({ onBack }) {
       dom.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      envRT?.dispose();
-      pmrem?.dispose();
+      outdoor.dispose();
+      indoorFallback?.dispose();
       renderer.dispose();
       if (dom.parentNode) dom.parentNode.removeChild(dom);
     };

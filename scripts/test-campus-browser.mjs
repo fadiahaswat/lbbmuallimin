@@ -73,6 +73,19 @@ try {
         await page.waitForTimeout(400);
         await page.keyboard.up('w');
         await page.getByTitle('Peta Besar (M)').click();
+        await page.getByRole('button', { name: /Pos SMP\/MTs/i }).click();
+        await page.getByRole('heading', { name: /Pos SMP\/MTs/i }).waitFor();
+        // Exercise the outdoor HDR probes and near-water render in all presets.
+        for (const mode of ['senja', 'malam', 'siang']) {
+          await page.getByTitle(new RegExp('^Waktu: ' + mode)).waitFor();
+          if (process.env.MAP_SHOTS) {
+            await page.waitForTimeout(1200);
+            await page.screenshot({ path: process.env.MAP_SHOTS + '/embung-' + mode + '-' + width + '.png' });
+          }
+          await page.getByTitle(new RegExp('^Waktu: ' + mode)).click();
+        }
+        await page.getByTitle(/^Waktu: senja/).waitFor();
+        await page.getByTitle('Peta Besar (M)').click();
         await page.getByRole('button', { name: /Masjid Hajah Yuliana/i }).click();
         await page.getByRole('heading', { name: /Masjid Hajah Yuliana/i }).waitFor();
         assert.equal(await page.getByText('Denah Kampus', { exact: true }).count(), 0);

@@ -1,5 +1,7 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { batchCampus } from './campusBatches.js';
+import { applySurfaceDetail, makeCanopyGeometry, makeLeafMaterial, makePalmFrondGeometry, makeGrassTuftGeometry, createConcreteGrain, seededRandom } from './campusRealism.js';
 import { addFaceDetails, cheerFromStand, clothingShapes, dressPerson, salute, serveAtCounter } from './campusPeople.js';
 import { FLOORS_CONFIG } from '../../data/basecampFloorplanData.js';
 import { buildRealisticTontiAvatar } from './tontiAvatarBuilder.js';
@@ -158,6 +160,7 @@ export function createPavingTexture(size = 256, dark = false) {
   tex.repeat.set(12, 10);
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.campusSurface = 'paving';
   return tex;
 }
 
@@ -166,7 +169,7 @@ export function createAsphaltTexture(size = 512) {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#2b323d';
+  ctx.fillStyle = '#414750';
   ctx.fillRect(0, 0, size, size);
 
   // Subtle weathered tire tracks
@@ -203,25 +206,33 @@ export function createRoofTileTexture(baseHex = '#4b3629', lineHex = '#2e2017') 
   ctx.fillStyle = baseHex;
   ctx.fillRect(0, 0, 256, 256);
 
-  ctx.strokeStyle = lineHex;
-  ctx.lineWidth = 2;
-  for (let y = 0; y < 256; y += 16) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(256, y);
-    ctx.stroke();
+  const rand = seededRandom(927);
+  const base = new THREE.Color(baseHex);
+  for (let row=0; row<16; row++) {
+    const y=row*16, off=row%2*10;
+    for(let x=-20+off;x<256;x+=20) {
+      const tone=.83+rand()*.22;
+      const tile=ctx.createLinearGradient(x,y,x+20,y);
+      tile.addColorStop(0,lineHex);
+      tile.addColorStop(.16,base.clone().multiplyScalar(tone*.83).getStyle());
+      tile.addColorStop(.48,base.clone().multiplyScalar(tone*1.22).getStyle());
+      tile.addColorStop(.82,base.clone().multiplyScalar(tone).getStyle());
+      tile.addColorStop(1,lineHex);
+      ctx.fillStyle=tile;
+      ctx.fillRect(x,y,20,16);
+      ctx.fillStyle='rgba(0,0,0,.27)';
+      ctx.fillRect(x,y,20,2);
+      ctx.fillStyle='rgba(255,255,255,.09)';
+      ctx.fillRect(x+2,y+3,16,1);
+    }
   }
-  for (let x = 0; x < 256; x += 20) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, 256);
-    ctx.stroke();
-  }
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(4, 3);
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.campusSurface = 'roof';
   return tex;
 }
 
@@ -280,6 +291,7 @@ export function createGedungMFacadeTexture() {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.campusSurface = 'facade';
   return tex;
 }
 
@@ -5739,26 +5751,25 @@ function createWaterShimmerTexture() {
   return tex;
 }
 
+const PALM_FROND_GEO = makePalmFrondGeometry();
+PALM_FROND_GEO.userData.campusLod = (() => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0,0,0, 1.3,.35,.32, 2.6,-.67,0, 0,0,0, 2.6,-.67,0, 1.3,.35,-.32],3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(18).fill(.9),3)); geo.computeVertexNormals(); return geo; })();
+const PALM_FROND_MAT = makeLeafMaterial(0x427540, .84);
+const PALM_TRUNK_GEO = new THREE.CylinderGeometry(.14,.24,4.4,9);
+const PALM_TRUNK_MAT = new THREE.MeshStandardMaterial({color:0x735238,roughness:.95});
 function buildPalmTree(scale = 1) {
   const g = new THREE.Group();
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.14 * scale, 0.24 * scale, 4.4 * scale, 8),
-    new THREE.MeshStandardMaterial({ color: 0x735238, roughness: 0.92 })
-  );
-  trunk.position.y = 2.2 * scale;
-  trunk.castShadow = true;
+  const trunk = new THREE.Mesh(PALM_TRUNK_GEO,PALM_TRUNK_MAT);
+  trunk.position.y=2.2; trunk.castShadow=true;
   g.add(trunk);
-
-  const frondMat = new THREE.MeshStandardMaterial({ color: 0x2a7530, roughness: 0.85, side: THREE.DoubleSide });
-  for (let i = 0; i < 8; i++) {
-    const ang = (i / 8) * Math.PI * 2;
-    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.42 * scale, 2.6 * scale, 4), frondMat);
-    frond.position.set(Math.cos(ang) * 0.92 * scale, 4.35 * scale, Math.sin(ang) * 0.92 * scale);
-    frond.rotation.z = -Math.PI / 2.55;
-    frond.rotation.y = -ang;
-    frond.castShadow = true;
+  for(let i=0;i<10;i++) {
+    const frond=new THREE.Mesh(PALM_FROND_GEO,PALM_FROND_MAT);
+    frond.position.y=4.36;
+    frond.rotation.set(0,i*2.399963,(i%3-1)*.16);
+    frond.scale.setScalar(.72+(i%3)*.10);
+    frond.castShadow=i<3;
     g.add(frond);
   }
+  g.scale.setScalar(scale);
   return g;
 }
 
@@ -5767,17 +5778,18 @@ const TREE_GEO = {
   trunk: new THREE.CylinderGeometry(0.18, 0.38, 3.1, 8),
   branch: new THREE.CylinderGeometry(0.08, 0.14, 1.45, 6),
   // One extra subdivision improves foliage silhouettes; all crowns stay instanced.
-  leaf: new THREE.IcosahedronGeometry(1, 1),
+  leaf: makeCanopyGeometry(),
   groundShadow: new THREE.CircleGeometry(2.35, 12),
 };
 TREE_GEO.groundShadow.rotateX(-Math.PI / 2);
+TREE_GEO.leaf.userData.campusLod = makeCanopyGeometry(1, 8);
 
 const TREE_MATS = {
   trunk: new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.92, metalness: 0.02 }),
-  darkLeaf: new THREE.MeshStandardMaterial({ color: 0x244828, roughness: 0.87 }),
-  midLeaf: new THREE.MeshStandardMaterial({ color: 0x38633b, roughness: 0.83 }),
-  sunLeaf: new THREE.MeshStandardMaterial({ color: 0x62854a, roughness: 0.79 }),
-  highlightLeaf: new THREE.MeshStandardMaterial({ color: 0x799957, roughness: 0.77 }),
+  darkLeaf: makeLeafMaterial(0x244828, .91),
+  midLeaf: makeLeafMaterial(0x38633b, .87),
+  sunLeaf: makeLeafMaterial(0x62854a, .83),
+  highlightLeaf: makeLeafMaterial(0x799957, .80),
 };
 
 export function buildTree(scale = 1) {
@@ -5846,23 +5858,46 @@ function buildCagedYoungTree() {
 }
 
 // Rumah warga beratap genteng terakota di luar pagar kampus (persis drone 23.51.21!)
+const VILLAGE_FRAME = new THREE.MeshStandardMaterial({color:0x5d5044,roughness:.85});
+const VILLAGE_GLASS = new THREE.MeshStandardMaterial({color:0x263d4a,roughness:.24,metalness:.12});
+const VILLAGE_DOOR = new THREE.MeshStandardMaterial({color:0x705038,roughness:.82});
+const VILLAGE_TRIM = new THREE.MeshStandardMaterial({color:0xbcb3a4,roughness:.94});
 function buildVillageHouse(w = 9, d = 7, roofColor = '#9a3b26') {
   const g = new THREE.Group();
-  const wall = new THREE.Mesh(
-    new THREE.BoxGeometry(w, 3.6, d),
-    new THREE.MeshStandardMaterial({ color: 0xeae5dc, roughness: 0.88 })
-  );
-  wall.position.y = 1.8;
-  wall.castShadow = true;
-  wall.receiveShadow = true;
-  g.add(wall);
-
-  const roof = createHippedRoof(w + 0.4, d + 0.4, 2.3, 0.7, new THREE.MeshStandardMaterial({
-    map: createRoofTileTexture(roofColor, '#591e12'),
-    roughness: 0.82,
+  function box(w,h,d,x,y,z,mat,shadows=false) {
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    mesh.position.set(x,y,z);
+    mesh.castShadow=shadows; mesh.receiveShadow=true;
+    g.add(mesh); return mesh;
+  }
+  box(w,3.6,d,0,1.8,0,new THREE.MeshStandardMaterial({color:0xeae5dc,roughness:.88}),true);
+  box(w+.06,.26,d+.06,0,.13,0,VILLAGE_TRIM);
+  box(w+.34,.16,d+.34,0,3.57,0,VILLAGE_FRAME);
+  const roof = createHippedRoof(w+.4,d+.4,2.3,.7,new THREE.MeshStandardMaterial({
+    map:createRoofTileTexture(roofColor,'#591e12'),roughness:.82,
   }));
-  roof.position.y = 3.6;
-  g.add(roof);
+  roof.position.y=3.6; g.add(roof);
+  for (const side of [-1,1]) {
+    const z=side*(d/2+.035);
+    box(.94,2.24,.13,0,1.16,z,VILLAGE_FRAME);
+    box(.78,2.08,.15,0,1.14,z+side*.04,VILLAGE_DOOR);
+    for(const x of [-w*.28,w*.28]) {
+      box(1.45,1.34,.14,x,1.99,z,VILLAGE_FRAME);
+      box(1.25,1.13,.16,x,1.99,z+side*.035,VILLAGE_GLASS);
+      const m=z+side*.135;
+      box(.055,1.13,.045,x,1.99,m,VILLAGE_TRIM);
+      box(1.25,.055,.045,x,1.99,m,VILLAGE_TRIM);
+      box(1.65,.10,.28,x,1.27,z+side*.055,VILLAGE_TRIM);
+    }
+  }
+  for(const side of [-1,1]) {
+    const x=side*(w/2+.04);
+    for(const z of [-d*.24,d*.24]) {
+      box(.15,1.15,1.14,x,1.98,z,VILLAGE_FRAME);
+      box(.16,.98,.98,x+side*.04,1.98,z,VILLAGE_GLASS);
+      box(.06,.98,.055,x+side*.14,1.98,z,VILLAGE_TRIM);
+    }
+  }
   return g;
 }
 
@@ -5916,6 +5951,7 @@ function createWoodTilePlazaTexture() {
   tex.repeat.set(8, 8);
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.campusSurface = 'wood';
   return tex;
 }
 
@@ -5953,6 +5989,7 @@ function createRedDiamondBrickTexture() {
   tex.repeat.set(0.45, 0.45);
   tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.campusSurface = 'stone';
   return tex;
 }
 
@@ -5982,6 +6019,7 @@ function createNaturalStoneStepTexture() {
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(0.55, 0.55);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.campusSurface = 'stone';
   return tex;
 }
 
@@ -6012,6 +6050,7 @@ function createRiverStoneWallTexture() {
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(6, 1);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.campusSurface = 'stone';
   return tex;
 }
 
@@ -6764,7 +6803,7 @@ const VEH_SHARED = {
   motoRimGeo: new THREE.CylinderGeometry(0.16, 0.16, 0.18, 10),
   tireMat: new THREE.MeshLambertMaterial({ color: 0x111827 }),
   rimMat: new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.22, metalness: 0.85 }),
-  glassMat: new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.88 }),
+  glassMat: new THREE.MeshStandardMaterial({ color: 0x304755, roughness: 0.15, metalness: 0.10, envMapIntensity:1.4 }),
   trimDarkMat: new THREE.MeshLambertMaterial({ color: 0x1e293b }),
   chromeMat: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.16, metalness: 0.92 }),
   headlightMat: new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfef08a, emissiveIntensity: 1.5 }),
@@ -6797,9 +6836,13 @@ function addVehicleWheel(parent, x, y, z, isBus = false) {
   parent.add(wGroup);
 }
 
+const VEH_CONTACT_GEO = new THREE.CircleGeometry(1, 16).rotateX(-Math.PI/2);
 export function buildCar(color = 0x3b82f6, isBus = false) {
   const g = new THREE.Group();
-  const bodyPaintMat = new THREE.MeshStandardMaterial({ color, roughness: 0.22, metalness: 0.58 });
+  const contact = new THREE.Mesh(VEH_CONTACT_GEO, CADET_CONTACT_SHADOW_MAT);
+  contact.position.y = .026; contact.scale.set(isBus?5.4:2.5,1,isBus?1.6:1.25);
+  g.add(contact);
+  const bodyPaintMat = new THREE.MeshPhysicalMaterial({ color, roughness:.30, metalness:.24, clearcoat:.58, clearcoatRoughness:.19 });
 
   if (isBus) {
     // BUS PARIWISATA INDONESIA (Jetbus SHD Ultra-Detail — panjang 9.8m, kaca ganda, AC Denso atap, spion tanduk, livery, lampu LED!)
@@ -6807,12 +6850,12 @@ export function buildCar(color = 0x3b82f6, isBus = false) {
     const wid = 2.52;
 
     // Bodi utama bawah & atas + bumper depan-belakang gelap
-    const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(len, 1.35, wid), bodyPaintMat);
+    const lowerBody = new THREE.Mesh(new RoundedBoxGeometry(len,1.35,wid,2,.14), bodyPaintMat);
     lowerBody.position.set(0, 1.12, 0);
     lowerBody.castShadow = true;
     g.add(lowerBody);
 
-    const upperBody = new THREE.Mesh(new THREE.BoxGeometry(len - 0.15, 1.55, wid - 0.04), bodyPaintMat);
+    const upperBody = new THREE.Mesh(new RoundedBoxGeometry(len-.15,1.55,wid-.04,2,.16), bodyPaintMat);
     upperBody.position.set(-0.04, 2.52, 0);
     upperBody.castShadow = true;
     g.add(upperBody);
@@ -6923,7 +6966,7 @@ export function buildCar(color = 0x3b82f6, isBus = false) {
     const wid = 1.88;
 
     // Bodi bawah + bumper depan & belakang
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(len, 0.72, wid), bodyPaintMat);
+    const chassis = new THREE.Mesh(new RoundedBoxGeometry(len,.72,wid,2,.18), bodyPaintMat);
     chassis.position.set(0, 0.72, 0);
     chassis.castShadow = true;
     g.add(chassis);
@@ -6933,7 +6976,7 @@ export function buildCar(color = 0x3b82f6, isBus = false) {
     g.add(lowerSkirt);
 
     // Kabin atas + kaca depan miring + kaca belakang miring + kaca samping + pilar
-    const cabinBody = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.66, wid - 0.24), bodyPaintMat);
+    const cabinBody = new THREE.Mesh(new RoundedBoxGeometry(2.45,.66,wid-.24,2,.12), bodyPaintMat);
     cabinBody.position.set(-0.32, 1.38, 0);
     cabinBody.castShadow = true;
     g.add(cabinBody);
@@ -7605,7 +7648,7 @@ export function populateCampusScene(scene) {
   // Tan paved central plaza (Masjid, Pos SD, Pos SMP, Embung)
   const centralPlaza = new THREE.Mesh(
     new THREE.BoxGeometry(46, 0.1, 46),
-    new THREE.MeshStandardMaterial({ color: 0xcab092, roughness: 0.85 })
+    new THREE.MeshStandardMaterial({ color: 0xcab092, map:createConcreteGrain(), roughness: 0.85 })
   );
   centralPlaza.position.set(-22, 0.05, 48);
   centralPlaza.receiveShadow = true;
@@ -10865,10 +10908,9 @@ export function populateCampusScene(scene) {
 
   // 19. POLESAN LINGKUNGAN ALA GITHUB THREEJS-SKILLS (Rumput Instanced 1 Draw-Call Bergoyang Angin + Kawanan Burung Kampus!)
   // A. 700 rumpun rumput hijau segar di taman/tepi Embung/Masjid/Asrama (1 InstancedMesh = nol beban CPU, 1 draw-call!)
-  const grassBladeGeo = new THREE.ConeGeometry(0.16, 0.52, 4);
-  grassBladeGeo.translate(0, 0.26, 0);
+  const grassBladeGeo = makeGrassTuftGeometry();
   const grassWindUniform = { value: 0 };
-  const grassMat = new THREE.MeshLambertMaterial({ color: 0x3f8f34 });
+  const grassMat = new THREE.MeshLambertMaterial({ color: 0x62924f, side: THREE.DoubleSide });
   grassMat.onBeforeCompile = (shader) => {
     shader.uniforms.uWindTime = grassWindUniform;
     shader.vertexShader = shader.vertexShader
@@ -11049,9 +11091,11 @@ export function populateCampusScene(scene) {
   const sunMotes = new THREE.Points(moteGeo, moteMat);
   scene.add(sunMotes);
 
+  const surfaceDetail = applySurfaceDetail(scene);
   const batches = batchCampus(scene, CADET_GEO, CADET_CONTACT_SHADOW_GEO);
   return {
     batches,
+    surfaceDetail,
     groundHeight,
     setVisibleFloor: basecamp.setVisibleFloor,
     lampMaterials,
