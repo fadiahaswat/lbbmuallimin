@@ -5766,17 +5766,18 @@ function buildPalmTree(scale = 1) {
 const TREE_GEO = {
   trunk: new THREE.CylinderGeometry(0.18, 0.38, 3.1, 8),
   branch: new THREE.CylinderGeometry(0.08, 0.14, 1.45, 6),
-  leaf: new THREE.IcosahedronGeometry(1, 0),
+  // One extra subdivision improves foliage silhouettes; all crowns stay instanced.
+  leaf: new THREE.IcosahedronGeometry(1, 1),
   groundShadow: new THREE.CircleGeometry(2.35, 12),
 };
 TREE_GEO.groundShadow.rotateX(-Math.PI / 2);
 
 const TREE_MATS = {
   trunk: new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.92, metalness: 0.02 }),
-  darkLeaf: new THREE.MeshStandardMaterial({ color: 0x1e5624, roughness: 0.84, flatShading: true }),
-  midLeaf: new THREE.MeshStandardMaterial({ color: 0x2f7632, roughness: 0.78, flatShading: true }),
-  sunLeaf: new THREE.MeshStandardMaterial({ color: 0x529e3e, roughness: 0.72, flatShading: true }),
-  highlightLeaf: new THREE.MeshStandardMaterial({ color: 0x73b848, roughness: 0.68, flatShading: true }),
+  darkLeaf: new THREE.MeshStandardMaterial({ color: 0x244828, roughness: 0.87 }),
+  midLeaf: new THREE.MeshStandardMaterial({ color: 0x38633b, roughness: 0.83 }),
+  sunLeaf: new THREE.MeshStandardMaterial({ color: 0x62854a, roughness: 0.79 }),
+  highlightLeaf: new THREE.MeshStandardMaterial({ color: 0x799957, roughness: 0.77 }),
 };
 
 export function buildTree(scale = 1) {
