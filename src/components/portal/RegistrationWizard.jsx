@@ -765,7 +765,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
                 icon={<ExternalLink className="w-4 h-4 text-slate-500" />}
               >
                 <a
-                  href={DOWNLOADS?.[0]?.url || "https://drive.google.com/file/d/1owEDyb680TNB3TkFvZGVfjD_OCbagffQ/view?usp=sharing"}
+                  href={DOWNLOADS?.[0]?.url || "/juknis-lbb-muallimin-2027-revisi-20261228.pdf"}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
