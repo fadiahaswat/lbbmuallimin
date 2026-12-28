@@ -75,7 +75,6 @@ function EventDayCountdown({ dateLabel, timeRange }) {
   ];
   return (
     <div className="w-full max-w-lg pt-3 border-t border-white/10 text-center lg:text-left" aria-label="Hitung mundur menuju hari-H lomba">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50 mb-2">{seconds ? 'Menuju Hari-H Lomba' : 'Hari-H Lomba'}</p>
       <div className="grid grid-cols-4 max-w-[280px] mx-auto lg:ml-0 text-center divide-x divide-white/12">
         {items.map(({ value, label }) => (
           <div key={label} className="min-w-0 px-1">
@@ -84,7 +83,6 @@ function EventDayCountdown({ dateLabel, timeRange }) {
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-white/45 mt-2">{dateLabel || 'Ahad, 24 Januari 2027'} · Sedayu, Bantul</p>
     </div>
   );
 }

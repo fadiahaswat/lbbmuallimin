@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
 import UnduhanTab from './UnduhanTab.jsx';
+import RegistrationReceiptCard from '../components/RegistrationReceiptCard.jsx';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 
 export default function DocumentsTab({
@@ -146,6 +147,8 @@ export default function DocumentsTab({
           ]}
         />
       </div>
+
+      <RegistrationReceiptCard currentTeam={currentTeam} />
 
       {activeSubTab === 'download' ? (
         <UnduhanTab
