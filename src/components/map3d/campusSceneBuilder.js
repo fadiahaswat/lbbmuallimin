@@ -6669,6 +6669,7 @@ function buildEmbungPark(lampMaterials) {
   let embungTime = 0;
   return {
     group: g,
+    waterMesh,
     update(dt) {
       embungTime += dt;
       waterTex.offset.x = (waterTex.offset.x + dt * 0.022) % 1;
@@ -11054,6 +11055,9 @@ export function populateCampusScene(scene) {
     setVisibleFloor: basecamp.setVisibleFloor,
     lampMaterials,
     nightPointLights,
+    waterMesh: embungCtrl.waterMesh,
+    roadMat,
+    lampPositions: lampCoords.map(([x,z]) => [x + .92, 6.02, z]),
     update(time, dt, cameraPos = null) {
       grassWindUniform.value = time;
       for (let i = 0; i < umbulFlags.length; i++) {
