@@ -548,11 +548,12 @@ export default function Kampus3DPrototype({ onBack }) {
 
       // 2. Transisi waktu (Siang / Senja / Malam)
       const tPreset = timeTargetRef.current;
+      const grade = campusGrade(tPreset.id);
       const lerpAmt = Math.min(1, dt * 3.5);
       sky.uniforms.uTime.value = elapsed;
-      sky.uniforms.uTopColor.value.lerp(tmpColor.set(tPreset.skyTop), lerpAmt);
-      sky.uniforms.uHorizonColor.value.lerp(tmpColor.set(tPreset.skyHorizon), lerpAmt);
-      sky.uniforms.uGroundColor.value.lerp(tmpColor.set(tPreset.skyGround), lerpAmt);
+      sky.uniforms.uTopColor.value.lerp(tmpColor.set(grade.skyTop || tPreset.skyTop), lerpAmt);
+      sky.uniforms.uHorizonColor.value.lerp(tmpColor.set(grade.skyHorizon || tPreset.skyHorizon), lerpAmt);
+      sky.uniforms.uGroundColor.value.lerp(tmpColor.set(grade.skyGround || tPreset.skyGround), lerpAmt);
       sky.uniforms.uSunColor.value.lerp(tmpColor.set(tPreset.sunColor), lerpAmt);
       sky.uniforms.uNightFactor.value += ((tPreset.id === 'malam' ? 1 : 0) - sky.uniforms.uNightFactor.value) * lerpAmt;
 
@@ -560,11 +561,11 @@ export default function Kampus3DPrototype({ onBack }) {
       sunLight.position.lerp(tmpSunPos, lerpAmt);
       sky.uniforms.uSunDir.value.copy(sunLight.position).normalize();
       sunLight.color.lerp(tmpColor.set(tPreset.sunColor), lerpAmt);
-      sunLight.intensity += (tPreset.sunIntensity - sunLight.intensity) * lerpAmt;
+      sunLight.intensity += (tPreset.sunIntensity * grade.sun - sunLight.intensity) * lerpAmt;
       hemiLight.color.lerp(tmpColor.set(tPreset.hemiSky), lerpAmt);
       hemiLight.groundColor.lerp(tmpColor.set(tPreset.hemiGround), lerpAmt);
-      hemiLight.intensity += (tPreset.hemiIntensity - hemiLight.intensity) * lerpAmt;
-      const grade = campusGrade(tPreset.id);
+      hemiLight.intensity += (tPreset.hemiIntensity * grade.hemi - hemiLight.intensity) * lerpAmt;
+      ambientLight.intensity += (grade.ambient - ambientLight.intensity) * lerpAmt;
       scene.fog.color.lerp(tmpColor.set(grade.fog), lerpAmt);
       scene.fog.density += (grade.density - scene.fog.density) * lerpAmt;
       scene.environmentIntensity += (grade.env - scene.environmentIntensity) * lerpAmt;
