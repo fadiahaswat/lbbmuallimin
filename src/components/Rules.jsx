@@ -678,7 +678,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Waktu dan Tempat Pelaksanaan:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Dilaksanakan pada hari Sabtu, 16 Januari 2027 pukul 07.00 – 13.00 WIB bertempat di Kampus Terpadu Madrasah Mu'allimin Muhammadiyah Yogyakarta (Sedayu, Bantul).
+                            Dilaksanakan pada hari Sabtu, 16 Januari 2027 pukul 06.30 – 12.00 WIB bertempat di Kampus Terpadu Madrasah Mu'allimin Muhammadiyah Yogyakarta (Sedayu, Bantul).
                           </p>
                         </div>
                       </div>

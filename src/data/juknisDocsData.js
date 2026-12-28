@@ -268,7 +268,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         sub: [
           `a. Dibuka mulai hari Senin, 26 Oktober 2026 pukul 00.00 WIB hingga kuota resmi 36 peleton terpenuhi (18 SD/MI dan 18 SMP/MTs). Pendaftaran otomatis ditutup apabila seluruh kuota telah terisi penuh.`,
           `b. Pertemuan Teknis (Technical Meeting) & Verifikasi Berkas Fisik: Sabtu, 9 Januari 2027 pukul 13.00–16.30 WIB di Aula Kampus Induk Madrasah Mu’allimin Wirobrajan.`,
-          `c. Uji Coba Lapangan: Sabtu, 16 Januari 2027 pukul 07.00 – 13.00 WIB di Kampus Terpadu Sedayu.`,
+          `c. Uji Coba Lapangan: Sabtu, 16 Januari 2027 pukul 06.30 – 12.00 WIB di Kampus Terpadu Sedayu.`,
           `d. Hari Pelaksanaan Lomba & Registrasi Ulang: Ahad, 24 Januari 2027 mulai pukul 06.00 WIB di Kampus Terpadu Sedayu.`
         ]
       },

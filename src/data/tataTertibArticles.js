@@ -37,7 +37,7 @@ export const TATA_TERTIB_ARTICLES = [
     pasal: 4,
     title: 'Uji Coba Lapangan',
     points: [
-      "1. Waktu dan Tempat: Uji Coba Lapangan dilaksanakan pada hari Sabtu, 16 Januari 2027 pukul 07.00 – 13.00 WIB di Kampus Terpadu Madrasah Mu'allimin Muhammadiyah Yogyakarta (Sedayu, Bantul).",
+      "1. Waktu dan Tempat: Uji Coba Lapangan dilaksanakan pada hari Sabtu, 16 Januari 2027 pukul 06.30 – 12.00 WIB di Kampus Terpadu Madrasah Mu'allimin Muhammadiyah Yogyakarta (Sedayu, Bantul).",
       "2. Alokasi Waktu Resmi Peleton: Setiap peleton memperoleh durasi latihan sesuai waktu lomba, yaitu 8 menit untuk SD dan 12 menit untuk SMP, ditambah 5 menit waktu transisi yang dipandu oleh petugas timekeeper dan LO pendamping. Mohon perhatikan rundown resmi dari panitia, dan setiap peleton wajib bersiap di lokasi 15 menit sebelum gilirannya tiba.",
       "3. Fokus dan Sasaran Uji Coba: Uji coba lapangan difokuskan murni untuk familiarisasi medan perlombaan bagi peserta (penyesuaian langkah terhadap tekstur lantai arena serta simulasi alur masuk/keluar arena). Uji coba dilaksanakan tanpa ada penilaian dewan juri.",
       "4. Ketentuan Perlengkapan Uji Coba: Peserta diperbolehkan mengenakan seragam olahraga/latihan sekolah yang seragam, rapi, dan bersepatu (DILARANG KERAS menggunakan sepatu berpines/paku)."
