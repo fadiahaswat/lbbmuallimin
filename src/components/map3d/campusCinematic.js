@@ -27,10 +27,10 @@ function microTexture(repeatX, repeatY, seed) {
 // look wet or changing the actual location merely for cinematic effect.
 export function campusGrade(id) {
   return id === 'malam'
-    ? { fog: '#17283b', density: .0034, exposure: 1.05, fill: .19, env: .22, glow: .80, volume: .34 }
+    ? { fog: '#17283b', density: .0034, exposure: .83, fill: .09, env: .12, glow: 1.0, volume: .38, sun: .53, hemi: .66, ambient: .035 }
     : id === 'senja'
-      ? { fog: '#a58a7f', density: .00265, exposure: .94, fill: .27, env: .30, glow: .53, volume: .19 }
-      : { fog: '#c8dbe4', density: .00185, exposure: .91, fill: .34, env: .38, glow: 0, volume: 0 };
+      ? { fog: '#a8a094', density: .00265, exposure: .94, fill: .21, env: .24, glow: .65, volume: .20, sun: 1.05, hemi: .92, ambient: .045, skyTop: '#576c91', skyHorizon:'#efbb8e', skyGround:'#63514c' }
+      : { fog: '#c8dbe4', density: .00185, exposure: .93, fill: .29, env: .32, glow: 0, volume: 0, sun: 1.1, hemi: 1, ambient: .05 };
 }
 
 const glowVertex = `
