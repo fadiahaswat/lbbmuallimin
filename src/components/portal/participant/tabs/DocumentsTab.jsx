@@ -385,7 +385,7 @@ export default function DocumentsTab({
                           icon={<Upload className="w-3.5 h-3.5 text-slate-500" />}
                           iconPosition="start"
                           className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
-                          title={item.id === 'dantonCard' ? 'Perbarui Kartu Pelajar Danton (diizinkan s.d. H-1 TM)' : 'Ganti berkas ini dengan file baru'}
+                          title={item.id === 'dantonCard' ? 'Perbarui Kartu Pelajar Danton (diizinkan s.d. 8 Jan 2027, 23.59 WIB)' : 'Ganti berkas ini dengan file baru'}
                         >
                           Ganti
                         </GlassButton>

@@ -218,7 +218,7 @@ async function updateDetailTimelinePanitia() {
   );
 
   // ==========================================
-  // IV. AGENDA DETAIL: TM PESERTA (10 JANUARI 2027)
+  // IV. AGENDA DETAIL: TM PESERTA (11 JANUARI 2027)
   // ==========================================
   addSection('E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)');
   addDataRow(
@@ -231,14 +231,14 @@ async function updateDetailTimelinePanitia() {
   );
   addDataRow(
     '16.',
-    'Jumat, 9 Januari 2027',
+    'Sabtu, 9 Januari 2027 (rencana persiapan sebelumnya; konfirmasi)',
     'GLADI RUANG & BRIEFING OPERASIONAL TM PESERTA:\n• Penataan kursi dan meja aula Kampus Terpadu Sedayu (format seminar/klasikal).\n• Uji coba perangkat presentasi, mic, proyektor, dan slide pengundian nomor urut.\n• Briefing penerima tamu dan petugas presensi TM Peserta.',
     'Divisi Acara, Divisi Perlengkapan, Divisi LO & Humas'
   );
   addDataRow(
     '17.',
-    '10 Januari 2027',
-    'PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA):\n• 08.00 – 09.00: Registrasi kehadiran perwakilan 36 kontingen (Pembina/Pelatih/Danton) & pembagian materi cetak.\n• 09.00 – 09.20: Pembukaan oleh MC & sambutan Ketua Panitia LBB Mu\'allimin 2027.\n• 09.20 – 10.30: Pemaparan komprehensif Juklak/Juknis: dimensi Lap. Basket (SD) & Pelataran Embung (SMP), durasi waktu tampil (12-14 menit), batas garis materi, alur pemanggilan (DP 1, 2, 3), dan regulasi sanksi.\n• 10.30 – 11.15: Sesi Diskusi & Tanya Jawab teknis peserta bersama Divisi Acara, Lapangan, dan Juri.\n• 11.15 – 12.00: PROSESI PENGUNDIAN NOMOR URUT TAMPIL (Lotting Undian SD-01 s.d SD-18 & SMP-01 s.d SMP-18), penandatanganan Berita Acara TM, serta pembagian jadwal blok waktu Uji Coba Lapangan.',
+    'Senin, 11 Januari 2027 (bakda Zuhur; jam pasti menyusul)',
+    'PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA):\n• Registrasi kehadiran perwakilan 36 kontingen (Pembina/Pelatih/Danton) & pembagian materi cetak.\n• Pembukaan oleh MC & sambutan Ketua Panitia LBB Mu\'allimin 2027.\n• Pemaparan komprehensif Juklak/Juknis: dimensi Lap. Basket (SD) & Pelataran Embung (SMP), durasi waktu tampil (12-14 menit), batas garis materi, alur pemanggilan (DP 1, 2, 3), dan regulasi sanksi.\n• Sesi Diskusi & Tanya Jawab teknis peserta bersama Divisi Acara, Lapangan, dan Juri.\n• PROSESI PENGUNDIAN NOMOR URUT TAMPIL (Lotting Undian SD-01 s.d SD-18 & SMP-01 s.d SMP-18), penandatanganan Berita Acara TM, serta pembagian jadwal blok waktu Uji Coba Lapangan.',
     'Panitia Inti, Divisi Acara, Divisi LO & Humas, Divisi Teknis Lapangan, Divisi Juri',
     true,
     90

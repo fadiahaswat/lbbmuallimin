@@ -348,7 +348,7 @@ export default function TechnicalMeetingView() {
     csvContent += `LOMBA BARIS-BERBARIS MU'ALLIMIN 2027\n`;
     csvContent += `Jenjang: Tingkat ${selectedJenjang === 'SD' ? 'SD / MI' : 'SMP / MTs'}\n`;
     csvContent += `Lokasi Lomba: ${arenaName} - Minggu, 24 Januari 2027\n`;
-    csvContent += `Waktu Undian TM: Sabtu, 9 Januari 2027\n\n`;
+    csvContent += `Waktu Undian TM: Senin, 11 Januari 2027\n\n`;
 
     // Kolom Header
     csvContent += 'No Urut Tampil,Nomor Dada,Nama Sekolah / Peleton,Nama Danton,Kode Registrasi,Sesi,Mulai Tampil (WIB),Status Upacara,Arena\n';
@@ -432,8 +432,8 @@ export default function TechnicalMeetingView() {
         {canManageLottery && (
           <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3" aria-label="Persiapan Technical Meeting">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-black text-slate-950">Technical Meeting • Sabtu, 9 Januari 2027</h2>
-              <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-bold">Registrasi 12.30–13.00 WIB</span>
+              <h2 className="text-sm font-black text-slate-950">Technical Meeting • Senin, 11 Januari 2027</h2>
+              <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-bold">Bakda Zuhur (jam pasti menyusul)</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-3 text-xs leading-relaxed text-slate-600">
               <div><p className="font-bold text-slate-900 mb-1">1. Registrasi & berkas fisik</p><p>Catat kehadiran perwakilan (maks. 2 per sekolah), cek surat tugas/rekomendasi asli berstempel basah dan pakta integritas bertanda tangan basah. Gunakan daftar hadir cetak di bawah; tidak tersinkron otomatis.</p></div>
@@ -442,7 +442,7 @@ export default function TechnicalMeetingView() {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
               <div className="text-xs text-slate-500">
-                <p>TM 13.00–16.30 WIB · Aula Kampus Induk Mu’allimin, Wirobrajan</p>
+                <p>Lokasi sebelumnya: Aula Kampus Induk Mu’allimin, Wirobrajan (konfirmasi menyusul)</p>
                 <p>{tmAttendanceRows.length} sekolah · {tmAttendanceRows.reduce((sum, row) => sum + row.peletons, 0)} peleton terdaftar/sah</p>
               </div>
               <button type="button" disabled={!tmAttendanceRows.length} onClick={handleAttendanceDownload}

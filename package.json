@@ -15,7 +15,7 @@
     "test:backend": "node scripts/test-backend.mjs && node scripts/test-school-logo-backend.mjs && node scripts/test-private-attachments.mjs && node scripts/test-public-logo-gateway.mjs && node scripts/test-signed-receipt.mjs",
     "test:public": "node scripts/test-public-browser.mjs",
     "test:staff": "node scripts/test-staff-browser.mjs",
-    "test:security": "node scripts/test-suite.mjs && node scripts/test-public-school-logos.mjs && node scripts/test-app-session-storage.mjs && node scripts/test-registration-receipt.mjs",
+    "test:security": "node scripts/test-suite.mjs && node scripts/test-public-school-logos.mjs && node scripts/test-app-session-storage.mjs && node scripts/test-registration-receipt.mjs && node scripts/test-tm-schedule.mjs && node --test src/components/portal/participant/readiness.test.mjs",
     "test:map": "node scripts/test-campus-navigation.mjs && node scripts/test-campus-browser.mjs"
   },
   "dependencies": {

@@ -28,14 +28,14 @@ async function syncTatibDoc() {
       replace: "hari Sabtu, 24 Januari 2027" 
     },
 
-    // 3. Technical Meeting Peserta (Sabtu, 10 Januari 2027 di Kampus Induk Wirobrajan)
+    // 3. Technical Meeting Peserta (Senin, 11 Januari 2027 di Kampus Induk Wirobrajan)
     { 
       find: "Technical Meeting Peserta pada tanggal 24 Agustus 2025 pukul 13.00 WIB - selesai", 
-      replace: "Technical Meeting Peserta pada hari Sabtu, 10 Januari 2027 pukul 13.00 WIB - selesai bertempat di Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta (Wirobrajan)" 
+      replace: "Technical Meeting Peserta pada hari Senin, 11 Januari 2027 bakda Zuhur (jam pasti dan lokasi menyusul)"
     },
     { 
       find: "tanggal 24 Agustus 2025", 
-      replace: "Sabtu, 10 Januari 2027" 
+      replace: "Senin, 11 Januari 2027"
     },
 
     // 4. Durasi & Arena Lomba

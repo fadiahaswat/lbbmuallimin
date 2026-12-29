@@ -169,7 +169,7 @@ export async function downloadIntegrityPactPDF(team) {
               </td>
 
               <td style="width: 50%; vertical-align: top; padding: 0 15px;">
-                <p style="font-size: 13.5px; margin: 0 0 2px 0;">Yogyakarta, 9 Januari 2027</p>
+                <p style="font-size: 13.5px; margin: 0 0 2px 0;">Yogyakarta, 11 Januari 2027</p>
                 <p style="font-weight: bold; margin: 0 0 4px 0;">Official / Pelatih Pendamping</p>
                 
                 <!-- Ruang tanda tangan basah yang seimbang -->

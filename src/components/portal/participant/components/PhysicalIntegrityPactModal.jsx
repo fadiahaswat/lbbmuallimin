@@ -213,7 +213,7 @@ export default function PhysicalIntegrityPactModal({
                   Demikian Surat Pernyataan dan Pakta Integritas ini dibuat dengan sebenar-benarnya tanpa adanya paksaan dari pihak manapun untuk diserahkan sebagai syarat sah registrasi berkas fisik Technical Meeting LBB Mu'allimin 2027.
                 </p>
 
-                {/* KOLOM TANDA TANGAN & MATERAI: Tanggal TM Resmi 9 Januari 2027 (Jarak Seimbang & Materai Geser Kiri) */}
+                {/* KOLOM TANDA TANGAN & MATERAI: Tanggal TM Resmi 11 Januari 2027 (Jarak Seimbang & Materai Geser Kiri) */}
                 <div className="grid grid-cols-2 gap-6 text-[11.5px] pt-4">
                   {/* Kolom Danton */}
                   <div className="text-center space-y-1">
@@ -226,7 +226,7 @@ export default function PhysicalIntegrityPactModal({
 
                   {/* Kolom Official */}
                   <div className="text-center space-y-1">
-                    <p className="text-[11px] text-black">Yogyakarta, 9 Januari 2027</p>
+                    <p className="text-[11px] text-black">Yogyakarta, 11 Januari 2027</p>
                     <p className="font-bold text-black">Official / Pelatih Pendamping</p>
                     <div className="h-16 flex items-end justify-center">
                     </div>

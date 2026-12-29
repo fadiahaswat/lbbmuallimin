@@ -80,7 +80,7 @@ const sandbox = isLocalhostEnvironment();
 const BOOT_SETTINGS = sandbox ? INITIAL_SETTINGS : {
   ...INITIAL_SETTINGS,
   registrationOpen: false,
-  eventDates: { ...INITIAL_SETTINGS.eventDates, technicalMeetingTime: '13.00 - 16.30 WIB' },
+  eventDates: { ...INITIAL_SETTINGS.eventDates },
 };
 const INITIAL_USERS = sandbox ? LOCAL_USERS : [];
 const privateKeys = [STORAGE_KEYS.TEAMS, STORAGE_KEYS.USERS, STORAGE_KEYS.SCORES, STORAGE_KEYS.STAGING, STORAGE_KEYS.SETTINGS];
@@ -1555,7 +1555,7 @@ export function CompetitionProvider({ children }) {
       ...prev,
       trialPlan: suite.trialPlan,
       trialSchedulePublished: true,
-      trialScheduleRatifiedAt: prev?.trialScheduleRatifiedAt || '2027-01-09T16:00:00.000Z',
+      trialScheduleRatifiedAt: prev?.trialScheduleRatifiedAt || new Date().toISOString(),
       basecampPublished: true,
       basecampRatifiedAt: prev?.basecampRatifiedAt || '2027-01-16T08:00:00.000Z',
       announcementPublished: true,

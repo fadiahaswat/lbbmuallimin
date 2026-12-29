@@ -28,7 +28,7 @@ export const TATA_TERTIB_ARTICLES = [
     pasal: 3,
     title: 'Technical Meeting (TM) Peserta',
     points: [
-      "1. Waktu dan Tempat: Technical Meeting (TM) Peserta dilaksanakan pada hari Sabtu, 9 Januari 2027 pukul 12.30 - 16.30 WIB bertempat di Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68 Patangpuluhan, Wirobrajan, Kota Yogyakarta).",
+      "1. Waktu dan Tempat: Technical Meeting (TM) Peserta dilaksanakan pada hari Senin, 11 Januari 2027 bakda Zuhur (jam pasti menyusul). Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68 Patangpuluhan, Wirobrajan, Kota Yogyakarta); konfirmasi lokasi menyusul.",
       "2. Kehadiran Delegasi: Setiap sekolah/madrasah wajib diwakili oleh maksimal 2 (dua) orang perwakilan resmi per SEKOLAH (Official/Pembina atau Komandan Peleton), baik yang mengirimkan 1 (satu) peleton maupun 2 (dua) peleton. Perwakilan wajib mengenakan pakaian rapi, sopan, dan bersepatu.",
       "3. Hasil technical meeting wajib dipatuhi dan dilaksanakan selama perlombaan berlangsung. Pada hari pelaksanaan perlombaan, panitia tidak menerima protes tentang ketentuan-ketentuan yang sudah disepakati pada saat technical meeting, baik yang berupa ketentuan tertulis maupun yang tidak tertulis."
     ]

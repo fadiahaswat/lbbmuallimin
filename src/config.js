@@ -1,3 +1,4 @@
+import { TM_PARTICIPANT } from './data/tmSchedule.mjs';
 /**
  * src/config.js
  * =============
@@ -96,16 +97,16 @@ export const EVENT = {
     JURY_TM_VENUE: 'Ruang VIP Gedung Perpustakaan ASM Kampus Terpadu Sedayu',
 
     /** Tanggal Technical Meeting Peserta */
-    TECHNICAL_MEETING_DATE: '9 Januari 2027',
+    TECHNICAL_MEETING_DATE: TM_PARTICIPANT.date,
 
     /** Waktu Technical Meeting (singkat, di timeline) */
-    TECHNICAL_MEETING_TIME: '13.00 - 16.30 WIB (Registrasi 12.30)',
+    TECHNICAL_MEETING_TIME: TM_PARTICIPANT.timeLabel,
 
     /** Hari + tanggal lengkap Technical Meeting (untuk FAQ & kartu) */
-    TECHNICAL_MEETING_FULL_DATE: 'Sabtu, 9 Januari 2027',
+    TECHNICAL_MEETING_FULL_DATE: TM_PARTICIPANT.fullDate,
 
     /** Rentang jam Technical Meeting */
-    TECHNICAL_MEETING_TIME_RANGE: '13.00 - 16.30 WIB (Registrasi 12.30)',
+    TECHNICAL_MEETING_TIME_RANGE: TM_PARTICIPANT.timeLabel,
 
     /** Lokasi / venue Technical Meeting */
     TECHNICAL_MEETING_VENUE:
@@ -317,9 +318,9 @@ export const DOWNLOADS = [
         id: 'juknis',
         title: 'Petunjuk Teknis Lapangan (Juknis)',
         description: 'Dokumen panduan teknis resmi pelaksanaan LBB Mu\'allimin 2027 yang memuat ketentuan lomba, alur kronologis arena, materi urutan PBB baku murni sesuai Perpang TNI No. 57 & 58 Tahun 2018.',
-        size: 'PDF · 1,4 MB',
+        size: 'PDF · 1,5 MB',
         type: 'DOKUMEN RESMI (PDF)',
-        url: '/juknis-lbb-muallimin-2027-revisi-20261228.pdf',
+        url: '/juknis-lbb-muallimin-2027-revisi-20261229.pdf',
         badge: 'Wajib Unduh',
         featured: true,
         icon: 'BookOpen',
@@ -329,9 +330,9 @@ export const DOWNLOADS = [
         id: 'juknis-penilaian',
         title: 'Petunjuk Teknis Penilaian & Kejuaraan',
         description: 'Regulasi baku Dewan Juri (Sistem 5 Predikat Baku KS, K, C, B, BS), kriteria Danton (4 aspek), akumulasi Juara Umum & tie-breaker resmi, transparansi rolling release Gmail, serta tabel penalti resmi.',
-        size: 'PDF · 1,4 MB',
+        size: 'PDF · 1,5 MB',
         type: 'REGULASI JURI',
-        url: '/juknis-lbb-muallimin-2027-revisi-20261228.pdf',
+        url: '/juknis-lbb-muallimin-2027-revisi-20261229.pdf',
         badge: 'Penilaian Resmi',
         featured: false,
         icon: 'Award',
@@ -1326,15 +1327,15 @@ export const OFFICIAL_TIMELINE = [
     {
         id: "tl-16",
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
-        period: "Sabtu, 9 Januari 2027 (Pukul 12.30 - 16.30 WIB)",
+        period: "Senin, 11 Januari 2027 (Bakda Zuhur; jam pasti menyusul)",
         title: "PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA)",
-        desc: "12.30 - 13.00: Registrasi ulang 36 kontingen, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. 13.00 - 13.20: Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. 13.20 - 14.30: Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (tidak dibatasi kuota, mempengaruhi penilaian Penguasaan Lapangan), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. 14.30 - 15.15: Sesi tanya jawab teknis & klarifikasi multitafsir. 15.15 - 16.00: Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-175 & SMP-222 s.d. SMP-286). 16.00 - 16.30: Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
+        desc: "Registrasi ulang 36 kontingen, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (tidak dibatasi kuota, mempengaruhi penilaian Penguasaan Lapangan), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. Sesi tanya jawab teknis & klarifikasi multitafsir. Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-175 & SMP-222 s.d. SMP-286). Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
         pic: "Panitia Inti, Divisi Acara, Divisi LO & Humas, Divisi Teknis Lapangan, Divisi Juri",
     },
     {
         id: "tl-17",
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
-        period: "11 - 12 Januari 2027",
+        period: "Setelah TM, 11 - 12 Januari 2027",
         title: "PASCA-TM PESERTA (DISTRIBUSI DATA RESMI)",
         desc: "Rilis matriks resmi nomor undian, urutan tampil, dan pembagian ruang kelas basecamp ke WhatsApp Grup Peserta. Penempelan label nomor peleton pada form penjurian.",
         pic: "Divisi LO & Humas, Divisi Acara, Sekretaris",

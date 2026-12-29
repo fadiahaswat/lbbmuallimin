@@ -36,8 +36,8 @@ export default function UnduhanTab({ currentTeam, onOpenPactModal, isEmbedded = 
       categoryLabel: 'Regulasi',
       description: 'Dokumen panduan teknis resmi pelaksanaan LBB Mu\'allimin 2027: alur kronologis arena, materi urutan PBB baku murni sesuai Perpang TNI 58 & 57/2018.',
       type: 'PDF RESMI',
-      size: 'PDF · 1,4 MB',
-      url: '/juknis-lbb-muallimin-2027-revisi-20261228.pdf',
+      size: 'PDF · 1,5 MB',
+      url: '/juknis-lbb-muallimin-2027-revisi-20261229.pdf',
       badge: 'Wajib Unduh',
       badgeColor: 'bg-red-100 text-red-700 border-red-200',
       icon: BookOpen
@@ -51,8 +51,8 @@ export default function UnduhanTab({ currentTeam, onOpenPactModal, isEmbedded = 
         categoryLabel: 'Regulasi',
         description: 'Regulasi baku Dewan Juri (Sistem 5 Predikat Baku KS, K, C, B, BS), kriteria Danton (4 aspek), akumulasi Juara Umum & tie-breaker resmi, serta tabel penalti.',
         type: 'PDF RESMI',
-        size: 'PDF · 1,4 MB',
-        url: '/juknis-lbb-muallimin-2027-revisi-20261228.pdf',
+        size: 'PDF · 1,5 MB',
+        url: '/juknis-lbb-muallimin-2027-revisi-20261229.pdf',
         badge: 'Penilaian Resmi',
         badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
         icon: Award

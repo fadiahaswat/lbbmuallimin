@@ -25,11 +25,11 @@ async function updateProposalDocs() {
     // 3. TM Peserta & Uji Coba
     { 
       find: 'Sabtu, 23 Agustus 2027', 
-      replace: 'Sabtu, 10 Januari 2027 (Pukul 13.00 WIB di Kampus Induk Wirobrajan)' 
+      replace: 'Senin, 11 Januari 2027 (bakda Zuhur; jam pasti dan lokasi menyusul)'
     },
     {
       find: 'TM Peserta\\) \\(Distribusi Juklak/Juknis Final, Tatib, Pembahasan Teknis, Fotokopi Rundown TM Peserta\\)\\.',
-      replace: 'TM Peserta) di Aula Kampus Induk Wirobrajan (Distribusi Juklak/Juknis Final, Pengundian Nomor Tampil 1-18 SD & SMP, dan Pembagian Jadwal Uji Coba Lapangan Minggu, 17 Januari 2027).'
+      replace: 'TM Peserta) (lokasi sebelumnya Aula Kampus Induk Wirobrajan; konfirmasi menyusul; Distribusi Juklak/Juknis Final, Pengundian Nomor Tampil 1-18 SD & SMP, dan Pembagian Jadwal Uji Coba Lapangan Sabtu, 16 Januari 2027, 06.30–12.00 WIB).'
     },
 
     // 4. Jumlah Peleton & Kategori

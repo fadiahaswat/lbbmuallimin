@@ -1,3 +1,4 @@
+import { TM_PARTICIPANT, calendarDaysWib } from '../../data/tmSchedule.mjs';
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
 import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
@@ -41,18 +42,20 @@ const MILESTONES = [
   },
   {
     id: 'tm',
-    label: 'Registrasi Technical Meeting',
+    label: 'Technical Meeting (Bakda Zuhur)',
     short: 'TM Peserta',
-    dateShort: '09 Jan 2027',
-    targetIso: '2027-01-09T12:30:00+07:00',
-    totalWindowDays: 76,
+    dateShort: '11 Jan 2027',
+    targetIso: TM_PARTICIPANT.dateStartIso,
+    untilIso: TM_PARTICIPANT.dateEndIso,
+    dateOnly: true,
+    totalWindowDays: 78,
   },
   {
     id: 'ucl',
     label: 'Uji Coba Lapangan',
     short: 'Uji Coba (UCL)',
     dateShort: '16 Jan 2027',
-    targetIso: '2027-01-16T07:00:00+07:00',
+    targetIso: '2027-01-16T06:30:00+07:00',
     totalWindowDays: 83,
   },
   {
@@ -67,8 +70,9 @@ const MILESTONES = [
 
 const WAVE_2_START_TS = new Date('2026-11-08T23:59:59+07:00').getTime();
 
-function computeTimeLeft(targetIso) {
-  const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
+function computeTimeLeft(milestone) {
+  if (milestone.dateOnly) return { days: calendarDaysWib(Date.parse(milestone.targetIso)),hours:null,minutes:null,seconds:null };
+  const diff = Math.max(0, new Date(milestone.targetIso).getTime() - Date.now());
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
   const minutes = Math.floor((diff / (1000 * 60)) % 60);
@@ -217,18 +221,18 @@ export default function StaffHomeView() {
 
   const defaultMilestoneIndex = useMemo(() => {
     const now = Date.now();
-    const idx = MILESTONES.findIndex(m => new Date(m.targetIso).getTime() > now);
+    const idx = MILESTONES.findIndex(m => new Date(m.untilIso || m.targetIso).getTime() > now);
     return idx === -1 ? MILESTONES.length - 1 : idx;
   }, []);
 
   const [selectedMilestoneIdx, setSelectedMilestoneIdx] = useState(defaultMilestoneIndex);
   const activeMilestone = MILESTONES[selectedMilestoneIdx] || MILESTONES[0];
-  const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(activeMilestone.targetIso));
+  const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(activeMilestone));
 
   useEffect(() => {
-    setTimeLeft(computeTimeLeft(activeMilestone.targetIso));
+    setTimeLeft(computeTimeLeft(activeMilestone));
     const timer = setInterval(() => {
-      setTimeLeft(computeTimeLeft(activeMilestone.targetIso));
+      setTimeLeft(computeTimeLeft(activeMilestone));
     }, 1000);
     return () => clearInterval(timer);
   }, [activeMilestone.targetIso]);
@@ -977,7 +981,7 @@ export default function StaffHomeView() {
                       </span>
                     </div>
                     <p className="text-xs font-mono text-slate-400 tabular-nums mt-1.5">
-                      {String(timeLeft.hours).padStart(2, '0')}:{String(timeLeft.minutes).padStart(2, '0')}:{String(timeLeft.seconds).padStart(2, '0')}
+                      {activeMilestone.dateOnly ? 'Jam pasti menyusul' : `${String(timeLeft.hours).padStart(2, '0')}:${String(timeLeft.minutes).padStart(2, '0')}:${String(timeLeft.seconds).padStart(2, '0')}`}
                     </p>
                   </div>
                 </div>

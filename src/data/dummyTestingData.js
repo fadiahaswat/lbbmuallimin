@@ -190,7 +190,7 @@ export function generate36DummyTeams({ realisticWorkflow = true } = {}) {
 
     // Skenario 18 tim sah dan terundi nomor tampil resmi (1-18)
     let lotNumber = idx + 1;
-    let drawTime = '2027-01-09T14:15:00+07:00';
+    let drawTime = '2027-01-11T14:15:00+07:00';
     let status = 'verified';
     let revisionNote = '';
 
@@ -268,7 +268,7 @@ export function generate36DummyTeams({ realisticWorkflow = true } = {}) {
     const regDateIso = new Date(2026, 9, 1, 9, idx * 30).toISOString();
 
     let lotNumber = idx + 1;
-    let drawTime = '2027-01-09T14:45:00+07:00';
+    let drawTime = '2027-01-11T14:45:00+07:00';
     let status = 'verified';
     let revisionNote = '';
 
