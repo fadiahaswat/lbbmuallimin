@@ -36,8 +36,8 @@ const MILESTONES = [
     id: 'deadline_berkas',
     label: 'Batas Berkas & Daftar Personel',
     short: 'Batas Berkas',
-    dateShort: '08 Jan 2027',
-    targetIso: '2027-01-08T23:59:59+07:00',
+    dateShort: '10 Jan 2027',
+    targetIso: TM_PARTICIPANT.digitalCloseIso,
     totalWindowDays: 75,
   },
   {
@@ -49,6 +49,9 @@ const MILESTONES = [
     untilIso: TM_PARTICIPANT.dateEndIso,
     dateOnly: true,
     totalWindowDays: 78,
+  },
+  {
+    id: 'confirmation_ucl', label: 'Batas Konfirmasi UCL', short: 'Konfirmasi UCL', dateShort: '12 Jan 2027', targetIso: TM_PARTICIPANT.trialConfirmationCloseIso, totalWindowDays: 79,
   },
   {
     id: 'ucl',
@@ -154,7 +157,7 @@ function buildWhatsAppFollowUpUrl(team) {
   if (!docs.hasRekom) missing.push('surat rekomendasi kepala sekolah');
 
   const msg = missing.length > 0
-    ? `Assalamu'alaikum Official ${team.schoolName}. Kami dari Panitia Sekretariat LBB Mu'allimin 2027 mengingatkan untuk melengkapi ${missing.join(', ')} melalui Portal Peserta sebelum batas waktu 08 Januari 2027 pukul 23.59 WIB. Terima kasih.`
+    ? `Assalamu'alaikum Official ${team.schoolName}. Kami dari Panitia Sekretariat LBB Mu'allimin 2027 mengingatkan untuk melengkapi ${missing.join(', ')} melalui Portal Peserta sebelum batas waktu 10 Januari 2027 pukul 23.59 WIB. Terima kasih.`
     : `Assalamu'alaikum Official ${team.schoolName}. Terima kasih telah melengkapi berkas LBB Mu'allimin 2027. Mohon pantau terus Portal Peserta untuk informasi Technical Meeting & Uji Coba Lapangan.`;
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;

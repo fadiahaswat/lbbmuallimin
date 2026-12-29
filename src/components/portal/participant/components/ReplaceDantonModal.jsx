@@ -411,7 +411,7 @@ export default function ReplaceDantonModal({
                 Ganti Komandan Peleton (Danton)
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 leading-snug">
-                Pergantian mandiri berlaku s.d. 8 Jan 2027 pukul 23.59 WIB
+                Pergantian mandiri berlaku s.d. 10 Jan 2027 pukul 23.59 WIB
               </p>
             </div>
           </div>

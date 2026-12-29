@@ -1,4 +1,4 @@
-import { TM_PARTICIPANT } from '../../../../data/tmSchedule.mjs';
+import { TM_PARTICIPANT, isTrialConfirmationClosed } from '../../../../data/tmSchedule.mjs';
 import React, { useState } from 'react';
 import {
   Tag,
@@ -184,7 +184,7 @@ export default function OverviewTab({
 
   // Helper untuk menyimpan survei kesediaan hadir UCL
   const handleConfirmTrialAttendance = (isAttending) => {
-    if (!updateTeamVehicleSurvey) return;
+    if (!updateTeamVehicleSurvey || isTrialConfirmationClosed()) return;
     updateTeamVehicleSurvey(currentTeam.id, 'trialAttendance', {
       status: isAttending ? 'confirmed' : 'declined',
       confirmedAt: new Date().toISOString()
@@ -231,10 +231,10 @@ export default function OverviewTab({
     {
       id: 'deadline',
       label: 'Batas Kelengkapan Daftar Personel & Berkas',
-      shortLabel: 'Batas (8 Jan)',
-      dateText: '08 Jan 2027 • 23.59 WIB',
+      shortLabel: 'Batas (10 Jan)',
+      dateText: '10 Jan 2027 • 23.59 WIB',
       location: 'Portal Online Peleton',
-      targetMs: Date.parse(TM_PARTICIPANT.digitalDeadlineIso),
+      targetMs: Date.parse(TM_PARTICIPANT.digitalCloseIso),
       badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
       accentColor: 'amber',
       glowColor: 'from-amber-600/20',
@@ -254,6 +254,9 @@ export default function OverviewTab({
       accentColor: 'purple',
       glowColor: 'from-purple-600/20',
       indicatorColor: 'bg-purple-500'
+    },
+    {
+      id: 'confirmation', label: 'Batas Konfirmasi UCL', shortLabel: 'Konfirmasi (12 Jan)', dateText: '12 Jan 2027 • 23.59 WIB', location: 'Portal Online Peleton', targetMs: Date.parse(TM_PARTICIPANT.trialConfirmationCloseIso), badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-500/30', accentColor: 'amber', glowColor: 'from-amber-600/20', indicatorColor: 'bg-amber-500', isDeadline: true
     },
     {
       id: 'trial',
@@ -462,7 +465,7 @@ export default function OverviewTab({
             <p className="mt-1 text-sm text-slate-600">Lokasi sebelumnya: Aula Kampus Induk Mu’allimin, Jl. Letjen S. Parman No. 68 (konfirmasi menyusul). Maks. 2 utusan resmi per sekolah.</p>
           </div>
           <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-3">
-            <p className="text-sm font-bold text-slate-900">{agendaNow < AGENDA_TARGETS[0].targetMs ? 'Selesaikan paling lambat 8 Januari 2027, pukul 23.59 WIB' : 'Batas berkas 8 Januari telah lewat. Hubungi panitia jika ada kendala.'}</p>
+            <p className="text-sm font-bold text-slate-900">{agendaNow < AGENDA_TARGETS[0].targetMs ? 'Selesaikan paling lambat 10 Januari 2027, pukul 23.59 WIB' : 'Batas berkas 10 Januari telah lewat. Hubungi panitia jika ada kendala.'}</p>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="text-slate-700">Nama &amp; foto Danton dan pasukan inti ({Number(hasDanton) + filledPasukan}/22). Cadangan 0–3 opsional.</span>
               <button type="button" onClick={() => setActiveTab('roster')} className="font-bold text-red-700 underline">Lihat personel</button>
@@ -895,13 +898,14 @@ export default function OverviewTab({
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                    Konfirmasi maksimal <strong className="text-slate-800">10 Januari 2027, 23.59 WIB</strong> demi efisiensi alokasi slot arena.
+                    Konfirmasi maksimal <strong className="text-slate-800">12 Januari 2027, 23.59 WIB</strong> demi efisiensi alokasi slot arena. {isTrialConfirmationClosed(agendaNow) && "Batas konfirmasi telah lewat; hubungi panitia."}
                   </p>
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
                     <GlassButton
                       type="button"
                       material="tinted"
                       size="md"
+                      disabled={isTrialConfirmationClosed(agendaNow)}
                       onClick={() => handleConfirmTrialAttendance(true)}
                       icon={currentTeam.vehicleSurveys?.trialAttendance?.status === 'confirmed' ? <Check className="w-3.5 h-3.5 stroke-3" /> : undefined}
                       iconPosition="start"
@@ -917,6 +921,7 @@ export default function OverviewTab({
                       type="button"
                       material="tinted"
                       size="md"
+                      disabled={isTrialConfirmationClosed(agendaNow)}
                       onClick={() => handleConfirmTrialAttendance(false)}
                       className={`w-full rounded-xl px-3.5 text-xs font-extrabold ${
                         currentTeam.vehicleSurveys?.trialAttendance?.status === 'declined'

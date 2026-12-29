@@ -1,3 +1,4 @@
+import { isDigitalUploadClosed } from '../../data/tmSchedule.mjs';
 import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { appAlert } from '../../utils/appDialog.js';
@@ -158,9 +159,8 @@ export default function ParticipantDashboard() {
     }
   };
 
-  // Regulasi Penguncian Data Personel (Bab A.9.c): Batas mandiri tetap 8 Jan 2027, 23.59 WIB meskipun jadwal TM berubah
-  const tmCutoffDate = new Date('2027-01-08T23:59:59+07:00');
-  const isPastTMCutoff = new Date() >= tmCutoffDate;
+  // Batas unggah dan perubahan personel mandiri: 10 Januari, 23.59 WIB.
+  const isPastTMCutoff = isDigitalUploadClosed();
   const isRosterLocked = Boolean(currentTeam?.isRosterLocked || isPastTMCutoff);
 
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
@@ -495,7 +495,7 @@ export default function ParticipantDashboard() {
   }
 
   function handleSaveRoster() {
-    if (!rosterDraft) return;
+    if (!rosterDraft || isDigitalUploadClosed()) return;
     const isPhotoValid = (url) => {
       if (!url || typeof url !== 'string') return false;
       if (url === '#' || url.startsWith('#')) return false;
@@ -568,11 +568,13 @@ export default function ParticipantDashboard() {
   }
 
   function triggerFileUpload(key) {
+    if (isDigitalUploadClosed()) { appAlert("Batas unggah berkas telah lewat. Hubungi panitia.", {variant:"warning"}); return; }
     setCurrentUploadKey(key);
     fileInputRef.current?.click();
   }
 
   function handleFileSelected(e) {
+    if (isDigitalUploadClosed()) { e.target.value = ""; appAlert("Batas unggah berkas telah lewat. Hubungi panitia.", {variant:"warning"}); return; }
     const file = e.target.files?.[0];
     if (file && currentUploadKey) {
       // Sesuai Juknis Pendaftaran Bab A.6:
@@ -759,7 +761,7 @@ export default function ParticipantDashboard() {
   }
 
   function handleReplaceDanton(payload) {
-    if (!currentTeam?.id || !replaceTeamDanton) return { success: false };
+    if (isDigitalUploadClosed() || !currentTeam?.id || !replaceTeamDanton) return { success: false };
     const res = replaceTeamDanton(currentTeam.id, payload);
     if (res?.success) {
       try {
@@ -1117,6 +1119,7 @@ export default function ParticipantDashboard() {
             setActiveTab={setActiveTab}
             onOpenPactModal={handleDownloadPact}
             isDownloadingPact={isDownloadingPact}
+            isDigitalUploadClosed={isPastTMCutoff}
             isRosterLocked={isRosterLocked}
           />
         )}
@@ -1158,6 +1161,7 @@ export default function ParticipantDashboard() {
             setActiveTab={setActiveTab}
             onOpenPactModal={handleDownloadPact}
             isDownloadingPact={isDownloadingPact}
+            isDigitalUploadClosed={isPastTMCutoff}
             isRosterLocked={isRosterLocked}
             initialSubTab="download"
           />

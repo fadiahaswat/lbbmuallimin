@@ -28,6 +28,7 @@ export default function DocumentsTab({
   onOpenPactModal,
   isDownloadingPact,
   isRosterLocked = false,
+  isDigitalUploadClosed = false,
   initialSubTab = 'upload'
 }) {
   const [activeSubTab, setActiveSubTab] = useState(initialSubTab || 'upload');
@@ -107,7 +108,7 @@ export default function DocumentsTab({
             </h2>
             <p className="text-xs text-slate-500">
               {activeSubTab === 'upload'
-                ? 'Unggah atau perbarui berkas yang diminta oleh panitia verifikator administrasi.'
+                ? (isDigitalUploadClosed ? 'Batas unggah telah lewat. Hubungi panitia untuk perubahan.' : 'Batas unggah: 10 Januari 2027, 23.59 WIB.')
                 : 'Unduh petunjuk teknis, regulasi juri, materi gerakan PBB, dan format resmi lomba.'}
             </p>
           </div>
@@ -318,6 +319,7 @@ export default function DocumentsTab({
                 ) : (
                   <button
                     type="button"
+                    disabled={isDigitalUploadClosed}
                     onClick={() => triggerFileUpload(item.id)}
                     className="w-full h-full flex flex-col items-center justify-center p-5 pt-9 text-center bg-linear-to-b from-red-50/30 to-slate-50/60 hover:from-red-50/60 hover:to-red-50/30 transition-colors cursor-pointer group/drop"
                   >
@@ -328,7 +330,7 @@ export default function DocumentsTab({
                       Belum ada berkas diunggah
                     </p>
                     <p className="text-[11px] text-slate-500 mt-0.5">
-                      Klik di sini untuk memilih file dari perangkat
+                      {isDigitalUploadClosed ? 'Batas unggah telah lewat' : 'Klik di sini untuk memilih file dari perangkat'}
                     </p>
                   </button>
                 )}
@@ -376,16 +378,17 @@ export default function DocumentsTab({
                         Lihat
                       </GlassButton>
 
-                      {(!isVerifiedOrDrawn || (item.id === 'dantonCard' && !isRosterLocked)) ? (
+                      {(!isDigitalUploadClosed && (!isVerifiedOrDrawn || (item.id === 'dantonCard' && !isRosterLocked))) ? (
                         <GlassButton
                           type="button"
                           material="tinted"
                           size="sm"
-                          onClick={() => triggerFileUpload(item.id)}
+                          disabled={isDigitalUploadClosed}
+                    onClick={() => triggerFileUpload(item.id)}
                           icon={<Upload className="w-3.5 h-3.5 text-slate-500" />}
                           iconPosition="start"
                           className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
-                          title={item.id === 'dantonCard' ? 'Perbarui Kartu Pelajar Danton (diizinkan s.d. 8 Jan 2027, 23.59 WIB)' : 'Ganti berkas ini dengan file baru'}
+                          title={item.id === 'dantonCard' ? 'Perbarui Kartu Pelajar Danton (diizinkan s.d. 10 Jan 2027, 23.59 WIB)' : 'Ganti berkas ini dengan file baru'}
                         >
                           Ganti
                         </GlassButton>
@@ -401,7 +404,8 @@ export default function DocumentsTab({
                       type="button"
                       material="tinted"
                       size="sm"
-                      onClick={() => triggerFileUpload(item.id)}
+                      disabled={isDigitalUploadClosed}
+                    onClick={() => triggerFileUpload(item.id)}
                       icon={<Upload className="w-3.5 h-3.5" />}
                       iconPosition="start"
                       className="w-full rounded-xl bg-red-600 hover:bg-red-700 px-3.5 text-xs font-bold text-white shadow-2xs"
@@ -488,7 +492,7 @@ export default function DocumentsTab({
               <span className="text-xs text-slate-500 truncate max-w-xs sm:max-w-md">
                 {previewDoc.hint}
               </span>
-              {(!isVerifiedOrDrawn || (previewDoc.id === 'dantonCard' && !isRosterLocked)) && (
+              {(!isDigitalUploadClosed && (!isVerifiedOrDrawn || (previewDoc.id === 'dantonCard' && !isRosterLocked))) && (
                 <GlassButton
                   type="button"
                   material="tinted"

@@ -329,7 +329,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         sub: [
           `a. Diskualifikasi Mutlak: Diberlakukan bagi peleton yang terbukti memanipulasi data identitas siswa, memalsukan tanda tangan/stempel surat rekomendasi kepala sekolah, dan/atau menyertakan peserta yang bukan berasal dari sekolah pangkalan bersangkutan.`,
           `b. Ketentuan Pembatalan (Non-Refundable): Biaya pendaftaran yang telah disetorkan tidak dapat ditarik kembali dengan alasan apa pun apabila tim mengundurkan diri atau batal berpartisipasi secara sepihak.`,
-          `c. Pergantian Personel: Perubahan data personel (nama, susunan posisi, pasfoto, atau pergantian individu) masih dapat dilakukan hingga 8 Januari 2027 pukul 23.59 WIB. Setiap perubahan wajib dilaporkan kepada panitia dan disesuaikan dengan Surat Tugas/Rekomendasi resmi dari Kepala Sekolah/Madrasah. Perubahan yang tidak tercantum atau tidak sesuai dengan Surat Tugas/Rekomendasi resmi dinyatakan tidak sah.`
+          `c. Batas unggah berkas digital dan perubahan data personel (nama, susunan posisi, pasfoto, atau pergantian individu) masih dapat dilakukan hingga 10 Januari 2027 pukul 23.59 WIB. Setiap perubahan wajib dilaporkan kepada panitia dan disesuaikan dengan Surat Tugas/Rekomendasi resmi dari Kepala Sekolah/Madrasah. Perubahan yang tidak tercantum atau tidak sesuai dengan Surat Tugas/Rekomendasi resmi dinyatakan tidak sah.`
         ]
       },
       {
@@ -369,7 +369,7 @@ export const RUNDOWN_DATA = {
       { time: 'Menyusul', duration: "60'", agenda: 'Pemaparan Materi Teknis & Juknis Lomba', desc: 'Pemaparan regulasi PBB Perpang TNI 58 & 57/2018 (Hormat Kanan Perpang 45/2014), ketentuan arena, alur DP 1 & DP 2, sistem e-penilaian, dan tata tertib madrasah/basecamp. (Divisi Acara & Dewan Juri)' },
       { time: 'Menyusul', duration: "45'", agenda: 'Sesi Tanya Jawab Teknis', desc: 'Diskusi interaktif, klarifikasi materi teknis perlombaan, dan ditulis dalam Berita Acara / Notulen Resmi TM yang mengikat secara sah.' },
       { time: 'Menyusul', duration: "45'", agenda: 'Pengundian Terbuka (Lotting) Nomor Urut Tampil', desc: 'Lotting resmi nomor dada: SD (SD-111 s.d. SD-175) dan SMP (SMP-222 s.d. SMP-286). Pencatatan resmi daftar urutan tampil. (Divisi Acara)' },
-      { time: 'Menyusul', duration: "30'", agenda: 'Konfirmasi Uji Coba Lapangan & Penutup', desc: 'Penjelasan teknis orientasi medan/uji coba lapangan, pengisian survei kesediaan melalui portal digital, doa bersama, dan penutupan.' }
+      { time: 'Menyusul', duration: "30'", agenda: 'Konfirmasi Uji Coba Lapangan & Penutup', desc: 'Penjelasan teknis orientasi medan/uji coba lapangan, pengisian survei kesediaan melalui portal digital paling lambat 12 Januari 2027 pukul 23.59 WIB, doa bersama, dan penutupan.' }
     ]
   },
   trial: {

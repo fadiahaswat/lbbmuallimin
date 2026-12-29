@@ -51,6 +51,7 @@ replace(doc[7],[
  ('4. Pemaparan Materi Teknis & Juknis Lomba','4. Pemaparan Materi Teknis & Juknis Lomba: Divisi Acara dan Perwakilan Dewan Juri',526),
  ('5. Sesi Tanya Jawab Teknis','5. Sesi Tanya Jawab Teknis: Peserta diberikan ruang diskusi langsung bersama Dewan',526),
  ('6. Pengundian Resmi (Lotting) Nomor Urut Tampil','6. Pengundian Resmi (Lotting) Nomor Urut Tampil: Panitia memimpin undian terbuka',526),
+ ('mengisi survei kesediaan uji coba lapangan','mengisi survei melalui lbb.tontimuallimin.com paling lambat 12 Januari 2027 pukul 23.59 WIB.',526),
  ('7. Konfirmasi Uji Coba Lapangan & Penutupan','7. Konfirmasi Uji Coba Lapangan & Penutupan: Official peleton diarahkan untuk',526),
 ])
 replace(doc[16],[
@@ -76,8 +77,8 @@ for i,l in enumerate(times[::2],1):
 # Actual deadline remains Jan 8 as separately approved; original Juknis only said
 # before TM. State fixed digital/self-service deadline without changing eligibility.
 replace(doc[3],[
- ('c. Pergantian Personel: Perubahan data personel','c. Pergantian Personel: Perubahan data personel, termasuk nama, susunan, posisi, foto, maupun',526),
- ('pergantian individu, diperbolehkan sampai dengan sebelum pelaksanaan Technical Meeting','pergantian individu, diperbolehkan hingga 8 Januari 2027 pukul 23.59 WIB.',526),
+ ('c. Pergantian Personel: Perubahan data personel','c. Batas unggah berkas digital dan perubahan personel (nama, susunan, posisi, foto, maupun',526),
+ ('pergantian individu, diperbolehkan sampai dengan sebelum pelaksanaan Technical Meeting','pergantian individu), diperbolehkan hingga 10 Januari 2027 pukul 23.59 WIB.',526),
 ])
 doc.save(out,garbage=4,deflate=True)
 check=fitz.open(out)
@@ -85,7 +86,8 @@ assert len(check)==len(doc)
 all_text='\n'.join(p.get_text() for p in check)
 assert '9 Januari 2027' not in all_text
 assert all_text.count('11 Januari 2027')>=5
-assert '8 Januari 2027 pukul 23.59 WIB' in all_text
+assert '10 Januari 2027 pukul 23.59 WIB' in all_text
+assert '12 Januari 2027 pukul 23.59 WIB' in all_text
 for i in range(len(doc)):
  if i not in affected:
   assert fitz.open(src)[i].get_text()==check[i].get_text(),f'Unrelated page changed: {i+1}'

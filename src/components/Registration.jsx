@@ -215,7 +215,7 @@ export default function Registration() {
                   <FileCheck2 className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-sm font-bold">Persiapan Technical Meeting</p>
-                    <p className="text-sm leading-relaxed text-slate-300 mt-1">Lengkapi data personel dan berkas digital paling lambat <strong className="text-amber-300">8 Januari 2027, 23.59 WIB.</strong></p>
+                    <p className="text-sm leading-relaxed text-slate-300 mt-1">Lengkapi data personel dan berkas digital paling lambat <strong className="text-amber-300">10 Januari 2027, 23.59 WIB.</strong></p>
                     <p className="text-sm leading-relaxed text-slate-300 mt-2">Maksimal 2 perwakilan per sekolah, termasuk sekolah dengan 2 peleton. Bawa dua dokumen fisik asli:</p>
                     <ol className="list-decimal pl-5 mt-2 space-y-1 text-sm text-slate-300">
                       <li>Surat Tugas/Rekomendasi Kepala Sekolah berstempel basah, dengan daftar personel dan pendamping.</li>
@@ -669,7 +669,7 @@ export default function Registration() {
                     <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                     <div className="text-[11px] text-slate-200 leading-relaxed">
                       <strong className="text-red-300 block mb-0.5">Ketentuan Penting:</strong>
-                      Revisi data personel paling lambat 8 Jan 2027, 23.59 WIB. Pemalsuan berkas berujung diskualifikasi mutlak.
+                      Revisi data personel paling lambat 10 Jan 2027, 23.59 WIB. Pemalsuan berkas berujung diskualifikasi mutlak.
                     </div>
                   </div>
                 </div>

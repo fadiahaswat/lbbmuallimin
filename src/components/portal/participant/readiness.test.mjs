@@ -11,7 +11,7 @@ test('unused reserve slots do not reduce required readiness', () => {
 });
 test('deadline advances automatically to the next scheduled time', () => {
   const targets = [
-    { id: 'deadline', targetMs: Date.parse('2027-01-08T23:59:59+07:00') },
+    { id: 'deadline', targetMs: Date.parse('2027-01-11T00:00:00+07:00') },
     { id: 'tm', targetMs: Date.parse('2027-01-11T00:00:00+07:00'), untilMs:Date.parse('2027-01-12T00:00:00+07:00'), dateOnly:true },
     { id: 'trial', targetMs: Date.parse('2027-01-16T06:30:00+07:00') },
     { id: 'competition', targetMs: Date.parse('2027-01-24T06:00:00+07:00') },
