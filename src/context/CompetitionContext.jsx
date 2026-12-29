@@ -1538,7 +1538,7 @@ export function CompetitionProvider({ children }) {
     removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
   }
 
-  // Khusus Localhost & Testing Superadmin: Muat 36 Peleton Dummy Lengkap di Seluruh 8 Menu
+  // Khusus Localhost & Testing Superadmin: Muat 27 Peleton Dummy Lengkap di Seluruh 8 Menu
   function loadDummyTestingTeams() {
     return loadFullLocalhostDummySuite();
   }

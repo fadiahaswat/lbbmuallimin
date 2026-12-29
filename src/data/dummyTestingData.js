@@ -175,20 +175,20 @@ function createFullRoster(schoolName, jenjang, dantonName, officialName) {
 }
 
 /**
- * Generate 36 Peleton Dummy Lengkap (18 SD + 18 SMP)
+ * Generate 27 Peleton Dummy Lengkap (9 SD + 18 SMP)
  * Terkoneksi dengan status undian TM, status verifikasi berkas, dan profil peleton
  */
 export function generate36DummyTeams({ realisticWorkflow = true } = {}) {
   const dummyTeams = [];
 
-  // 18 Tim SD
-  SD_SCHOOL_PROFILES.forEach((p, idx) => {
+  // 9 Tim SD
+  SD_SCHOOL_PROFILES.slice(0,9).forEach((p, idx) => {
     const numStr = String(idx + 1).padStart(2, '0');
     const id = `dummy-team-sd-${numStr}`;
     const regCode = `LBB27-SD-${numStr}-${p.name.substring(0, 4).toUpperCase().replace(/[^A-Z]/g, '')}`;
     const regDateIso = new Date(2026, 9, 1, 8, idx * 35).toISOString();
 
-    // Skenario 18 tim sah dan terundi nomor tampil resmi (1-18)
+    // Skenario 9 tim sah dan terundi nomor tampil resmi (1-9)
     let lotNumber = idx + 1;
     let drawTime = '2027-01-11T14:15:00+07:00';
     let status = 'verified';
@@ -217,7 +217,7 @@ export function generate36DummyTeams({ realisticWorkflow = true } = {}) {
       drawTime,
       loName: 'Kak Rizky Fauzi (Panitia LBB)',
       loPhone: '081947491505',
-      loRole: 'LO Pendamping Peleton',
+      loRole: 'LO Pendamping Sekolah',
       loPhoto: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=240&auto=format&fit=crop&q=80',
       registeredAt: regDateIso,
       createdAt: regDateIso,
@@ -293,7 +293,7 @@ export function generate36DummyTeams({ realisticWorkflow = true } = {}) {
       drawTime,
       loName: 'Kak Rizky Fauzi (Panitia LBB)',
       loPhone: '081947491505',
-      loRole: 'LO Pendamping Peleton',
+      loRole: 'LO Pendamping Sekolah',
       loPhoto: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=240&auto=format&fit=crop&q=80',
       registeredAt: regDateIso,
       createdAt: regDateIso,
@@ -780,11 +780,11 @@ export function generateDummyTrialPlan(teams = []) {
   const sdTeams = teams.filter(t => t.jenjang === 'SD');
   const smpTeams = teams.filter(t => t.jenjang === 'SMP');
 
-  const sdSlots = new Array(18).fill(null);
+  const sdSlots = new Array(9).fill(null);
   const smpSlots = new Array(18).fill(null);
 
   sdTeams.forEach((t, i) => {
-    if (i < 18) sdSlots[i] = t.id;
+    if (i < 9) sdSlots[i] = t.id;
   });
 
   smpTeams.forEach((t, i) => {

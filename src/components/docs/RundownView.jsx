@@ -307,7 +307,7 @@ export default function RundownView({ embedded = false }) {
               </div>
               <ul className="list-disc pl-5 space-y-1 text-[11px] leading-relaxed">
                 <li>
-                  <strong>Peleton Wajib Upacara Pembukaan:</strong> Peleton dengan nomor urut tampil <strong>6 s.d. 10</strong> (SD-131 s.d. SD-139 dan SMP-242 s.d. SMP-260) wajib berada di Lapangan Mini Soccer pukul <strong>06.45 WIB</strong> dengan seragam lomba lengkap. Peleton yang tidak hadir dikenai penalti <strong>-150 poin</strong>.
+                  <strong>Peleton Wajib Upacara Pembukaan:</strong> Peleton SD <strong>urutan 6–9</strong> dan SMP <strong>urutan 6–10</strong> (SD-131 s.d. SD-137 (4 peleton) dan SMP-242 s.d. SMP-260) wajib berada di Lapangan Mini Soccer pukul <strong>06.45 WIB</strong> dengan seragam lomba lengkap. Peleton yang tidak hadir dikenai penalti <strong>-150 poin</strong>.
                 </li>
                 <li>
                   <strong>Simultan 2 Arena Paralel:</strong> Perlombaan berjalan serentak di <strong>Arena 1</strong> (Lapangan Basket, SD/MI) dan <strong>Arena 2</strong> (Pelataran Embung, SMP/MTs). Sesi I bergulir pukul 08.00–11.30 WIB dan Sesi II pukul 12.30–13.30 WIB.
@@ -552,7 +552,7 @@ export default function RundownView({ embedded = false }) {
                   Uji coba diselenggarakan serentak di 2 arena paralel di Kampus Terpadu Sedayu.
                 </li>
                 <li>
-                  Tiap slot dialokasikan total waktu <strong>15 menit</strong> kotor (orientasi bersih lapangan sesuai durasi perlombaan: <strong>8 menit</strong> untuk SD/MI dan <strong>12 menit</strong> untuk SMP/MTs, ditambah 5 menit transisi peleton).
+                  Tiap slot dialokasikan total waktu <strong>15 menit</strong> kotor (orientasi bersih lapangan sesuai durasi perlombaan: <strong>8 menit</strong> untuk SD/MI dan <strong>12 menit</strong> untuk SMP/MTs, SD ditambah 5 menit transisi + 2 menit buffer; SMP ditambah 3 menit transisi).
                 </li>
                 <li>
                   Peleton wajib hadir di lokasi minimal 15 menit sebelum slot waktu uji coba yang ditentukan.

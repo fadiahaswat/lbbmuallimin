@@ -182,7 +182,7 @@ export default function Registration() {
               <div className="grid gap-6 lg:grid-cols-2 lg:gap-10 items-start">
                 <div>
                   <h2 className="font-black text-[clamp(1.7rem,5vw,2.75rem)] leading-[1.08] tracking-tight">Sampai jumpa pada <span className="text-amber-300">Technical Meeting!</span></h2>
-                  <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027. Pendaftaran telah ditutup tanpa penambahan kuota.</p>
+                  <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027. Pendaftaran ditutup: 27 peleton lunas (9 SD/MI dan 18 SMP/MTs) dari 19 sekolah, tanpa penambahan kuota.</p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/20 px-4 sm:px-5">
                   <div className="flex gap-3 py-3.5 items-start border-b border-white/10">

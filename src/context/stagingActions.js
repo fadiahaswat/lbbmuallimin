@@ -1,3 +1,4 @@
+import { isDayHCheckInClosed } from '../data/tmSchedule.mjs';
 import { saveRecordToSheet, bulkSyncToSheet } from '../services/sheetService.js';
 import { calculatePenalties } from './scoringActions.js';
 
@@ -257,8 +258,12 @@ export function createStagingActions({ staging = {}, setStaging, scores = {}, se
   }
 
   function checkInBasecamp(teamId, logistikData = {}) {
+    const prior = staging[teamId] || {};
+    if (isDayHCheckInClosed() && !prior.checkedIn && !prior.basecampLogistics?.ktpDeposited) {
+      return {success:false,message:'Registrasi ulang hari-H ditutup tepat 09.00 WIB. Hubungi panitia untuk koreksi administratif.'};
+    }
     const nowIso = new Date().toISOString();
-    const timeStr = logistikData.checkedInAt || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const timeStr = logistikData.checkedInAt || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone:'Asia/Jakarta' });
     const officialName = logistikData.ktpOfficialName || logistikData.ktpHolderName || logistikData.ktpGuarantee?.holderName || '';
     const ktpType = logistikData.ktpType || logistikData.ktpGuarantee?.type || 'KTP Fisik';
     const ktpNumber = logistikData.ktpNumber || logistikData.ktpGuarantee?.idNumber || '';
@@ -331,7 +336,7 @@ export function createStagingActions({ staging = {}, setStaging, scores = {}, se
 
   function checkOutBasecamp(teamId, checkoutData = {}) {
     const nowIso = new Date().toISOString();
-    const timeStr = checkoutData.checkedOutAt || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const timeStr = checkoutData.checkedOutAt || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone:'Asia/Jakarta' });
     const currentRecord = staging[teamId] || {};
     const currentLogistics = currentRecord.basecampLogistics || {};
     const officerName = checkoutData.officerName || currentUser?.name || 'Panitia Basecamp';

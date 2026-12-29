@@ -22,3 +22,7 @@ export function calendarDaysWib(targetMs, now = Date.now()) {
 
 export const isDigitalUploadClosed = (now=Date.now()) => now >= Date.parse(TM_PARTICIPANT.digitalCloseIso);
 export const isTrialConfirmationClosed = (now=Date.now()) => now >= Date.parse(TM_PARTICIPANT.trialConfirmationCloseIso);
+
+// Registrasi ulang hari-H ditutup tepat pukul 09.00 WIB.
+export const DAY_H_CHECKIN_CLOSE_ISO='2027-01-24T09:00:00+07:00';
+export const isDayHCheckInClosed=(now=Date.now())=>now>=Date.parse(DAY_H_CHECKIN_CLOSE_ISO);

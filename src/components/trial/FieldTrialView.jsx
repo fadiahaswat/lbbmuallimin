@@ -1,3 +1,4 @@
+import { getOccupiedSlotCount } from '../../context/competitionHelpers.js';
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -177,7 +178,7 @@ export default function FieldTrialView() {
     const hasValidSmp = savedPlan?.SMP?.slots?.some(Boolean);
 
     if ((hasValidSd || hasValidSmp) && savedPlan?.tmLotSignature === currentTmLotSignature) {
-      return savedPlan;
+      return {...savedPlan, SD:{...savedPlan.SD,slots:(savedPlan.SD?.slots || []).slice(0,getOccupiedSlotCount("SD"))}, SMP:{...savedPlan.SMP,slots:(savedPlan.SMP?.slots || []).slice(0,getOccupiedSlotCount("SMP"))}};
     }
     return generateSmartTrialPlan(teams);
   }, [settings?.trialPlan, currentTmLotSignature, teams]);
@@ -190,8 +191,8 @@ export default function FieldTrialView() {
   // Slot Peleton Anda (Khusus Role Peserta)
   const myTeamTrialSlot = useMemo(() => {
     if (!currentTeam?.id) return null;
-    const sdSlots = currentPlan?.SD?.slots || [];
-    const smpSlots = currentPlan?.SMP?.slots || [];
+    const sdSlots = (currentPlan?.SD?.slots || []).slice(0,getOccupiedSlotCount("SD"));
+    const smpSlots = (currentPlan?.SMP?.slots || []).slice(0,getOccupiedSlotCount("SMP"));
     for (let i = 0; i < sdSlots.length; i++) {
       if (sdSlots[i] === currentTeam.id) {
         return {
@@ -309,7 +310,7 @@ export default function FieldTrialView() {
   const scheduledTeamsList = useMemo(() => {
     const list = [];
     TRIAL_TIME_SLOTS.forEach((slotInfo, slotIdx) => {
-      const sdId = currentPlan.SD?.slots?.[slotIdx];
+      const sdId = slotIdx<getOccupiedSlotCount("SD") ? currentPlan.SD?.slots?.[slotIdx] : null;
       const smpId = currentPlan.SMP?.slots?.[slotIdx];
       if (sdId && teamsMap.get(sdId)) {
         list.push({
@@ -497,6 +498,7 @@ export default function FieldTrialView() {
 
   // Action: Swap slots
   const handleSlotClick = (jenjang, slotIdx, currentTeamId) => {
+    if (slotIdx<0 || slotIdx>=getOccupiedSlotCount(jenjang)) return;
     if (!isStaff || isPublished) return;
 
     if (swapSource) {
@@ -542,8 +544,9 @@ export default function FieldTrialView() {
 
   // Action: Assign team to empty slot
   const handleAssignTeamToSlot = (teamId) => {
-    if (!teamPickerTarget) return;
+    if (!teamPickerTarget || !isStaff || isPublished) return;
     const { jenjang, slotIdx } = teamPickerTarget;
+    if (slotIdx<0 || slotIdx>=getOccupiedSlotCount(jenjang)) return;
 
     const nextPlan = JSON.parse(JSON.stringify(currentPlan));
     nextPlan[jenjang].slots = nextPlan[jenjang].slots.map(id => id === teamId ? null : id);
@@ -1440,7 +1443,7 @@ export default function FieldTrialView() {
                     </span>
                   </div>
                   <span className="text-[11px] font-mono font-bold tabular-nums bg-black/20 border border-white/15 px-3 py-1 rounded-full whitespace-nowrap">
-                    {activeAttendanceStats.totalScheduled} / {TRIAL_TIME_SLOTS.length} Slot Terisi
+                    {activeAttendanceStats.totalScheduled} / {getOccupiedSlotCount(activeJenjang)} Slot Terisi
                   </span>
                 </div>
 
@@ -1459,7 +1462,7 @@ export default function FieldTrialView() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {TRIAL_TIME_SLOTS.map((slotInfo, slotIdx) => {
+                      {TRIAL_TIME_SLOTS.slice(0,getOccupiedSlotCount(activeJenjang)).map((slotInfo, slotIdx) => {
                         const teamId = currentPlan[activeJenjang]?.slots?.[slotIdx];
                         const team = teamId ? teamsMap.get(teamId) : null;
                         const isSwapSelected =
@@ -1912,7 +1915,7 @@ export default function FieldTrialView() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-[11px]">
                   {TRIAL_TIME_SLOTS.map((slotInfo, slotIdx) => {
-                    const sdTeam = currentPlan.SD?.slots?.[slotIdx] ? teamsMap.get(currentPlan.SD?.slots?.[slotIdx]) : null;
+                    const sdTeam = slotIdx<getOccupiedSlotCount("SD") && currentPlan.SD?.slots?.[slotIdx] ? teamsMap.get(currentPlan.SD?.slots?.[slotIdx]) : null;
                     const smpTeam = currentPlan.SMP?.slots?.[slotIdx] ? teamsMap.get(currentPlan.SMP?.slots?.[slotIdx]) : null;
 
                     const renderRow = (team, arenaName, jenjang) => {

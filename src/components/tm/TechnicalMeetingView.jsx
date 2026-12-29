@@ -195,8 +195,7 @@ export default function TechnicalMeetingView() {
   const totalUnassignedAll = allUnassignedSD.length + allUnassignedSMP.length;
   const drawnCount = useMemo(() => currentJenjangTeams.filter(t => t.lotNumber).length, [currentJenjangTeams]);
   const totalCount = currentJenjangTeams.length;
-  const targetQuota = selectedJenjang === 'SD' ? (settings?.quotaSD || 18) : (settings?.quotaSMP || 18);
-  const totalSlotsCount = Math.max(targetQuota, currentJenjangTeams.length);
+  const totalSlotsCount = (LOTTERY_CHEST_MAP[selectedJenjang] || []).length;
   const percentComplete = totalCount > 0 ? Math.min(100, Math.round((drawnCount / totalCount) * 100)) : 0;
 
   const chestMapList = LOTTERY_CHEST_MAP[selectedJenjang] || [];
@@ -244,7 +243,7 @@ export default function TechnicalMeetingView() {
   const handlePairTeamToLot = (teamId, targetLotNumber) => {
     if (!canManageLottery) return;
     const num = parseInt(targetLotNumber, 10);
-    if (!isNaN(num) && num > 0) {
+    if (Number.isInteger(num) && num > 0 && num <= totalSlotsCount) {
       const currentAssignedToTarget = currentJenjangTeams.find(t => Number(t.lotNumber) === num && t.id !== teamId);
       const movingTeam = currentJenjangTeams.find(t => t.id === teamId);
       const oldLotOfMovingTeam = movingTeam?.lotNumber ? Number(movingTeam.lotNumber) : null;

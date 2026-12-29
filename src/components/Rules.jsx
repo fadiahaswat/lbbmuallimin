@@ -616,7 +616,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Pengundian Resmi (Lotting) Nomor Urut Tampil:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Panitia memimpin undian terbuka nomor urut tampil resmi: Tingkat SD/MI: Nomor undian SD-111 sampai dengan SD-175; Tingkat SMP/MTs: Nomor undian SMP-222 sampai dengan SMP-286. Penukaran nomor urut tampil hanya diperkenankan dilakukan di hadapan panitia dan disaksikan oleh peserta lain selama forum TM masih berlangsung. Bagi sekolah/madrasah yang mengirimkan 2 (dua) peleton, perwakilan sekolah yang hadir berhak dan sah mengambil 2 (dua) nomor undian lotting sekaligus untuk masing-masing peletonnya.
+                            Panitia memimpin undian terbuka nomor urut tampil resmi: Tingkat SD/MI: Nomor undian SD-111, 113, 115, 117, 119, 131, 133, 135, 137; Tingkat SMP/MTs: Nomor undian SMP-222 sampai dengan SMP-286. Penukaran nomor urut tampil hanya diperkenankan dilakukan di hadapan panitia dan disaksikan oleh peserta lain selama forum TM masih berlangsung. Bagi sekolah/madrasah yang mengirimkan 2 (dua) peleton, perwakilan sekolah yang hadir berhak dan sah mengambil 2 (dua) nomor undian lotting sekaligus untuk masing-masing peletonnya.
                           </p>
                         </div>
                       </div>
@@ -696,11 +696,11 @@ export default function Rules({ embedded = false }) {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                             <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <strong className="text-slate-800 block mb-0.5">Arena 1 (Lapangan Basket Kampus Terpadu Sedayu):</strong>
-                              Khusus untuk 18 Peleton Tingkat SD/MI (ukuran 25 m x 14 m).
+                              Untuk 9 peleton terdaftar tingkat SD/MI (ukuran 25 m x 14 m).
                             </div>
                             <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <strong className="text-slate-800 block mb-0.5">Arena 2 (Pelataran Embung Kampus Terpadu Sedayu):</strong>
-                              Khusus untuk 18 Peleton Tingkat SMP/MTs (ukuran 26 m x 15 m).
+                              Untuk 18 peleton terdaftar tingkat SMP/MTs (ukuran 26 m x 15 m).
                             </div>
                           </div>
                         </div>
@@ -714,12 +714,12 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-2 flex-1">
                           <strong className="text-slate-900 text-sm block">Alokasi Waktu Resmi per Peleton:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Setiap peleton memperoleh alokasi waktu tepat 13 – 17 menit, dengan rincian operasional:
+                            Setiap peleton memperoleh alokasi slot 15 menit, dengan rincian operasional:
                           </p>
                           <ul className="list-[lower-alpha] pl-5 space-y-1 text-xs text-slate-700">
                             <li>Waktu Efektif Uji Coba Arena (8 menit untuk SD/MI dan 12 menit untuk SMP/MTs): Digunakan sepenuhnya untuk orientasi medan, adaptasi, serta latihan pergerakan peleton di dalam arena perlombaan.</li>
-                            <li>5 (lima) menit: Waktu transisi keluar-masuk peleton antar peleton.</li>
-                            <li>Manajemen waktu dikendalikan secara ketat oleh Petugas Timekeeper Panitia didampingi LO masing-masing peleton.</li>
+                            <li>SD: 5 menit transisi dan 2 menit buffer; SMP: 3 menit transisi keluar-masuk peleton.</li>
+                            <li>Manajemen waktu dikendalikan oleh Timekeeper dan LO sekolah. Jadwal kontingen ditetapkan setelah batas konfirmasi UCL 12 Januari 2027.</li>
                           </ul>
                         </div>
                       </div>
@@ -809,7 +809,7 @@ export default function Rules({ embedded = false }) {
                               </ol>
                             </li>
                             <li><strong className="text-slate-800">Pemasangan Nomor Dada:</strong> Nomor Dada Peleton wajib disematkan pada dada personel banjar paling kanan saf kedua (Saf 2 Banjar 1 / S2B1).</li>
-                            <li><strong className="text-slate-800">Pengarahan Menuju Basecamp:</strong> Setelah menerima perlengkapan, peleton diarahkan dan dikawal oleh LO pendamping menuju ruang kelas basecamp resmi yang telah ditentukan oleh panitia.</li>
+                            <li><strong className="text-slate-800">Pengarahan Menuju Basecamp:</strong> Setelah menerima perlengkapan, peleton dikawal LO sekolah menuju satu ruang basecamp resmi per sekolah (19 ruang dan 19 LO).</li>
                             <li><strong className="text-slate-800">Batas Waktu Registrasi:</strong> Registrasi ditutup tepat pukul 09.00 WIB. Peleton yang tidak melakukan daftar ulang sampai batas waktu tersebut tidak diperkenankan mengikuti perlombaan.</li>
                           </ul>
                         </div>
@@ -836,11 +836,11 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-2 flex-1">
                           <strong className="text-slate-900 text-sm block">Pelaksanaan Upacara Pembukaan Resmi (Pukul 07.00 - 07.45 WIB)</strong>
                           <ul className="list-[lower-alpha] pl-5 space-y-1.5 text-xs text-slate-700">
-                            <li>5 (lima) peleton dengan nomor urut tampil 6 sampai dengan 10 pada masing-masing tingkatan WAJIB mengikuti Upacara Pembukaan resmi, yakni:
+                            <li>4 peleton SD pada urutan 6–9 dan 5 peleton SMP pada urutan 6–10 WAJIB mengikuti Upacara Pembukaan resmi, yakni:
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 my-1.5">
                                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 font-mono text-[11px]">
                                   <strong className="text-red-700 block font-sans font-bold mb-0.5">Tingkat SD/MI:</strong>
-                                  Nomor urut SD-131, SD-133, SD-135, SD-137, dan SD-139
+                                  Nomor urut SD-131, SD-133, SD-135, dan SD-137
                                 </div>
                                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 font-mono text-[11px]">
                                   <strong className="text-blue-700 block font-sans font-bold mb-0.5">Tingkat SMP/MTs:</strong>

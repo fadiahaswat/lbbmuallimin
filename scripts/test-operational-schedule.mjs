@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {COMPETITION,PRIZES} from '../src/config.js';
+import {LOTTERY_CHEST_MAP,getChestNumberByLot,isOpeningCeremonySlot} from '../src/context/competitionHelpers.js';
+import {HARI_H_SCHEDULE,UJI_COBA_SCHEDULE} from '../src/data/scheduleMatrices.js';
+import {generateSmartTrialPlan} from '../src/components/trial/trialPlanGenerator.js';
+assert.equal(COMPETITION.MAX_TEAMS_TOTAL,36);
+assert.equal(COMPETITION.REGISTERED_PAID_TOTAL,27);
+assert.equal(COMPETITION.BASECAMP_ROOMS,19);
+assert.equal(COMPETITION.SCHOOL_LO_COUNT,19);
+assert.equal(PRIZES.TOTAL_TROPHIES,20);
+assert.equal(PRIZES.TOTAL_CASH_PRIZE,9600000);
+assert.equal(PRIZES.CASH_AWARD_COUNT,8);
+assert.deepEqual(LOTTERY_CHEST_MAP.SD,['111','113','115','117','119','131','133','135','137']);
+assert.equal(getChestNumberByLot('SD',10),'');
+assert.equal(getChestNumberByLot('SMP',19),'');
+for (const level of ['SD','SMP']) {
+ const n=level==='SD'?9:18;
+ assert.equal(HARI_H_SCHEDULE[level].length,n);
+ assert.equal(UJI_COBA_SCHEDULE[level].length,n);
+ assert.equal(HARI_H_SCHEDULE[level].filter(s=>isOpeningCeremonySlot(level,s.lotNumber)).length,level==='SD'?4:5);
+ assert.equal(new Set(HARI_H_SCHEDULE[level].map(s=>s.no)).size,n);
+}
+assert.equal(HARI_H_SCHEDULE.SD.at(-1).startTampil,'10.00 WIB');
+assert.equal(UJI_COBA_SCHEDULE.SMP.at(-1).finishArena,'11.27 WIB');
+assert.equal(UJI_COBA_SCHEDULE.SMP.at(-1).exitArena,'11.30 WIB');
+assert.match(UJI_COBA_SCHEDULE.SMP[0].allocation,/12 Mnt Bersih \+ 3 Mnt Transisi/);
+const teams=Object.entries(LOTTERY_CHEST_MAP).flatMap(([jenjang,slots])=>slots.map((_,i)=>({id:jenjang+i,schoolName:jenjang+i,jenjang,lotNumber:i+1,status:'verified'})));
+const plan=generateSmartTrialPlan(teams);
+assert.equal(plan.SD.slots.length,9);
+assert.equal(plan.SMP.slots.length,18);
+assert.equal(plan.SD.slots.filter(Boolean).length,9);
+assert.equal(plan.SMP.slots.filter(Boolean).length,18);
+console.log('PASS 27 paid, 19 rooms/LO, 9/18 approved draw pool, 4+5 ceremony, 15-minute UCL, prior capacity preserved.');

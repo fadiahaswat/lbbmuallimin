@@ -1,6 +1,6 @@
 import { saveRecordToSheet, bulkSyncToSheet, deleteRecordFromSheet } from '../services/sheetService.js';
 import { generatePersonnels } from '../data/seedData.js';
-import { checkTeamVerificationEligibility, getChestNumberByLot, canFillRegistrationForm, findTeamByEmail, isLocalhostEnvironment, isTestingTeam } from './competitionHelpers.js';
+import { checkTeamVerificationEligibility, getChestNumberByLot, getOccupiedSlotCount, canFillRegistrationForm, findTeamByEmail, isLocalhostEnvironment, isTestingTeam } from './competitionHelpers.js';
 import { EVENT } from '../config.js';
 import { appAlert } from '../utils/appDialog.js';
 
@@ -533,6 +533,11 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
     const target = teams.find(t => t.id === teamId);
     const num = (lotNumber !== undefined && lotNumber !== '' && lotNumber !== null) ? parseInt(lotNumber, 10) : null;
     
+    if (num && (!target || !getChestNumberByLot(target.jenjang,num) ||
+      (chestNumber && String(chestNumber).trim().replace(/^(SD|SMP)-/,'') !== getChestNumberByLot(target.jenjang,num)))) {
+      appAlert('Nomor undian atau nomor dada tidak masuk dalam pool resmi.', {title:'Nomor tidak sah',variant:'warning'});
+      return {success:false,issues:['Nomor di luar pool resmi']};
+    }
     // Validasi ketat: Peleton HANYA bisa diundi jika berkas & biodata (Danton, 21 Pasukan, Surat Rekomendasi) sudah lengkap
     // Khusus localhost: bypass validasi kelengkapan untuk pengujian
     if (num && target && !isLocalhostEnvironment()) {
@@ -551,9 +556,9 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
       const defaultChestFromLot = num ? getChestNumberByLot(team.jenjang, num) : '';
       let chest = team.chestNumber || '';
       if (chestNumber !== undefined) {
-        chest = chestNumber ? String(chestNumber).trim() : defaultChestFromLot;
+        chest = defaultChestFromLot;
       } else if (num) {
-        chest = defaultChestFromLot || chest;
+        chest = defaultChestFromLot;
       } else {
         chest = '';
       }
@@ -601,6 +606,7 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
   function randomizeLotNumbers(jenjang) {
     const eligibleTeams = teams.filter(t => t.jenjang === jenjang && (t.status === 'verified' || t.status === 'drawn'));
     if (eligibleTeams.length === 0) return 0;
+    if (eligibleTeams.length > getOccupiedSlotCount(jenjang)) { appAlert("Jumlah peleton melebihi pool undian resmi; periksa data.",{variant:"warning"}); return 0; }
 
     const numbers = Array.from({ length: eligibleTeams.length }, (_, i) => i + 1);
     for (let i = numbers.length - 1; i > 0; i--) {

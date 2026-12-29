@@ -160,7 +160,7 @@ export const VENUE = {
 
 export const VENUE_INDUK = {
     NAME: "Kampus Induk Madrasah Mu\u2019allimin",
-    SUBTITLE: "Lokasi Technical Meeting (TM)",
+    SUBTITLE: "Lokasi sebelumnya Technical Meeting (TM) — konfirmasi menyusul",
     ADDRESS: "Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan, Kota Yogyakarta, D.I. Yogyakarta.",
     SHORT_ADDRESS: "Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan, Yogyakarta.",
     MAPS_URL: "https://maps.app.goo.gl/8tSQHpribqPXTSA79",
@@ -201,6 +201,15 @@ export const COMPETITION = {
     MAX_TEAMS_TOTAL: 36,
     MAX_TEAMS_SD: 18,
     MAX_TEAMS_SMP: 18,
+
+    // Registration closed; operating snapshot, not a change to original quota or draw pool.
+    REGISTERED_PAID_TOTAL: 27,
+    REGISTERED_PAID_SD: 9,
+    REGISTERED_PAID_SMP: 18,
+    REGISTERED_SCHOOLS: 19,
+    BASECAMP_ROOMS: 19,
+    SCHOOL_LO_COUNT: 19,
+    FIELD_ASSISTANT_JURY_COUNT: 2,
 
     /** Batas waktu tampil (dalam menit, dipakai di Juknis) */
     PERFORMANCE_TIME_LIMIT_MINUTES: '8 (SD/MI) / 12 (SMP/MTs)',
@@ -320,7 +329,7 @@ export const DOWNLOADS = [
         description: 'Dokumen panduan teknis resmi pelaksanaan LBB Mu\'allimin 2027 yang memuat ketentuan lomba, alur kronologis arena, materi urutan PBB baku murni sesuai Perpang TNI No. 57 & 58 Tahun 2018.',
         size: 'PDF · 1,5 MB',
         type: 'DOKUMEN RESMI (PDF)',
-        url: '/juknis-lbb-muallimin-2027-revisi-20261229.pdf',
+        url: '/juknis-lbb-muallimin-2027-revisi-operasional-20261229.pdf',
         badge: 'Wajib Unduh',
         featured: true,
         icon: 'BookOpen',
@@ -332,7 +341,7 @@ export const DOWNLOADS = [
         description: 'Regulasi baku Dewan Juri (Sistem 5 Predikat Baku KS, K, C, B, BS), kriteria Danton (4 aspek), akumulasi Juara Umum & tie-breaker resmi, transparansi rolling release Gmail, serta tabel penalti resmi.',
         size: 'PDF · 1,5 MB',
         type: 'REGULASI JURI',
-        url: '/juknis-lbb-muallimin-2027-revisi-20261229.pdf',
+        url: '/juknis-lbb-muallimin-2027-revisi-operasional-20261229.pdf',
         badge: 'Penilaian Resmi',
         featured: false,
         icon: 'Award',
@@ -745,7 +754,7 @@ export const PENALTIES = [
     {
         label: 'Tidak ikut Upacara Pembukaan (Urutan 6 s.d. 10)',
         value: '-150 Poin (Nilai Peleton)',
-        desc: 'Urutan tampil 6 s.d. 10 (SD-131, 133, 135, 137, 139 & SMP-242, 244, 246, 248, 260) wajib hadir 1 Danton + 15 Anggota (5 trio lengkap) mengenakan seragam lomba.',
+        desc: 'Urutan tampil 6 s.d. 10 (SD-131, 133, 135, 137 & SMP-242, 244, 246, 248, 260) wajib hadir 1 Danton + 15 Anggota (5 trio lengkap) mengenakan seragam lomba.',
     },
     {
         label: 'Keterlambatan Upacara Pembukaan',
@@ -823,6 +832,9 @@ export const PRIZES = {
     ROLLING_TROPHY_SD:     'Piala Bergilir Juara Umum Tingkat SD/MI Sederajat',
     ROLLING_TROPHY_SMP:    'Piala Bergilir Juara Umum Tingkat SMP/MTs Sederajat',
     TOTAL_CASH_PRIZE:      9600000,
+    TOTAL_TROPHIES: 20,
+    TROPHIES_PER_LEVEL: 10,
+    CASH_AWARD_COUNT: 8,
     POINTS_CHAMPIONSHIP: [
         { rank: 'Juara 1 Peleton', points: 10 },
         { rank: 'Juara 2 Peleton', points: 3 },
@@ -1102,7 +1114,7 @@ export const OFFICIAL_RAB = {
                 { item: 'Piala Tetap Juara 1, 2, 3 Utama (SD & SMP)', volume: 6, unit: 'Set', price: 280000, total: 1680000 },
                 { item: 'Piala Tetap Juara Harapan 1, 2, 3 (SD & SMP)', volume: 6, unit: 'Set', price: 280000, total: 1680000 },
                 { item: 'Piala Danton Terbaik (SD & SMP)', volume: 6, unit: 'Buah', price: 280000, total: 1680000 },
-                { item: 'Uang Pembinaan Pemenang Tunai (18 Juara SD & SMP)', volume: 1, unit: 'Paket', price: 9600000, total: 9600000 },
+                { item: 'Uang Pembinaan 8 Pemenang (Peleton I–III dan Danton I per jenjang)', volume: 1, unit: 'Paket', price: 9600000, total: 9600000 },
                 { item: 'Cetak Papan Simbolis Juara (Ukuran 40 x 60 cm)', volume: 18, unit: 'Lembar', price: 10000, total: 180000 },
                 { item: 'Obat-obatan Lapangan & Perlengkapan P3K Lengkap', volume: 1, unit: 'Paket', price: 50000, total: 50000 },
                 { item: 'Honor / Transportasi Tim Medis Eksternal & Ambulans Siaga', volume: 3, unit: 'Orang', price: 200000, total: 600000 },
@@ -1182,11 +1194,11 @@ export const OFFICIAL_RAB = {
             name: 'Divisi LO & Humas (Operasional)',
             subtotal: 420000,
             items: [
-                { item: 'Amplop Permohonan Trofi (Wali Kota & Gubernur)', volume: 2, unit: 'Paket', price: 25000, total: 50000 },
+                { item: 'Amplop administrasi pengadaan trofi (rencana awal, tidak diajukan ke pemerintah)', volume: 2, unit: 'Paket', price: 25000, total: 50000 },
                 { item: 'Amplop Undangan Sekolah Peserta', volume: 1, unit: 'Box', price: 20000, total: 20000 },
                 { item: 'Map Folio (Merk Biola) Berkas Peserta', volume: 2, unit: 'Pack', price: 35000, total: 70000 },
                 { item: 'Cetak & Distribusi Surat Undangan Peserta Resmi', volume: 50, unit: 'Paket', price: 5000, total: 250000 },
-                { item: 'Fotokopi Denah Basecamp & Materi untuk 36 LO', volume: 100, unit: 'Lembar', price: 300, total: 30000 },
+                { item: 'Fotokopi Denah Basecamp & Materi untuk 19 LO', volume: 100, unit: 'Lembar', price: 300, total: 30000 },
             ],
         },
         {
@@ -1249,7 +1261,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "B. Tahap Pendaftaran Peserta & Penjualan Stand Tenant (26 Oktober - 22 November 2026)",
         period: "9 - 22 November 2026",
         title: "PENDAFTARAN GELOMBANG KEDUA (GELOMBANG 2) & FINALISASI KUOTA",
-        desc: "Pembukaan pendaftaran gelombang kedua (9 - 22 November 2026/Kuota Penuh) dengan biaya pendaftaran Rp 400.000 per peleton (+ kode unik 108) hingga kuota pasti terpenuhi: 36 Peleton (18 SD/MI dan 18 SMP/MTs). Verifikasi berkas daring dilaksanakan oleh tim sekretariat dan panitia pendaftaran. Pelunasan biaya sewa 20 tenant UMKM (@Rp 500.000 = total Rp 10.000.000) dan penandatanganan tata tertib tenant.",
+        desc: "Pembukaan pendaftaran gelombang kedua (9 - 22 November 2026/Kuota Penuh) dengan biaya pendaftaran Rp 400.000 per peleton (+ kode unik 108) dengan kapasitas awal 36 peleton (18 SD/MI dan 18 SMP/MTs); realisasi akhir 27 peleton lunas (9 SD, 18 SMP) dari 19 sekolah. Verifikasi berkas daring dilaksanakan oleh tim sekretariat dan panitia pendaftaran. Pelunasan biaya sewa 20 tenant UMKM (@Rp 500.000 = total Rp 10.000.000) dan penandatanganan tata tertib tenant.",
         pic: "Divisi Acara (Pendaftaran), Divisi LO & Humas, Divisi Dana & Kemitraan, Bendahara",
     },
     {
@@ -1297,7 +1309,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "D. Tahap Pengadaan Logistik, Produksi & Pemantapan Sistem (Nov - Des 2026)",
         period: "1 - 20 Desember 2026",
         title: "PENGADAAN TROFI JUARA, DANA PEMBINAAN & DUKUNGAN MEDIS",
-        desc: "Pemesanan 2 Piala Bergilir, 12 Piala Tetap Juara 1-3 & Harapan 1-3, dan 6 Piala Danton Terbaik (J1-3 SD & SMP). Pembuatan 18 papan simbolis juara 40x60 cm & alokasi uang tunai pembinaan Rp 9.600.000. Surat tim medis & ambulans siaga ke PMI / Dinkes Bantul, serta permohonan tenda pleton ke DENBEKANG.",
+        desc: "Pengadaan mandiri panitia: 20 trofi, terdiri atas 2 Piala Bergilir, 12 Piala Tetap Juara 1-3 & Harapan 1-3, dan 6 Piala Danton Terbaik (J1-3 SD & SMP). Alokasi uang pembinaan Rp9.600.000 untuk 8 pemenang (Juara Peleton I–III dan Danton I tiap jenjang; nominal per kategori menyusul). Surat tim medis & ambulans siaga ke PMI / Dinkes Bantul, serta permohonan tenda pleton ke DENBEKANG.",
         pic: "Divisi Penghargaan & Medis, Divisi Perlengkapan, Sekretaris, Bendahara",
     },
     {
@@ -1305,7 +1317,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "D. Tahap Pengadaan Logistik, Produksi & Pemantapan Sistem (Nov - Des 2026)",
         period: "21 - 31 Desember 2026",
         title: "FINALISASI VENDOR SEWA & SIMULASI SOFTWARE PENILAIAN",
-        desc: "Kontrak vendor sewa: 70 unit HT, tenda juri, sound system arena. Simulasi uji input nilai live score real-time juri SD dan SMP.",
+        desc: "Kontrak vendor sewa: 70 unit HT, tenda juri, sound system arena. Simulasi rekap digital oleh Divisi Juri & Penilaian dari lembar penilaian fisik 6 juri; 2 Asisten Juri Teknis Lapangan membantu pengawasan. Rilis setelah verifikasi dan pengesahan.",
         pic: "Divisi Perlengkapan, Divisi Juri & Penilaian, Divisi Teknis Lapangan",
     },
     {
@@ -1313,15 +1325,15 @@ export const OFFICIAL_TIMELINE = [
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
         period: "2 - 8 Januari 2027",
         title: "PERSIAPAN ADMINISTRASI & MATERI TM PESERTA",
-        desc: "Cetak 50 buku Juknis Final, penyiapan tabung & gulungan nomor undian lotting (SD-111 s.d. SD-175 & SMP-222 s.d. SMP-286), lembar presensi, formulir biodata, dan konsumsi coffee break siang 80 orang.",
+        desc: "Cetak 50 buku Juknis Final, penyiapan tabung & gulungan nomor undian lotting (SD-111 s.d. SD-137 (9 nomor resmi) & SMP-222 s.d. SMP-286), lembar presensi, formulir biodata, dan konsumsi coffee break siang 80 orang.",
         pic: "Divisi Acara, Divisi LO & Humas, Divisi Perlengkapan, Divisi Konsumsi",
     },
     {
         id: "tl-15",
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
         period: "Jumat, 8 Januari 2027",
-        title: "SETTING AULA KAMPUS INDUK WIROBRAJAN & GLADI RUANG TM PESERTA",
-        desc: "Penataan kursi di Aula Kampus Induk Mu'allimin Wirobrajan, cek sound/LCD display lotting digital, dan briefing 36 LO pendamping kontingen.",
+        title: "PERSIAPAN RUANG TM PESERTA (LOKASI MENYUSUL)",
+        desc: "Persiapan penataan kursi (lokasi sebelumnya Aula Kampus Induk Wirobrajan, konfirmasi menyusul), cek sound/LCD display lotting digital, dan briefing 19 LO pendamping sekolah.",
         pic: "Divisi Acara, Divisi Perlengkapan, Divisi LO & Humas",
     },
     {
@@ -1329,7 +1341,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
         period: "Senin, 11 Januari 2027 (Bakda Zuhur; jam pasti menyusul)",
         title: "PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA)",
-        desc: "Registrasi ulang 36 kontingen, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (tidak dibatasi kuota, mempengaruhi penilaian Penguasaan Lapangan), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. Sesi tanya jawab teknis & klarifikasi multitafsir. Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-175 & SMP-222 s.d. SMP-286). Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
+        desc: "Verifikasi 27 peleton dari 19 sekolah, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (tidak dibatasi kuota, mempengaruhi penilaian Penguasaan Lapangan), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. Sesi tanya jawab teknis & klarifikasi multitafsir. Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-137 (9 nomor resmi) & SMP-222 s.d. SMP-286). Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
         pic: "Panitia Inti, Divisi Acara, Divisi LO & Humas, Divisi Teknis Lapangan, Divisi Juri",
     },
     {
@@ -1361,7 +1373,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "F. Rangkaian Agenda Uji Coba Lapangan / Familiarisasi Medan (Januari 2027)",
         period: "Sabtu, 16 Januari 2027 (Pukul 06.30 - 12.00 WIB)",
         title: "PELAKSANAAN UJI COBA LAPANGAN (SIMULASI GLADI HARI-H TANPA UPACARA)",
-        desc: "06.30 - 07.00: Presensi & kedatangan kontingen. 07.00 - 11.30: Pelaksanaan Uji Coba Paralel Arena 1 (SD/MI: SD-111 s.d. SD-175) & Arena 2 (SMP/MTs: SMP-222 s.d. SMP-286), 18 slot @15 menit per peleton (orientasi bersih + 5 menit transisi). 11.30 - 12.00: Evaluasi & pengosongan venue.",
+        desc: "06.30 - 07.00: Presensi & kedatangan kontingen. 07.00 - 11.30: Pelaksanaan Uji Coba Paralel Arena 1 (SD/MI: SD-111 s.d. SD-137 (9 nomor resmi)) & Arena 2 (SMP/MTs: SMP-222 s.d. SMP-286), 9 slot SD dan 18 slot SMP @15 menit: SD 8+5+2 buffer; SMP 12+3 menit transisi; jadwal kontingen setelah konfirmasi UCL 12 Januari. 11.30 - 12.00: Evaluasi & pengosongan venue.",
         pic: "Divisi Teknis Lapangan, Divisi Acara, Divisi LO & Humas, Divisi Medis, Divisi Keamanan",
     },
     {
@@ -1383,7 +1395,7 @@ export const OFFICIAL_TIMELINE = [
     {
         id: "tl-23",
         phase: "G. Tahap Pemantapan Logistik, Gladi & H-1 (20 - 23 Januari 2027)",
-        period: "Jumat, 23 Januari 2027 (Pukul 08.00 - 21.00 WIB)",
+        period: "Sabtu, 23 Januari 2027 (Pukul 08.00 - 21.00 WIB)",
         title: "GLADI KOTOR, GLADI BERSIH & STERILISASI TOTAL H-1",
         desc: "Gladi kotor & gladi bersih upacara pembukaan dan penutupan di Lapangan Mini Soccer. Simulasi alur keluar-masuk peleton DP 1 - DP 2 - Arena - Keluar. Sterilisasi penuh ruang kelas basecamp peserta & pemasangan identitas nama sekolah per kelas. Penyimpanan piala, piagam, dan uang pembinaan di brankas steril Perpustakaan ASM.",
         pic: "Seluruh Panitia Pelaksana, Divisi Teknis Lapangan, Divisi Perlengkapan, Divisi Acara, Divisi DDD",
@@ -1393,7 +1405,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "H. Tahap Pelaksanaan Perlombaan (Hari-H: Ahad, 24 Januari 2027)",
         period: "Ahad, 24 Januari 2027 (Pukul 06.00 - 17.15 WIB)",
         title: "PELAKSANAAN RESMI HARI-H LBB MU'ALLIMIN 2027",
-        desc: "06.00 - 06.45: Check-in registrasi kontingen & penempatan basecamp kelas (registrasi tutup 09.00 WIB). 06.45 - 07.00: Sterilisasi arena, persiapan upacara di Mini Soccer & penyambutan 6 Dewan Juri di Ruang VIP. 07.00 - 07.45: Upacara Pembukaan Resmi LBB Mu'allimin 2027. 07.45 - 08.00: Jeda kesiapan peleton awal & panggilan DP 1 pukul 07.45 WIB. 08.00 - 11.30: Pelaksanaan Lomba Sesi I (14 Peleton: SD-111 s.d. SD-157 & SMP-222 s.d. SMP-268). 11.30 - 12.30: ISHOMA Sholat Dhuhur di Masjid Kampus Terpadu. 12.30 - 13.30: Pelaksanaan Lomba Sesi II (4 Peleton: SD-159 s.d. SD-175 & SMP-280 s.d. SMP-286). 13.30 - 15.00: Sidang Pleno Dewan Juri, Masa Sanggah Administrasi (tutup 15.00 WIB), & Checkout Basecamp (batas 15.00 WIB). 15.00 - 15.45: Istirahat sore & Salat Ashar. 15.45 - 16.00: Standby barisan Apel Penutupan. 16.00 - 16.30: Apel Penutupan Resmi. 16.30 - 17.15: Pengumuman Kejuaraan & Penganugerahan Hadiah. 17.15 - Selesai: Pembubaran & kepulangan kontingen.",
+        desc: "06.00 - 06.45: Check-in registrasi kontingen & penempatan basecamp kelas (registrasi tutup 09.00 WIB). 06.45 - 07.00: Sterilisasi arena, persiapan upacara di Mini Soccer & penyambutan 6 Dewan Juri di Ruang VIP. 07.00 - 07.45: Upacara Pembukaan Resmi LBB Mu'allimin 2027. 07.45 - 08.00: Jeda kesiapan peleton awal & panggilan DP 1 pukul 07.45 WIB. 08.00 - 11.30: Pelaksanaan Lomba Sesi I (9 SD urutan 1–9 dan 14 SMP urutan 1–14). 11.30 - 12.30: ISHOMA Sholat Dhuhur di Masjid Kampus Terpadu. 12.30 - 13.30: Pelaksanaan Lomba Sesi II (4 SMP urutan 15–18; tidak ada penampilan SD). 13.30 - 15.00: Sidang Pleno Dewan Juri, Masa Sanggah Administrasi (tutup 15.00 WIB), & Checkout Basecamp (batas 15.00 WIB). 15.00 - 15.45: Istirahat sore & Salat Ashar. 15.45 - 16.00: Standby barisan Apel Penutupan. 16.00 - 16.30: Apel Penutupan Resmi. 16.30 - 17.15: Pengumuman Kejuaraan & Penganugerahan Hadiah. 17.15 - Selesai: Pembubaran & kepulangan kontingen.",
         pic: "Seluruh Panitia Pelaksana, Dewan Juri, Seluruh Kontingen",
     },
     {
@@ -1409,7 +1421,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "I. Tahap Pasca-Pelaksanaan & Pelaporan / LPJ (Januari - Februari 2027)",
         period: "1 - 20 Februari 2027",
         title: "PENYUSUNAN LAPORAN PERTANGGUNGJAWABAN (LPJ)",
-        desc: "Penyusunan draf buku LPJ Kegiatan dan LPJ Keuangan lengkap bukti kuitansi pengeluaran, realisasi pendaftaran 36 peleton, pemasukan 20 tenant UMKM (Rp 10.000.000), dana sponsor, dan operasional.",
+        desc: "Penyusunan draf buku LPJ Kegiatan dan LPJ Keuangan lengkap bukti kuitansi pengeluaran, realisasi pendaftaran 27 peleton dari 19 sekolah, pemasukan 20 tenant UMKM (Rp 10.000.000), dana sponsor, dan operasional.",
         pic: "Sekretaris, Bendahara, Divisi Dana & Kemitraan, Ketua Pelaksana",
     },
     {

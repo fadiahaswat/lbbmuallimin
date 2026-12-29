@@ -121,8 +121,8 @@ const DANTON_LIST = [
 
 const SUMMARY_METRICS = [
   { icon: Crown, value: '2', label: 'Piala Bergilir Juara Umum', color: 'text-amber-400' },
-  { icon: Trophy, value: '18', label: 'Trofi Tetap SD & SMP', color: 'text-red-400' },
-  { icon: Banknote, value: '8', label: 'Kategori Uang Pembinaan', color: 'text-emerald-400' },
+  { icon: Trophy, value: '20', label: 'Total Trofi (10 per Jenjang)', color: 'text-red-400' },
+  { icon: Banknote, value: 'Rp9,6 jt', label: 'Pembinaan 8 Pemenang', color: 'text-emerald-400' },
   { icon: FileBadge, value: '100%', label: 'E-Sertifikat Pemenang', color: 'text-blue-400' },
 ];
 
