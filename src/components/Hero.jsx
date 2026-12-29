@@ -251,7 +251,7 @@ export default function Hero() {
                 <a
                   href={
                     DOWNLOADS[0]?.url ||
-                    '/juknis-lbb-muallimin-2027-revisi-20261228.pdf'
+                    '/juknis-lbb-muallimin-2027-revisi-20261229.pdf'
                   }
                   target="_blank"
                   rel="noopener noreferrer"

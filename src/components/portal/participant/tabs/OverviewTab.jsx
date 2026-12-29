@@ -1,3 +1,4 @@
+import { TM_PARTICIPANT, isTrialConfirmationClosed } from '../../../../data/tmSchedule.mjs';
 import React, { useState } from 'react';
 import {
   Tag,
@@ -183,7 +184,7 @@ export default function OverviewTab({
 
   // Helper untuk menyimpan survei kesediaan hadir UCL
   const handleConfirmTrialAttendance = (isAttending) => {
-    if (!updateTeamVehicleSurvey) return;
+    if (!updateTeamVehicleSurvey || isTrialConfirmationClosed()) return;
     updateTeamVehicleSurvey(currentTeam.id, 'trialAttendance', {
       status: isAttending ? 'confirmed' : 'declined',
       confirmedAt: new Date().toISOString()
@@ -225,15 +226,15 @@ export default function OverviewTab({
   const loPhoto = currentTeam?.loPhoto || null;
   const isLoAssigned = Boolean(loName);
 
-  // Agenda Countdown Timer Logic (Deadline Identitas Peleton H-1 TM -> TM -> UCL -> Hari-H)
+  // Agenda Countdown Timer Logic (Deadline Identitas Peleton -> TM -> UCL -> Hari-H)
   const AGENDA_TARGETS = React.useMemo(() => [
     {
       id: 'deadline',
-      label: 'Batas Kelengkapan Daftar Personel & Berkas (H-1 TM)',
-      shortLabel: 'H-1 TM (8 Jan)',
-      dateText: '08 Jan 2027 • 23.59 WIB',
+      label: 'Batas Kelengkapan Daftar Personel & Berkas',
+      shortLabel: 'Batas (10 Jan)',
+      dateText: '10 Jan 2027 • 23.59 WIB',
       location: 'Portal Online Peleton',
-      targetMs: new Date('2027-01-08T23:59:59+07:00').getTime(),
+      targetMs: Date.parse(TM_PARTICIPANT.digitalCloseIso),
       badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
       accentColor: 'amber',
       glowColor: 'from-amber-600/20',
@@ -243,22 +244,27 @@ export default function OverviewTab({
     {
       id: 'tm',
       label: 'Technical Meeting & Pengundian',
-      shortLabel: 'TM (9 Jan)',
-      dateText: '09 Jan 2027 • Registrasi 12.30 WIB',
-      location: "Kampus Induk Mu'allimin",
-      targetMs: new Date('2027-01-09T12:30:00+07:00').getTime(),
+      shortLabel: 'TM (11 Jan)',
+      dateText: '11 Jan 2027 • Bakda Zuhur (jam pasti menyusul)',
+      location: 'Lokasi menunggu konfirmasi',
+      targetMs: Date.parse(TM_PARTICIPANT.dateStartIso),
+      untilMs: Date.parse(TM_PARTICIPANT.dateEndIso),
+      dateOnly: true,
       badgeClass: 'bg-purple-500/10 text-purple-300 border-purple-500/30',
       accentColor: 'purple',
       glowColor: 'from-purple-600/20',
       indicatorColor: 'bg-purple-500'
     },
     {
+      id: 'confirmation', label: 'Batas Konfirmasi UCL', shortLabel: 'Konfirmasi (12 Jan)', dateText: '12 Jan 2027 • 23.59 WIB', location: 'Portal Online Peleton', targetMs: Date.parse(TM_PARTICIPANT.trialConfirmationCloseIso), badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-500/30', accentColor: 'amber', glowColor: 'from-amber-600/20', indicatorColor: 'bg-amber-500', isDeadline: true
+    },
+    {
       id: 'trial',
       label: 'Uji Coba Lapangan (UCL)',
       shortLabel: 'UCL (16 Jan)',
-      dateText: '16 Jan 2027 • Awal hari UCL',
+      dateText: '16 Jan 2027 • 06.30–12.00 WIB',
       location: 'Kampus Terpadu Sedayu',
-      targetMs: new Date('2027-01-16T00:00:00+07:00').getTime(),
+      targetMs: new Date('2027-01-16T06:30:00+07:00').getTime(),
       badgeClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
       accentColor: 'emerald',
       glowColor: 'from-emerald-600/20',
@@ -291,15 +297,15 @@ export default function OverviewTab({
   const phaseConfig = {
     tm: {
       number: '01',
-      day: (tmDate && tmDate.match(/\d+/)) ? String(tmDate.match(/\d+/)[0]).padStart(2, '0') : '09',
+      day: (tmDate && tmDate.match(/\d+/)) ? String(tmDate.match(/\d+/)[0]).padStart(2, '0') : '11',
       month: 'JAN',
       year: '2027',
       label: 'Technical Meeting',
       shortLabel: 'Technical Meeting',
-      time: tmTime || '13.00 – 16.30 WIB',
+      time: tmTime || TM_PARTICIPANT.timeLabel,
       title: 'Technical Meeting & Validasi Fisik Berkas',
-      copy: 'Registrasi 12.30–13.00 WIB. Maks. 2 perwakilan per sekolah (Official dan/atau Danton). Bawa Surat Tugas asli stempel basah & Pakta Integritas ttd basah Official. Agenda: pemaparan juknis & pengundian nomor urut tampil.',
-      venueName: 'Aula Kampus Induk Mu’allimin Yogyakarta',
+      copy: 'Jam registrasi menyusul. Maks. 2 perwakilan per sekolah (Official dan/atau Danton). Bawa Surat Tugas asli stempel basah & Pakta Integritas ttd basah Official. Agenda: pemaparan juknis & pengundian nomor urut tampil.',
+      venueName: 'Lokasi sebelumnya: Aula Kampus Induk Mu’allimin Yogyakarta (konfirmasi menyusul)',
       venueAddress: 'Jl. Letjen S. Parman No. 68, Wirobrajan, Kota Yogyakarta',
       mapLabel: 'Kampus Induk Wirobrajan',
       embedUrl: "https://maps.google.com/maps?q=Madrasah+Mu'allimin+Muhammadiyah+Yogyakarta+Jl.+Letjen+S.+Parman+No.+68&t=&z=16&ie=UTF8&iwloc=&output=embed",
@@ -389,7 +395,7 @@ export default function OverviewTab({
         </div>
       )}
 
-      {/* 0. COUNTDOWN BATAS ROSTER & BERKAS (H-1 TM) */}
+      {/* 0. COUNTDOWN BATAS ROSTER & BERKAS */}
       <section className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-linear-to-br from-slate-950 via-[#0d1323] to-slate-950 px-4 py-4 sm:px-6 text-white shadow-[0_12px_32px_rgba(2,6,23,0.18)] ring-1 ring-inset ring-white/5">
         {/* Ambient Glow & Top Hairline */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-amber-400/40 to-transparent" />
@@ -418,13 +424,13 @@ export default function OverviewTab({
           </div>
 
           {/* Kanan: 4 Tile Countdown */}
-          {timeLeft && <div className="grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0">
+          {timeLeft && <div className={activeTarget?.dateOnly ? 'flex shrink-0' : 'grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0'}>
             {[
               { label: 'Hari', val: timeLeft.days, accent: true },
               { label: 'Jam', val: timeLeft.hours, accent: false },
               { label: 'Menit', val: timeLeft.minutes, accent: false },
               { label: 'Detik', val: timeLeft.seconds, accent: false }
-            ].map((unit) => (
+            ].filter(unit=>unit.val!==null).map((unit) => (
               <div
                 key={unit.label}
                 className={`flex sm:min-w-[64px] flex-col items-center justify-center rounded-xl border py-2 px-2.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${
@@ -450,16 +456,16 @@ export default function OverviewTab({
       </section>
 
       {/* TM preparation is actionable before the meeting, without implying verification. */}
-      {agendaNow < new Date('2027-01-09T16:30:00+07:00').getTime() && (
+      {agendaNow < Date.parse(TM_PARTICIPANT.dateEndIso) && (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-widest text-red-700">Langkah berikutnya</p>
             <h2 className="mt-1 text-xl font-black text-slate-900">Persiapan Technical Meeting</h2>
-            <p className="mt-1 text-sm text-slate-600">Sabtu, 9 Januari 2027 · Registrasi 12.30–13.00 WIB · TM 13.00–16.30 WIB</p>
-            <p className="mt-1 text-sm text-slate-600">Aula Kampus Induk Mu’allimin, Jl. Letjen S. Parman No. 68. Maks. 2 utusan resmi per sekolah.</p>
+            <p className="mt-1 text-sm text-slate-600">Senin, 11 Januari 2027 · Bakda Zuhur (jam registrasi dan sesi menyusul)</p>
+            <p className="mt-1 text-sm text-slate-600">Lokasi sebelumnya: Aula Kampus Induk Mu’allimin, Jl. Letjen S. Parman No. 68 (konfirmasi menyusul). Maks. 2 utusan resmi per sekolah.</p>
           </div>
           <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-3">
-            <p className="text-sm font-bold text-slate-900">{agendaNow < AGENDA_TARGETS[0].targetMs ? 'Selesaikan paling lambat 8 Januari 2027, pukul 23.59 WIB' : 'Batas H-1 TM telah lewat. Hubungi panitia jika ada kendala.'}</p>
+            <p className="text-sm font-bold text-slate-900">{agendaNow < AGENDA_TARGETS[0].targetMs ? 'Selesaikan paling lambat 10 Januari 2027, pukul 23.59 WIB' : 'Batas berkas 10 Januari telah lewat. Hubungi panitia jika ada kendala.'}</p>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="text-slate-700">Nama &amp; foto Danton dan pasukan inti ({Number(hasDanton) + filledPasukan}/22). Cadangan 0–3 opsional.</span>
               <button type="button" onClick={() => setActiveTab('roster')} className="font-bold text-red-700 underline">Lihat personel</button>
@@ -499,7 +505,7 @@ export default function OverviewTab({
             key: 'chest',
             label: 'Nomor Dada',
             value: hasChest ? currentTeam.chestNumber : 'Belum Terbit',
-            sub: hasChest ? 'Disematkan di Saf 2 Banjar 1' : 'Ditetapkan saat TM (9 Jan)',
+            sub: hasChest ? 'Disematkan di Saf 2 Banjar 1' : 'Ditetapkan saat TM (11 Jan)',
             isReady: hasChest,
             icon: Tag,
             readyIconClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
@@ -834,7 +840,7 @@ export default function OverviewTab({
                     </span>
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-red-700">
-                        Dokumen Wajib TM · Registrasi 12.30–13.00 WIB
+                        Dokumen Wajib TM · Jam registrasi menyusul
                       </p>
                       <p className="mt-0.5 text-sm font-black text-slate-950">
                         Berkas Fisik Asli Technical Meeting
@@ -892,13 +898,14 @@ export default function OverviewTab({
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                    Konfirmasi maksimal <strong className="text-slate-800">10 Januari 2027, 23.59 WIB</strong> demi efisiensi alokasi slot arena.
+                    Konfirmasi maksimal <strong className="text-slate-800">12 Januari 2027, 23.59 WIB</strong> demi efisiensi alokasi slot arena. {isTrialConfirmationClosed(agendaNow) && "Batas konfirmasi telah lewat; hubungi panitia."}
                   </p>
                   <div className="mt-3.5 grid grid-cols-2 gap-2">
                     <GlassButton
                       type="button"
                       material="tinted"
                       size="md"
+                      disabled={isTrialConfirmationClosed(agendaNow)}
                       onClick={() => handleConfirmTrialAttendance(true)}
                       icon={currentTeam.vehicleSurveys?.trialAttendance?.status === 'confirmed' ? <Check className="w-3.5 h-3.5 stroke-3" /> : undefined}
                       iconPosition="start"
@@ -914,6 +921,7 @@ export default function OverviewTab({
                       type="button"
                       material="tinted"
                       size="md"
+                      disabled={isTrialConfirmationClosed(agendaNow)}
                       onClick={() => handleConfirmTrialAttendance(false)}
                       className={`w-full rounded-xl px-3.5 text-xs font-extrabold ${
                         currentTeam.vehicleSurveys?.trialAttendance?.status === 'declined'

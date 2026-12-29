@@ -91,7 +91,7 @@ try {
       await show('Rundown LBB Mu’allimin 2027');
       assert.equal(await page.getByText('Keluar akun').count(), 0);
       await fits();
-      await click(width < 640 ? 'TM (9 Jan)' : 'Technical Meeting (9 Jan)');
+      await click(width < 640 ? 'TM (11 Jan)' : 'Technical Meeting (11 Jan)');
       await show('Rundown Technical Meeting (TM) Peserta');
       await click('Kembali ke Beranda');
       await click('Pengumuman Juara');

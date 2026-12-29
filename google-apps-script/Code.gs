@@ -454,6 +454,54 @@ function validateTeamAttachmentWrite_(item, existing) {
   return item;
 }
 
+// Deadline in WIB: the entire displayed 23.59 minute is still open.
+function participantDeadlineGuard_(item, previous, now) {
+  if (!previous) return '';
+  function clean(value) {
+    var v = String(value == null ? '' : value).trim();
+    return v === '-' || v === '#' || v.toLowerCase() === 'belum diisi' ? '' : v;
+  }
+  function fileIdentity(value) { return attachmentDriveId_(value) || clean(value); }
+  function protectedFiles(team) {
+    var slots = attachmentSlots_(team);
+    slots['files.schoolLogo.url'] = team.files?.schoolLogo?.url || team.file_logo_sekolah || team.file_schoolLogo;
+    return JSON.stringify(Object.keys(slots).sort().filter(function(k){return fileIdentity(slots[k]);}).map(function(k){return [k,fileIdentity(slots[k])];}));
+  }
+  function person(p, fallback) {
+    p = p || {};
+    // Compare real identity; empty UI template positions and normalized role labels are harmless.
+    return ['name','nisn','class','birthPlace','birthDate','medicalHistory','phone','safNumber','banjarNumber','category'].map(function(k) {
+      return clean(k === 'name' ? (clean(p.name) || fallback) : (k === 'category' ? '' : p[k]));
+    });
+  }
+  function rosterIdentity(team) {
+    var r=team.roster || {};
+    var out = [person(r.danton, clean(team.dantonName))];
+    ['pasukan','cadangan','officials'].forEach(function(k) {
+      out.push((Array.isArray(r[k]) ? r[k] : []).map(function(p,i){return [i,person(p,'')];}).filter(function(x){return x[1].some(Boolean);}));
+    });
+    return JSON.stringify(out);
+  }
+  if (now >= Date.parse('2027-01-11T00:00:00+07:00')) {
+    if (protectedFiles(item) !== protectedFiles(previous) || rosterIdentity(item) !== rosterIdentity(previous) ||
+        clean(item.dantonName) !== clean(previous.dantonName) ||
+        JSON.stringify(item.dantonChangeHistory || []) !== JSON.stringify(previous.dantonChangeHistory || []))
+      return 'Batas unggah berkas dan perubahan personel mandiri 10 Januari 2027, 23.59 WIB telah lewat. Hubungi panitia.';
+    // Freeze prior content, not UI-normalized metadata. Restore legacy flat refs removed by validation.
+    ['files','roster','dantonName','dantonChangeHistory','file_logo_sekolah','file_schoolLogo'].concat(Object.values(PRIVATE_TEAM_FLAT),PRIVATE_TEAM_FILE_KEYS.map(function(k){return 'file_'+k;})).forEach(function(k){
+      if (Object.prototype.hasOwnProperty.call(previous,k)) item[k]=previous[k]; else delete item[k];
+    });
+  }
+  if (now >= Date.parse('2027-01-13T00:00:00+07:00')) {
+    var old=previous.vehicleSurveys?.trialAttendance, next=item.vehicleSurveys?.trialAttendance;
+    if (clean(old?.status) !== clean(next?.status)) return 'Batas konfirmasi UCL 12 Januari 2027, 23.59 WIB telah lewat. Hubungi panitia.';
+    if (item.vehicleSurveys) {
+      if (old) item.vehicleSurveys.trialAttendance=old; else delete item.vehicleSurveys.trialAttendance;
+    }
+  }
+  return '';
+}
+
 function readRequest_(params, actor) {
   try {
     var action = params.action || 'get';
@@ -985,7 +1033,12 @@ function doPost(e) {
       // Validate all incoming team references while holding the write lock.
       if (tableName === 'teams') {
         var previousTeam=existingTeamsForCheck.find(function(t){return String(t.id) === String(item.id);});
-        item = prepareSchoolLogo_(validateTeamAttachmentWrite_(item,previousTeam),previousTeam);
+        item = validateTeamAttachmentWrite_(item,previousTeam);
+        if (actor.role === 'peserta' && previousTeam) {
+          var closedError=participantDeadlineGuard_(item,previousTeam,Date.now());
+          if (closedError) return denied_(closedError);
+        }
+        item = prepareSchoolLogo_(item,previousTeam);
       }
       // 1. OTOMATIS UPLOAD BASE64 KE GOOGLE DRIVE
       item = processAndUploadFilesRecursively(item, driveFolder, item.id || item.regCode || tableName);

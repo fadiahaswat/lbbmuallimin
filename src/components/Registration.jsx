@@ -189,21 +189,21 @@ export default function Registration() {
                     <CalendarDays className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Tanggal</span>
-                      <p className="mt-0.5 text-sm sm:text-base font-extrabold">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Sabtu, 9 Januari 2027'}</p>
+                      <p className="mt-0.5 text-sm sm:text-base font-extrabold">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Senin, 11 Januari 2027'}</p>
                     </div>
                   </div>
                   <div className="flex gap-3 py-3.5 items-start border-b border-white/10">
                     <Clock className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Waktu</span>
-                      <p className="mt-0.5 text-sm font-extrabold">12.30–13.00 WIB <span className="font-normal text-slate-300">· Registrasi &amp; berkas fisik</span></p>
-                      <p className="mt-1 text-sm font-extrabold">{dates.technicalMeetingTime || '13.00–16.30 WIB'} <span className="font-normal text-slate-300">· Sesi TM</span></p>
+                      <p className="mt-0.5 text-sm font-extrabold">{dates.technicalMeetingTime || 'Bakda Zuhur (jam pasti menyusul)'}</p>
+                      <p className="mt-1 text-xs text-slate-400">Jam registrasi &amp; sesi rinci menyusul.</p>
                     </div>
                   </div>
                   <div className="flex gap-3 py-3.5 items-start">
                     <MapPin className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Lokasi</span>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Lokasi sebelumnya (konfirmasi menyusul)</span>
                       <p className="mt-0.5 text-sm font-bold leading-snug">{venueName}</p>
                       {venueAddress && <p className="mt-1 text-xs text-slate-400 leading-relaxed">{venueAddress}</p>}
                     </div>
@@ -215,7 +215,7 @@ export default function Registration() {
                   <FileCheck2 className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-sm font-bold">Persiapan Technical Meeting</p>
-                    <p className="text-sm leading-relaxed text-slate-300 mt-1">Lengkapi data personel dan berkas digital paling lambat <strong className="text-amber-300">8 Januari 2027, 23.59 WIB.</strong></p>
+                    <p className="text-sm leading-relaxed text-slate-300 mt-1">Lengkapi data personel dan berkas digital paling lambat <strong className="text-amber-300">10 Januari 2027, 23.59 WIB.</strong></p>
                     <p className="text-sm leading-relaxed text-slate-300 mt-2">Maksimal 2 perwakilan per sekolah, termasuk sekolah dengan 2 peleton. Bawa dua dokumen fisik asli:</p>
                     <ol className="list-decimal pl-5 mt-2 space-y-1 text-sm text-slate-300">
                       <li>Surat Tugas/Rekomendasi Kepala Sekolah berstempel basah, dengan daftar personel dan pendamping.</li>
@@ -669,7 +669,7 @@ export default function Registration() {
                     <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                     <div className="text-[11px] text-slate-200 leading-relaxed">
                       <strong className="text-red-300 block mb-0.5">Ketentuan Penting:</strong>
-                      Revisi data personel maksimal H-1 TM (8 Jan 2027). Pemalsuan berkas berujung diskualifikasi mutlak.
+                      Revisi data personel paling lambat 10 Jan 2027, 23.59 WIB. Pemalsuan berkas berujung diskualifikasi mutlak.
                     </div>
                   </div>
                 </div>

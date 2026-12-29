@@ -63,10 +63,10 @@ const FAQ_DATA = [
   {
     id: 1,
     category: 'Administrasi',
-    tag: 'Batas 8 Jan 2027',
+    tag: 'Batas 10 Jan 2027',
     q: 'Bolehkah mengganti anggota pasukan, Danton, atau susunan posisi setelah pendaftaran terverifikasi?',
-    summary: 'Boleh, maksimal H-1 Technical Meeting (8 Januari 2027 pukul 23.59 WIB) dan wajib sinkron dengan Surat Tugas Kepala Sekolah.',
-    a: 'Perubahan data personel—termasuk pergantian individu, Danton, susunan posisi, maupun pasfoto—masih diperbolehkan hingga 8 Januari 2027 pukul 23.59 WIB. Setiap perubahan wajib dilaporkan ke panitia dan disesuaikan dengan Surat Tugas/Rekomendasi resmi dari Kepala Sekolah/Madrasah. Perubahan personel yang tidak tercantum di Surat Tugas resmi dinyatakan tidak sah.',
+    summary: 'Boleh, maksimal 10 Januari 2027 pukul 23.59 WIB dan wajib sinkron dengan Surat Tugas Kepala Sekolah.',
+    a: 'Perubahan data personel—termasuk pergantian individu, Danton, susunan posisi, maupun pasfoto—masih diperbolehkan hingga 10 Januari 2027 pukul 23.59 WIB. Setiap perubahan wajib dilaporkan ke panitia dan disesuaikan dengan Surat Tugas/Rekomendasi resmi dari Kepala Sekolah/Madrasah. Perubahan personel yang tidak tercantum di Surat Tugas resmi dinyatakan tidak sah.',
     ref: 'Juknis Pendaftaran Bab A.9.c',
   },
   {
@@ -75,7 +75,7 @@ const FAQ_DATA = [
     tag: 'Wajib Saat TM',
     q: 'Pendaftaran sudah 100% online — apakah saat Technical Meeting (TM) masih wajib membawa berkas fisik?',
     summary: 'Wajib. Delegasi (maks. 2 orang per sekolah) harus menyerahkan 2 dokumen fisik asli saat registrasi TM.',
-    a: `Meskipun pendaftaran awal dilakukan paperless, utusan resmi sekolah (maksimal 2 orang per sekolah, termasuk bagi sekolah yang mengirim 2 peleton) WAJIB hadir dan menyerahkan berkas fisik asli saat registrasi TM (${EVENT.TECHNICAL_MEETING_FULL_DATE}, pukul 12.30–13.00 WIB): (1) Surat Tugas/Rekomendasi Kepala Sekolah asli berstempel basah berisi daftar lengkap seluruh personel & pendamping, serta (2) Pakta Integritas fisik bertanda tangan basah Official.`,
+    a: `Meskipun pendaftaran awal dilakukan paperless, utusan resmi sekolah (maksimal 2 orang per sekolah, termasuk bagi sekolah yang mengirim 2 peleton) WAJIB hadir dan menyerahkan berkas fisik asli saat registrasi TM (${EVENT.TECHNICAL_MEETING_FULL_DATE}, bakda Zuhur; jam registrasi menyusul): (1) Surat Tugas/Rekomendasi Kepala Sekolah asli berstempel basah berisi daftar lengkap seluruh personel & pendamping, serta (2) Pakta Integritas fisik bertanda tangan basah Official.`,
     ref: 'Pasal 2 & 3 Tata Tertib',
   },
   {
@@ -103,7 +103,7 @@ const FAQ_DATA = [
     tag: 'Opsional',
     q: 'Apakah Uji Coba Lapangan (UCL) wajib diikuti oleh peleton lengkap?',
     summary: 'Tidak wajib dan tidak harus membawa peleton lengkap. UCL tidak termasuk penilaian lomba.',
-    a: 'UCL hanya fasilitas dari panitia agar peserta mengenali medan perlombaan, alur masuk dan keluar arena, serta perpindahan antarpos. Konfirmasi keikutsertaan dilakukan saat Technical Meeting.',
+    a: 'UCL hanya fasilitas dari panitia agar peserta mengenali medan perlombaan, alur masuk dan keluar arena, serta perpindahan antarpos. Konfirmasi keikutsertaan melalui portal paling lambat 12 Januari 2027 pukul 23.59 WIB.',
     ref: 'Ketentuan panitia',
   },
 
@@ -318,7 +318,7 @@ export default function FaqContact() {
         }
       : {
           name: VENUE_INDUK.NAME,
-          badge: 'Lokasi Technical Meeting (TM)',
+          badge: 'Lokasi TM sebelumnya (konfirmasi menyusul)',
           badgeStyle: 'bg-blue-50 text-blue-700 border-blue-200',
           schedule: `${EVENT.TECHNICAL_MEETING_FULL_DATE} • ${EVENT.TECHNICAL_MEETING_TIME_RANGE}`,
           address: VENUE_INDUK.ADDRESS,

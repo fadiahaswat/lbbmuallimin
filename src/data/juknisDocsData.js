@@ -267,7 +267,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         title: 'Jadwal dan Lini Masa Pendaftaran',
         sub: [
           `a. Dibuka mulai hari Senin, 26 Oktober 2026 pukul 00.00 WIB hingga kuota resmi 36 peleton terpenuhi (18 SD/MI dan 18 SMP/MTs). Pendaftaran otomatis ditutup apabila seluruh kuota telah terisi penuh.`,
-          `b. Pertemuan Teknis (Technical Meeting) & Verifikasi Berkas Fisik: Sabtu, 9 Januari 2027 pukul 13.00–16.30 WIB di Aula Kampus Induk Madrasah Mu’allimin Wirobrajan.`,
+          `b. Pertemuan Teknis (Technical Meeting) & Verifikasi Berkas Fisik: Senin, 11 Januari 2027 bakda Zuhur (jam pasti menyusul). Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu’allimin Wirobrajan; konfirmasi lokasi menyusul.`,
           `c. Uji Coba Lapangan: Sabtu, 16 Januari 2027 pukul 06.30 – 12.00 WIB di Kampus Terpadu Sedayu.`,
           `d. Hari Pelaksanaan Lomba & Registrasi Ulang: Ahad, 24 Januari 2027 mulai pukul 06.00 WIB di Kampus Terpadu Sedayu.`
         ]
@@ -319,7 +319,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         number: 8,
         title: 'Kewajiban Penyerahan Berkas Fisik Asli saat Technical Meeting',
         sub: [
-          `a. Meskipun pendaftaran awal dilakukan secara daring, utusan resmi sekolah/peleton (maksimal 2 orang perwakilan per sekolah/madrasah, baik yang mengirim 1 maupun 2 peleton) WAJIB membawa dan menyerahkan berkas fisik asli pada saat registrasi Pertemuan Teknis (Technical Meeting) pada Sabtu, 9 Januari 2027 pukul 12.30–13.00 WIB di Aula Kampus Induk Madrasah Mu’allimin Wirobrajan. Sekolah yang mengirimkan 2 peleton dapat diwakilkan verifikasi berkasnya oleh utusan yang hadir tersebut.`,
+          `a. Meskipun pendaftaran awal dilakukan secara daring, utusan resmi sekolah/peleton (maksimal 2 orang perwakilan per sekolah/madrasah, baik yang mengirim 1 maupun 2 peleton) WAJIB membawa dan menyerahkan berkas fisik asli pada saat registrasi Pertemuan Teknis (Technical Meeting) pada Senin, 11 Januari 2027 bakda Zuhur (jam registrasi menyusul). Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu’allimin Wirobrajan; konfirmasi lokasi menyusul. Sekolah yang mengirimkan 2 peleton dapat diwakilkan verifikasi berkasnya oleh utusan yang hadir tersebut.`,
           `b. Berkas fisik asli yang wajib diserahkan:\n1) Surat Tugas / Rekomendasi Kepala Sekolah asli berstempel basah yang memuat daftar nama lengkap seluruh unsur peleton (1 Danton, 21 Inti, hingga 3 Cadangan, 1 Official, dan 2 Pendukung Resmi).\n2) Pakta Integritas fisik yang telah ditandatangani basah oleh Official bersangkutan.`
         ]
       },
@@ -329,7 +329,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         sub: [
           `a. Diskualifikasi Mutlak: Diberlakukan bagi peleton yang terbukti memanipulasi data identitas siswa, memalsukan tanda tangan/stempel surat rekomendasi kepala sekolah, dan/atau menyertakan peserta yang bukan berasal dari sekolah pangkalan bersangkutan.`,
           `b. Ketentuan Pembatalan (Non-Refundable): Biaya pendaftaran yang telah disetorkan tidak dapat ditarik kembali dengan alasan apa pun apabila tim mengundurkan diri atau batal berpartisipasi secara sepihak.`,
-          `c. Pergantian Personel: Perubahan data personel (nama, susunan posisi, pasfoto, atau pergantian individu) masih dapat dilakukan hingga sebelum pelaksanaan Pertemuan Teknis (8 Januari 2027 pukul 23.59 WIB). Setiap perubahan wajib dilaporkan kepada panitia dan disesuaikan dengan Surat Tugas/Rekomendasi resmi dari Kepala Sekolah/Madrasah. Perubahan yang tidak tercantum atau tidak sesuai dengan Surat Tugas/Rekomendasi resmi dinyatakan tidak sah.`
+          `c. Batas unggah berkas digital dan perubahan data personel (nama, susunan posisi, pasfoto, atau pergantian individu) masih dapat dilakukan hingga 10 Januari 2027 pukul 23.59 WIB. Setiap perubahan wajib dilaporkan kepada panitia dan disesuaikan dengan Surat Tugas/Rekomendasi resmi dari Kepala Sekolah/Madrasah. Perubahan yang tidak tercantum atau tidak sesuai dengan Surat Tugas/Rekomendasi resmi dinyatakan tidak sah.`
         ]
       },
       {
@@ -359,16 +359,17 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
 export const RUNDOWN_DATA = {
   tm: {
     title: 'A. RUNDOWN TECHNICAL MEETING (TM) PESERTA',
-    date: 'Sabtu, 9 Januari 2027',
-    venue: 'Aula Kampus Induk Madrasah Mu’allimin Wirobrajan (Jl. Letjen S. Parman No. 68, Yogyakarta)',
+    date: 'Senin, 11 Januari 2027',
+    time: 'Bakda Zuhur (jam pasti menyusul)',
+    venue: 'Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu’allimin Wirobrajan (Jl. Letjen S. Parman No. 68, Yogyakarta); konfirmasi menyusul',
     items: [
-      { time: '12.30 – 13.00', duration: "30'", agenda: 'Registrasi & Verifikasi Dokumen Fisik Asli', desc: 'Delegasi resmi sekolah (maksimal 2 orang) melakukan presensi dan menyerahkan berkas fisik: Surat Rekomendasi/Tugas Kepala Sekolah asli berstempel basah & Pakta Integritas. (Divisi Kesekretariatan)' },
-      { time: '13.00 – 13.15', duration: "15'", agenda: 'Pembukaan Technical Meeting', desc: 'Pembukaan forum TM oleh MC, pembacaan kalam ilahi, menyanyikan lagu Indonesia Raya & Mars Sang Surya. (Divisi Acara)' },
-      { time: '13.15 – 13.30', duration: "15'", agenda: 'Sambutan Panitia & Pimpinan', desc: 'Sambutan Perwakilan Direksi Madrasah Mu\'allimin Muhammadiyah Yogyakarta.' },
-      { time: '13.30 – 14.30', duration: "60'", agenda: 'Pemaparan Materi Teknis & Juknis Lomba', desc: 'Pemaparan regulasi PBB Perpang TNI 58 & 57/2018 (Hormat Kanan Perpang 45/2014), ketentuan arena, alur DP 1 & DP 2, sistem e-penilaian, dan tata tertib madrasah/basecamp. (Divisi Acara & Dewan Juri)' },
-      { time: '14.30 – 15.15', duration: "45'", agenda: 'Sesi Tanya Jawab Teknis', desc: 'Diskusi interaktif, klarifikasi materi teknis perlombaan, dan ditulis dalam Berita Acara / Notulen Resmi TM yang mengikat secara sah.' },
-      { time: '15.15 – 16.00', duration: "45'", agenda: 'Pengundian Terbuka (Lotting) Nomor Urut Tampil', desc: 'Lotting resmi nomor dada: SD (SD-111 s.d. SD-175) dan SMP (SMP-222 s.d. SMP-286). Pencatatan resmi daftar urutan tampil. (Divisi Acara)' },
-      { time: '16.00 – 16.30', duration: "30'", agenda: 'Konfirmasi Uji Coba Lapangan & Penutup', desc: 'Penjelasan teknis orientasi medan/uji coba lapangan, pengisian survei kesediaan melalui portal digital, doa bersama, dan penutupan.' }
+      { time: 'Menyusul', duration: "30'", agenda: 'Registrasi & Verifikasi Dokumen Fisik Asli', desc: 'Delegasi resmi sekolah (maksimal 2 orang) melakukan presensi dan menyerahkan berkas fisik: Surat Rekomendasi/Tugas Kepala Sekolah asli berstempel basah & Pakta Integritas. (Divisi Kesekretariatan)' },
+      { time: 'Menyusul', duration: "15'", agenda: 'Pembukaan Technical Meeting', desc: 'Pembukaan forum TM oleh MC, pembacaan kalam ilahi, menyanyikan lagu Indonesia Raya & Mars Sang Surya. (Divisi Acara)' },
+      { time: 'Menyusul', duration: "15'", agenda: 'Sambutan Panitia & Pimpinan', desc: 'Sambutan Perwakilan Direksi Madrasah Mu\'allimin Muhammadiyah Yogyakarta.' },
+      { time: 'Menyusul', duration: "60'", agenda: 'Pemaparan Materi Teknis & Juknis Lomba', desc: 'Pemaparan regulasi PBB Perpang TNI 58 & 57/2018 (Hormat Kanan Perpang 45/2014), ketentuan arena, alur DP 1 & DP 2, sistem e-penilaian, dan tata tertib madrasah/basecamp. (Divisi Acara & Dewan Juri)' },
+      { time: 'Menyusul', duration: "45'", agenda: 'Sesi Tanya Jawab Teknis', desc: 'Diskusi interaktif, klarifikasi materi teknis perlombaan, dan ditulis dalam Berita Acara / Notulen Resmi TM yang mengikat secara sah.' },
+      { time: 'Menyusul', duration: "45'", agenda: 'Pengundian Terbuka (Lotting) Nomor Urut Tampil', desc: 'Lotting resmi nomor dada: SD (SD-111 s.d. SD-175) dan SMP (SMP-222 s.d. SMP-286). Pencatatan resmi daftar urutan tampil. (Divisi Acara)' },
+      { time: 'Menyusul', duration: "30'", agenda: 'Konfirmasi Uji Coba Lapangan & Penutup', desc: 'Penjelasan teknis orientasi medan/uji coba lapangan, pengisian survei kesediaan melalui portal digital paling lambat 12 Januari 2027 pukul 23.59 WIB, doa bersama, dan penutupan.' }
     ]
   },
   trial: {

@@ -208,7 +208,7 @@ export default function RosterTab({
                 <span className="text-[10px] text-slate-400">Juknis Bab A.9.c</span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5 leading-snug">
-                Batas pengubahan data personel berakhir sebelum Technical Meeting (9 Jan 2027). Perubahan hanya dapat diproses melalui surat resmi Kepala Sekolah kepada Panitia.
+                Batas pengubahan data personel mandiri berakhir pada 10 Januari 2027, pukul 23.59 WIB. Perubahan hanya dapat diproses melalui surat resmi Kepala Sekolah kepada Panitia.
               </p>
             </div>
           </div>

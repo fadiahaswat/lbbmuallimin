@@ -145,8 +145,8 @@ export default function RundownView({ embedded = false }) {
                   value: 'tm',
                   label: (
                     <span className={`text-xs ${activeTab === 'tm' ? 'text-white font-black' : 'text-slate-700 font-bold'}`}>
-                      <span className="sm:hidden">TM (9 Jan)</span>
-                      <span className="hidden sm:inline">Technical Meeting (9 Jan)</span>
+                      <span className="sm:hidden">TM (11 Jan)</span>
+                      <span className="hidden sm:inline">Technical Meeting (11 Jan)</span>
                     </span>
                   ),
                   icon: <CalendarCheck className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'tm' ? 'text-white' : 'text-slate-700'}`} />,
@@ -325,7 +325,7 @@ export default function RundownView({ embedded = false }) {
         )}
 
         {/* ========================================================
-            TAB 2: RUNDOWN TECHNICAL MEETING (Sabtu, 9 Jan 2027)
+            TAB 2: RUNDOWN TECHNICAL MEETING (Senin, 11 Jan 2027)
             ======================================================== */}
         {(activeTab === 'tm' || (typeof window !== 'undefined' && window.matchMedia('print').matches)) && (
           <div className="space-y-4">
@@ -344,15 +344,15 @@ export default function RundownView({ embedded = false }) {
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                   <span className="flex items-center gap-1 font-semibold text-slate-900">
                     <CalendarDays className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Sabtu, 9 Januari 2027</span>
+                    <span>Senin, 11 Januari 2027</span>
                   </span>
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    <span>12.30 – 16.30 WIB</span>
+                    <span>Bakda Zuhur (jam pasti menyusul)</span>
                   </span>
                   <span className="flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Aula Kampus Induk Madrasah Mu’allimin Wirobrajan (Jl. Letjen S. Parman No. 68)</span>
+                    <span>Lokasi sebelumnya: Aula Kampus Induk Wirobrajan (konfirmasi menyusul)</span>
                   </span>
                 </div>
               </div>
@@ -385,8 +385,8 @@ export default function RundownView({ embedded = false }) {
                   <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
                     <tr>
                       <th className="py-3 px-3 text-center w-12">No</th>
-                      <th className="py-3 px-3.5 w-36">Waktu (WIB)</th>
-                      <th className="py-3 px-3 w-16 text-center">Durasi</th>
+                      <th className="py-3 px-3.5 w-36">Waktu (menyusul)</th>
+                      <th className="py-3 px-3 w-16 text-center">Estimasi Durasi</th>
                       <th className="py-3 px-4 w-64">Agenda Kegiatan</th>
                       <th className="py-3 px-4">Deskripsi Operasional / Penanggung Jawab</th>
                     </tr>
@@ -398,7 +398,7 @@ export default function RundownView({ embedded = false }) {
                           {idx + 1}
                         </td>
                         <td className="py-3.5 px-3.5 font-bold font-mono text-slate-900 whitespace-nowrap">
-                          {item.time} WIB
+                          {item.time}
                         </td>
                         <td className="py-3.5 px-3 text-center font-mono font-semibold text-amber-800">
                           {item.duration}
@@ -646,7 +646,7 @@ export default function RundownView({ embedded = false }) {
     <SimpaskorSidebarLayout
       activeMenu="rundown"
       title="Rundown Resmi Kegiatan LBB Mu'allimin 2027"
-      subtitle="Jadwal definitif kronologis: Hari-H Perlombaan (24 Jan), Technical Meeting (9 Jan), dan Uji Coba Lapangan 2 Arena (16 Jan)"
+      subtitle="Tanggal agenda: Hari-H Perlombaan (24 Jan), Technical Meeting (11 Jan, jam rinci menyusul), dan Uji Coba Lapangan 2 Arena (16 Jan)"
       rightActions={actions}
     >
       {mainContent}

@@ -1,3 +1,4 @@
+import { calendarDaysWib } from '../../../data/tmSchedule.mjs';
 // The competition requires a commander and 21 core members. Reserve slots (0–3)
 // are optional; an unused slot must not reduce required completion.
 export function requiredReadiness(hasDanton, coreCount, documentCount) {
@@ -6,11 +7,12 @@ export function requiredReadiness(hasDanton, coreCount, documentCount) {
 }
 
 export function nextAgenda(targets, now = Date.now()) {
-  return targets.find(target => target.targetMs > now) || null;
+  return targets.find(target => (target.untilMs ?? target.targetMs) > now) || null;
 }
 
 export function countdownParts(target, now = Date.now()) {
   if (!target) return null;
+  if (target.dateOnly) return {days:calendarDaysWib(target.targetMs,now),hours:null,minutes:null,seconds:null};
   const seconds = Math.max(0, Math.ceil((target.targetMs - now) / 1000));
   return {
     days: Math.floor(seconds / 86400),

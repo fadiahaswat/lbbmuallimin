@@ -29,7 +29,7 @@ export async function downloadTMAttendancePDF(rows) {
     pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16);
     pdf.text('DAFTAR HADIR TECHNICAL MEETING - LBB MU’ALLIMIN 2027', left, 15);
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10);
-    pdf.text('Sabtu, 9 Januari 2027 | Registrasi 12.30-13.00 WIB | Aula Kampus Induk Wirobrajan', left, 22);
+    pdf.text('Senin, 11 Januari 2027 | Bakda Zuhur (jam pasti menyusul) | Lokasi menunggu konfirmasi', left, 22);
     pdf.text('Maks. 2 perwakilan per sekolah. *Centang/beri catatan setelah berkas fisik asli diterima untuk setiap peleton.', left, 28);
     let x = left;
     pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8);

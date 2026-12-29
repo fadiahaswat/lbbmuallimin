@@ -68,7 +68,7 @@ export default function Rules({ embedded = false }) {
     return {
       intro: 'pendahuluan petunjuk teknis resmi lbb muallimin perpang tni 58 57 45 hormat kanan pbb ppm alur kronologis'.includes(query),
       def: 'definisi istilah clear area dp 1 dp 2 holding area kotak danton 1.5 bendera hakim garis gerakan penyesuaian dimensi basket embung 25x14 26x15 official pendukung'.includes(query),
-      tm: 'technical meeting tm peserta aula wirobrajan 9 januari 2027 berkas fisik surat tugas kepala sekolah pakta integritas undian lotting sd-111 smp-222'.includes(query),
+      tm: 'technical meeting tm peserta aula wirobrajan 11 januari 2027 bakda zuhur berkas fisik surat tugas kepala sekolah pakta integritas undian lotting sd-111 smp-222'.includes(query),
       trial: 'uji coba lapangan familiarisasi medan sedayu 16 januari 2027 15 menit 8 menit 12 menit 5 menit transisi'.includes(query),
       reg: 'registrasi s.d. upacara pembukaan kedatangan check-in 06.00 09.00 ktp jaminan nomor dada s2b1 kantong sampah terpilah sterilisasi upacara pembukaan sd-131 smp-242 15 anggota'.includes(query),
       arena: 'alur persiapan pelaksanaan tampil arena posisi center juri laporan pembuka penghormatan peluit 1 kali panjang 1 menit habis menit 8 12 bendera hakim garis atribut terjatuh bubar pergantian pemain cadangan cenderamata souvenir nomor dada'.includes(query),
@@ -533,7 +533,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Waktu dan Tempat Pelaksanaan:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Dilaksanakan pada hari Sabtu, 9 Januari 2027 pukul 13.00 - 16.30 WIB bertempat di Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan, Kota Yogyakarta).
+                            Dilaksanakan pada hari Senin, 11 Januari 2027 bakda Zuhur (jam pasti menyusul). Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan, Kota Yogyakarta); konfirmasi lokasi menyusul.
                           </p>
                         </div>
                       </div>
@@ -557,7 +557,7 @@ export default function Rules({ embedded = false }) {
                           3
                         </span>
                         <div className="space-y-1">
-                          <strong className="text-slate-900 text-sm block">Agenda Registrasi dan Verifikasi Berkas Fisik Asli (12.30 - 13.00 WIB):</strong>
+                          <strong className="text-slate-900 text-sm block">Agenda Registrasi dan Verifikasi Berkas Fisik Asli:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
                             Sebelum memasuki ruang rapat pleno, perwakilan peleton melakukan presensi dan menyerahkan berkas fisik asli di meja registrasi TM, meliputi: (a) Surat Tugas / Rekomendasi Resmi Kepala Sekolah asli berstempel basah yang memuat daftar nama lengkap peleton (1 Danton, 21 Anggota Inti, 3 Cadangan, 1 Official, dan 2 Pendukung Resmi); (b) Pakta Integritas yang telah ditandatangani oleh Official resmi sekolah.
                           </p>
@@ -570,7 +570,7 @@ export default function Rules({ embedded = false }) {
                           4
                         </span>
                         <div className="space-y-2 flex-1">
-                          <strong className="text-slate-900 text-sm block">Pemaparan Materi Teknis & Juknis Lomba (13.00 - 14.30 WIB):</strong>
+                          <strong className="text-slate-900 text-sm block">Pemaparan Materi Teknis & Juknis Lomba:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
                             Divisi Acara dan Perwakilan Dewan Juri memaparkan secara mendalam:
                           </p>
@@ -601,7 +601,7 @@ export default function Rules({ embedded = false }) {
                           5
                         </span>
                         <div className="space-y-1">
-                          <strong className="text-slate-900 text-sm block">Sesi Tanya Jawab Teknis (14.30 - 15.15 WIB):</strong>
+                          <strong className="text-slate-900 text-sm block">Sesi Tanya Jawab Teknis:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
                             Peserta diberikan ruang diskusi langsung bersama Dewan Juri ataupun Panitia guna menyamakan persepsi serta mengklarifikasi hal-hal teknis yang belum jelas. Setiap keputusan dan kesepakatan akhir akan dicatat ke dalam Notulen Resmi TM sebagai rujukan sah perlombaan.
                           </p>
@@ -614,7 +614,7 @@ export default function Rules({ embedded = false }) {
                           6
                         </span>
                         <div className="space-y-1">
-                          <strong className="text-slate-900 text-sm block">Pengundian Resmi (Lotting) Nomor Urut Tampil (15.15 - 16.00 WIB):</strong>
+                          <strong className="text-slate-900 text-sm block">Pengundian Resmi (Lotting) Nomor Urut Tampil:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
                             Panitia memimpin undian terbuka nomor urut tampil resmi: Tingkat SD/MI: Nomor undian SD-111 sampai dengan SD-175; Tingkat SMP/MTs: Nomor undian SMP-222 sampai dengan SMP-286. Penukaran nomor urut tampil hanya diperkenankan dilakukan di hadapan panitia dan disaksikan oleh peserta lain selama forum TM masih berlangsung. Bagi sekolah/madrasah yang mengirimkan 2 (dua) peleton, perwakilan sekolah yang hadir berhak dan sah mengambil 2 (dua) nomor undian lotting sekaligus untuk masing-masing peletonnya.
                           </p>
@@ -627,7 +627,7 @@ export default function Rules({ embedded = false }) {
                           7
                         </span>
                         <div className="space-y-1">
-                          <strong className="text-slate-900 text-sm block">Konfirmasi Uji Coba Lapangan & Penutupan (16.00 – 16.30 WIB):</strong>
+                          <strong className="text-slate-900 text-sm block">Konfirmasi Uji Coba Lapangan & Penutupan:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
                             Official peleton diarahkan untuk mengisi survei kesediaan uji coba lapangan secara mandiri melalui web-app lbb.tontimuallimin.com. Panitia selanjutnya akan menyusun dan merilis jadwal resmi pembagian slot waktu uji coba lapangan berdasarkan data survei tersebut.
                           </p>

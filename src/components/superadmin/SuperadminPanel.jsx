@@ -118,9 +118,9 @@ export default function SuperadminPanel() {
     registrationDeadline: '',
     registrationRangeText: 'Dibuka s.d. Kuota Penuh',
     verificationRangeText: 'Dibuka s.d. Kuota Penuh',
-    technicalMeetingDate: '9 Januari 2027',
-    technicalMeetingTime: '13.00 - 16.30 WIB',
-    technicalMeetingFullDate: 'Sabtu, 9 Januari 2027',
+    technicalMeetingDate: '11 Januari 2027',
+    technicalMeetingTime: 'Bakda Zuhur (jam pasti menyusul)',
+    technicalMeetingFullDate: 'Senin, 11 Januari 2027',
     technicalMeetingVenue: "Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta, Jalan Letjen S. Parman No. 68, Wirobrajan, Kota Yogyakarta, Daerah Istimewa Yogyakarta.",
     fieldTrialDate: '16 Januari 2027',
     fieldTrialTime: '06.30 – 12.00 WIB',
@@ -1126,7 +1126,7 @@ export default function SuperadminPanel() {
                   <div className="grid grid-cols-2 gap-2">
                     <input
                       type="date"
-                      value={toDateOnly(dateForm.technicalMeetingDate, '2027-01-09')}
+                      value={toDateOnly(dateForm.technicalMeetingDate, '2027-01-11')}
                       onChange={e => handleTmDateChange(e.target.value)}
                       className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
@@ -1134,7 +1134,7 @@ export default function SuperadminPanel() {
                       type="text"
                       value={dateForm.technicalMeetingTime}
                       onChange={e => handleDateChange('technicalMeetingTime', e.target.value)}
-                      placeholder="13.00 - 16.30 WIB"
+                      placeholder="Bakda Zuhur (jam pasti menyusul)"
                       className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-hidden focus:border-slate-900"
                     />
                   </div>

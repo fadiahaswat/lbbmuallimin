@@ -656,7 +656,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
           <img src={logoImg} alt="Logo LBB Mu’allimin" className="w-16 h-16 object-contain mx-auto" />
           <p className="text-xs font-black uppercase tracking-widest text-red-700">Pendaftaran telah ditutup</p>
           <h1 className="text-2xl sm:text-3xl font-black">Sampai jumpa pada Technical Meeting!</h1>
-          <p className="text-sm text-slate-600">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Sabtu, 9 Januari 2027'} · {dates.technicalMeetingTime || '13.00–16.30 WIB'}</p>
+          <p className="text-sm text-slate-600">{dates.technicalMeetingFullDate || dates.technicalMeetingDate || 'Senin, 11 Januari 2027'} · {dates.technicalMeetingTime || 'Bakda Zuhur (jam pasti menyusul)'}</p>
           <p className="text-sm text-slate-600">Peserta terdaftar tetap dapat mengakses portal peserta.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <GlassButton type="button" material="tinted" size="md" onClick={() => openAuthModal('login')} className="bg-red-700 text-white font-bold">Masuk Portal Peserta</GlassButton>
@@ -765,7 +765,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
                 icon={<ExternalLink className="w-4 h-4 text-slate-500" />}
               >
                 <a
-                  href={DOWNLOADS?.[0]?.url || "/juknis-lbb-muallimin-2027-revisi-20261228.pdf"}
+                  href={DOWNLOADS?.[0]?.url || "/juknis-lbb-muallimin-2027-revisi-20261229.pdf"}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

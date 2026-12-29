@@ -411,7 +411,7 @@ export default function ReplaceDantonModal({
                 Ganti Komandan Peleton (Danton)
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 leading-snug">
-                Pergantian mandiri berlaku s.d. H-1 Technical Meeting (8 Jan 2027 pukul 23.59 WIB)
+                Pergantian mandiri berlaku s.d. 10 Jan 2027 pukul 23.59 WIB
               </p>
             </div>
           </div>
@@ -839,7 +839,7 @@ export default function ReplaceDantonModal({
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
                   <strong>Catatan Juknis Bab A.9.c:</strong> Pastikan nama Danton terbaru tercantum secara sinkron pada{' '}
-                  <strong>Surat Tugas / Rekomendasi Kepala Sekolah</strong> asli yang diserahkan saat Technical Meeting (9 Jan 2027).
+                  <strong>Surat Tugas / Rekomendasi Kepala Sekolah</strong> asli yang diserahkan saat Technical Meeting (11 Jan 2027).
                 </div>
               </div>
             </>

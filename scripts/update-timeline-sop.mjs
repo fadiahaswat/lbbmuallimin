@@ -229,7 +229,7 @@ async function updateDetailTimelinePanitiaSOP() {
   );
 
   // ==========================================
-  // V. AGENDA DETAIL: TM PESERTA (SABTU, 10 JAN 2027 JAM 13.00)
+  // V. AGENDA DETAIL: TM PESERTA (SENIN, 11 JAN 2027 BAKDA ZUHUR (JAM PASTI MENYUSUL))
   // LOKASI: KAMPUS INDUK MU'ALLIMIN (WIROBRAJAN)
   // ==========================================
   addSection('E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)');
@@ -243,7 +243,7 @@ async function updateDetailTimelinePanitiaSOP() {
   );
   addDataRow(
     '15.',
-    'Jumat, 9 Januari 2027',
+    'Sabtu, 9 Januari 2027 (rencana persiapan sebelumnya; konfirmasi)',
     'SETTING AULA KAMPUS INDUK WIROBRAJAN & GLADI RUANG TM PESERTA:\n• Penataan kursi peserta di Aula Kampus Induk Madrasah Mu\'allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68, Wirobrajan, Kota Yogyakarta).\n• Uji coba audio/mic, LCD proyektor besar, dan display digital visual pengundian nomor peleton.\n• Briefing 36 orang Liaison Officer (LO) pendamping: Memahami tugas mendampingi masing-masing kontingen sejak TM hingga selesai hari-H.',
     'Divisi Acara, Divisi Perlengkapan, Divisi LO & Humas',
     false,
@@ -251,8 +251,8 @@ async function updateDetailTimelinePanitiaSOP() {
   );
   addDataRow(
     '16.',
-    'Sabtu, 10 Januari 2027\n(Pukul 13.00 – 16.30 WIB)',
-    'PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA):\n• Lokasi: Aula Kampus Induk Madrasah Mu\'allimin (Jl. Letjen S. Parman No. 68, Wirobrajan, Kota Yogyakarta).\n• 12.30 – 13.00: Registrasi ulang kehadiran perwakilan 36 kontingen (Pembina/Pelatih/Danton), penyerahan berkas fisik asli, dan pembagian snack siang.\n• 13.00 – 13.20: Pembukaan oleh MC, menyanyikan lagu Indonesia Raya & Mars Mu\'allimin, serta sambutan Ketua Panitia Pelaksana.\n• 13.20 – 14.30: PEMAPARAN TEKNIS LOMBA SECARA MENDALAM OLEH DIVISI ACARA & JURI:\n  - Sosialisasi Juknis resmi berdasar Perpang TNI 57 & 58.\n  - Dimensi arena perlombaan di Kampus Terpadu Sedayu: Arena 1 (Lap. Basket 25x14m, Durasi 10 Menit) untuk 18 SD dan Arena 2 (Pelataran Embung 26x15m, Durasi 13 Menit) untuk 18 SMP.\n  - Sistem pemanggilan di Daerah Persiapan (DP 1, DP 2, DP 3).\n  - Tata tertib suporter, basecamp ruang kelas, larangan membawa senjata tajam/rokok, dan mekanisme parkir kontingen.\n• 14.30 – 15.15: SESI TANYA JAWAB TEKNIS (Penyelesaian keraguan peserta terhadap aturan gerak & aba-aba).\n• 15.15 – 16.00: PROSESI PENGUNDIAN NOMOR URUT TAMPIL (LOTTING UNDIAN RESMI):\n  - Pengundian Nomor Tingkat SD (SD-01 s.d. SD-18)\n  - Pengundian Nomor Tingkat SMP (SMP-01 s.d. SMP-18)\n• 16.00 – 16.30: Pembagian lembar jadwal slot waktu Uji Coba Lapangan (Minggu, 17 Januari 2027 pukul 08.00 WIB di Sedayu), penandatanganan Berita Acara TM Peserta oleh perwakilan kontingen, dan perkenalan LO resmi masing-masing peleton.',
+    'Senin, 11 Januari 2027\n(Bakda Zuhur; jam pasti menyusul)',
+    'PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA):\n• Lokasi sebelumnya (konfirmasi menyusul): Aula Kampus Induk Madrasah Mu\'allimin (Jl. Letjen S. Parman No. 68, Wirobrajan, Kota Yogyakarta).\n• Registrasi ulang kehadiran perwakilan 36 kontingen (Pembina/Pelatih/Danton), penyerahan berkas fisik asli, dan pembagian snack siang.\n• Pembukaan oleh MC, menyanyikan lagu Indonesia Raya & Mars Mu\'allimin, serta sambutan Ketua Panitia Pelaksana.\n• PEMAPARAN TEKNIS LOMBA SECARA MENDALAM OLEH DIVISI ACARA & JURI:\n  - Sosialisasi Juknis resmi berdasar Perpang TNI 57 & 58.\n  - Dimensi arena perlombaan di Kampus Terpadu Sedayu: Arena 1 (Lap. Basket 25x14m, Durasi 10 Menit) untuk 18 SD dan Arena 2 (Pelataran Embung 26x15m, Durasi 13 Menit) untuk 18 SMP.\n  - Sistem pemanggilan di Daerah Persiapan (DP 1, DP 2, DP 3).\n  - Tata tertib suporter, basecamp ruang kelas, larangan membawa senjata tajam/rokok, dan mekanisme parkir kontingen.\n• SESI TANYA JAWAB TEKNIS (Penyelesaian keraguan peserta terhadap aturan gerak & aba-aba).\n• PROSESI PENGUNDIAN NOMOR URUT TAMPIL (LOTTING UNDIAN RESMI):\n  - Pengundian Nomor Tingkat SD (SD-01 s.d. SD-18)\n  - Pengundian Nomor Tingkat SMP (SMP-01 s.d. SMP-18)\n• Pembagian lembar jadwal slot waktu Uji Coba Lapangan (Sabtu, 16 Januari 2027 pukul 06.30–12.00 WIB di Sedayu), penandatanganan Berita Acara TM Peserta oleh perwakilan kontingen, dan perkenalan LO resmi masing-masing peleton.',
     'Panitia Inti, Divisi Acara, Divisi LO & Humas, Divisi Teknis Lapangan, Divisi Juri',
     true,
     130

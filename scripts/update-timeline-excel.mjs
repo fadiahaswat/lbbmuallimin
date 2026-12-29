@@ -176,7 +176,7 @@ async function updateTimelinePanitia() {
   );
   addDataRow(
     '13.',
-    '10 Januari 2027',
+    'Senin, 11 Januari 2027 (bakda Zuhur; jam pasti menyusul)',
     'Technical Meeting Peserta (TM Peserta):\n• Sosialisasi Juknis final, tata tertib basecamp, denah 2 arena, durasi waktu tampil, kriteria diskualifikasi.\n• Pengundian nomor urut tampil resmi bagi 18 Peleton SD/MI (SD-01 s.d SD-18) dan 18 Peleton SMP/MTs (SMP-01 s.d SMP-18).\n• Penjelasan jadwal slot waktu Uji Coba Lapangan.',
     'Panitia Inti, Divisi Acara, Divisi LO & Humas, Divisi Teknis Lapangan, Divisi Juri',
     50
@@ -368,7 +368,7 @@ async function updateJadwalLBB() {
     [11, '1 - 20 Desember 2026', 'Persiapan Teknis', 'Pemesanan trofi bergilir/tetap SD & SMP (14 unit), 18 papan juara, & surat tim medis Dinkes/DENBEKANG', 'Invoice Trofi & Surat Balasan Medis', 'Divisi Hadiah, Medis & Sekretaris'],
     [12, '21 - 31 Desember 2026', 'Persiapan Teknis', 'Simulasi sistem software komputasi input nilai real-time 2 arena & finalisasi sewa alat (HT, tenda, sound)', 'Software Rekap Nilai & MoU Vendor', 'Divisi Juri & Divisi Perlengkapan'],
     [13, '2 - 9 Januari 2027', 'Pra-Acara', 'Pencetakan blangko juri, ID card panitia/official, penyiapan undian 1-18 SD & SMP, denah basecamp', 'Paket Cetakan & Peta Basecamp', 'Divisi DDD, Perlengkapan & Acara'],
-    [14, '10 Januari 2027', 'Milestone (TM Peserta)', 'Technical Meeting Peserta (TM Peserta): Pengundian nomor urut (18 SD & 18 SMP) & sosialisasi tatib', 'Nomor Undian & Berita Acara TM', 'Divisi Acara, LO & Tim Lapangan'],
+    [14, 'Senin, 11 Januari 2027 (bakda Zuhur; jam pasti menyusul)', 'Milestone (TM Peserta)', 'Technical Meeting Peserta (TM Peserta): Pengundian nomor urut (18 SD & 18 SMP) & sosialisasi tatib', 'Nomor Undian & Berita Acara TM', 'Divisi Acara, LO & Tim Lapangan'],
     [15, '11 - 16 Januari 2027', 'Pra-Acara', 'Briefing mendalam 36 LO kontingen & penjadwalan slot waktu familiarisasi arena', 'Jadwal Slot Uji Coba & Lembar LO', 'Koordinator LO & Divisi Lapangan'],
     [16, '17 Januari 2027', 'Milestone (Uji Coba)', 'Uji Coba Lapangan 36 Peleton: Lap. Basket (18 Peleton SD) & Pelataran Embung (18 Peleton SMP)', 'Evaluasi Akustik & Catatan Arena', 'Divisi Lapangan, Acara & LO'],
     [17, '18 - 22 Januari 2027', 'Pra-Acara', 'Pengambilan alat sewaan (70 HT, 3 tenda juri, sound system), belanja P3K & distribusi seragam panitia', 'Inventaris Logistik Siap Pakai', 'Divisi Perlengkapan, Medis, Konsumsi'],
