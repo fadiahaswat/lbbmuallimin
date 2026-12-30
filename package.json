@@ -12,7 +12,7 @@
     "test": "npm run test:security && npm run test:backend && npm run test:public && npm run test:staff && npm run test:timer && npm run test:map",
     "test:timer": "node scripts/test-timer-browser.mjs",
     "test:production": "node scripts/test-production.mjs",
-    "test:backend": "node scripts/test-backend.mjs && node scripts/test-school-logo-backend.mjs && node scripts/test-private-attachments.mjs && node scripts/test-public-logo-gateway.mjs && node scripts/test-signed-receipt.mjs",
+    "test:backend": "node scripts/test-backend.mjs && node scripts/test-school-logo-backend.mjs && node scripts/test-private-attachments.mjs && node scripts/test-public-logo-gateway.mjs && node scripts/test-signed-receipt.mjs && node scripts/test-request-hardening.mjs",
     "test:public": "node scripts/test-public-browser.mjs",
     "test:staff": "node scripts/test-staff-browser.mjs",
     "test:security": "node scripts/test-suite.mjs && node scripts/test-public-school-logos.mjs && node scripts/test-app-session-storage.mjs && node scripts/test-registration-receipt.mjs && node scripts/test-tm-schedule.mjs && node --test src/components/portal/participant/readiness.test.mjs",
@@ -38,11 +38,17 @@
     "docx": "^9.16.0",
     "ffmpeg-static": "^5.3.0",
     "playwright-core": "^1.66.0",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.35",
     "qrcode": "^1.5.4",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
-    "vite": "^6.1.0",
+    "vite": "^6.4.6",
     "vite-plugin-compression": "^0.5.1"
+  },
+  "overrides": {
+    "dompurify": "^3.5.0",
+    "semver@^6.0.0": "^6.3.2",
+    "semver@^7.0.0": "^7.8.6",
+    "source-map-js": "^1.2.2"
   }
 }

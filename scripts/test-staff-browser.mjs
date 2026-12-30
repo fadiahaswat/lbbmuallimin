@@ -40,7 +40,7 @@ try {
     await server.listen();
   }
   const origin = server.resolvedUrls.local[0];
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }), headless: true });
   const failures = [];
   for (const [role, view, component] of cases) {
     const page = await browser.newPage({ serviceWorkers: 'block' });

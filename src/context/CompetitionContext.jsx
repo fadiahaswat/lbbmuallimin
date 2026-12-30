@@ -23,6 +23,7 @@ import {
 } from '../services/sheetService.js';
 
 import { EVENT, PAYMENT } from '../config.js';
+import { safeCsvCell } from '../utils/safeCsv.js';
 
 function normalizeEventDates(mergedDates = {}) {
   const result = {
@@ -1946,14 +1947,7 @@ export function CompetitionProvider({ children }) {
       'Tanggal Daftar'
     ];
 
-    const sanitizeCsvCell = (val) => {
-      if (val === null || val === undefined) return '""';
-      let str = String(val).replace(/"/g, '""');
-      if (/^[=+\-@\t\r]/.test(str)) {
-        str = `'${str}`;
-      }
-      return `"${str}"`;
-    };
+    const sanitizeCsvCell = safeCsvCell;
 
     const formatRegDate = (t) => {
       const raw = t.registeredAt || t.createdAt || t.registrationDate || t.timestamp || t.updatedAt;

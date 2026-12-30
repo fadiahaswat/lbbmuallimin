@@ -32,7 +32,7 @@ let browser;
 try {
   await server.listen();
   const origin = server.resolvedUrls.local[0];
-  browser = await chromium.launch({channel:'chrome'});
+  browser = await chromium.launch({...(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:'chrome'})});
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));

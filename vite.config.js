@@ -7,6 +7,18 @@ export default defineConfig({
   envPrefix: ['VITE_APPS_SCRIPT_URL', 'VITE_GOOGLE_CLIENT_ID'],
   plugins: [
     react(),
+    // GitHub Pages cannot set custom security headers. A production-only meta
+    // policy still blocks inline/unknown scripts and embedded plug-ins.
+    {
+      name: 'production-csp',
+      apply: 'build',
+      transformIndexHtml() {
+        return [{ tag: 'meta', attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: "script-src 'self' https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com; upgrade-insecure-requests",
+        }, injectTo: 'head-prepend' }];
+      },
+    },
     {
       name: 'static-campus-entry',
       apply: 'build',
@@ -80,7 +92,8 @@ export default defineConfig({
     ],
   },
   server: {
-    host: true,
+    // Do not expose the development server to the network by default.
+    host: process.env.LBB_DEV_LAN === '1' ? '0.0.0.0' : '127.0.0.1',
     port: 5173,
     watch: {
       usePolling: true,

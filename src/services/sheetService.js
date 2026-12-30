@@ -153,7 +153,7 @@ function writeSheet(payload) {
       result = await response.json();
       if (typeof result?.success !== 'boolean') throw new Error('Respons server tidak valid.');
     } catch (error) {
-      result = { success: false, error: error.message };
+      result = { success: false, error: 'Tidak dapat menyimpan perubahan. Periksa koneksi atau hubungi panitia.' };
     }
     if (!result.success && window.dispatchEvent && payload.accessToken === sessionToken()) {
       window.dispatchEvent(new CustomEvent('lbb-write-failed', { detail: result.error }));
@@ -203,7 +203,7 @@ export async function fetchTableFromSheet(table, queryOptions = {}, isAuthorized
     return result;
   } catch (error) {
     console.warn(`[SheetService] Gagal membaca tabel ${table}:`, error);
-    return { success: false, error: error.message };
+    return { success: false, error: 'Tidak dapat menghubungi server. Silakan coba kembali.' };
   }
 }
 
@@ -263,7 +263,7 @@ async function readSheet(query, accessToken = sessionToken(), startSession = fal
     }
     return result;
   } catch (error) {
-    return { success: false, error: error.message };
+    return { success: false, error: 'Tidak dapat menghubungi server. Silakan coba kembali.' };
   }
 }
 

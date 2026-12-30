@@ -50,6 +50,74 @@ function denied_(message) {
   return jsonResponse({ success: false, error: message || 'Akses ditolak.' });
 }
 
+// All public POST bodies are untrusted. Validate structure before Google
+// token verification or spreadsheet/Drive access. Limits accommodate complete
+// participant roster/photo uploads, not unbounded nested data.
+var MAX_REQUEST_CHARS_ = 48 * 1024 * 1024;
+function safeRecordKey_(key) {
+  return typeof key === 'string' && key.length > 0 && key.length <= 160 &&
+    !/^(?:__proto__|prototype|constructor)$/.test(key) && !/^[\s\u0000-\u001f]*[=+\-@]/.test(key) &&
+    !/[\u0000-\u001f\u007f]/.test(key);
+}
+function recordObject_(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+function safeRequestTree_(root) {
+  var todo = [{value:root,depth:0}], nodes=0;
+  while(todo.length) {
+    var node=todo.pop(), value=node.value;
+    if (++nodes>45000 || node.depth>24) return false;
+    if (typeof value==='number' && !isFinite(value)) return false;
+    if (typeof value==='string' && value.length>8*1024*1024) return false;
+    if (!value || typeof value!=='object') continue;
+    var keys=Object.keys(value);
+    if(keys.length>1000) return false;
+    for(var i=0;i<keys.length;i++) {
+      var key=keys[i];
+      if(!safeRecordKey_(key)) return false;
+      todo.push({value:value[key],depth:node.depth+1});
+    }
+  }
+  return true;
+}
+function validEnvelope_(payload) {
+  if (!recordObject_(payload) || !safeRequestTree_(payload)) return false;
+  if (payload.accessToken != null && (typeof payload.accessToken !== 'string' || payload.accessToken.length > 2048)) return false;
+  var action=payload.action || 'upsert';
+  if (['read','endSession','upsert','bulkSync','bulkUpsert','delete','clearTable','cleanupDeadColumns'].indexOf(action)<0) return false;
+  if (payload.table != null && typeof payload.table!=='string') return false;
+  if (action==='read') return !payload.query || recordObject_(payload.query);
+  if (action==='upsert') return recordObject_(payload.data || payload.item || {});
+  if (action==='bulkSync'||action==='bulkUpsert') {
+    var items=payload.data || payload.items || [];
+    return recordObject_(items) || (Array.isArray(items) && items.length<=500 && items.every(recordObject_));
+  }
+  if (action==='delete') return typeof (payload.id || payload.data?.id)==='string';
+  return true;
+}
+// Google handles the password/MFA challenge. This bounds repeated Web App
+// token-introspection calls; normal app tickets do not consume this budget.
+// Apps Script has no trusted caller IP; use a short best-effort global budget
+// and a token digest (never save the raw Google token).
+function allowGoogleGrant_(token) {
+  var cache=CacheService.getScriptCache(), lock=LockService.getScriptLock();
+  var bucket=Math.floor(Date.now()/60000);
+  try {
+    lock.waitLock(1500);
+    var globalKey='LBB_GOOGLE_GRANT_GLOBAL_'+bucket, tokenKey='LBB_GOOGLE_GRANT_TOKEN_'+bucket+'_'+digest_(token);
+    var total=Number(cache.get(globalKey)||0), perToken=Number(cache.get(tokenKey)||0);
+    if(total>=240 || perToken>=40) return false;
+    cache.put(globalKey,String(total+1),75);
+    cache.put(tokenKey,String(perToken+1),75);
+    return true;
+  } catch (_) { return false; }
+  finally { try { lock.releaseLock(); } catch (_) {} }
+}
+function safeSpreadsheetCell_(value) {
+  // Preserve numeric types and treat user-supplied formula-like text literally.
+  return typeof value==='string' && /^[\s\u0000-\u001f]*[=+\-@]/.test(value) ? "'"+value : value;
+}
+
 function identify_(token) {
   if (!token) return { role: 'publik' };
   var props = PropertiesService.getScriptProperties();
@@ -885,9 +953,14 @@ function validateScore_(item, existing, actor, fieldChange) {
 function doPost(e) {
   var payload, actor;
   try {
-    payload = JSON.parse(e.postData.contents);
+    var raw = e && e.postData && e.postData.contents;
+    if (typeof raw !== 'string' || raw.length > MAX_REQUEST_CHARS_) return denied_('Permintaan tidak valid atau terlalu besar.');
+    payload = JSON.parse(raw);
+    if (!validEnvelope_(payload)) return denied_('Permintaan tidak valid.');
     var token = payload.accessToken;
     var ticket = isAppTicket_(token);
+    if (!ticket && token && token.indexOf(APP_TICKET_PREFIX) === 0) return sessionExpired_();
+    if (!ticket && token && !allowGoogleGrant_(token)) return jsonResponse({success:false,code:'RATE_LIMITED',error:'Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.'});
     actor = ticket ? identifyAppSession_(token, payload.action === 'endSession') : identify_(token);
     if (!actor) return sessionExpired_();
     if (payload.action === 'endSession') return ticket ? jsonResponse({ success: true }) : denied_();
@@ -1024,7 +1097,7 @@ function doPost(e) {
           if (rowEmail && (rowEmail === cleanEmail || normRowEmail === normCleanEmail)) {
             return jsonResponse({
               success: false,
-              error: 'Email ' + cleanEmail + ' sudah terdaftar untuk peleton ' + (tRow.schoolName || 'lain') + '. 1 peleton 1 Gmail, tidak bisa 1 email 2 peleton. Silakan isi email yang lain.'
+              error: 'Email sudah digunakan. Satu peleton memerlukan satu akun Gmail yang berbeda.'
             });
           }
         }
@@ -1145,7 +1218,7 @@ function doPost(e) {
     else {
       return jsonResponse({
         success: false,
-        error: 'Action tidak dikenal: ' + action
+        error: 'Permintaan tidak valid.'
       });
     }
 
@@ -1260,7 +1333,7 @@ function syncTeamRosterToSeparateSheet(ss, team) {
     row.createdAt = row.updatedAt = stamp;
     return headers.map(function(key) {
       var value = row[key] == null ? '' : String(row[key]);
-      return value.charAt(0) === '=' ? "'" + value : value;
+      return safeSpreadsheetCell_(value);
     });
   });
   rosterSheet.getRange(rosterSheet.getLastRow() + 1, 1, rows.length, headers.length).setValues(values);
@@ -1333,12 +1406,19 @@ function uploadBase64ToDrive(dataUrl, fileName, folder) {
     }
     var decoded = Utilities.base64Decode(base64Data);
 
-    if (decoded.length > 5 * 1024 * 1024) throw Error('Maksimum 5 MB.');
+    if (!decoded.length || decoded.length > 5 * 1024 * 1024) throw Error('Batas ukuran berkas.');
+    // MIME label alone is not evidence: detect the real file signature.
+    if (contentType === 'application/pdf') {
+      if (![37,80,68,70,45].every(function(v,i){return (decoded[i]&255)===v;})) throw Error('Konten PDF tidak valid.');
+    } else if (!logoMimeMatches_(contentType === 'image/jpg' ? 'image/jpeg' : contentType, decoded)) {
+      throw Error('Konten gambar tidak valid.');
+    }
     var properties = PropertiesService.getScriptProperties();
     var uploadFolderId = properties.getProperty('LBB_PRIVATE_UPLOAD_FOLDER_ID');
     if (!folder && uploadFolderId) folder = DriveApp.getFolderById(uploadFolderId);
     if (!folder && properties.getProperty('LBB_PRIVATE_ATTACHMENT_REFS') === 'true') throw Error('Folder privat belum dikonfigurasi.');
     folder = folder || getOrCreateDriveFolder(CONFIG.DRIVE_FOLDER_NAME);
+    if (folder.getSharingAccess() !== DriveApp.Access.PRIVATE) throw Error('Folder upload harus privat.');
 
     var extension = '.jpg';
     if (contentType.indexOf('png') > -1) extension = '.png';
@@ -1516,7 +1596,7 @@ function upsertRecord(sheet, rawRecord) {
   for (var c = 0; c < currentHeaders.length; c++) {
     var colName = currentHeaders[c];
     var val = record[colName];
-    if (typeof val === 'string' && val.startsWith('=')) val = "'" + val;
+    val = safeSpreadsheetCell_(val);
     rowValues.push(val === undefined || val === null ? '' : val);
   }
 
@@ -1560,7 +1640,7 @@ function readSheetData(sheet) {
 
     for (var c = 0; c < headers.length; c++) {
       var headerKey = headers[c];
-      if (!headerKey) continue;
+      if (!safeRecordKey_(headerKey)) continue;
       var cellValue = row[c];
       if (cellValue !== '' && cellValue !== null && cellValue !== undefined) {
         hasContent = true;
@@ -1570,7 +1650,7 @@ function readSheetData(sheet) {
 
     for (var k = 0; k < headers.length; k++) {
       var key = headers[k];
-      if (!key || /_part\d+$/.test(key)) continue;
+      if (!safeRecordKey_(key) || /_part\d+$/.test(key)) continue;
 
       var combinedVal = rawRow[key];
       if (typeof combinedVal === 'string') {
@@ -1625,14 +1705,6 @@ function deleteRecordsByField(sheet, fieldName, fieldValue) {
     }
   }
   return deleted;
-}
-
-function clearSheetContents(sheet) {
-  var lastRow = sheet.getLastRow();
-  var lastCol = sheet.getLastColumn();
-  if (lastRow > 1 && lastCol >= 1) {
-    sheet.getRange(2, 1, lastRow - 1, lastCol).clearContent();
-  }
 }
 
 function jsonResponse(data) {
