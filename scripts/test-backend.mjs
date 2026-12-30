@@ -75,7 +75,7 @@ console.log('Identitas Google, peran dan akses tabel OK');
 
 const settings = { id: 'config', registrationOpen: true, quotaSD: 2, quotaSMP: 1, internalNote: 'private' };
 const team = { id: 'TEAM-SD-1-AAAA', regCode: 'LBB27-SD-ABCD-0001', schoolName: 'SD Simulasi',
-  jenjang: 'SD', email: 'owner@example.org', waNumber: 'private', files: Object.fromEntries(['officialKtp','schoolLogo','dantonCard','paymentProof','integrityPact'].map(k => [k,{url:'data:image/png;base64,AQID'}])),
+  jenjang: 'SD', email: 'owner@example.org', waNumber: 'private', files: Object.fromEntries(['officialKtp','schoolLogo','dantonCard','paymentProof','integrityPact'].map(k => [k,{url:'data:image/png;base64,iVBORw0KGgoAAA=='}])),
   status: 'verified', paymentStatus: 'paid' };
 const other = { ...team, email: 'second@example.org', regCode: 'LBB27-SD-ABCD-0002', id: 'TEAM-SD-2-BBBB' };
 ok(write('admin','settings', { ...settings, registrationOpen: false }));

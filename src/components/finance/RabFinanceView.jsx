@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { safeCsvCell } from '../../utils/safeCsv.js';
 import {
   DollarSign,
   TrendingUp,
@@ -97,7 +98,7 @@ function RabFinanceViewContent() {
   };
 
   const handleExportCSV = () => {
-    const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const esc = safeCsvCell;
     let csv = '\uFEFF';
     csv += 'No,Divisi / Pos Anggaran,Uraian Kebutuhan,Volume,Satuan,Harga Satuan,Total Anggaran\n';
     OFFICIAL_RAB.DIVISIONS.forEach((div, dIdx) => {

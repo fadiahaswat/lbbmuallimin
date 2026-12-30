@@ -1,8 +1,10 @@
-node_modules/
+node_modules
 dist/
 
 # Environment Variables & Secrets
 .env
+.env.*
+!.env.example
 .env.local
 .env.*.local
 .env.development
@@ -66,3 +68,4 @@ ParticipantPortal.tsx
 !public/**/*.html
 !public/**/*.js
 !public/**/*.css
+.cache-playwright/

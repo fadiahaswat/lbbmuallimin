@@ -105,13 +105,14 @@ export function createMockBackend(overrides = {}) {
     DriveApp: {
       getFoldersByName: () => ({ hasNext: () => false }),
       createFolder: () => ({
+        getSharingAccess: () => 'PRIVATE',
         createFile: () => ({
           setSharing: () => {},
           getId: () => 'MOCK_DRIVE_ID_' + (++mockDriveCounter),
           getUrl: () => 'https://drive.google.com/file/d/MOCK_DRIVE_ID_' + (++mockDriveCounter) + '/view',
         }),
       }),
-      Access: { ANYONE_WITH_LINK: 'ANYONE' },
+      Access: { ANYONE_WITH_LINK: 'ANYONE', PRIVATE: 'PRIVATE' },
       Permission: { VIEW: 'VIEW' },
     },
     Utilities: {

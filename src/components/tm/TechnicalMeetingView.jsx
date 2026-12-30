@@ -38,6 +38,7 @@ import { LOTTERY_CHEST_MAP, getChestNumberByLot, checkTeamVerificationEligibilit
 import { HARI_H_SCHEDULE } from '../../data/scheduleMatrices.js';
 import { formatImageUrl } from '../../services/sheetService.js';
 import { exportLotteryPDF } from '../../utils/exportLotteryPDF.js';
+import { safeCsvCell } from '../../utils/safeCsv.js';
 import { downloadTMAttendancePDF, getTMAttendanceRows } from '../../utils/tmAttendance.js';
 import titleLogoImg from '../../assets/title-logo.png';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
@@ -356,13 +357,13 @@ export default function TechnicalMeetingView() {
     // Baris Slot
     slots.forEach((s) => {
       const team = s.team;
-      const school = team ? `"${team.schoolName.replace(/"/g, '""')}"` : '"[BELUM TERISI]"';
-      const danton = team?.dantonName ? `"${team.dantonName.replace(/"/g, '""')}"` : '"-"';
-      const regCode = team?.regCode ? `"${team.regCode}"` : '"-"';
+      const school = safeCsvCell(team?.schoolName || '[BELUM TERISI]');
+      const danton = safeCsvCell(team?.dantonName || '-');
+      const regCode = safeCsvCell(team?.regCode || '-');
       const ceremony = (s.lotNumber >= 6 && s.lotNumber <= 10) ? '"Wajib Pasukan Upacara"' : '"-"';
-      const session = `"${s.session}"`;
-      const tampilTime = `"${s.startTampil}"`;
-      const arena = `"${s.arena}"`;
+      const session = safeCsvCell(s.session);
+      const tampilTime = safeCsvCell(s.startTampil);
+      const arena = safeCsvCell(s.arena);
 
       csvContent += `${s.lotNumber},${s.chestNumber},${school},${danton},${regCode},${session},${tampilTime},${ceremony},${arena}\n`;
     });

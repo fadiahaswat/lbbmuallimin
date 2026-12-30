@@ -17,7 +17,7 @@ try {
   }
   origin = new URL(origin).origin;
   assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname));
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }), headless: true });
   for (const [path, failures, width, height] of [
     ['/peta-3d', 0, 1280, 720],
     ['/?view=peta3d', 1, 390, 844],

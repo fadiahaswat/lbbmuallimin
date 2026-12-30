@@ -13,7 +13,7 @@ let browser;
 try {
   await server.listen();
   const origin = server.resolvedUrls.local[0];
-  browser = await chromium.launch({ channel: 'chrome' });
+  browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }) });
   for (const width of [1366, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, serviceWorkers: 'block' });
     page.setDefaultTimeout(35000);
