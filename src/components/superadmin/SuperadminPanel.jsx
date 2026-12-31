@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appAlert, appConfirm, appToast } from '../../utils/appDialog.js';
 import {
@@ -132,6 +132,21 @@ export default function SuperadminPanel() {
   } = useCompetition();
 
   const [activeSectionTab, setActiveSectionTab] = useState('staff'); // 'staff' | 'quota' | 'dates' | 'links'
+
+  const [maintenanceBusy, setMaintenanceBusy] = useState(null);
+  const maintenanceLock = useRef(false);
+  const maintenanceMenu = useRef(null);
+  const maintenanceSummary = useRef(null);
+
+  useEffect(() => {
+    const closeOutside = event => {
+      if (maintenanceMenu.current?.open && !maintenanceMenu.current.contains(event.target)) {
+        maintenanceMenu.current.open = false;
+      }
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, []);
 
   const userRole = currentUser?.role || role;
 
@@ -432,6 +447,55 @@ export default function SuperadminPanel() {
     }
   }
 
+  async function runMaintenance(action) {
+    if (userRole !== 'superadmin' || maintenanceLock.current) return;
+    if (action === 'push' && isLocalhost) return;
+    maintenanceLock.current = true;
+    setMaintenanceBusy(action);
+    if (maintenanceMenu.current?.open) {
+      maintenanceMenu.current.open = false;
+      maintenanceSummary.current?.focus();
+    }
+    try {
+      if (action === 'pull') {
+        const res = await pullFromGoogleSheet();
+        if (res?.success && res.data) {
+          appToast('Data terbaru berhasil dimuat dari Google Sheet.', { variant: 'success' });
+        } else {
+          appToast('Gagal menyegarkan data. Periksa koneksi dan coba lagi.', { variant: 'error' });
+        }
+      } else if (action === 'ping') {
+        const res = await pingSheetDatabase();
+        appToast(res?.connected ? 'Google Sheet terhubung.' : 'Koneksi Google Sheet gagal.', {
+          variant: res?.connected ? 'success' : 'error',
+        });
+      } else if (action === 'backup') {
+        handleExportJSON();
+      } else if (action === 'push') {
+        const confirmed = await appConfirm(
+          'Data lokal peserta, nilai, staging, akun petugas, dan pengaturan akan dikirim ke Google Sheet dan dapat menimpa data di server. Segarkan data dan unduh backup terlebih dahulu. Lanjutkan hanya jika data lokal sudah benar.',
+          { title: 'Konfirmasi Push ke Google Sheet', confirmText: 'Kirim Data (Push)', variant: 'danger' }
+        );
+        if (!confirmed) return;
+        const results = await syncAllToGoogleSheet();
+        const labels = { teams: 'peserta', scores: 'nilai', staging: 'staging', users: 'akun petugas', settings: 'pengaturan' };
+        const groups = Object.keys(labels).filter(key => key in (results || {}));
+        const failed = groups.filter(key => results[key]?.success !== true);
+        if (!groups.includes('settings') || failed.length > 0 || results?.success === false) {
+          const detail = failed.length ? ' Bagian gagal: ' + failed.map(key => labels[key]).join(', ') + '.' : '';
+          appToast('Push tidak selesai sepenuhnya.' + detail + ' Periksa data sebelum mengulang.', { variant: 'error', duration: 6500 });
+        } else {
+          appToast('Data berhasil dikirim ke Google Sheet.', { variant: 'success' });
+        }
+      }
+    } catch {
+      appToast(action === 'push' ? 'Push terhenti; sebagian data mungkin telah terkirim. Periksa data sebelum mengulang.' : 'Pemeliharaan gagal. Silakan coba lagi.', { variant: 'error', duration: 6500 });
+    } finally {
+      maintenanceLock.current = false;
+      setMaintenanceBusy(null);
+    }
+  }
+
   const isUclPublished = Boolean(settings.trialSchedulePublished && settings.trialScheduleRatifiedAt);
   const isJuknisPublished = Boolean(settings.juknisPenilaianPublished && settings.juknisPenilaianRatifiedAt);
   const isBasecampPublished = Boolean(settings.basecampPublished && settings.basecampRatifiedAt);
@@ -532,77 +596,43 @@ export default function SuperadminPanel() {
       title="Master Authority Superadmin"
       subtitle="Saklar operasional lomba, manajemen akun petugas, kuota kontingen & sinkronisasi cloud"
       rightActions={
-        <div className="flex items-center gap-2 flex-wrap">
-          <GlassButton
+        <div className="flex items-center gap-2 flex-wrap" aria-busy={Boolean(maintenanceBusy)}>
+          <button
             type="button"
-            size="sm"
-            material="tinted"
-            onClick={async () => {
-              const res = await pingSheetDatabase();
-              if (res.connected) {
-                appToast(`Terhubung ke Sheet: "${res.spreadsheetName}"`, { variant: 'success' });
-              } else {
-                appToast(`Koneksi gagal: ${res.message}`, { variant: 'error' });
-              }
-            }}
-            className="bg-white border border-slate-200/90 text-slate-700 text-xs font-bold"
-            icon={<span className={`w-2 h-2 rounded-full ${isGoogleSheetConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`} />}
-            iconPosition="start"
-            title="Uji Koneksi Google Sheets"
+            disabled={Boolean(maintenanceBusy)}
+            onClick={() => runMaintenance('pull')}
+            className="inline-flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600"
           >
-            Ping Sheet
-          </GlassButton>
-
-          <GlassButton
-            type="button"
-            size="sm"
-            material="tinted"
-            onClick={async () => {
-              const res = await pullFromGoogleSheet();
-              if (res?.success) {
-                appToast('Data terbaru berhasil ditarik dari Google Sheet!', { variant: 'success' });
-              } else {
-                appToast(`Gagal menarik data: ${res?.error || 'Cek koneksi'}`, { variant: 'error' });
-              }
-            }}
-            className="bg-white border border-slate-200/90 text-slate-700 text-xs font-bold"
-            icon={<Download className="w-3.5 h-3.5 text-slate-500" />}
-            iconPosition="start"
-            title="Tarik Data Terbaru dari Google Sheet (Pull)"
-          >
-            Pull
-          </GlassButton>
-
-          {!isLocalhost && (
-            <GlassButton
-              type="button"
-              size="sm"
-              material="tinted"
-              onClick={async () => {
-                await syncAllToGoogleSheet();
-                appToast('Seluruh data berhasil disinkronkan ke Google Sheet!', { variant: 'success' });
-              }}
-              className="bg-white border border-slate-200/90 text-slate-700 text-xs font-bold"
-              icon={<Upload className="w-3.5 h-3.5 text-blue-600" />}
-              iconPosition="start"
-              title="Kirim Data ke Google Sheet (Push)"
-            >
-              Push
-            </GlassButton>
-          )}
-
-          <GlassButton
-            type="button"
-            size="sm"
-            material="tinted"
-            onClick={handleExportJSON}
-            className="bg-slate-900 text-white text-xs font-bold"
-            icon={<Database className="w-3.5 h-3.5 text-amber-400" />}
-            iconPosition="start"
-            title="Unduh Backup Database JSON"
-          >
-            Backup JSON
-          </GlassButton>
+            <RefreshCw className={`w-3.5 h-3.5 ${maintenanceBusy === 'pull' ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {maintenanceBusy === 'pull' ? 'Menyegarkan…' : 'Segarkan Data'}
+          </button>
+          <details ref={maintenanceMenu} className="relative" onKeyDown={event => {
+            if (event.key === 'Escape' && maintenanceMenu.current?.open) {
+              event.preventDefault();
+              maintenanceMenu.current.open = false;
+              maintenanceSummary.current?.focus();
+            }
+          }}>
+            <summary ref={maintenanceSummary} className="list-none cursor-pointer inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600 [&::-webkit-details-marker]:hidden">
+              <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
+              Pemeliharaan
+              <span aria-hidden="true">▾</span>
+            </summary>
+            <div className="absolute top-full right-0 z-40 mt-2 min-w-[190px] rounded-xl bg-white border border-slate-200 shadow-lg p-1.5 space-y-1">
+              {[
+                { action: 'ping', label: 'Ping Sheet', icon: <span className={`w-2 h-2 rounded-full ${isGoogleSheetConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`} /> },
+                { action: 'backup', label: 'Backup JSON', icon: <Database className="w-3.5 h-3.5" /> },
+                ...(!isLocalhost ? [{ action: 'push', label: 'Push ke Google Sheet', icon: <Upload className="w-3.5 h-3.5" /> }] : []),
+              ].map(item => (
+                <button key={item.action} type="button" disabled={Boolean(maintenanceBusy)} onClick={() => runMaintenance(item.action)}
+                  className={`w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold hover:bg-slate-100 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-600 ${item.action === 'push' ? 'text-red-700' : 'text-slate-700'}`}>
+                  <span aria-hidden="true" className="w-4 flex justify-center">{item.icon}</span>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </details>
+          {maintenanceBusy && <span className="sr-only" role="status">Pemeliharaan berlangsung.</span>}
         </div>
       }
     >
