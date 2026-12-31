@@ -29,6 +29,28 @@ import {
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 
+function StaffAvatar({ user, currentUser }) {
+  const [failedUrl, setFailedUrl] = useState(null);
+  const session = user.id && user.id === currentUser?.id ? currentUser : null;
+  const src = [session?.googleAvatar, session?.avatar, user.googleAvatar, user.avatar]
+    .find(url => typeof url === 'string' && /^https:\/\/lh\d+\.googleusercontent\.com\//i.test(url));
+  const initials = String(user.name || '').trim().split(/\s+/).slice(0, 2)
+    .map(word => Array.from(word)[0]).join('').toUpperCase() || '?';
+  const size = 'w-7 h-7 rounded-full border border-slate-200 shrink-0';
+
+  if (!src || failedUrl === src) {
+    return (
+      <span aria-hidden="true" className={size + ' inline-grid place-items-center bg-slate-100 text-[10px] font-bold text-slate-600'}>
+        {initials}
+      </span>
+    );
+  }
+  return (
+    <img src={src} alt="" referrerPolicy="no-referrer" className={size + ' object-cover'}
+      onError={() => setFailedUrl(src)} />
+  );
+}
+
 const INDO_MONTHS = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -767,11 +789,7 @@ export default function SuperadminPanel() {
                               />
                             ) : (
                               <div className="flex items-center gap-2.5">
-                                <img
-                                  src={user.avatar}
-                                  alt={user.name}
-                                  className="w-7 h-7 rounded-full border border-slate-200 object-cover shrink-0"
-                                />
+                                <StaffAvatar user={user} currentUser={currentUser} />
                                 <span className="font-bold text-slate-900">{user.name}</span>
                               </div>
                             )}
