@@ -53,7 +53,7 @@ export default function About() {
             <span>Profil Kegiatan</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tight mb-4 leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-[0.0055em] sm:tracking-[-0.003em] mb-4 leading-tight">
             <span>Tentang </span>
             <span className="text-amber-400">LBB MU’ALLIMIN 2027</span>
           </h2>
