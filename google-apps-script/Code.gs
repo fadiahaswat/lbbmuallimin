@@ -489,6 +489,20 @@ function readPublicSchoolLogo_(params, actor, teams) {
 
 // Retain only files previously belonging to this exact team; new files must arrive
 // as validated uploads. A roster swap can carry a previously issued photo ref.
+// Validate only changed draws; unrelated roster edits and historical quota stay intact.
+function validDrawBatch_(prior, changes) {
+  var bibs = {SD:[111,113,115,117,119,131,133,135,137],SMP:[222,224,226,228,240,242,244,246,248,260,262,264,266,268,280,282,284,286]};
+  var next = prior.filter(function(t){ return !changes.some(function(c){return String(c.id) === String(t.id);}); }).concat(changes);
+  return changes.every(function(c) {
+    if (c.lotNumber == null || c.lotNumber === '') return true;
+    var old = prior.find(function(t){return String(t.id) === String(c.id);});
+    if (old && old.jenjang === c.jenjang && String(old.lotNumber) === String(c.lotNumber) && String(old.chestNumber) === String(c.chestNumber)) return true;
+    var lot = Number(c.lotNumber), list = bibs[c.jenjang];
+    if (!Array.isArray(list) || !Number.isInteger(lot) || lot < 1 || lot > list.length || Number(c.chestNumber) !== list[lot-1]) return false;
+    return next.filter(function(t){return t.jenjang === c.jenjang && Number(t.lotNumber) === lot;}).length === 1;
+  });
+}
+
 function validateTeamAttachmentWrite_(item, existing) {
   var old = existing ? attachmentSlots_(existing) : {};
   var slots = attachmentSlots_(item);
@@ -1106,6 +1120,7 @@ function doPost(e) {
       // Validate all incoming team references while holding the write lock.
       if (tableName === 'teams') {
         var previousTeam=existingTeamsForCheck.find(function(t){return String(t.id) === String(item.id);});
+        if (!validDrawBatch_(existingTeamsForCheck,[item])) return denied_('Nomor undi atau nomor dada tidak valid atau sudah dipakai.');
         item = validateTeamAttachmentWrite_(item,previousTeam);
         if (actor.role === 'peserta' && previousTeam) {
           var closedError=participantDeadlineGuard_(item,previousTeam,Date.now());
@@ -1140,6 +1155,7 @@ function doPost(e) {
       var count = 0;
       if (tableName === 'teams') {
         var priorTeams = readSheetData(sheet);
+        if (!validDrawBatch_(priorTeams,items)) return denied_('Nomor undi atau nomor dada tidak valid atau sudah dipakai.');
         items.forEach(function(item) { var previous=priorTeams.find(function(t){return String(t.id)===String(item.id);}); validateTeamAttachmentWrite_(item,previous); });
         items.forEach(function(item) { var previous=priorTeams.find(function(t){return String(t.id)===String(item.id);}); prepareSchoolLogo_(item,previous); });
       }

@@ -69,7 +69,7 @@ export default function Rules({ embedded = false }) {
       intro: 'pendahuluan petunjuk teknis resmi lbb muallimin perpang tni 58 57 45 hormat kanan pbb ppm alur kronologis'.includes(query),
       def: 'definisi istilah clear area dp 1 dp 2 holding area kotak danton 1.5 bendera hakim garis gerakan penyesuaian dimensi basket embung 25x14 26x15 official pendukung'.includes(query),
       tm: 'technical meeting tm peserta aula wirobrajan 11 januari 2027 bakda zuhur berkas fisik surat tugas kepala sekolah pakta integritas undian lotting sd-111 smp-222'.includes(query),
-      trial: 'uji coba lapangan familiarisasi medan sedayu 16 januari 2027 15 menit 8 menit 12 menit 5 menit transisi'.includes(query),
+      trial: 'uji coba lapangan familiarisasi medan sedayu 16 januari 2027 15 menit 8 menit 12 menit 5 menit transisi 3 menit transisi'.includes(query),
       reg: 'registrasi s.d. upacara pembukaan kedatangan check-in 06.00 09.00 ktp jaminan nomor dada s2b1 kantong sampah terpilah sterilisasi upacara pembukaan sd-131 smp-242 15 anggota'.includes(query),
       arena: 'alur persiapan pelaksanaan tampil arena posisi center juri laporan pembuka penghormatan peluit 1 kali panjang 1 menit habis menit 8 12 bendera hakim garis atribut terjatuh bubar pergantian pemain cadangan cenderamata souvenir nomor dada'.includes(query),
       checkout: 'pasca lomba checkout basecamp 15.00 wib 4 langkah meja kursi kantong sampah terpilah verifikasi lo ktp jaminan denda 500.000'.includes(query),
@@ -617,7 +617,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Pengundian Resmi (Lotting) Nomor Urut Tampil:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Panitia memimpin undian terbuka nomor urut tampil resmi: Tingkat SD/MI: Nomor undian SD-111 sampai dengan SD-175; Tingkat SMP/MTs: Nomor undian SMP-222 sampai dengan SMP-286. Penukaran nomor urut tampil hanya diperkenankan dilakukan di hadapan panitia dan disaksikan oleh peserta lain selama forum TM masih berlangsung. Bagi sekolah/madrasah yang mengirimkan 2 (dua) peleton, perwakilan sekolah yang hadir berhak dan sah mengambil 2 (dua) nomor undian lotting sekaligus untuk masing-masing peletonnya.
+                            Panitia memimpin undian terbuka nomor urut tampil resmi: Tingkat SD/MI: Nomor undian SD-111 sampai dengan SD-137; Tingkat SMP/MTs: Nomor undian SMP-222 sampai dengan SMP-286. Penukaran nomor urut tampil hanya diperkenankan dilakukan di hadapan panitia dan disaksikan oleh peserta lain selama forum TM masih berlangsung. Bagi sekolah/madrasah yang mengirimkan 2 (dua) peleton, perwakilan sekolah yang hadir berhak dan sah mengambil 2 (dua) nomor undian lotting sekaligus untuk masing-masing peletonnya.
                           </p>
                         </div>
                       </div>
@@ -697,7 +697,7 @@ export default function Rules({ embedded = false }) {
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                             <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <strong className="text-slate-800 block mb-0.5">Arena 1 (Lapangan Basket Kampus Terpadu Sedayu):</strong>
-                              Khusus untuk 18 Peleton Tingkat SD/MI (ukuran 25 m x 14 m).
+                              Khusus untuk 9 Peleton Tingkat SD/MI (ukuran 25 m x 14 m).
                             </div>
                             <div className="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 shadow-2xs">
                               <strong className="text-slate-800 block mb-0.5">Arena 2 (Pelataran Embung Kampus Terpadu Sedayu):</strong>
@@ -719,7 +719,7 @@ export default function Rules({ embedded = false }) {
                           </p>
                           <ul className="list-[lower-alpha] pl-5 space-y-1 text-xs text-slate-700">
                             <li>Waktu Efektif Uji Coba Arena (8 menit untuk SD/MI dan 12 menit untuk SMP/MTs): Digunakan sepenuhnya untuk orientasi medan, adaptasi, serta latihan pergerakan peleton di dalam arena perlombaan.</li>
-                            <li>5 (lima) menit: Waktu transisi keluar-masuk peleton antar peleton.</li>
+                            <li>Waktu transisi antarpeleton: 5 menit untuk SD/MI dan 3 menit untuk SMP/MTs.</li>
                             <li>Manajemen waktu dikendalikan secara ketat oleh Petugas Timekeeper Panitia didampingi LO masing-masing peleton.</li>
                           </ul>
                         </div>
@@ -837,11 +837,11 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-2 flex-1">
                           <strong className="text-slate-900 text-sm block">Pelaksanaan Upacara Pembukaan Resmi (Pukul 07.00 - 07.45 WIB)</strong>
                           <ul className="list-[lower-alpha] pl-5 space-y-1.5 text-xs text-slate-700">
-                            <li>5 (lima) peleton dengan nomor urut tampil 6 sampai dengan 10 pada masing-masing tingkatan WAJIB mengikuti Upacara Pembukaan resmi, yakni:
+                            <li>5 (lima) peleton dengan nomor urut tampil 5–9 untuk SD/MI dan 6–10 untuk SMP/MTs WAJIB mengikuti Upacara Pembukaan resmi, yakni:
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 my-1.5">
                                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 font-mono text-[11px]">
                                   <strong className="text-red-700 block font-sans font-bold mb-0.5">Tingkat SD/MI:</strong>
-                                  Nomor urut SD-131, SD-133, SD-135, SD-137, dan SD-139
+                                  Nomor urut SD-119, SD-131, SD-133, SD-135, dan SD-137
                                 </div>
                                 <div className="p-2.5 bg-white rounded-xl border border-slate-200 font-mono text-[11px]">
                                   <strong className="text-blue-700 block font-sans font-bold mb-0.5">Tingkat SMP/MTs:</strong>

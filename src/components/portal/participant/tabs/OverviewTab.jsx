@@ -39,7 +39,7 @@ import {
 import { EVENT, VENUE, DOWNLOADS } from '../../../../config.js';
 import { HARI_H_SCHEDULE, UJI_COBA_SCHEDULE } from '../../../../data/scheduleMatrices.js';
 import { calculateDynamicTrialSchedule } from '../../../../context/competitionHelpers.js';
-import { generateSmartTrialPlan, TRIAL_TIME_SLOTS } from '../../../trial/trialPlanGenerator.js';
+import { fitsTrialPlan, generateSmartTrialPlan, TRIAL_TIME_SLOTS } from '../../../trial/trialPlanGenerator.js';
 import { requiredReadiness, nextAgenda, countdownParts } from '../readiness.mjs';
 import RegistrationReceiptCard from '../components/RegistrationReceiptCard.jsx';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -121,7 +121,7 @@ export default function OverviewTab({
     const savedPlan = settings?.trialPlan;
     const hasValidSd = savedPlan?.SD?.slots?.some(Boolean);
     const hasValidSmp = savedPlan?.SMP?.slots?.some(Boolean);
-    if ((hasValidSd || hasValidSmp) && savedPlan?.tmLotSignature === currentTmLotSignature) {
+    if ((hasValidSd || hasValidSmp) && fitsTrialPlan(savedPlan) && savedPlan?.tmLotSignature === currentTmLotSignature) {
       return savedPlan;
     }
     return generateSmartTrialPlan(teamsList);

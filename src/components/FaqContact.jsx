@@ -138,10 +138,10 @@ const FAQ_DATA = [
   {
     id: 8,
     category: 'Lapangan',
-    tag: 'Urutan 6–10',
+    tag: 'SD 5–9, SMP 6–10',
     q: 'Apakah semua peleton wajib ikut Upacara Pembukaan, dan apa konsekuensinya jika terlambat?',
-    summary: 'Upacara Pembukaan wajib khusus Urutan Tampil 6–10 (-150 poin jika absen). Apel Penutupan wajib seluruh kontingen.',
-    a: 'Tidak semua peleton. Upacara Pembukaan (pukul 07.00 WIB, barisan siap 06.45 WIB) WAJIB diikuti khusus peleton urutan tampil 6 s.d. 10 (SD-131 s.d. SD-139 & SMP-242 s.d. SMP-260) dengan formasi 1 Danton + 15 anggota berseragam lomba. Tidak hadir dikenai -150 poin; terlambat dikenai -50 poin per kelipatan 5 menit (maks. toleransi 15 menit). Adapun Apel Penutupan (hadir 15.45 WIB) wajib diikuti seluruh kontingen (1 Danton + 4 anggota).',
+    summary: 'Upacara Pembukaan wajib khusus urutan SD 5–9 dan SMP 6–10 (-150 poin jika absen). Apel Penutupan wajib seluruh kontingen.',
+    a: 'Tidak semua peleton. Upacara Pembukaan (pukul 07.00 WIB, barisan siap 06.45 WIB) WAJIB diikuti khusus peleton urutan tampil SD 5–9 dan SMP 6–10 (SD-119 s.d. SD-137 & SMP-242 s.d. SMP-260) dengan formasi 1 Danton + 15 anggota berseragam lomba. Tidak hadir dikenai -150 poin; terlambat dikenai -50 poin per kelipatan 5 menit (maks. toleransi 15 menit). Adapun Apel Penutupan (hadir 15.45 WIB) wajib diikuti seluruh kontingen (1 Danton + 4 anggota).',
     ref: 'Pasal 6 & 13.1 Tatib; Bab C.1 Penilaian',
   },
   {

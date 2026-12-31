@@ -1,3 +1,4 @@
+import { LOTTERY_CHEST_MAP } from '../../data/drawPlan.js';
 /**
  * src/components/trial/trialPlanGenerator.js
  * 
@@ -63,8 +64,8 @@ export function isTeamWillingToTrial(team) {
  */
 export function generateSmartTrialPlan(allTeams = []) {
   const result = {
-    SD: { slots: new Array(18).fill(null), declinedIds: [] },
-    SMP: { slots: new Array(18).fill(null), declinedIds: [] }
+    SD: { slots: new Array(LOTTERY_CHEST_MAP.SD.length).fill(null), declinedIds: [] },
+    SMP: { slots: new Array(LOTTERY_CHEST_MAP.SMP.length).fill(null), declinedIds: [] }
   };
 
   ['SD', 'SMP'].forEach((jenjangKey) => {
@@ -131,7 +132,7 @@ export function generateSmartTrialPlan(allTeams = []) {
       return a.schoolName.localeCompare(b.schoolName);
     });
 
-    // 5. Flatten ke dalam 18 slot waktu (berurutan rapat, 2 peleton 1 sekolah selalu berdekatan)
+    // 5. Flatten ke dalam slot waktu (berurutan rapat, 2 peleton 1 sekolah selalu berdekatan)
     const flattenedTeams = [];
     groupsWithScore.forEach(item => {
       item.group.forEach(team => {
@@ -139,8 +140,8 @@ export function generateSmartTrialPlan(allTeams = []) {
       });
     });
 
-    const slots = new Array(18).fill(null);
-    flattenedTeams.slice(0, 18).forEach((team, idx) => {
+    const slots = result[jenjangKey].slots;
+    flattenedTeams.slice(0, slots.length).forEach((team, idx) => {
       slots[idx] = team.id;
     });
 
@@ -155,4 +156,10 @@ export function generateSmartTrialPlan(allTeams = []) {
     .join('|');
 
   return result;
+}
+
+// Empty trailing positions may remain from the original registration quota.
+// Preserve manual assignments unless an occupied slot exceeds the final arena size.
+export function fitsTrialPlan(plan) {
+  return ['SD','SMP'].every(j => !plan?.[j]?.slots?.slice(LOTTERY_CHEST_MAP[j].length).some(Boolean));
 }

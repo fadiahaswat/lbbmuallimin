@@ -1,7 +1,7 @@
 // Data Matriks Jadwal Uji Coba Lapangan & Hari-H LBB Mu'allimin 2027
 // Sinkron dengan Juknis & Rundown Resmi LBB Mu'allimin 2027
 
-import { LOTTERY_CHEST_MAP } from '../context/competitionHelpers.js';
+import { LOTTERY_CHEST_MAP } from './drawPlan.js';
 
 const fmtTime = (totalMins) => {
   const h = Math.floor(totalMins / 60);
@@ -14,7 +14,7 @@ const fmtRange = (startMins, endMins) =>
 
 const buildUjiCobaSlots = (jenjang) => {
   const isSD = jenjang === 'SD';
-  const chestList = LOTTERY_CHEST_MAP[jenjang].slice(0, 18);
+  const chestList = LOTTERY_CHEST_MAP[jenjang];
   const effectiveMins = isSD ? 8 : 12;
 
   return chestList.map((chest, idx) => {
@@ -35,15 +35,15 @@ const buildUjiCobaSlots = (jenjang) => {
       finishArena: fmtTime(finishArenaMins),
       exitArena: fmtTime(exitArenaMins),
       leaveCampus: `Maks. ${fmtTime(exitArenaMins + 30)}`,
-      allocation: isSD ? '8 Mnt Bersih + 5 Mnt Transisi' : '12 Mnt Bersih + 5 Mnt Transisi',
-      session: 'Uji Coba Paralel (07.00 - 11.30 WIB)',
+      allocation: isSD ? '8 Mnt Bersih + 5 Mnt Transisi' : '12 Mnt Bersih + 3 Mnt Transisi',
+      session: isSD ? 'Uji Coba SD (07.00 - 09.15 WIB)' : 'Uji Coba Paralel (07.00 - 11.30 WIB)',
     };
   });
 };
 
 const buildHariHSlots = (jenjang) => {
   const isSD = jenjang === 'SD';
-  const chestList = LOTTERY_CHEST_MAP[jenjang].slice(0, 18);
+  const chestList = LOTTERY_CHEST_MAP[jenjang];
   const durationMins = isSD ? 8 : 12;
   const warningMins = isSD ? 7 : 11;
 

@@ -251,10 +251,12 @@ async function runAllTests() {
   );
 
   // Tambahkan 3 tim terverifikasi untuk menguji randomizeLotNumbers (Bulk Sync)
+  const drawMember = { name: 'Simulasi', class: 'VIII', nisn: '0000000000' };
+  const drawTeam = { ...updatedTeamAfterFile, roster: { danton: drawMember, pasukan: Array(21).fill(drawMember) } };
   teamsState.value = [
-    { ...createdTeam1, id: 'T-SMP-1', jenjang: 'SMP', status: 'verified' },
-    { ...createdTeam1, id: 'T-SMP-2', jenjang: 'SMP', status: 'verified' },
-    { ...createdTeam1, id: 'T-SMP-3', jenjang: 'SMP', status: 'verified' },
+    { ...drawTeam, id: 'T-SMP-1', jenjang: 'SMP', status: 'verified' },
+    { ...drawTeam, id: 'T-SMP-2', jenjang: 'SMP', status: 'verified' },
+    { ...drawTeam, id: 'T-SMP-3', jenjang: 'SMP', status: 'verified' },
   ];
   await new Promise(resolve => setImmediate(resolve));
   fetchCalls.length = 0;

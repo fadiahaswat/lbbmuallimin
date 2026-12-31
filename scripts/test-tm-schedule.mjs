@@ -24,3 +24,30 @@ for (const [closed,last,first] of [
  [isDigitalUploadClosed,'2027-01-10T23:59:59.999+07:00','2027-01-11T00:00:00+07:00'],
  [isTrialConfirmationClosed,'2027-01-12T23:59:59.999+07:00','2027-01-13T00:00:00+07:00']
 ]) { assert.equal(closed(Date.parse(last)),false); assert.equal(closed(Date.parse(first)),true); }
+
+import { availableDrawLots, getChestNumberByLot, isCeremonyLot, resolveTeamLot } from '../src/data/drawPlan.js';
+import { UJI_COBA_SCHEDULE, HARI_H_SCHEDULE } from '../src/data/scheduleMatrices.js';
+import { createMockBackend } from './mock-apps-script.mjs';
+const { vmSandbox } = createMockBackend();
+for (const [jenjang,bibs,ceremony] of [
+  ['SD',[111,113,115,117,119,131,133,135,137],[5,6,7,8,9]],
+  ['SMP',[222,224,226,228,240,242,244,246,248,260,262,264,266,268,280,282,284,286],[6,7,8,9,10]],
+]) {
+  const teams = bibs.map((chestNumber,i)=>({jenjang,id: String(i+1),lotNumber:i+1,chestNumber}));
+  for (const schedule of [UJI_COBA_SCHEDULE,HARI_H_SCHEDULE]) {
+    assert.deepEqual(schedule[jenjang].map(s=>s.no),bibs.map(b=>jenjang+'-'+b));
+  }
+  assert.deepEqual(teams.filter(t=>isCeremonyLot(jenjang,t.lotNumber)).map(t=>t.lotNumber),ceremony);
+  assert.equal(resolveTeamLot({jenjang,chestNumber:jenjang+'-'+bibs.at(-1)}),bibs.length);
+  assert.equal(getChestNumberByLot(jenjang,bibs.length+1),'');
+  assert.equal(availableDrawLots([],jenjang,bibs.length+1),null);
+  assert.deepEqual(availableDrawLots([teams[1]],jenjang,2),[1,3]);
+  assert.equal(vmSandbox.validDrawBatch_([],teams),true);
+  assert.equal(vmSandbox.validDrawBatch_(teams,[{...teams[0],lotNumber:bibs.length+1}]),false);
+  assert.equal(vmSandbox.validDrawBatch_(teams,[{...teams[0],chestNumber:999}]),false);
+  assert.equal(vmSandbox.validDrawBatch_(teams,[{...teams[1],id:'1'}]),false);
+  assert.equal(vmSandbox.validDrawBatch_(teams,[{...teams[1],id:'1'},{...teams[0],id:'2'}]),true);
+}
+assert.equal(HARI_H_SCHEDULE.SD.at(-1).startTampil,'10.00 WIB');
+assert.equal(HARI_H_SCHEDULE.SMP.at(-1).startTampil,'13.15 WIB');
+console.log('Draw matrices, ceremony, capacity, reserved slots and Apps Script swaps PASS');

@@ -1,7 +1,8 @@
+import { LOTTERY_CHEST_MAP } from './drawPlan.js';
 /**
  * src/data/dummyTestingData.js
  * Master Dataset Dummy Testing Lengkap untuk Lingkungan Localhost & Superadmin
- * Berisi 18 Peleton SD/MI dan 18 Peleton SMP/MTs (Total 36 Peleton)
+ * Berisi 9 Peleton SD/MI dan 18 Peleton SMP/MTs (Total 27 Peleton)
  * Lengkap dengan Danton, 21 Pasukan Inti, 3 Cadangan, 3 Official, Berkas Sah, dan Siap Diuji
  * Menghubungkan seluruh alur: Pendaftaran, TM, Uji Coba, Basecamp, DP, Penjurian, Rekap, dan Klasemen!
  */
@@ -175,20 +176,20 @@ function createFullRoster(schoolName, jenjang, dantonName, officialName) {
 }
 
 /**
- * Generate 36 Peleton Dummy Lengkap (18 SD + 18 SMP)
+ * Generate 27 Peleton Dummy Lengkap (9 SD + 18 SMP)
  * Terkoneksi dengan status undian TM, status verifikasi berkas, dan profil peleton
  */
 export function generate36DummyTeams({ realisticWorkflow = true } = {}) {
   const dummyTeams = [];
 
-  // 18 Tim SD
-  SD_SCHOOL_PROFILES.forEach((p, idx) => {
+  // 9 Tim SD
+  SD_SCHOOL_PROFILES.slice(0, LOTTERY_CHEST_MAP.SD.length).forEach((p, idx) => {
     const numStr = String(idx + 1).padStart(2, '0');
     const id = `dummy-team-sd-${numStr}`;
     const regCode = `LBB27-SD-${numStr}-${p.name.substring(0, 4).toUpperCase().replace(/[^A-Z]/g, '')}`;
     const regDateIso = new Date(2026, 9, 1, 8, idx * 35).toISOString();
 
-    // Skenario 18 tim sah dan terundi nomor tampil resmi (1-18)
+    // Skenario 9 tim sah dan terundi nomor tampil resmi (1-9)
     let lotNumber = idx + 1;
     let drawTime = '2027-01-11T14:15:00+07:00';
     let status = 'verified';
@@ -603,7 +604,7 @@ function generateRubricForTarget(materials, target, seedOffset) {
 export function generateDummyScores(teams = []) {
   const scores = {};
 
-  // Seluruh 18 tim SD dan 18 tim SMP memiliki nilai berjenjang resmi
+  // Seluruh 9 tim SD dan 18 tim SMP memiliki nilai berjenjang resmi
   teams.forEach(team => {
     const num = parseInt(team.id.replace(/[^0-9]/g, ''), 10) || 1;
     const isSD = team.jenjang === 'SD';
@@ -780,11 +781,11 @@ export function generateDummyTrialPlan(teams = []) {
   const sdTeams = teams.filter(t => t.jenjang === 'SD');
   const smpTeams = teams.filter(t => t.jenjang === 'SMP');
 
-  const sdSlots = new Array(18).fill(null);
+  const sdSlots = new Array(LOTTERY_CHEST_MAP.SD.length).fill(null);
   const smpSlots = new Array(18).fill(null);
 
   sdTeams.forEach((t, i) => {
-    if (i < 18) sdSlots[i] = t.id;
+    if (i < sdSlots.length) sdSlots[i] = t.id;
   });
 
   smpTeams.forEach((t, i) => {
