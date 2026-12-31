@@ -25,6 +25,42 @@ import Step3PaymentAndPact from './registration/Step3PaymentAndPact.jsx';
 import Step4Confirmation from './registration/Step4Confirmation.jsx';
 import IntegrityPactModal from './registration/IntegrityPactModal.jsx';
 
+const REGISTRATION_STEPS = [
+  { label: 'Sekolah', description: 'Identitas sekolah & akun' },
+  { label: 'Personel', description: 'Komandan & official' },
+  { label: 'Berkas', description: 'Pembayaran & pakta integritas' },
+  { label: 'Konfirmasi', description: 'Konfirmasi pendaftaran' },
+];
+
+function RegistrationProgress({ step }) {
+  const current = REGISTRATION_STEPS[step - 1];
+  return (
+    <section aria-label="Tahapan pendaftaran" className="max-w-2xl mx-auto mb-6">
+      <p aria-live="polite" className="mb-3 text-center text-sm font-semibold text-slate-700">
+        Tahap {step} dari {REGISTRATION_STEPS.length}: {current?.description}
+      </p>
+      <ol className="grid grid-cols-4 gap-0">
+        {REGISTRATION_STEPS.map(({ label, description }, index) => {
+          const isCurrent = step === index + 1;
+          const isDone = step > index + 1;
+          return (
+            <li key={label} aria-current={isCurrent ? 'step' : undefined} className="relative flex flex-col items-center gap-1.5 text-center">
+              {index < REGISTRATION_STEPS.length - 1 && (
+                <span aria-hidden="true" className={`absolute left-1/2 top-[15px] h-0.5 w-full ${isDone ? 'bg-emerald-700' : 'bg-slate-300'}`} />
+              )}
+              <span aria-hidden="true" className={`relative z-10 grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-bold ${isDone ? 'bg-emerald-700 border-emerald-700 text-white' : isCurrent ? 'bg-red-800 border-red-800 text-white' : 'bg-white border-slate-300 text-slate-600'}`}>
+                {isDone ? '✓' : index + 1}
+              </span>
+              <span aria-hidden="true" className={`text-[11px] sm:text-sm ${isCurrent ? 'font-bold text-red-900' : 'text-slate-700'}`}>{label}</span>
+              <span className="sr-only">{description} — {isDone ? 'selesai' : isCurrent ? 'tahap saat ini' : 'belum dimulai'}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 export default function RegistrationWizard({ isOpen, onClose }) {
   const {
     registerTeam,
@@ -858,6 +894,8 @@ export default function RegistrationWizard({ isOpen, onClose }) {
             </p>
           </div>
         )}
+
+        <RegistrationProgress step={step} />
 
         {/* Draft Restoration Banner */}
         {step === 1 && hasRestoredDraft && (
