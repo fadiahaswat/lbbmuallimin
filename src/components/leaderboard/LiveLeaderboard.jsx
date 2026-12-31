@@ -292,7 +292,7 @@ function PendingPodium({ category, jenjang, byRank, scored, total, dark, onTable
       <div className="relative text-center space-y-2">
         <p className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-amber-600">{isOverall ? 'Piala Bergilir' : category === 'danton' ? 'Podium Danton' : 'Podium Utama'} • {jenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}</p>
         <h3 className="text-lg sm:text-2xl font-black tracking-tight">{ready ? 'Hasil penilaian' : 'Menunggu hasil penilaian'}</h3>
-        <p className={`text-xs sm:text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>{scored} dari {total} peleton telah memiliki nilai.{ready ? ' Hasil telah difinalisasi.' : scored > 0 && !isOverall ? ' Peringkat yang tersedia masih sementara.' : ' Podium akan terisi saat nilai tersedia.'}</p>
+        <p className={`text-xs sm:text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>{scored} dari {total} peleton telah memiliki nilai.{ready ? ' Hasil telah difinalisasi.' : scored > 0 ? ' Lihat peringkat sementara pada tabel. Podium menunggu finalisasi.' : ' Podium akan terisi saat nilai tersedia.'}</p>
       </div>
       <div className={`relative mx-auto mt-6 sm:mt-10 grid items-end gap-1.5 sm:gap-4 ${isOverall ? 'max-w-xs grid-cols-1' : 'max-w-3xl grid-cols-3'}`}>
         {ranks.map(rank => {
@@ -908,7 +908,7 @@ export default function LiveLeaderboard() {
   const podiumScored = podiumTeams.filter(item => item.hasScore).length;
   const awardReady = podiumTeams.length > 0 && podiumTeams.every(item => isAwardReadyScore(item.scoreData));
   const podiumComplete = awardReady && (activeCategory === 'juara_umum' ? currentRankingList.length >= 1 : currentPodiumData.length >= 3);
-  const podiumByRank = new Map(activeCategory === 'juara_umum' ? [] : currentPodiumData.map(item => [item.rank, item]));
+  const podiumByRank = new Map(!awardReady || activeCategory === 'juara_umum' ? [] : currentPodiumData.map(item => [item.rank, item]));
 
   const headerActions = (
     <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
