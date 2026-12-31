@@ -43,6 +43,7 @@ import titleLogoImg from '../../assets/title-logo.png';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 
 export default function TechnicalMeetingView() {
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const {
     teams,
     settings,
@@ -430,29 +431,6 @@ export default function TechnicalMeetingView() {
       hideHeader={true}
     >
       <div className="space-y-4 w-full pb-10">
-        {canManageLottery && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3" aria-label="Persiapan Technical Meeting">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-black text-slate-950">Technical Meeting • Senin, 11 Januari 2027</h2>
-              <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-bold">Bakda Zuhur (jam pasti menyusul)</span>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3 text-xs leading-relaxed text-slate-600">
-              <div><p className="font-bold text-slate-900 mb-1">1. Registrasi & berkas fisik</p><p>Catat kehadiran perwakilan (maks. 2 per sekolah), cek surat tugas/rekomendasi asli berstempel basah dan pakta integritas bertanda tangan basah. Gunakan daftar hadir cetak di bawah; tidak tersinkron otomatis.</p></div>
-              <div><p className="font-bold text-slate-900 mb-1">2. Pengundian tim sah</p><p>Pastikan verifikasi akhir sebelum memasang nomor undi. {totalUnassignedAll} peleton SD/SMP siap diundi.</p></div>
-              <div><p className="font-bold text-slate-900 mb-1">3. Jadwal Hari-H</p><p>Cocokkan nomor undi, nomor dada, dan slot tampil pada tabel sebelum mengekspor hasil. Jadwal mengikuti matriks Hari-H; belum ada tombol pengesahan terpisah.</p></div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-              <div className="text-xs text-slate-500">
-                <p>Lokasi sebelumnya: Aula Kampus Induk Mu’allimin, Wirobrajan (konfirmasi menyusul)</p>
-                <p>{tmAttendanceRows.length} sekolah · {tmAttendanceRows.reduce((sum, row) => sum + row.peletons, 0)} peleton terdaftar/sah</p>
-              </div>
-              <button type="button" disabled={!tmAttendanceRows.length} onClick={handleAttendanceDownload}
-                className="rounded-xl bg-slate-950 px-3.5 py-2.5 text-xs text-white font-bold flex items-center gap-2 disabled:opacity-50">
-                <Printer className="w-4 h-4" /> Unduh Daftar Hadir (PDF)
-              </button>
-            </div>
-          </section>
-        )}
         {/* MASTER HEADER + FLUSH DIVISION TABS (1 KARTU RINGKAS, TANPA BAR GANDA) */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-visible">
           <div className="p-4 sm:px-6 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100">
@@ -1265,6 +1243,44 @@ export default function TechnicalMeetingView() {
 
         </div>
 
+        {canManageLottery && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-3 sm:px-5" aria-label="Persiapan Technical Meeting">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <h2>
+                <button
+                  type="button"
+                  aria-expanded={isGuideOpen}
+                  aria-controls="tm-draw-guide"
+                  onClick={() => setIsGuideOpen(open => !open)}
+                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-sm font-bold text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
+                  <Info aria-hidden="true" className="h-4 w-4 text-slate-500" />
+                  Panduan TM
+                  <ChevronDown aria-hidden="true" className={`ml-auto h-4 w-4 ${isGuideOpen ? 'rotate-180' : ''}`} />
+                </button>
+              </h2>
+              <button type="button" disabled={!tmAttendanceRows.length} onClick={handleAttendanceDownload}
+                className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-3.5 py-2.5 text-xs font-bold text-white disabled:opacity-50">
+                <Printer aria-hidden="true" className="h-4 w-4" /> Unduh Daftar Hadir (PDF)
+              </button>
+            </div>
+            <div id="tm-draw-guide" hidden={!isGuideOpen} className="mt-3 space-y-3 border-t border-slate-100 pt-3 pb-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-black text-slate-950">Technical Meeting • Senin, 11 Januari 2027</h3>
+                <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-bold">Bakda Zuhur (jam pasti menyusul)</span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3 text-xs leading-relaxed text-slate-600">
+                <div><p className="font-bold text-slate-900 mb-1">1. Registrasi & berkas fisik</p><p>Catat kehadiran perwakilan (maks. 2 per sekolah), cek surat tugas/rekomendasi asli berstempel basah dan pakta integritas bertanda tangan basah. Gunakan daftar hadir cetak; tidak tersinkron otomatis.</p></div>
+                <div><p className="font-bold text-slate-900 mb-1">2. Pengundian tim sah</p><p>Pastikan verifikasi akhir sebelum memasang nomor undi. {totalUnassignedAll} peleton SD/SMP siap diundi.</p></div>
+                <div><p className="font-bold text-slate-900 mb-1">3. Jadwal Hari-H</p><p>Cocokkan nomor undi, nomor dada, dan slot tampil pada tabel sebelum mengekspor hasil. Jadwal mengikuti matriks Hari-H; belum ada tombol pengesahan terpisah.</p></div>
+              </div>
+              <div className="border-t border-slate-100 pt-3 text-xs text-slate-600">
+                <p>Lokasi sebelumnya: Aula Kampus Induk Mu’allimin, Wirobrajan (konfirmasi menyusul)</p>
+                <p>{tmAttendanceRows.length} sekolah · {tmAttendanceRows.reduce((sum, row) => sum + row.peletons, 0)} peleton terdaftar/sah</p>
+              </div>
+            </div>
+          </section>
+        )}
       </div>
 
       {/* ======================================================== */}
