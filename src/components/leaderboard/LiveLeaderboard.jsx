@@ -277,6 +277,64 @@ const DANTON_POINTS = {
   3: 1, // Juara 3 Komandan = 1 Poin
 };
 
+// Unoccupied award slots do not represent ranked teams.
+function PendingPodium({ category, jenjang, byRank, scored, total, dark, onTable }) {
+  const isOverall = category === 'juara_umum';
+  const ranks = isOverall ? [1] : [2, 1, 3];
+  const pedestalClasses = {
+    1: 'h-32 sm:h-48 bg-linear-to-b from-[#e6bc59] via-[#b38b34] to-[#74500d] border-[#ffdf83]',
+    2: 'h-24 sm:h-36 bg-linear-to-b from-[#cdd6df] via-[#8796a7] to-[#49586b] border-[#e8eef5]',
+    3: 'h-20 sm:h-28 bg-linear-to-b from-[#c28f65] via-[#9d6539] to-[#693d24] border-[#e8bd96]'
+  };
+  return (
+    <section aria-label="Podium sementara" className={`relative overflow-hidden rounded-[28px] border px-3 py-6 sm:p-9 ${dark ? 'bg-linear-to-b from-slate-900 to-slate-950 border-slate-800 text-white' : 'bg-linear-to-b from-amber-50/60 via-white to-slate-100 border-slate-200 text-slate-900'}`}>
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 h-56 w-3/4 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-amber-300/20 to-transparent pointer-events-none" />
+      <div className="relative text-center space-y-2">
+        <p className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-amber-600">{isOverall ? 'Piala Bergilir' : category === 'danton' ? 'Podium Danton' : 'Podium Utama'} • {jenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}</p>
+        <h3 className="text-lg sm:text-2xl font-black tracking-tight">Menunggu hasil penilaian</h3>
+        <p className={`text-xs sm:text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>{scored} dari {total} peleton telah memiliki nilai.{scored > 0 && !isOverall ? ' Peringkat yang tersedia masih sementara.' : ' Podium akan terisi saat nilai tersedia.'}</p>
+      </div>
+      <div className={`relative mx-auto mt-6 sm:mt-10 grid items-end gap-1.5 sm:gap-4 ${isOverall ? 'max-w-xs grid-cols-1' : 'max-w-3xl grid-cols-3'}`}>
+        {ranks.map(rank => {
+          const item = byRank.get(rank);
+          return (
+            <div key={rank} className="min-w-0 flex flex-col items-center text-center">
+              <div className="min-h-36 sm:min-h-44 px-1 flex flex-col items-center justify-end gap-2 pb-2 w-full">
+                {item ? (
+                  <>
+                    {category === 'danton'
+                      ? <DantonAvatar team={item.team} dantonName={item.mainTitle} schoolName={item.schoolName} size={rank === 1 ? 'podium-lg' : 'podium-md'} rank={rank} isDark={dark} />
+                      : <SchoolLogo team={item.team} schoolName={item.schoolName} size={rank === 1 ? 'podium-lg' : 'podium-md'} isDark={dark} />}
+                    <p className="text-xs sm:text-sm font-bold break-words w-full" title={item.mainTitle}>{item.mainTitle}</p>
+                    <p className="font-mono text-xs font-bold">{item.score}</p>
+                  </>
+                ) : (
+                  <>
+                    <div className={`w-12 h-12 sm:w-20 sm:h-20 rounded-full border-2 border-dashed flex items-center justify-center ${dark ? 'border-slate-600 text-slate-500' : 'border-slate-300 text-slate-400'}`}>
+                      {isOverall ? <Crown aria-hidden="true" className="w-6 h-6 sm:w-10 sm:h-10" /> : <Trophy aria-hidden="true" className="w-6 h-6 sm:w-9 sm:h-9" />}
+                    </div>
+                    <p className={`text-[10px] sm:text-xs font-semibold ${dark ? 'text-slate-400' : 'text-slate-500'}`}>Belum terisi</p>
+                    <span className="font-mono text-xs text-slate-400">—</span>
+                  </>
+                )}
+              </div>
+              <div className={`w-full rounded-t-xl sm:rounded-t-3xl border-t-4 relative overflow-hidden shadow-lg flex flex-col items-center justify-center gap-1 text-white ${pedestalClasses[rank]}`}>
+                <div className="absolute inset-0 bg-linear-to-r from-black/15 via-white/20 to-black/20 pointer-events-none" />
+                {isOverall ? <Crown className="w-12 h-12 sm:w-20 sm:h-20 relative" aria-hidden="true" /> : <RankMedal rank={rank} className="w-10 h-10 sm:w-16 sm:h-16 relative" />}
+                <span className="relative rounded-full px-2 py-1 font-black text-[8px] sm:text-[11px] bg-black/60 text-white leading-tight">{isOverall ? 'JUARA UMUM' : category === 'danton' ? `DANTON ${rank}` : `UTAMA ${rank}`}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className={`mx-auto h-2.5 rounded-b-xl shadow-md ${isOverall ? 'max-w-xs' : 'max-w-3xl'} ${dark ? 'bg-slate-700' : 'bg-slate-300'}`} />
+      <div className="relative flex justify-center mt-6">
+        <button type="button" onClick={onTable} className={`min-h-11 rounded-xl px-4 text-xs font-bold border ${dark ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-white' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800'}`}>Lihat tabel peserta</button>
+      </div>
+    </section>
+  );
+}
+
 export default function LiveLeaderboard() {
   const { teams, scores, role, currentUser, currentTeam, settings, updateSettings, setActiveView, isLocalhost } = useCompetition();
 
@@ -782,7 +840,7 @@ export default function LiveLeaderboard() {
   // Unified Ranking List untuk Podium 3D & Kartu Skor
   const currentRankingList = useMemo(() => {
     if (activeCategory === 'peleton') {
-      return finalFilteredPeleton.map(item => ({
+      return finalFilteredPeleton.filter(item => item.hasScore || (settings?.announcementPublished && isFinalScore(item.scoreData))).map(item => ({
         rank: item.rank,
         title: item.title,
         team: item.team,
@@ -794,7 +852,7 @@ export default function LiveLeaderboard() {
         subScore: ''
       }));
     } else if (activeCategory === 'danton') {
-      return finalFilteredDanton.map(item => ({
+      return finalFilteredDanton.filter(item => item.hasScore || (settings?.announcementPublished && isFinalScore(item.scoreData))).map(item => ({
         rank: item.rank,
         title: item.title,
         team: item.team,
@@ -820,29 +878,36 @@ export default function LiveLeaderboard() {
         subScore: ''
       }));
     }
-  }, [activeCategory, finalFilteredPeleton, finalFilteredDanton, finalFilteredJuaraUmum]);
+  }, [activeCategory, finalFilteredPeleton, finalFilteredDanton, finalFilteredJuaraUmum, settings?.announcementPublished]);
 
   const currentPodiumData = useMemo(() => {
-    return currentRankingList.slice(0, 3);
+    return currentRankingList.filter(item => item.rank <= 3);
   }, [currentRankingList]);
 
   const currentHarapanPodiumData = useMemo(() => {
     // Podium Juara Harapan hanya berlaku untuk Kategori Peleton (PBB)
     if (activeCategory !== 'peleton') return [];
-    return currentRankingList.slice(3, 6);
+    return currentRankingList.filter(item => item.rank >= 4 && item.rank <= 6);
   }, [currentRankingList, activeCategory]);
 
   const remainingRankingList = useMemo(() => {
     if (viewMode === 'podium') {
       if (activeCategory === 'peleton' && currentRankingList.length >= 6) {
-        return currentRankingList.slice(6);
+        return currentRankingList.filter(item => item.rank > 6);
       }
       if (activeCategory === 'juara_umum' && currentRankingList.length >= 1) {
         return currentRankingList.slice(1);
       }
     }
-    return currentRankingList.slice(3);
+    return currentRankingList.filter(item => item.rank > 3);
   }, [currentRankingList, viewMode, activeCategory]);
+
+  const podiumTeams = teamsWithScores.filter(item => selectedJenjang === 'ALL' || item.team.jenjang === selectedJenjang);
+  const podiumScored = podiumTeams.filter(item => item.hasScore || (settings?.announcementPublished && isFinalScore(item.scoreData))).length;
+  const podiumComplete = activeCategory === 'juara_umum'
+    ? currentRankingList.length >= 1 && (settings?.announcementPublished || (podiumTeams.length > 0 && podiumTeams.length === podiumScored))
+    : currentPodiumData.length >= 3;
+  const podiumByRank = new Map(activeCategory === 'juara_umum' ? [] : currentPodiumData.map(item => [item.rank, item]));
 
   const headerActions = (
     <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
@@ -1278,9 +1343,10 @@ export default function LiveLeaderboard() {
       )}
 
             {/* 5. GRAND CHAMPIONSHIP PODIUM STAGE */}
-      {isOfficialScoreVisible && viewMode === 'podium' && (
-        (activeCategory === 'juara_umum' ? currentRankingList.length >= 1 : currentPodiumData.length >= 3)
-      ) && (
+      {isOfficialScoreVisible && viewMode === 'podium' && !searchQuery && !podiumComplete && (
+        <PendingPodium category={activeCategory} jenjang={selectedJenjang} byRank={podiumByRank} scored={podiumScored} total={podiumTeams.length} dark={effectiveDark} onTable={() => setViewMode('table')} />
+      )}
+      {isOfficialScoreVisible && viewMode === 'podium' && !searchQuery && podiumComplete && (
         <div className="space-y-6">
           {/* STAGE PODIUM JUARA */}
           <div className={`relative w-full rounded-[28px] border p-3 sm:p-7 md:p-9 overflow-hidden shadow-[0_20px_50px_rgba(15,23,42,0.06)] transition-all ${
@@ -1863,7 +1929,7 @@ export default function LiveLeaderboard() {
       )}
 
       {/* 6. TABEL HASIL & KLASEMEN RESMI (Tampil saat viewMode === 'table') */}
-      {viewMode === 'table' && (
+      {(viewMode === 'table' || (viewMode === 'podium' && Boolean(searchQuery))) && (
       <div
         className={`rounded-xl border overflow-hidden transition-colors ${
           effectiveDark
