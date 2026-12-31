@@ -1409,7 +1409,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "I. Tahap Pasca-Pelaksanaan & Pelaporan / LPJ (Januari - Februari 2027)",
         period: "1 - 20 Februari 2027",
         title: "PENYUSUNAN LAPORAN PERTANGGUNGJAWABAN (LPJ)",
-        desc: "Penyusunan draf buku LPJ Kegiatan dan LPJ Keuangan lengkap bukti kuitansi pengeluaran, realisasi pendaftaran 36 peleton, pemasukan 20 tenant UMKM (Rp 10.000.000), dana sponsor, dan operasional.",
+        desc: "Penyusunan draf buku LPJ Kegiatan dan LPJ Keuangan lengkap bukti kuitansi pengeluaran, realisasi pendaftaran 27 peleton, pemasukan 20 tenant UMKM (Rp 10.000.000), dana sponsor, dan operasional.",
         pic: "Sekretaris, Bendahara, Divisi Dana & Kemitraan, Ketua Pelaksana",
     },
     {
