@@ -1,5 +1,5 @@
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
-import { comparePeleton, compareDanton, eligibleDanton } from '@/utils/competitionRanking.js';
+import { comparePeleton, compareDanton, eligibleDanton, hasMeaningfulScore, isAwardReadyScore } from '@/utils/competitionRanking.js';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appPrompt, appToast, appAlert } from '../../utils/appDialog.js';
@@ -331,7 +331,7 @@ export default function RekapNilaiView() {
     const map = {};
     const comparator = sortMode === 'danton' ? compareDantonJuknis : comparePeletonJuknis;
     ['SD', 'SMP'].forEach(jKey => {
-      const jTeams = competitionTeams.filter(t => t.jenjang === jKey && scores[t.id] && (sortMode !== 'danton' || eligibleDanton(scores[t.id]))).sort(comparator);
+      const jTeams = competitionTeams.filter(t => t.jenjang === jKey && hasMeaningfulScore(scores[t.id], sortMode === 'danton' ? 'danton' : 'peleton') && (sortMode !== 'danton' || eligibleDanton(scores[t.id]))).sort(comparator);
       jTeams.forEach((t, i) => {
         map[t.id] = i + 1;
       });

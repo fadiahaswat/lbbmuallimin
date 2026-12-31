@@ -1,3 +1,4 @@
+import { hasMeaningfulScore, assertAwardResultsReady, eligibleDanton } from './competitionRanking.js';
 import PizZip from 'pizzip';
 import Docxtemplater from 'docxtemplater';
 import { getChestNumberByLot, isTestingTeam } from '../context/competitionHelpers.js';
@@ -120,7 +121,7 @@ function extractScoreMetrics(teamId, scores = {}) {
   const dantonPenalty = Number(sc.penalties?.dantonPenalty ?? 0);
   const nilaiAkhirDanton = Number(sc.nilaiAkhirDanton ?? Math.max(0, parseFloat((nilaiMurniDanton - dantonPenalty).toFixed(2))));
 
-  const hasScore = Boolean(nilaiMurniPeleton > 0 || nilaiMurniDanton > 0 || sc.scoredAt || sc.status);
+  const hasScore = hasMeaningfulScore(sc);
   return {
     hasScore,
     j1P, j2P, j3P,
@@ -422,6 +423,8 @@ export async function exportBARekapNilaiDOCX({ teams = [], scores = {} } = {}) {
 export async function exportSKPemenangDOCX({ teams = [], scores = {} } = {}) {
   const clean = teams.filter((t) => t && t.status !== 'rejected' && !isTestingTeam(t));
 
+  assertAwardResultsReady(clean.filter(team => ['SD', 'SMP'].includes(team.jenjang)), scores);
+
   const computeJenjang = (jKey) => {
     const jTeams = clean.filter((t) => t.jenjang === jKey);
     const enriched = jTeams.map((team) => ({
@@ -439,7 +442,7 @@ export async function exportSKPemenangDOCX({ teams = [], scores = {} } = {}) {
       return b.metrics.nilaiMurniDanton - a.metrics.nilaiMurniDanton;
     });
 
-    const dantonRanked = [...scored].sort((a, b) => {
+    const dantonRanked = scored.filter(item => eligibleDanton(scores[item.team.id])).sort((a, b) => {
       if (b.metrics.nilaiAkhirDanton !== a.metrics.nilaiAkhirDanton) return b.metrics.nilaiAkhirDanton - a.metrics.nilaiAkhirDanton;
       if (b.metrics.nilaiMurniDanton !== a.metrics.nilaiMurniDanton) return b.metrics.nilaiMurniDanton - a.metrics.nilaiMurniDanton;
       if (a.metrics.dantonPenalty !== b.metrics.dantonPenalty) return a.metrics.dantonPenalty - b.metrics.dantonPenalty;

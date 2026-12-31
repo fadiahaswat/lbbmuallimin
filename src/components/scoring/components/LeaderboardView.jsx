@@ -1,4 +1,4 @@
-import { comparePeleton, compareDanton, eligibleDanton } from '@/utils/competitionRanking.js';
+import { comparePeleton, compareDanton, eligibleDanton, hasMeaningfulScore, isAwardReadyScore } from '@/utils/competitionRanking.js';
 import React, { useState } from 'react';
 import { Trophy, Printer, Award, User, ShieldCheck, Info } from 'lucide-react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -82,8 +82,10 @@ export default function LeaderboardView({
         {/* Grid 2 Jenjang: SD & SMP */}
         <div className="grid lg:grid-cols-2 gap-6">
           {['SD', 'SMP'].map(jenjang => {
+            const division = teams.filter(t => t.jenjang === jenjang && t.status !== 'rejected');
+            const awardsReady = division.length > 0 && division.every(t => isAwardReadyScore(scores[t.id]));
             const rawTeams = teams
-              .filter(t => t.jenjang === jenjang && scores[t.id])
+              .filter(t => t.jenjang === jenjang && hasMeaningfulScore(scores[t.id]))
               .map(t => {
                 const s = scores[t.id] || {};
                 const juries = s.juries || {};
@@ -132,9 +134,9 @@ export default function LeaderboardView({
               });
 
             // Hitung Peringkat Peleton (Bab A.5) & Danton (Bab A.6 & Bab E.4.f)
-            const peletonSorted = [...rawTeams].sort(comparePeleton);
+            const peletonSorted = rawTeams.filter(t => hasMeaningfulScore(t.scoreData, 'peleton')).sort(comparePeleton);
 
-            const dantonSorted = [...rawTeams].filter(eligibleDanton).sort(compareDanton);
+            const dantonSorted = rawTeams.filter(t => eligibleDanton(t) && hasMeaningfulScore(t.scoreData, 'danton')).sort(compareDanton);
 
             // Hitung Klasemen Medali Sekolah (Sistem Olimpiade — Bab A.7 & A.8) untuk tab 'umum'
             const getBaseSchool = (name) => {
@@ -215,7 +217,7 @@ export default function LeaderboardView({
               }
             });
 
-            const umumSorted = Object.values(schoolMap).sort((a, b) => {
+            const umumSorted = (awardsReady ? Object.values(schoolMap).filter(s => s.totalPoints > 0) : []).sort((a, b) => {
               if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
               if (b.bestMurniPeleton !== a.bestMurniPeleton) return b.bestMurniPeleton - a.bestMurniPeleton;
               if (a.peletonPenalty !== b.peletonPenalty) return a.peletonPenalty - b.peletonPenalty;
@@ -295,7 +297,7 @@ export default function LeaderboardView({
                           }`}
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
-                            {(idx < 3 || (standingType === 'peleton' && idx < 6)) ? (
+                            {(awardsReady && (idx < 3 || (standingType === 'peleton' && idx < 6))) ? (
                               <div className="w-10 h-10 flex items-center justify-center shrink-0">
                                 <RankMedal rank={idx + 1} className="w-10 h-10" />
                               </div>
@@ -314,7 +316,7 @@ export default function LeaderboardView({
                                   </span>
                                 )}
                                 <span className="font-black text-slate-900 text-sm truncate">{team.schoolName}</span>
-                                {awardBadge && (
+                                {awardsReady && awardBadge && (
                                   <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${awardBadge.bg}`}>
                                     {awardBadge.label}
                                   </span>

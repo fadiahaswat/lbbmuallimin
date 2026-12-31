@@ -1,4 +1,4 @@
-import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
+import { comparePeleton, compareDanton, eligibleDanton, isFinalScore, hasMeaningfulScore, isAwardReadyScore } from '@/utils/competitionRanking.js';
 import React, { useState } from 'react';
 import {
   Trophy,
@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Shield
 } from 'lucide-react';
+import { isTestingTeam } from '../../context/competitionHelpers.js';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { PRIZES, VENUE, EVENT } from '../../config.js';
 import OfficialScoreRecapModal from '../scoring/OfficialScoreRecapModal.jsx';
@@ -29,7 +30,9 @@ export default function AnnouncementPortal() {
   const [isRecapModalOpen, setIsRecapModalOpen] = useState(false);
 
   // Jika pengumuman belum dibuka resmi oleh superadmin
-  if (!settings.announcementPublished) {
+  const admitted = teams.filter(t => ['verified','drawn'].includes(t.status) || t.lotNumber).filter(t => !isTestingTeam(t));
+  const ready = admitted.length > 0 && admitted.every(t => isAwardReadyScore(scores[t.id]));
+  if (!settings.announcementPublished || !ready) {
     return (
       <div className="dark min-h-screen bg-slate-950 py-16 px-4 sm:px-6 lg:px-8 font-sans text-white flex items-center justify-center">
         <GlassCard blur={6} tint={0.55} className="max-w-md w-full text-center p-8 rounded-3xl">
@@ -67,7 +70,7 @@ export default function AnnouncementPortal() {
   // Calculate ranks per jenjang
   const calculateRanking = jenjang => {
     return teams
-      .filter(t => t.jenjang === jenjang && isFinalScore(scores[t.id]))
+      .filter(t => t.jenjang === jenjang && admitted.includes(t) && isAwardReadyScore(scores[t.id]))
       .map(t => {
         const sc = scores[t.id];
         const juries = sc.juries || {};
