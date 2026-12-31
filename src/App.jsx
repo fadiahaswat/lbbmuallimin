@@ -237,6 +237,14 @@ function MainApp() {
     };
   }, [activeView, scannedRegCode]);
 
+  useEffect(() => {
+    const robots = document.querySelector('meta[name="robots"]');
+    if (robots) {
+      robots.setAttribute('content', !isPeta3DOpen && !scannedRegCode && activeView === 'landing' && !currentUser
+        ? 'index, follow' : 'noindex, nofollow');
+    }
+  }, [activeView, currentUser, isPeta3DOpen, scannedRegCode]);
+
   const handleCloseScannedQR = () => {
     setScannedRegCode('');
     // Remove query parameter without reload
@@ -285,9 +293,21 @@ function MainApp() {
           <Navbar onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
           <MobileMenu isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
 
-          <main>
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-white focus:text-slate-950 focus:p-3 focus:rounded-lg">
+            Langsung ke konten utama
+          </a>
+          <main id="main-content" tabIndex={-1}>
             <Hero />
-            <React.Suspense fallback={<p role="status" className="p-6 text-center">Memuat informasi lomba…</p>}>
+            <React.Suspense fallback={<div role="status" className="bg-slate-950 py-16 px-4 text-white">
+                <div aria-hidden="true" className="max-w-5xl mx-auto motion-safe:animate-pulse">
+                  <div className="h-8 max-w-64 bg-white/10 rounded-lg mx-auto mb-8" />
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="h-24 bg-white/10 rounded-xl" />
+                    <div className="h-24 bg-white/10 rounded-xl" />
+                  </div>
+                </div>
+                <p className="mt-6 text-center text-sm text-slate-300">Memuat informasi lomba…</p>
+              </div>}>
               <LandingDetails onOpenPeta3D={handleOpenPeta3D} />
             </React.Suspense>
           </main>

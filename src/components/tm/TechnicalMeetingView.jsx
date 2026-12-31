@@ -37,7 +37,6 @@ import { EVENT, VENUE_INDUK } from '../../config.js';
 import { LOTTERY_CHEST_MAP, getChestNumberByLot, checkTeamVerificationEligibility } from '../../context/competitionHelpers.js';
 import { HARI_H_SCHEDULE } from '../../data/scheduleMatrices.js';
 import { formatImageUrl } from '../../services/sheetService.js';
-import { exportLotteryPDF } from '../../utils/exportLotteryPDF.js';
 import { safeCsvCell } from '../../utils/safeCsv.js';
 import { downloadTMAttendancePDF, getTMAttendanceRows } from '../../utils/tmAttendance.js';
 import titleLogoImg from '../../assets/title-logo.png';
@@ -322,6 +321,7 @@ export default function TechnicalMeetingView() {
     setIsExportingPdf(true);
     setExportProgressText('Menyiapkan dokumen...');
     try {
+      const { exportLotteryPDF } = await import('../../utils/exportLotteryPDF.js');
       const result = await exportLotteryPDF({
         teams: eligibleTeams,
         mode,

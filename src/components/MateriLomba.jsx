@@ -34,7 +34,7 @@ const LEVEL_CONFIG = {
     pdfUrl:
       COMPETITION.SD.MATERI_URL ||
       'https://drive.google.com/file/d/10ok02901aIjpoHAvWdanzMK5aW9cx3Js/view?usp=sharing',
-    posImage: '/pos-sd.png',
+    posImage: '/pos-sd.png', posWidth: 3437, posHeight: 2426,
     posAlt: 'Denah Pos Arena SD/MI 25×14 Meter',
     materials: MATERIALS.SD,
     specialNote:
@@ -59,7 +59,7 @@ const LEVEL_CONFIG = {
     pdfUrl:
       COMPETITION.SMP.MATERI_URL ||
       'https://drive.google.com/file/d/1YLVhlAGhLN2L0iwgkq5bM6WqJsgdrbjV/view?usp=sharing',
-    posImage: '/pos-smp.png',
+    posImage: '/pos-smp.png', posWidth: 3515, posHeight: 2352,
     posAlt: 'Denah Pos Arena SMP/MTs 26×15 Meter',
     materials: MATERIALS.SMP,
     specialNote:
@@ -396,7 +396,9 @@ export default function MateriLomba() {
                   key={current.id}
                   src={current.posImage}
                   alt={current.posAlt}
-                  className="w-full max-h-[280px] object-contain mx-auto transition-transform duration-300 group-hover:scale-[1.02]"
+                  width={current.posWidth} height={current.posHeight}
+                  decoding="async"
+                  className="w-full h-auto max-h-[280px] object-contain mx-auto transition-transform duration-300 group-hover:scale-[1.02]"
                   loading="lazy"
                 />
               </button>

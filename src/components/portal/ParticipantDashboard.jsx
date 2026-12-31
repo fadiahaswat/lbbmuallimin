@@ -32,7 +32,6 @@ import UnduhanTab from './participant/tabs/UnduhanTab.jsx';
 import TeamProfileHeader from './participant/components/TeamProfileHeader.jsx';
 import PhysicalIntegrityPactModal from './participant/components/PhysicalIntegrityPactModal.jsx';
 import ReplaceDantonModal from './participant/components/ReplaceDantonModal.jsx';
-import { downloadIntegrityPactPDF } from '../../utils/downloadIntegrityPactPDF.js';
 import { GlassButton } from '@/components/liquid-glass';
 
 export default function ParticipantDashboard() {
@@ -149,6 +148,7 @@ export default function ParticipantDashboard() {
     if (!currentTeam || isDownloadingPact) return;
     setIsDownloadingPact(true);
     try {
+      const { downloadIntegrityPactPDF } = await import('../../utils/downloadIntegrityPactPDF.js');
       await downloadIntegrityPactPDF(currentTeam);
     } catch (err) {
       console.error('Gagal generate PDF Pakta:', err);

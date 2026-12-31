@@ -34,6 +34,7 @@ export default function RankMedal({ rank, className = 'w-9 h-9', title }) {
       src={src}
       alt={title || defaultLabel}
       title={title || defaultLabel}
+      width="256" height="247"
       loading="lazy"
       decoding="async"
       className={`${className} object-contain drop-shadow-[0_2px_4px_rgba(15,23,42,0.25)] select-none shrink-0`}

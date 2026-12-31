@@ -151,7 +151,8 @@ export default function DenahSection() {
                   <img
                     src="/denah-perlombaan.png"
                     alt="Denah Resmi Area Perlombaan LBB Mu'allimin 2027"
-                    className="w-full max-w-4xl max-h-[820px] object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.005]"
+                    width="2068" height="2162"
+                    className="w-full h-auto max-w-4xl max-h-[820px] object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.005]"
                     loading="lazy"
                     decoding="async"
                   />

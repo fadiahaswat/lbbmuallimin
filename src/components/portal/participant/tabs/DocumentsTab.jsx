@@ -1,3 +1,4 @@
+import PrivacyReminder from '../../../common/PrivacyReminder.jsx';
 import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect } from 'react';
 import {
@@ -92,6 +93,8 @@ export default function DocumentsTab({
 
   return (
     <section className="rounded-2xl sm:rounded-[26px] border border-slate-200/80 bg-white p-4 sm:p-7 shadow-[0_18px_46px_rgba(15,23,42,0.06)] space-y-6">
+      <PrivacyReminder />
+
       {/* Panel Header */}
       <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">

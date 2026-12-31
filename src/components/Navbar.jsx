@@ -133,13 +133,14 @@ export default function Navbar({ onOpenMobileMenu }) {
             src={logoLbb}
             alt="Logo LBB Mu'allimin"
             className="h-9 sm:h-10 w-auto shrink-0 transition-transform duration-200 group-hover:scale-105"
-            width="44"
-            height="44"
+            width="240"
+            height="232"
             decoding="async"
           />
           <img
             src={titleLogo}
             alt="LBB Mu'allimin 2027"
+            width="340" height="77"
             className="h-6 sm:h-7 w-auto object-contain select-none"
             decoding="async"
           />

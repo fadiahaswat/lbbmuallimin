@@ -59,6 +59,7 @@ export default function Footer() {
               <img
                 src={logoLbb}
                 alt="Logo LBB Mu'allimin"
+                width="240" height="232"
                 className="h-14 sm:h-16 w-auto object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform"
                 loading="lazy"
                 decoding="async"
@@ -67,6 +68,7 @@ export default function Footer() {
               <img
                 src={logoTonti}
                 alt="Logo Korps Tonti Mu'allimin"
+                width="144" height="144"
                 className="h-11 sm:h-12 w-auto object-contain group-hover:scale-105 transition-transform"
                 loading="lazy"
                 decoding="async"
@@ -74,6 +76,7 @@ export default function Footer() {
               <img
                 src={logoMuallimin}
                 alt="Logo Madrasah Mu'allimin"
+                width="600" height="204"
                 className="h-9 sm:h-10 w-auto object-contain brightness-0 invert opacity-85 group-hover:opacity-100 transition-opacity"
                 loading="lazy"
                 decoding="async"
@@ -209,6 +212,8 @@ export default function Footer() {
           <p className="text-center sm:text-left">
             © {SITE.YEAR} Madrasah Mu&apos;allimin Muhammadiyah Yogyakarta · Panitia LBB {SITE.YEAR}
           </p>
+
+          <a href="/informasi-data.html" className="text-slate-300 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-amber-300">Informasi privasi &amp; penggunaan</a>
 
           <GlassButton
             type="button"

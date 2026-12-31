@@ -1,3 +1,4 @@
+import PrivacyReminder from '../common/PrivacyReminder.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { GlassButton } from '@/components/liquid-glass';
 import { appAlert } from '../../utils/appDialog.js';
@@ -882,6 +883,8 @@ export default function RegistrationWizard({ isOpen, onClose }) {
             </button>
           </div>
         )}
+
+      {step < 4 && <PrivacyReminder />}
 
         {/* STEP 1: IDENTITAS SEKOLAH & AKUN */}
         {step === 1 && (
