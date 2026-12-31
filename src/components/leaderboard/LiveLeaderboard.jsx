@@ -2002,8 +2002,8 @@ export default function LiveLeaderboard() {
                     const j1 = item.j1Peleton > 0 ? item.j1Peleton : '-';
                     const j2 = item.j2Peleton > 0 ? item.j2Peleton : '-';
                     const j3 = item.j3Peleton > 0 ? item.j3Peleton : '-';
-                    const murni = item.nilaiMurniPeleton > 0 ? item.nilaiMurniPeleton : '-';
-                    const akhir = item.nilaiAkhirPeleton > 0 ? item.nilaiAkhirPeleton : '-';
+                    const murni = item.rank != null ? item.nilaiMurniPeleton : '-';
+                    const akhir = item.rank != null ? item.nilaiAkhirPeleton : '-';
                     const penalty = item.rank == null ? null : item.peletonPenalty || 0;
                     const chestNumber = item.team.chestNumber || (item.team.lotNumber ? getChestNumberByLot(item.team.jenjang, item.team.lotNumber) : '') || '--';
 
