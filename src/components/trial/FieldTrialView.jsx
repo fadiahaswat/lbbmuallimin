@@ -40,7 +40,6 @@ import {
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { EVENT, VENUE } from '../../config.js';
 import { formatImageUrl } from '../../services/sheetService.js';
-import { exportTrialSchedulePDF } from '../../utils/exportTrialSchedulePDF.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import {
   generateSmartTrialPlan,
@@ -135,6 +134,7 @@ export default function FieldTrialView() {
     setIsExportingPdf(true);
     setExportProgressText('Menyiapkan dokumen...');
     try {
+      const { exportTrialSchedulePDF } = await import('../../utils/exportTrialSchedulePDF.js');
       const result = await exportTrialSchedulePDF({
         currentPlan,
         teams,

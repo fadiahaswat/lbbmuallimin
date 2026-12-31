@@ -12,30 +12,35 @@ import { GlassButton } from '@/components/liquid-glass';
 const CADET_FIGURES = [
   {
     src: '/fotoslide/1.webp',
+    width: 1000, height: 672,
     fallback: '/fotoslide/1.png',
     title: "Paskibra Mu'allimin 1",
     isLandscape: true,
   },
   {
     src: '/fotoslide/2.webp',
+    width: 575, height: 1000,
     fallback: '/fotoslide/2.png',
     title: "Paskibra Mu'allimin 2",
     isLandscape: false,
   },
   {
     src: '/fotoslide/3.webp',
+    width: 552, height: 1000,
     fallback: '/fotoslide/3.png',
     title: "Paskibra Mu'allimin 3",
     isLandscape: false,
   },
   {
     src: '/fotoslide/4.webp',
+    width: 1000, height: 683,
     fallback: '/fotoslide/4.png',
     title: "Paskibra Mu'allimin 4",
     isLandscape: true,
   },
   {
     src: '/fotoslide/5.webp',
+    width: 604, height: 1000,
     fallback: '/fotoslide/5.png',
     title: "Paskibra Mu'allimin 5",
     isLandscape: false,
@@ -175,20 +180,22 @@ export default function Hero() {
                 src={logoImg}
                 alt="Logo Resmi LBB Mu'allimin 2027"
                 className="h-16 sm:h-20 md:h-24 w-auto object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]"
-                width="120"
-                height="120"
+                width="240"
+                height="232"
                 loading="eager"
               />
               <div className="h-10 sm:h-12 w-px bg-linear-to-b from-transparent via-white/25 to-transparent" />
               <img
                 src={logoTonti}
                 alt="Logo Korps Tonti Mu'allimin"
+                width="144" height="144"
                 className="hidden sm:block h-11 md:h-12 w-auto object-contain opacity-95"
                 loading="eager"
               />
               <img
                 src={logoMuallimin}
                 alt="Logo Madrasah Mu'allimin Muhammadiyah Yogyakarta"
+                width="340" height="116"
                 className="h-9 sm:h-11 md:h-12 w-auto object-contain opacity-90"
                 loading="eager"
               />
@@ -219,6 +226,7 @@ export default function Hero() {
                 <img
                   src={titleLogoMobile}
                   alt="LOMBA BARIS BERBARIS MU'ALLIMIN 2027"
+                  width="1018" height="232"
                   className="block h-auto w-full max-w-[320px] sm:max-w-[440px] md:max-w-[520px] lg:max-w-[660px] object-contain drop-shadow-[0_10px_28px_rgba(0,0,0,0.6)] mx-auto"
                   fetchPriority="high"
                   loading="eager"
@@ -298,11 +306,13 @@ export default function Hero() {
                   }
                 }}
                 alt={currentCadet.title}
+                width={currentCadet.width} height={currentCadet.height}
+                fetchPriority={activeCadetIndex === 0 ? "high" : "auto"}
                 loading="eager"
                 decoding="async"
                 className={`hero-foto hero-foto-smooth max-w-none pointer-events-auto relative z-10 ${
                   isLandscape
-                    ? 'w-[115%] sm:w-[125%] lg:w-[135%] max-h-[82%] object-contain object-bottom mb-4 sm:mb-6 lg:mb-8'
+                    ? 'w-[115%] sm:w-[125%] lg:w-[135%] h-auto max-h-[82%] object-contain object-bottom mb-4 sm:mb-6 lg:mb-8'
                     : 'w-auto max-w-[85%] sm:max-w-[80%] h-auto max-h-[96%] object-contain object-bottom'
                 }`}
               />

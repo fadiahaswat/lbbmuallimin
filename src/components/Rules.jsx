@@ -405,7 +405,8 @@ export default function Rules({ embedded = false }) {
                             <img
                               src="/garis-sebagai-garis.png"
                               alt="Infografis Garis Sebagai Garis"
-                              className="max-h-24 w-auto object-contain rounded-lg drop-shadow-xs shrink-0"
+                              width="1070" height="383" decoding="async"
+                              className="max-h-24 w-auto h-auto object-contain rounded-lg drop-shadow-xs shrink-0"
                               loading="lazy"
                             />
                             <div className="text-xs text-slate-700 leading-relaxed space-y-1.5">

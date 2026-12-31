@@ -29,7 +29,8 @@ export default defineConfig({
         this.emitFile({
           type: 'asset',
           fileName: 'peta-3d/index.html',
-          source: html.replaceAll('"./assets/', '"../assets/'),
+          source: html.replaceAll('"./assets/', '"../assets/')
+            .replace('content="index, follow"', 'content="noindex, nofollow"'),
         });
       },
     },

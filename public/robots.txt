@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /*?*reg=
+Sitemap: https://lbb.tontimuallimin.com/sitemap.xml

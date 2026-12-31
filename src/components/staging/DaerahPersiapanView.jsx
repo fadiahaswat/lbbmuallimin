@@ -24,7 +24,6 @@ import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { getChestNumberByLot } from '../../context/competitionHelpers.js';
 import { formatImageUrl } from '../../services/sheetService.js';
 import { appToast, appAlert } from '../../utils/appDialog.js';
-import { exportDP1InspectionPDF } from '../../utils/exportDP1InspectionPDF.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import PersonnelSwipeDeck from './components/PersonnelSwipeDeck.jsx';
 
@@ -216,6 +215,7 @@ export default function DaerahPersiapanView() {
     setIsExportingPdf(true);
     setExportProgressText('Menyiapkan dokumen...');
     try {
+      const { exportDP1InspectionPDF } = await import('../../utils/exportDP1InspectionPDF.js');
       const result = await exportDP1InspectionPDF({
         teams: targetTeamsList,
         staging,

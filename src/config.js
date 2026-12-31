@@ -40,7 +40,7 @@ export const SITE = {
 
     /** Paragraf deskripsi singkat di footer */
     FOOTER_DESCRIPTION:
-        'Ajang kompetisi baris-berbaris tingkat pelajar terbesar se-DIY. '
+        'Ajang kompetisi baris-berbaris tingkat pelajar se-DIY. '
         + 'Mengusung tema "Semangat Sebagai Ksatria, Berjuang Dengan Gembira", menjunjung tinggi sportivitas, '
         + 'karakter, dan disiplin untuk mencetak generasi pemimpin masa depan.',
 

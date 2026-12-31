@@ -1,3 +1,4 @@
+import PrivacyReminder from '../../../common/PrivacyReminder.jsx';
 import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -193,6 +194,8 @@ export default function RosterTab({
 
   return (
     <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-slate-200/90 shadow-2xs space-y-4 sm:space-y-6">
+      <PrivacyReminder />
+
       {/* Banner Penguncian Data Personel H-TM (Bab A.9.c) */}
       {isRosterLocked && (
         <div className="p-3.5 sm:p-4 bg-slate-900 text-white rounded-2xl border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-in fade-in">

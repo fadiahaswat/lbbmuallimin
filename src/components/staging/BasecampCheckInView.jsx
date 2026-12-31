@@ -28,7 +28,6 @@ import {
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { formatImageUrl } from '../../services/sheetService.js';
 import { appAlert, appConfirm } from '../../utils/appDialog.js';
-import { exportBasecampPDF } from '../../utils/exportBasecampPDF.js';
 import { FLOORS_CONFIG, getAllRoomsFlat } from '../../data/basecampFloorplanData.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import QRScannerModal from '../common/QRScannerModal.jsx';
@@ -354,6 +353,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
     setIsExportingPdf(true);
     setExportProgressText('Menyiapkan dokumen...');
     try {
+      const { exportBasecampPDF } = await import('../../utils/exportBasecampPDF.js');
       const result = await exportBasecampPDF({
         teams: competitionTeams,
         staging,

@@ -27,8 +27,6 @@ import {
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { getChestNumberByLot, isTestingTeam } from '../../context/competitionHelpers.js';
 import { formatImageUrl, getFallbackImageUrl, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
-import { exportScoreRecapPDF } from '../../utils/exportScoreRecapPDF.js';
-import { exportBARekapNilaiDOCX } from '../../utils/exportDocxFromTemplate.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import OfficialScoreRecapModal from '../scoring/OfficialScoreRecapModal.jsx';
 
@@ -155,6 +153,7 @@ export default function RekapNilaiView() {
     setIsExportingPdf(true);
     setExportProgressText('Menyusun BA (.docx)...');
     try {
+      const { exportBARekapNilaiDOCX } = await import('../../utils/exportDocxFromTemplate.js');
       const result = await exportBARekapNilaiDOCX({
         teams: competitionTeams,
         scores,
@@ -178,6 +177,7 @@ export default function RekapNilaiView() {
     setIsExportingPdf(true);
     setExportProgressText('Menyiapkan dokumen...');
     try {
+      const { exportScoreRecapPDF } = await import('../../utils/exportScoreRecapPDF.js');
       const result = await exportScoreRecapPDF({
         teams: competitionTeams,
         scores,

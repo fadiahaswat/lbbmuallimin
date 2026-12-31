@@ -36,8 +36,6 @@ import { VENUE } from '../../config.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import { formatImageUrl, getFallbackImageUrl, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
 import { getChestNumberByLot, isTestingTeam } from '../../context/competitionHelpers.js';
-import { exportBeritaAcaraPDF } from '../../utils/exportBeritaAcaraPDF.js';
-import { exportSKPemenangDOCX } from '../../utils/exportDocxFromTemplate.js';
 import { appToast, appAlert } from '../../utils/appDialog.js';
 import GoldConfetti from '../common/GoldConfetti.jsx';
 import RankMedal from '../common/RankMedal.jsx';
@@ -375,6 +373,7 @@ export default function LiveLeaderboard() {
     setIsExportingBeritaAcara(true);
     setBeritaAcaraProgress('Menyusun SK Pemenang...');
     try {
+      const { exportBeritaAcaraPDF } = await import('../../utils/exportBeritaAcaraPDF.js');
       const result = await exportBeritaAcaraPDF({
         teams: verifiedTeams,
         scores,
@@ -398,6 +397,7 @@ export default function LiveLeaderboard() {
     setIsExportingBeritaAcara(true);
     setBeritaAcaraProgress('Menyusun SK (.docx)...');
     try {
+      const { exportSKPemenangDOCX } = await import('../../utils/exportDocxFromTemplate.js');
       const result = await exportSKPemenangDOCX({
         teams: verifiedTeams,
         scores,

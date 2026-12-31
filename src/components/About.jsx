@@ -8,7 +8,7 @@ import {
   Megaphone,
   ArrowDownRight
 } from 'lucide-react';
-import logoLbb from '../assets/logo-tonti.png';
+import logoLbb from '../assets/logo-tonti-small.webp';
 
 const ABOUT_BG_PHOTO = {
   webp: '/section-tentang.webp',
@@ -28,12 +28,12 @@ export default function About() {
       {/* Background Photo Dokumentasi Bawah */}
       <div className="absolute inset-x-0 bottom-0 z-0 pointer-events-none overflow-hidden select-none">
         <picture>
-          <source srcSet={ABOUT_BG_PHOTO.webp} type="image/webp" />
+          <source srcSet={`/section-tentang-1200.webp 1200w, /section-tentang-2200.webp 2200w, ${ABOUT_BG_PHOTO.webp} 3693w`} sizes="100vw" type="image/webp" />
           <img
             src={ABOUT_BG_PHOTO.fallback}
             alt="Dokumentasi Peleton LBB Mu'allimin"
             className="w-full h-auto max-w-none block filter brightness-95 contrast-105"
-            loading="lazy"
+            width="3693" height="2077" loading="lazy" decoding="async" fetchPriority="low"
           />
         </picture>
 
@@ -53,7 +53,7 @@ export default function About() {
             <span>Profil Kegiatan</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tight mb-4 leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-[0.0055em] sm:tracking-[-0.003em] mb-4 leading-tight">
             <span>Tentang </span>
             <span className="text-amber-400">LBB MU’ALLIMIN 2027</span>
           </h2>
@@ -104,6 +104,7 @@ export default function About() {
                   <img
                     src={logoLbb}
                     alt="Logo LBB Mu'allimin 2027"
+                    width="240" height="232" loading="lazy" decoding="async"
                     className="relative w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.6)]"
                   />
                 </div>
