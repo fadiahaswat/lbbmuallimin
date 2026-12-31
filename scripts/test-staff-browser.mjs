@@ -72,7 +72,13 @@ try {
         localStorage.setItem('lbb_muallimin_current_team_id_v5', team.id);
       }
       if (role !== 'publik') localStorage.setItem('lbb_muallimin_current_user_v4', JSON.stringify(user));
-      localStorage.setItem('lbb_muallimin_teams_v5', JSON.stringify([team]));
+      let fixture = [team];
+      if (['admin','staff_home'].includes(view) && ['admin','superadmin'].includes(role)) {
+        fixture = ['SD','SMP'].flatMap(jenjang => Array.from({length: jenjang === 'SD' ? 9 : 18}, (_,i)=>({...team,jenjang,id:jenjang+i,schoolName:jenjang+' Simulasi '+i,status:'registered'})));
+        fixture.push({...team,id:'fixture-testing',jenjang:'SD',schoolName:'SD TESTING'}, {...team,id:'fixture-rejected',jenjang:'SD',status:'rejected'});
+        localStorage.setItem('lbb_muallimin_settings_v10', JSON.stringify({registrationOpen:false,quotaSD:18,quotaSMP:18}));
+      }
+      localStorage.setItem('lbb_muallimin_teams_v5', JSON.stringify(fixture));
       localStorage.setItem('lbb_muallimin_active_role_v3', role);
       localStorage.setItem('lbb_muallimin_active_view_v1', view);
     }, { role, view });
@@ -94,6 +100,17 @@ try {
             assert.equal(await page.getByText('Slot kosong',{exact:true}).count(),count);
             assert.equal(await page.getByText('★ Upacara',{exact:true}).count(),5);
           }
+        }
+      }
+      if (['admin','staff_home'].includes(view) && ['admin','superadmin'].includes(role)) {
+        for (const width of [1366,390]) {
+          await page.setViewportSize({width,height:840});
+          const text = await page.locator('body').innerText();
+          assert.match(text,/0?9\s*\/\s*0?9/);
+          assert.match(text,/18\s*\/\s*18/);
+          assert.match(text,/Pendaftaran Ditutup/i);
+          assert.doesNotMatch(text,/Sisa 9 slot/i);
+          if (view === 'staff_home') assert.match(text,/27\s*\/\s*27/);
         }
       }
       assert.deepEqual(errors, []);

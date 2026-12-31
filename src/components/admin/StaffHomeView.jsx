@@ -1,3 +1,4 @@
+import { displayRegistrationCapacity } from '../../context/competitionHelpers.js';
 import { TM_PARTICIPANT, calendarDaysWib } from '../../data/tmSchedule.mjs';
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -276,14 +277,11 @@ export default function StaffHomeView() {
 
   // --- Ringkasan Metrik Real (Responsif terhadap filter jenjang) ---
   const metrics = useMemo(() => {
-    const quotaSD = Number(settings?.quotaSD) || 18;
-    const quotaSMP = Number(settings?.quotaSMP) || 18;
+    const { closed, SD: quotaSD, SMP: quotaSMP, countSD, countSMP } = displayRegistrationCapacity(settings, teams);
     const totalQuotaAll = quotaSD + quotaSMP;
     const activeQuota = jenjangFilter === 'SD' ? quotaSD : jenjangFilter === 'SMP' ? quotaSMP : totalQuotaAll;
 
     const allActiveTeams = teams.filter(t => t && t.status !== 'rejected' && !isTestingTeam(t));
-    const countSD = allActiveTeams.filter(t => t.jenjang === 'SD').length;
-    const countSMP = allActiveTeams.filter(t => t.jenjang === 'SMP').length;
 
     const scopedTeams = jenjangFilter === 'ALL'
       ? allActiveTeams
@@ -383,6 +381,7 @@ export default function StaffHomeView() {
     const pctOf = (n, denom) => (denom > 0 ? Math.min(100, Math.round((n / denom) * 100)) : 0);
 
     return {
+      closed,
       quotaSD,
       quotaSMP,
       activeQuota,
@@ -433,7 +432,7 @@ export default function StaffHomeView() {
   const effectiveOpsMode = opsModeOverride || (metrics.checkedInCount > 0 || metrics.scoredCount > 0 ? 'hari_h' : 'pra_lomba');
 
   const tahapanBars = [
-    { label: 'Kuota', pct: metrics.quotaPct, detail: `${metrics.totalFilled}/${metrics.activeQuota} tim` },
+    { label: metrics.closed ? 'Peserta Hari-H' : 'Kuota', pct: metrics.quotaPct, detail: `${metrics.totalFilled}/${metrics.activeQuota} tim` },
     { label: 'Sah', pct: metrics.verifiedPct, detail: `${metrics.verifiedCount}/${metrics.totalFilled} tim` },
     { label: 'Undi', pct: metrics.drawnPct, detail: `${metrics.drawnCount}/${metrics.totalFilled} tim` },
     { label: 'Basecamp', pct: metrics.basecampPct, detail: `${metrics.plottedBasecampCount}/${metrics.totalFilled} tim` },
@@ -641,7 +640,7 @@ export default function StaffHomeView() {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-500">Penerimaan Dana</span>
                 <span className="rounded-full bg-[#F6F7F9] px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
-                  {metrics.wave1Count > 0 ? `G1: ${metrics.wave1Count} · G2: ${metrics.wave2Count}` : `${metrics.paidCount}/${metrics.activeQuota} lunas`}
+                  {metrics.wave1Count > 0 ? `G1: ${metrics.wave1Count} · G2: ${metrics.wave2Count}` : `${metrics.paidCount}/${metrics.totalFilled} lunas`}
                 </span>
               </div>
 
@@ -653,7 +652,7 @@ export default function StaffHomeView() {
                   {formatCompactRp(metrics.totalRevenue)}
                 </p>
                 <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 tabular-nums">
-                  {metrics.paidCount}/{metrics.activeQuota} lunas
+                  {metrics.paidCount}/{metrics.totalFilled} lunas
                 </span>
               </div>
 
@@ -698,7 +697,7 @@ export default function StaffHomeView() {
                     {metrics.countSD}<span className="text-xs font-medium text-slate-400">/{metrics.quotaSD}</span>
                   </p>
                   <p className={`mt-1 text-[10.5px] font-semibold ${metrics.countSD >= metrics.quotaSD ? 'text-emerald-600' : 'text-amber-600'}`}>
-                    {metrics.countSD >= metrics.quotaSD ? 'Kuota Penuh' : `Sisa ${metrics.quotaSD - metrics.countSD} slot`}
+                    {metrics.closed ? 'Pendaftaran Ditutup' : metrics.countSD >= metrics.quotaSD ? 'Kuota Penuh' : `Sisa ${metrics.quotaSD - metrics.countSD} slot`}
                   </p>
                 </button>
 
@@ -719,7 +718,7 @@ export default function StaffHomeView() {
                     {metrics.countSMP}<span className="text-xs font-medium text-slate-400">/{metrics.quotaSMP}</span>
                   </p>
                   <p className={`mt-1 text-[10.5px] font-semibold ${metrics.countSMP >= metrics.quotaSMP ? 'text-emerald-600' : 'text-blue-600'}`}>
-                    {metrics.countSMP >= metrics.quotaSMP ? 'Kuota Penuh' : `Sisa ${metrics.quotaSMP - metrics.countSMP} slot`}
+                    {metrics.closed ? 'Pendaftaran Ditutup' : metrics.countSMP >= metrics.quotaSMP ? 'Kuota Penuh' : `Sisa ${metrics.quotaSMP - metrics.countSMP} slot`}
                   </p>
                 </button>
               </div>
@@ -738,7 +737,7 @@ export default function StaffHomeView() {
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-slate-500">
                   <span>
-                    <strong className="text-slate-900 tabular-nums">{metrics.totalFilled}</strong> / {metrics.activeQuota} peleton terisi
+                    <strong className="text-slate-900 tabular-nums">{metrics.totalFilled}</strong> / {metrics.activeQuota} {metrics.closed ? 'peleton hari-H' : 'peleton terisi'}
                   </span>
                   <span className="font-semibold text-slate-900 tabular-nums">{metrics.quotaPct}%</span>
                 </div>

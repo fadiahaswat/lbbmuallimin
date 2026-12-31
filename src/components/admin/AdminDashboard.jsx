@@ -1,3 +1,4 @@
+import { displayRegistrationCapacity } from '../../context/competitionHelpers.js';
 import React, { useState, useMemo, useEffect } from 'react';
 import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -223,10 +224,7 @@ function AdminDashboardContent() {
 
   // Statistics (kecualikan data testing agar kuota & dana akurat)
   const realTeams = teams.filter(t => t && !isTestingTeam(t));
-  const targetQuotaSD = settings?.quotaSD || 18;
-  const targetQuotaSMP = settings?.quotaSMP || 18;
-  const countSD = realTeams.filter(t => t.jenjang === 'SD' && t.status !== 'rejected').length;
-  const countSMP = realTeams.filter(t => t.jenjang === 'SMP' && t.status !== 'rejected').length;
+  const { SD: targetQuotaSD, SMP: targetQuotaSMP, countSD, countSMP } = displayRegistrationCapacity(settings, teams);
   const totalRevenue = calculateRegistrationRevenue(realTeams);
 
   // Detailed stats for 4 stages:
@@ -264,7 +262,7 @@ function AdminDashboardContent() {
 
   const totalQuota = targetQuotaSD + targetQuotaSMP;
   const totalFilled = countSD + countSMP;
-  const quotaPercent = totalQuota > 0 ? Math.min(100, Math.round((totalFilled / totalQuota) * 100)) : 0;
+  const paymentPercent = totalFilled > 0 ? Math.min(100, Math.round((stage1AccCount / totalFilled) * 100)) : 0;
   const totalPending = stage1PendingCount + stage2PendingCount;
 
   const sdPct = targetQuotaSD > 0 ? Math.min(100, Math.round((countSD / targetQuotaSD) * 100)) : 0;
@@ -311,7 +309,7 @@ function AdminDashboardContent() {
           : `Rp${totalRevenue.toLocaleString('id-ID')}`,
       valTitle: `Rp${totalRevenue.toLocaleString('id-ID')}`,
       max: null,
-      pct: quotaPercent,
+      pct: paymentPercent,
       note: `${stage1AccCount} Peleton Lunas`,
       statusColor: stage1AccCount > 0 ? 'text-emerald-400' : 'text-slate-400',
       dotColor: stage1AccCount > 0 ? 'bg-emerald-400' : 'bg-slate-500',

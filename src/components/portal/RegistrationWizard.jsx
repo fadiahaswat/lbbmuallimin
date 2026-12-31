@@ -13,7 +13,7 @@ import {
   Clock
 } from 'lucide-react';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
-import { findTeamByEmail } from '../../context/competitionHelpers.js';
+import { findTeamByEmail, isTestingTeam } from '../../context/competitionHelpers.js';
 import { PAYMENT, CONTACT, EVENT, DOWNLOADS } from '../../config.js';
 import logoImg from '../../assets/logo-tonti.png';
 import titleLogoImg from '../../assets/title-logo.png';
@@ -85,8 +85,8 @@ export default function RegistrationWizard({ isOpen, onClose }) {
   // Quota calculation per jenjang (abaikan tim yang ditolak / rejected)
   const quotaSD = settings?.quotaSD || 18;
   const quotaSMP = settings?.quotaSMP || 18;
-  const registeredSD = (teams || []).filter(t => t.jenjang === 'SD' && t.status !== 'rejected').length;
-  const registeredSMP = (teams || []).filter(t => t.jenjang === 'SMP' && t.status !== 'rejected').length;
+  const registeredSD = (teams || []).filter(t => t.jenjang === 'SD' && t.status !== 'rejected' && !isTestingTeam(t)).length;
+  const registeredSMP = (teams || []).filter(t => t.jenjang === 'SMP' && t.status !== 'rejected' && !isTestingTeam(t)).length;
   const isSDFull = registeredSD >= quotaSD;
   const isSMPFull = registeredSMP >= quotaSMP;
   const isRegOpenMaster = settings?.registrationOpen !== false;

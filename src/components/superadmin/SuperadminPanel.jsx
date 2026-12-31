@@ -1,3 +1,4 @@
+import { displayRegistrationCapacity, isTestingTeam } from '../../context/competitionHelpers.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appAlert, appConfirm, appToast } from '../../utils/appDialog.js';
@@ -183,8 +184,8 @@ export default function SuperadminPanel() {
     });
   }, [settings?.beritaAcaraUrlSD, settings?.beritaAcaraUrlSMP]);
 
-  const currentCountSD = (teams || []).filter(t => t.jenjang === 'SD' && t.status !== 'rejected').length;
-  const currentCountSMP = (teams || []).filter(t => t.jenjang === 'SMP' && t.status !== 'rejected').length;
+  const currentCountSD = (teams || []).filter(t => t.jenjang === 'SD' && t.status !== 'rejected' && !isTestingTeam(t)).length;
+  const currentCountSMP = (teams || []).filter(t => t.jenjang === 'SMP' && t.status !== 'rejected' && !isTestingTeam(t)).length;
 
   const [quotaForm, setQuotaForm] = useState(() => ({
     sd: settings?.quotaSD || 18,
@@ -742,7 +743,7 @@ export default function SuperadminPanel() {
               onValueChange={setActiveSectionTab}
               options={[
                 { id: 'staff', label: 'Akun & Role Petugas', badge: staffUsers.length, icon: Shield },
-                { id: 'quota', label: 'Kuota Kontingen', badge: `${quotaForm.sd}/${quotaForm.smp}`, icon: Users },
+                { id: 'quota', label: 'Kuota Pendaftaran', badge: settings?.registrationOpen === false ? 'Ditutup' : `${quotaForm.sd}/${quotaForm.smp}`, icon: Users },
                 { id: 'dates', label: 'Jadwal & Lini Masa', badge: '6 Tahap', icon: Calendar },
                 { id: 'links', label: 'Tautan Berita Acara', badge: 'Drive', icon: ExternalLink },
               ].map((t) => {
@@ -943,10 +944,10 @@ export default function SuperadminPanel() {
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-xs sm:text-sm font-black uppercase text-slate-900">
-                    Batas Kuota Peleton SD/MI &amp; SMP/MTs
+                    Batas Pendaftaran (Kuota Awal) SD/MI &amp; SMP/MTs
                   </h3>
                   <p className="text-[11px] text-slate-500">
-                    Pendaftaran otomatis terkunci saat jumlah peleton mencapai target kuota.
+                    Pendaftaran otomatis terkunci saat jumlah peleton mencapai target kuota. {settings?.registrationOpen === false && 'Pendaftaran ditutup. Batas awal ini bukan jumlah peserta operasional Hari-H.'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -986,6 +987,11 @@ export default function SuperadminPanel() {
                 </div>
               </div>
 
+              {settings?.registrationOpen === false && (
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs font-semibold">
+                  Peserta Hari-H: SD/MI {currentCountSD}/{displayRegistrationCapacity(settings, teams).SD} · SMP/MTs {currentCountSMP}/{displayRegistrationCapacity(settings, teams).SMP}
+                </div>
+              )}
               {quotaError && (
                 <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
                   {quotaError}
@@ -1001,9 +1007,9 @@ export default function SuperadminPanel() {
                       <span className="text-xs font-black uppercase text-slate-900">Tingkat SD / MI</span>
                     </div>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Terdaftar: <strong className="font-mono text-slate-900">{currentCountSD}</strong> · Sisa:{' '}
+                      Terdaftar: <strong className="font-mono text-slate-900">{currentCountSD}</strong> · {settings?.registrationOpen === false ? 'Slot dibuka:' : 'Sisa:'}{' '}
                       <strong className="font-mono text-emerald-600">
-                        {Math.max(0, (parseInt(quotaForm.sd, 10) || 0) - currentCountSD)}
+                        {settings?.registrationOpen === false ? 0 : Math.max(0, (parseInt(quotaForm.sd, 10) || 0) - currentCountSD)}
                       </strong>
                     </p>
                   </div>
@@ -1042,9 +1048,9 @@ export default function SuperadminPanel() {
                       <span className="text-xs font-black uppercase text-slate-900">Tingkat SMP / MTs</span>
                     </div>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Terdaftar: <strong className="font-mono text-slate-900">{currentCountSMP}</strong> · Sisa:{' '}
+                      Terdaftar: <strong className="font-mono text-slate-900">{currentCountSMP}</strong> · {settings?.registrationOpen === false ? 'Slot dibuka:' : 'Sisa:'}{' '}
                       <strong className="font-mono text-emerald-600">
-                        {Math.max(0, (parseInt(quotaForm.smp, 10) || 0) - currentCountSMP)}
+                        {settings?.registrationOpen === false ? 0 : Math.max(0, (parseInt(quotaForm.smp, 10) || 0) - currentCountSMP)}
                       </strong>
                     </p>
                   </div>

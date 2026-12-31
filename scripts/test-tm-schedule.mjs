@@ -51,3 +51,13 @@ for (const [jenjang,bibs,ceremony] of [
 assert.equal(HARI_H_SCHEDULE.SD.at(-1).startTampil,'10.00 WIB');
 assert.equal(HARI_H_SCHEDULE.SMP.at(-1).startTampil,'13.15 WIB');
 console.log('Draw matrices, ceremony, capacity, reserved slots and Apps Script swaps PASS');
+
+import { displayRegistrationCapacity } from '../src/context/competitionHelpers.js';
+const entries = ['SD','SMP'].flatMap(jenjang => Array.from({length: jenjang === 'SD' ? 9 : 18}, (_,i)=>({jenjang,id:jenjang+i,schoolName:jenjang+' '+i,status:'registered'})));
+entries.push({jenjang:'SD',schoolName:'TESTING',status:'registered'}, {jenjang:'SMP',schoolName:'SMP rejected',status:'rejected'});
+const historical = {registrationOpen:false,quotaSD:18,quotaSMP:18};
+assert.deepEqual(displayRegistrationCapacity(historical,entries),{closed:true,SD:9,SMP:18,countSD:9,countSMP:18});
+assert.deepEqual(displayRegistrationCapacity({...historical,registrationOpen:true},entries),{closed:false,SD:18,SMP:18,countSD:9,countSMP:18});
+assert.equal(historical.quotaSD,18);
+assert.equal(displayRegistrationCapacity(historical,[]).countSD,0);
+console.log('Operational capacity 9+18, testing/rejected exclusions, historical ceiling unchanged PASS');

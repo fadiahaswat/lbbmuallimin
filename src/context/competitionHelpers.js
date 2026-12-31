@@ -488,3 +488,17 @@ export function calculateRegistrationRevenue(teams = []) {
 }
 
 
+
+// The registration ceiling remains configurable in the database. Once
+// registration is closed, dashboards show the confirmed operational draw plan.
+export function displayRegistrationCapacity(settings, teams = []) {
+  const closed = settings?.registrationOpen === false;
+  const active = teams.filter(t => t && t.status !== 'rejected' && !isTestingTeam(t));
+  const SD = closed ? LOTTERY_CHEST_MAP.SD.length : (Number(settings?.quotaSD) || 18);
+  const SMP = closed ? LOTTERY_CHEST_MAP.SMP.length : (Number(settings?.quotaSMP) || 18);
+  return {
+    closed, SD, SMP,
+    countSD: active.filter(t => t.jenjang === 'SD').length,
+    countSMP: active.filter(t => t.jenjang === 'SMP').length,
+  };
+}

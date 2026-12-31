@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { COMPETITION, PAYMENT, CLIPBOARD } from '../config.js';
 import { useCompetition } from '../context/CompetitionContext.jsx';
-import { isTestingTeam } from '../context/competitionHelpers.js';
+import { displayRegistrationCapacity } from '../context/competitionHelpers.js';
 import CountdownTimer from './CountdownTimer.jsx';
 import RegisteredSchoolsShowcase from './RegisteredSchoolsShowcase.jsx';
 
@@ -101,10 +101,7 @@ export default function Registration() {
   const [copied, setCopied] = useState(false);
 
   // Perhitungan kuota & slot tersisa realtime (abaikan tim yang ditolak / rejected)
-  const totalTargetSD = settings?.quotaSD || COMPETITION.SD.TARGET_PLATOONS || 18;
-  const totalTargetSMP = settings?.quotaSMP || COMPETITION.SMP.TARGET_PLATOONS || 18;
-  const registeredSD = (teams || []).filter(t => t.jenjang === 'SD' && t.status !== 'rejected' && !isTestingTeam(t)).length;
-  const registeredSMP = (teams || []).filter(t => t.jenjang === 'SMP' && t.status !== 'rejected' && !isTestingTeam(t)).length;
+  const { SD: totalTargetSD, SMP: totalTargetSMP, countSD: registeredSD, countSMP: registeredSMP } = displayRegistrationCapacity(settings, teams);
   const remainingSD = Math.max(0, totalTargetSD - registeredSD);
   const remainingSMP = Math.max(0, totalTargetSMP - registeredSMP);
   const totalRemaining = remainingSD + remainingSMP;
@@ -183,6 +180,11 @@ export default function Registration() {
                 <div>
                   <h2 className="font-black text-[clamp(1.7rem,5vw,2.75rem)] leading-[1.08] tracking-tight">Sampai jumpa pada <span className="text-amber-300">Technical Meeting!</span></h2>
                   <p className="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-300">Terima kasih atas antusiasme seluruh peserta LBB Mu’allimin 2027. Pendaftaran telah ditutup tanpa penambahan kuota.</p>
+                  <div aria-label="Peserta Hari-H" className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+                    <span className="rounded-lg bg-white/10 px-3 py-2">SD/MI {registeredSD}/{totalTargetSD}</span>
+                    <span className="rounded-lg bg-white/10 px-3 py-2">SMP/MTs {registeredSMP}/{totalTargetSMP}</span>
+                    <span className="rounded-lg bg-white/10 px-3 py-2">Total {registeredSD + registeredSMP}/{totalTargetSD + totalTargetSMP}</span>
+                  </div>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/20 px-4 sm:px-5">
                   <div className="flex gap-3 py-3.5 items-start border-b border-white/10">
