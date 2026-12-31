@@ -4,26 +4,20 @@ import { formatImageUrl } from '../services/sheetService.js';
  * Mapping Resmi Nomor Urut Tampil ke Nomor Dada Peleton
  * Berpasangan saat Technical Meeting (TM)
  */
-export const LOTTERY_CHEST_MAP = {
-  // SD: Seluruh digit wajib angka GANJIL (1, 3, 5, 7, 9) tanpa angka genap sama sekali
-  SD: [
-    '111', '113', '115', '117', '119',
-    '131', '133', '135', '137', '139',
-    '151', '153', '155', '157', '159',
-    '171', '173', '175', '177', '179',
-    '191', '193', '195', '197', '199',
-    '311', '313', '315', '317', '319',
-  ],
-  // SMP: Seluruh digit wajib angka GENAP (0, 2, 4, 6, 8) tanpa angka ganjil sama sekali
-  SMP: [
-    '222', '224', '226', '228',
-    '240', '242', '244', '246', '248',
-    '260', '262', '264', '266', '268',
-    '280', '282', '284', '286', '288',
-    '400', '402', '404', '406', '408',
-    '420', '422', '424', '426', '428',
-  ],
-};
+// Actual approved draw pool; original registration quota remains 18 per level.
+export const LOTTERY_CHEST_MAP = Object.freeze({
+  SD: Object.freeze(['111','113','115','117','119','131','133','135','137']),
+  SMP: Object.freeze(['222','224','226','228','240','242','244','246','248','260','262','264','266','268','280','282','284','286'])
+});
+
+export function getOccupiedSlotCount(jenjang) {
+  return LOTTERY_CHEST_MAP[jenjang]?.length || 0;
+}
+
+export function isOpeningCeremonySlot(jenjang, lotNumber) {
+  const n=Number(lotNumber);
+  return Number.isInteger(n) && n>=6 && n<=10 && n<=getOccupiedSlotCount(jenjang);
+}
 
 /**
  * Dapatkan Nomor Dada resmi berdasarkan Jenjang dan Urutan Tampil (lotNumber 1-indexed)
@@ -32,35 +26,10 @@ export const LOTTERY_CHEST_MAP = {
  * - SMP/MTs: Seluruh 3 digit WAJIB GENAP (contoh: 222, 240, bukan 230 karena ada angka 3 ganjil).
  */
 export function getChestNumberByLot(jenjang, lotNumber) {
-  if (!lotNumber || isNaN(lotNumber)) return '';
-  const num = parseInt(lotNumber, 10);
-  if (num < 1) return '';
-  const jKey = String(jenjang || '').toUpperCase().includes('SD') ? 'SD' : 'SMP';
-  const list = LOTTERY_CHEST_MAP[jKey] || [];
-  if (list[num - 1]) return list[num - 1];
-
-  // Algoritma murni digit ganjil (SD) & genap (SMP) jika kuota melampaui daftar
-  if (jKey === 'SD') {
-    const oddDigits = ['1', '3', '5', '7', '9'];
-    let idx = num - 1;
-    const d3 = oddDigits[idx % 5];
-    idx = Math.floor(idx / 5);
-    const d2 = oddDigits[idx % 5];
-    idx = Math.floor(idx / 5);
-    const d1 = oddDigits[idx % 5];
-    return `${d1}${d2}${d3}`;
-  } else {
-    // SMP: 222 adalah item pertama (idx 0)
-    const evenDigits = ['0', '2', '4', '6', '8'];
-    const evenHundreds = ['2', '4', '6', '8'];
-    let idx = num - 1;
-    const d3 = evenDigits[idx % 5];
-    idx = Math.floor(idx / 5);
-    const d2 = evenDigits[idx % 5];
-    idx = Math.floor(idx / 5);
-    const d1 = evenHundreds[idx % 4];
-    return `${d1}${d2}${d3}`;
-  }
+  const n = Number(lotNumber);
+  const key = String(jenjang || '').toUpperCase();
+  if (!Number.isInteger(n) || n<1) return '';
+  return LOTTERY_CHEST_MAP[key]?.[n-1] || '';
 }
 
 /**

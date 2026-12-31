@@ -802,7 +802,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
                 icon={<ExternalLink className="w-4 h-4 text-slate-500" />}
               >
                 <a
-                  href={DOWNLOADS?.[0]?.url || "/juknis-lbb-muallimin-2027-revisi-20261229.pdf"}
+                  href={DOWNLOADS?.[0]?.url || "/juknis-lbb-muallimin-2027-revisi-operasional-20261229.pdf"}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

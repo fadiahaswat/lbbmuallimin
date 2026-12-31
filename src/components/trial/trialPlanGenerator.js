@@ -1,3 +1,4 @@
+import { getOccupiedSlotCount } from '../../context/competitionHelpers.js';
 /**
  * src/components/trial/trialPlanGenerator.js
  * 
@@ -63,8 +64,8 @@ export function isTeamWillingToTrial(team) {
  */
 export function generateSmartTrialPlan(allTeams = []) {
   const result = {
-    SD: { slots: new Array(18).fill(null), declinedIds: [] },
-    SMP: { slots: new Array(18).fill(null), declinedIds: [] }
+    SD: { slots: new Array(getOccupiedSlotCount("SD")).fill(null), declinedIds: [] },
+    SMP: { slots: new Array(getOccupiedSlotCount("SMP")).fill(null), declinedIds: [] }
   };
 
   ['SD', 'SMP'].forEach((jenjangKey) => {
@@ -139,8 +140,9 @@ export function generateSmartTrialPlan(allTeams = []) {
       });
     });
 
-    const slots = new Array(18).fill(null);
-    flattenedTeams.slice(0, 18).forEach((team, idx) => {
+    const capacity = getOccupiedSlotCount(jenjangKey);
+    const slots = new Array(capacity).fill(null);
+    flattenedTeams.slice(0, capacity).forEach((team, idx) => {
       slots[idx] = team.id;
     });
 

@@ -14,7 +14,7 @@ const fmtRange = (startMins, endMins) =>
 
 const buildUjiCobaSlots = (jenjang) => {
   const isSD = jenjang === 'SD';
-  const chestList = LOTTERY_CHEST_MAP[jenjang].slice(0, 18);
+  const chestList = LOTTERY_CHEST_MAP[jenjang];
   const effectiveMins = isSD ? 8 : 12;
 
   return chestList.map((chest, idx) => {
@@ -35,7 +35,7 @@ const buildUjiCobaSlots = (jenjang) => {
       finishArena: fmtTime(finishArenaMins),
       exitArena: fmtTime(exitArenaMins),
       leaveCampus: `Maks. ${fmtTime(exitArenaMins + 30)}`,
-      allocation: isSD ? '8 Mnt Bersih + 5 Mnt Transisi' : '12 Mnt Bersih + 5 Mnt Transisi',
+      allocation: isSD ? '8 Mnt Bersih + 5 Mnt Transisi + 2 Mnt Buffer' : '12 Mnt Bersih + 3 Mnt Transisi',
       session: 'Uji Coba Paralel (07.00 - 11.30 WIB)',
     };
   });
@@ -43,7 +43,7 @@ const buildUjiCobaSlots = (jenjang) => {
 
 const buildHariHSlots = (jenjang) => {
   const isSD = jenjang === 'SD';
-  const chestList = LOTTERY_CHEST_MAP[jenjang].slice(0, 18);
+  const chestList = LOTTERY_CHEST_MAP[jenjang];
   const durationMins = isSD ? 8 : 12;
   const warningMins = isSD ? 7 : 11;
 

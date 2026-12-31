@@ -326,10 +326,10 @@ export default function JuknisPenilaianSection({ embedded = false }) {
                     </span>
                     <div>
                       <span className="font-bold text-base md:text-lg text-white block">
-                        B. PROSEDUR BACKUP DAN MITIGASI GANGGUAN SISTEM E-PENILAIAN
+                        B. PENILAIAN FISIK, REKAP DIGITAL & MITIGASI GANGGUAN
                       </span>
                       <span className="text-xs text-slate-400 font-normal">
-                        3 Ketentuan Penanganan Gangguan & Prosedur Manual Cadangan
+                        3 Ketentuan Penilaian Fisik, Verifikasi & Penanganan Gangguan
                       </span>
                     </div>
                   </div>

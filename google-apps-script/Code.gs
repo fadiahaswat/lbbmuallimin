@@ -523,6 +523,24 @@ function validateTeamAttachmentWrite_(item, existing) {
 }
 
 // Deadline in WIB: the entire displayed 23.59 minute is still open.
+function validateDayHCheckIn_(item, previous, now) {
+  if (now < Date.parse('2027-01-24T09:00:00+07:00')) return true;
+  function checked(t) { return t && (t.checkedIn === true || String(t.checkedIn).toLowerCase()==='true' ||
+    t.checkIn?.checkedIn === true || t.basecampLogistics?.ktpDeposited === true); }
+  // Corrections and later processing of an already checked-in team remain possible.
+  return !checked(item) || Boolean(checked(previous));
+}
+function validateDrawPool_(item, previous) {
+  if (!Object.prototype.hasOwnProperty.call(item,'lotNumber') && !Object.prototype.hasOwnProperty.call(item,'chestNumber')) return true;
+  var n = Object.prototype.hasOwnProperty.call(item,'lotNumber') ? item.lotNumber : previous?.lotNumber;
+  var ch = Object.prototype.hasOwnProperty.call(item,'chestNumber') ? item.chestNumber : previous?.chestNumber;
+  if (previous && String(n||'')===String(previous.lotNumber||'') && String(ch||'')===String(previous.chestNumber||'')) return true;
+  if (!n) return !ch;
+  var jenjang=item.jenjang || previous?.jenjang;
+  var pool=jenjang==='SD' ? ['111','113','115','117','119','131','133','135','137'] : jenjang==='SMP' ? ['222','224','226','228','240','242','244','246','248','260','262','264','266','268','280','282','284','286'] : [];
+  var expected=pool[Number(n)-1];
+  return Boolean(Number.isInteger(Number(n)) && expected && String(ch||'').replace(/^(SD|SMP)-/,'')===expected);
+}
 function participantDeadlineGuard_(item, previous, now) {
   if (!previous) return '';
   function clean(value) {
@@ -1016,6 +1034,10 @@ function doPost(e) {
             (item.role !== 'superadmin' || String(item.disabled).toLowerCase() === 'true')) return denied_('Setidaknya satu superadmin aktif wajib tersedia.');
         item = Object.assign({}, item, {email:String(item.email).trim().toLowerCase()});
       }
+      if (tableName === 'staging') {
+        var previousStaging=readSheetData(sheet).find(function(row){return String(row.id || row.teamId)===String(item.id || item.teamId);});
+        if (!validateDayHCheckIn_(item,previousStaging,Date.now())) return denied_('Registrasi ulang hari-H ditutup tepat 09.00 WIB.');
+      }
       if (tableName === 'settings') {
         var current = readSheetData(sheet)[0] || { id: 'competition_settings' };
         if (actor.role === 'checkin') item = pick_(item, 'basecampPublished basecampRatifiedAt');
@@ -1106,6 +1128,7 @@ function doPost(e) {
       // Validate all incoming team references while holding the write lock.
       if (tableName === 'teams') {
         var previousTeam=existingTeamsForCheck.find(function(t){return String(t.id) === String(item.id);});
+        if (!validateDrawPool_(item,previousTeam)) return denied_('Nomor undian atau nomor dada di luar pool resmi.');
         item = validateTeamAttachmentWrite_(item,previousTeam);
         if (actor.role === 'peserta' && previousTeam) {
           var closedError=participantDeadlineGuard_(item,previousTeam,Date.now());
@@ -1138,8 +1161,13 @@ function doPost(e) {
       if (!Array.isArray(items)) items = [items];
 
       var count = 0;
+      if (tableName === 'staging') {
+        var oldStaging=readSheetData(sheet);
+        if (items.some(function(item){return !validateDayHCheckIn_(item,oldStaging.find(function(row){return String(row.id || row.teamId)===String(item.id || item.teamId);}),Date.now());})) return denied_('Registrasi ulang hari-H ditutup tepat 09.00 WIB.');
+      }
       if (tableName === 'teams') {
         var priorTeams = readSheetData(sheet);
+        if (items.some(function(item){return !validateDrawPool_(item,priorTeams.find(function(t){return String(t.id)===String(item.id);}));})) return denied_('Nomor undian atau nomor dada di luar pool resmi.');
         items.forEach(function(item) { var previous=priorTeams.find(function(t){return String(t.id)===String(item.id);}); validateTeamAttachmentWrite_(item,previous); });
         items.forEach(function(item) { var previous=priorTeams.find(function(t){return String(t.id)===String(item.id);}); prepareSchoolLogo_(item,previous); });
       }

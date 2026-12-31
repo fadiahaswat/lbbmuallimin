@@ -16,7 +16,7 @@ export const JUKNIS_PENILAIAN_CHAPTERS = [
       {
         number: 1,
         title: 'Mekanisme dan Aspek Penilaian Dewan Juri',
-        content: `Penilaian dilakukan secara objektif dan independen oleh 6 Dewan Juri (unsur TNI, POLRI, dan Profesional: 3 Juri Arena 1 (SD) & 3 Juri Arena 2 (SMP)). Dewan Juri menilai performa materi PBB Peleton dan Komandan Peleton (Danton) secara simultan dalam satu lembar penilaian terpadu. Keputusan Dewan Juri mengenai mutu gerakan bersifat mutlak dan tidak dapat diganggu gugat.`
+        content: `Penilaian dilakukan secara objektif dan independen oleh 6 Dewan Juri (unsur TNI, POLRI, dan Profesional: 3 Juri Arena 1 (SD) & 3 Juri Arena 2 (SMP)). Dewan Juri menilai PBB Peleton dan Danton secara simultan pada lembar fisik resmi; 2 Asisten Juri dari Teknis Lapangan membantu pengawasan. Keputusan Dewan Juri mengenai mutu gerakan bersifat mutlak dan tidak dapat diganggu gugat.`
       },
       {
         number: 2,
@@ -115,7 +115,7 @@ export const JUKNIS_PENILAIAN_CHAPTERS = [
       {
         number: 9,
         title: 'Transparansi Nilai (Akses e-Rekapitulasi Berbasis Akun Gmail Peleton)',
-        content: `Publikasi rekapitulasi nilai peleton menerapkan sistem rilis bertahap (rolling release) pada portal resmi https://lbb.tontimuallimin.com dengan estimasi waktu ±1 (satu) jam setelah peleton menyelesaikan penampilan. Official peleton dapat mengakses lembar rekapitulasi nilai secara privat menggunakan akun Gmail resmi yang terdaftar saat registrasi.`
+        content: `Divisi Juri & Penilaian menginput rekap dari lembar fisik dan memverifikasi serta mengesahkan sebelum publikasi. Publikasi rekapitulasi nilai peleton menerapkan sistem rilis bertahap (rolling release) pada portal resmi https://lbb.tontimuallimin.com dengan estimasi waktu ±1 (satu) jam setelah peleton menyelesaikan penampilan. Official peleton dapat mengakses lembar rekapitulasi nilai secara privat menggunakan akun Gmail resmi yang terdaftar saat registrasi.`
       },
       {
         number: 10,
@@ -133,22 +133,22 @@ export const JUKNIS_PENILAIAN_CHAPTERS = [
   {
     id: 'bab-b',
     letter: 'B',
-    title: 'PROSEDUR BACKUP DAN MITIGASI GANGGUAN SISTEM E-PENILAIAN',
+    title: 'PROSEDUR PENILAIAN FISIK, REKAP DIGITAL DAN MITIGASI GANGGUAN',
     points: [
       {
         number: 1,
-        title: 'Penerapan Prosedur Manual Fisik Saat Gangguan',
-        content: `Apabila terjadi gangguan teknis atau koneksi pada sistem digital e-penilaian (input nilai juri, kalkulasi skor, portal rilis nilai, dan database), panitia menerapkan prosedur pencatatan manual fisik untuk menjamin kelancaran lomba.`
+        title: 'Penilaian Fisik sebagai Sumber Utama',
+        content: `Enam juri (3 tiap arena) menilai dengan lembar fisik resmi sejak awal. Gangguan sistem digital tidak menghentikan pencatatan atau penampilan.`
       },
       {
         number: 2,
         title: 'Pencatatan Formulir Fisik Oleh Juri',
-        content: `Juri dan/atau Asisten Juri mencatat nilai secara manual pada formulir fisik yang telah disiapkan panitia. Catatan fisik tersebut menjadi dokumen otentik dan dasar verifikasi saat sistem kembali normal.`
+        content: `Juri mencatat nilai pada formulir fisik resmi. Dua Asisten Juri dari Teknis Lapangan membantu pengawasan, bukan menggantikan penilaian juri. Lembar fisik menjadi dokumen otentik.`
       },
       {
         number: 3,
-        title: 'Input dan Verifikasi Ulang Pasca-Pemulihan',
-        content: `Setelah sistem berfungsi normal, operator dan panitia berwenang melakukan input dan verifikasi ulang data berdasarkan lembar fisik yang sah.`
+        title: 'Rekap Digital, Verifikasi dan Pemulihan',
+        content: `Divisi Juri & Penilaian menginput lembar fisik ke sistem, memverifikasi, dan mengesahkan sebelum rilis. Saat sistem pulih, rekap dilanjutkan berdasarkan lembar fisik yang sah.`
       }
     ]
   },
@@ -161,7 +161,7 @@ export const JUKNIS_PENILAIAN_CHAPTERS = [
       {
         number: 1,
         title: 'Upacara Pembukaan',
-        content: 'Peleton yang diwajibkan mengikuti Upacara Pembukaan (SD/SMP Urutan Tampil 6 s.d. 10) tetapi tidak hadir dikenai penalti sebesar -150 poin. Peleton yang terlambat hadir dikenai penalti sebesar -50 poin untuk setiap kelipatan keterlambatan 5 menit. Penalti berlaku terhadap nilai Peleton.'
+        content: 'Peleton yang diwajibkan mengikuti Upacara Pembukaan (SD urutan 6–9; SMP urutan 6–10) tetapi tidak hadir dikenai penalti sebesar -150 poin. Peleton yang terlambat hadir dikenai penalti sebesar -50 poin untuk setiap kelipatan keterlambatan 5 menit. Penalti berlaku terhadap nilai Peleton.'
       },
       {
         number: 2,
@@ -259,7 +259,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         title: 'Alokasi Kuota Peserta',
         sub: [
           `a. Kuota total peserta dibatasi sebanyak 36 peleton se-Daerah Istimewa Yogyakarta dengan pembagian berimbang:\n1) Tingkat SD/MI Sederajat: Kuota 18 Peleton.\n2) Tingkat SMP/MTs Sederajat: Kuota 18 Peleton.`,
-          `b. Setiap sekolah/madrasah diperkenankan mengirimkan paling banyak 2 (dua) peleton (dapat berupa peleton putra, peleton putri, maupun peleton campuran).`
+          `b. Realisasi akhir: 27 peleton lunas (9 SD/MI, 18 SMP/MTs) dari 19 sekolah. Setiap sekolah/madrasah diperkenankan mengirimkan paling banyak 2 (dua) peleton (dapat berupa peleton putra, peleton putri, maupun peleton campuran).`
         ]
       },
       {
@@ -280,7 +280,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
           `b. Pembayaran disetorkan via transfer perbankan ke rekening resmi panitia:\n1) Bank Tujuan: Bank Syariah Indonesia (BSI)\n2) Nomor Rekening: 2600051817\n3) Atas Nama: ADMISI HUMAS DAN KERJA SAMA\n4) Format Berita Transfer (Wajib): NAMA SEKOLAH_JUMLAH PELETON (Contoh: MTS MUALLIMIN YK_1).`,
           `c. Ketentuan Nominal Pembayaran (Tarif Gelombang 2):\n1) 1 (satu) peleton: Rp400.108,00\n2) 2 (dua) peleton: Rp800.108,00`,
           `d. Bukti transfer asli (struk ATM/teller atau tangkapan layar m-banking yang jelas) wajib diunggah pada formulir digital pendaftaran.`,
-          `e. Setiap peleton terdaftar berhak mendapatkan fasilitas: ruang kelas (basecamp), 1 (satu) dus air minum kemasan botol per peleton saat registrasi ulang, 3 (tiga) buah kartu tanda pengenal (ID card) resmi (1 official dan 2 pendukung resmi), nomor dada peleton, 2 (dua) kantong sampah terpilah, akses parkir, serta sertifikat elektronik resmi bagi pemenang.`
+          `e. Setiap peleton terdaftar berhak mendapatkan fasilitas: ruang kelas basecamp bersama peleton dari sekolah yang sama (19 ruang dan 19 LO sekolah), 1 (satu) dus air minum kemasan botol per peleton saat registrasi ulang, 3 (tiga) buah kartu tanda pengenal (ID card) resmi (1 official dan 2 pendukung resmi), nomor dada peleton, 2 (dua) kantong sampah terpilah, akses parkir, serta sertifikat elektronik resmi bagi pemenang.`
         ]
       },
       {
@@ -366,9 +366,9 @@ export const RUNDOWN_DATA = {
       { time: 'Menyusul', duration: "30'", agenda: 'Registrasi & Verifikasi Dokumen Fisik Asli', desc: 'Delegasi resmi sekolah (maksimal 2 orang) melakukan presensi dan menyerahkan berkas fisik: Surat Rekomendasi/Tugas Kepala Sekolah asli berstempel basah & Pakta Integritas. (Divisi Kesekretariatan)' },
       { time: 'Menyusul', duration: "15'", agenda: 'Pembukaan Technical Meeting', desc: 'Pembukaan forum TM oleh MC, pembacaan kalam ilahi, menyanyikan lagu Indonesia Raya & Mars Sang Surya. (Divisi Acara)' },
       { time: 'Menyusul', duration: "15'", agenda: 'Sambutan Panitia & Pimpinan', desc: 'Sambutan Perwakilan Direksi Madrasah Mu\'allimin Muhammadiyah Yogyakarta.' },
-      { time: 'Menyusul', duration: "60'", agenda: 'Pemaparan Materi Teknis & Juknis Lomba', desc: 'Pemaparan regulasi PBB Perpang TNI 58 & 57/2018 (Hormat Kanan Perpang 45/2014), ketentuan arena, alur DP 1 & DP 2, sistem e-penilaian, dan tata tertib madrasah/basecamp. (Divisi Acara & Dewan Juri)' },
+      { time: 'Menyusul', duration: "60'", agenda: 'Pemaparan Materi Teknis & Juknis Lomba', desc: 'Pemaparan regulasi PBB Perpang TNI 58 & 57/2018 (Hormat Kanan Perpang 45/2014), ketentuan arena, alur DP 1 & DP 2, penilaian fisik, rekap digital terverifikasi, dan tata tertib madrasah/basecamp. (Divisi Acara & Dewan Juri)' },
       { time: 'Menyusul', duration: "45'", agenda: 'Sesi Tanya Jawab Teknis', desc: 'Diskusi interaktif, klarifikasi materi teknis perlombaan, dan ditulis dalam Berita Acara / Notulen Resmi TM yang mengikat secara sah.' },
-      { time: 'Menyusul', duration: "45'", agenda: 'Pengundian Terbuka (Lotting) Nomor Urut Tampil', desc: 'Lotting resmi nomor dada: SD (SD-111 s.d. SD-175) dan SMP (SMP-222 s.d. SMP-286). Pencatatan resmi daftar urutan tampil. (Divisi Acara)' },
+      { time: 'Menyusul', duration: "45'", agenda: 'Pengundian Terbuka (Lotting) Nomor Urut Tampil', desc: 'Lotting resmi nomor dada: SD (SD-111 s.d. SD-137 (9 nomor resmi)) dan SMP (SMP-222 s.d. SMP-286). Pencatatan resmi daftar urutan tampil. (Divisi Acara)' },
       { time: 'Menyusul', duration: "30'", agenda: 'Konfirmasi Uji Coba Lapangan & Penutup', desc: 'Penjelasan teknis orientasi medan/uji coba lapangan, pengisian survei kesediaan melalui portal digital paling lambat 12 Januari 2027 pukul 23.59 WIB, doa bersama, dan penutupan.' }
     ]
   },
@@ -376,7 +376,7 @@ export const RUNDOWN_DATA = {
     title: 'B. RUNDOWN UJI COBA LAPANGAN',
     date: 'Sabtu, 16 Januari 2027',
     venue: 'Kampus Terpadu Madrasah Mu’allimin Sedayu, Bantul',
-    notes: 'Berjalan paralel di 2 arena (Arena 1 Lapangan Basket untuk SD/MI; Arena 2 Pelataran Embung untuk SMP/MTs). Setiap peleton dialokasikan waktu total 15 menit (orientasi bersih sesuai durasi lomba + 5 menit transisi).',
+    notes: 'Berjalan paralel di 2 arena (Arena 1 Lapangan Basket untuk SD/MI; Arena 2 Pelataran Embung untuk SMP/MTs). 15 menit per slot: SD 8 menit orientasi + 5 transisi + 2 buffer; SMP 12 menit orientasi + 3 transisi. Jadwal kontingen setelah konfirmasi UCL 12 Januari; maksimum 9 SD dan 18 SMP.',
     slots: [
       { time: '06.30 – 07.00', arena1: 'Presensi & Kedatangan Kontingen', arena2: 'Presensi & Kedatangan Kontingen' },
       { time: '07.00 – 07.15', arena1: 'Peleton Urutan 1 SD/MI', arena2: 'Peleton Urutan 1 SMP/MTs' },
@@ -388,15 +388,15 @@ export const RUNDOWN_DATA = {
       { time: '08.30 – 08.45', arena1: 'Peleton Urutan 7 SD/MI', arena2: 'Peleton Urutan 7 SMP/MTs' },
       { time: '08.45 – 09.00', arena1: 'Peleton Urutan 8 SD/MI', arena2: 'Peleton Urutan 8 SMP/MTs' },
       { time: '09.00 – 09.15', arena1: 'Peleton Urutan 9 SD/MI', arena2: 'Peleton Urutan 9 SMP/MTs' },
-      { time: '09.15 – 09.30', arena1: 'Peleton Urutan 10 SD/MI', arena2: 'Peleton Urutan 10 SMP/MTs' },
-      { time: '09.30 – 09.45', arena1: 'Peleton Urutan 11 SD/MI', arena2: 'Peleton Urutan 11 SMP/MTs' },
-      { time: '09.45 – 10.00', arena1: 'Peleton Urutan 12 SD/MI', arena2: 'Peleton Urutan 12 SMP/MTs' },
-      { time: '10.00 – 10.15', arena1: 'Peleton Urutan 13 SD/MI', arena2: 'Peleton Urutan 13 SMP/MTs' },
-      { time: '10.15 – 10.30', arena1: 'Peleton Urutan 14 SD/MI', arena2: 'Peleton Urutan 14 SMP/MTs' },
-      { time: '10.30 – 10.45', arena1: 'Peleton Urutan 15 SD/MI', arena2: 'Peleton Urutan 15 SMP/MTs' },
-      { time: '10.45 – 11.00', arena1: 'Peleton Urutan 16 SD/MI', arena2: 'Peleton Urutan 16 SMP/MTs' },
-      { time: '11.00 – 11.15', arena1: 'Peleton Urutan 17 SD/MI', arena2: 'Peleton Urutan 17 SMP/MTs' },
-      { time: '11.15 – 11.30', arena1: 'Peleton Urutan 18 SD/MI', arena2: 'Peleton Urutan 18 SMP/MTs' },
+      { time: '09.15 – 09.30', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 10 SMP/MTs' },
+      { time: '09.30 – 09.45', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 11 SMP/MTs' },
+      { time: '09.45 – 10.00', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 12 SMP/MTs' },
+      { time: '10.00 – 10.15', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 13 SMP/MTs' },
+      { time: '10.15 – 10.30', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 14 SMP/MTs' },
+      { time: '10.30 – 10.45', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 15 SMP/MTs' },
+      { time: '10.45 – 11.00', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 16 SMP/MTs' },
+      { time: '11.00 – 11.15', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 17 SMP/MTs' },
+      { time: '11.15 – 11.30', arena1: 'Tidak ada slot SD', arena2: 'Peleton Urutan 18 SMP/MTs' },
       { time: '11.30 – 12.00', arena1: 'Evaluasi & Pengosongan Venue', arena2: 'Evaluasi & Pengosongan Venue' }
     ]
   },
@@ -405,18 +405,18 @@ export const RUNDOWN_DATA = {
     date: 'Ahad, 24 Januari 2027',
     venue: 'Kampus Terpadu Madrasah Mu’allimin Sedayu, Bantul',
     items: [
-      { time: '06.00 – 06.45', duration: "45'", agenda: 'Kedatangan Peleton, Check-In & Penempatan Basecamp', desc: 'Official menyerahkan kartu identitas (KTP/SIM) sebagai jaminan basecamp, menerima Nomor Dada Peleton resmi, 3 ID Card (1 Official & 2 Pendukung), 1 dus air mineral, dan 2 trash bag terpilah. Pengawalan LO ke ruang basecamp. (Registrasi ditutup tepat 09.00 WIB).', location: 'Meja Registrasi (Gd. Madrasah Lt. 1) & Basecamp' },
-      { time: '06.45 – 07.00', duration: "15'", agenda: 'Sterilisasi Arena, Penyambutan Juri & Penyiapan Upacara', desc: 'Seluruh arena ditutup dari aktivitas umum. Barisan Upacara disiapkan di Lapangan Mini Soccer. Peleton Wajib Upacara: Urutan tampil 6 s.d. 10 (SD-131 s.d. SD-139 dan SMP-242 s.d. SMP-260). Penyambutan Dewan Juri di Ruang VIP.', location: 'Lapangan Mini Soccer & Ruang VIP' },
+      { time: '06.00 – 06.45', duration: "45'", agenda: 'Kedatangan Peleton, Check-In & Penempatan Basecamp', desc: 'Official menyerahkan kartu identitas (KTP/SIM) sebagai jaminan basecamp, menerima Nomor Dada Peleton resmi, 3 ID Card (1 Official & 2 Pendukung), 1 dus air mineral, dan 2 trash bag terpilah. Pengawalan 19 LO sekolah ke 19 ruang basecamp. (Registrasi ditutup tepat 09.00 WIB).', location: 'Meja Registrasi (Gd. Madrasah Lt. 1) & Basecamp' },
+      { time: '06.45 – 07.00', duration: "15'", agenda: 'Sterilisasi Arena, Penyambutan Juri & Penyiapan Upacara', desc: 'Seluruh arena ditutup dari aktivitas umum. Barisan Upacara disiapkan di Lapangan Mini Soccer. Peleton Wajib Upacara: Urutan tampil 6 s.d. 10 (SD-131 s.d. SD-137 (4 peleton) dan SMP-242 s.d. SMP-260). Penyambutan Dewan Juri di Ruang VIP.', location: 'Lapangan Mini Soccer & Ruang VIP' },
       { time: '07.00 – 07.45', duration: "45'", agenda: 'Upacara Pembukaan Resmi LBB Mu\'allimin 2027', desc: 'Upacara resmi pembukaan dipimpin Direktur Madrasah Mu\'allimin. Laporan ketua panitia, prosesi simbolis pembukaan, dan doa.', location: 'Lapangan Mini Soccer' },
       { time: '07.45 – 08.00', duration: "15'", agenda: 'Jeda Kesiapan Peserta, Mobilisasi Pos Juri & Pemanggilan DP 1', desc: 'Transisi peleton awal. Dewan Juri menempati meja penilaian di Arena 1 & 2. Peleton urutan 1 (SD-111 & SMP-222) dipanggil resmi ke DP 1 pukul 07.45 WIB.', location: 'Pos DP 1 & Meja Dewan Juri' },
-      { time: '08.00 – 11.30', duration: "210'", agenda: 'Pelaksanaan Lomba Sesi I (Pagi) (Urutan Tampil 1 s.d. 14)', desc: 'Dilaksanakan secara simultan/paralel: • Arena 1 (Basket): SD-111 s.d. SD-157 (14 Peleton) • Arena 2 (Embung): SMP-222 s.d. SMP-268 (14 Peleton). Estimasi rolling release e-nilai ±1 jam setelah tampil.', location: '• Arena 1 (Lap. Basket) • Arena 2 (Pelataran Embung)' },
+      { time: '08.00 – 11.30', duration: "210'", agenda: 'Pelaksanaan Lomba Sesi I (Pagi) (Urutan Tampil 1 s.d. 14)', desc: 'Dilaksanakan secara simultan/paralel: • Arena 1 (Basket): 9 peleton SD (urutan 1–9; nama menunggu undian) • Arena 2 (Embung): SMP-222 s.d. SMP-268 (14 Peleton). Lembar fisik juri direkap Divisi Juri & Penilaian; estimasi rilis ±1 jam setelah tampil dan setelah pengesahan.', location: '• Arena 1 (Lap. Basket) • Arena 2 (Pelataran Embung)' },
       { time: '11.30 – 12.30', duration: "60'", agenda: 'ISHOMA (Istirahat, Salat Dhuhur Berjamaah, & Makan Siang)', desc: 'Penghentian sementara seluruh aktivitas arena lomba. Salat Dhuhur berjamaah di Masjid Kampus Terpadu.', location: 'Masjid Kampus Terpadu Sedayu' },
-      { time: '12.30 – 13.30', duration: "60'", agenda: 'Pelaksanaan Lomba Sesi II (Siang) (Urutan Tampil 15 s.d. 18)', desc: 'Lanjutan penampilan 4 peleton terakhir: • Arena 1 (Basket): SD-159 s.d. SD-175 (4 Peleton) • Arena 2 (Embung): SMP-280 s.d. SMP-286 (4 Peleton). Seluruh penampilan tuntas pukul 13.30 WIB.', location: '• Arena 1 (Lap. Basket) • Arena 2 (Pelataran Embung)' },
+      { time: '12.30 – 13.30', duration: "60'", agenda: 'Pelaksanaan Lomba Sesi II (Siang) (Urutan Tampil 15 s.d. 18)', desc: 'Lanjutan penampilan 4 peleton SMP: • Arena 1 (Basket): tidak ada penampilan SD • Arena 2 (Embung): SMP-280 s.d. SMP-286 (4 Peleton). Seluruh penampilan tuntas pukul 13.30 WIB.', location: '• Arena 1 (Lap. Basket) • Arena 2 (Pelataran Embung)' },
       { time: '13.30 – 15.00', duration: "90'", agenda: 'Sidang Pleno Dewan Juri, Masa Sanggah & Checkout Basecamp', desc: '• Masa Sanggah Administrasi: Ditutup tepat pukul 15.00 WIB. • Checkout Basecamp: Pembersihan kelas, penyerahan 2 trash bag sampah ke pos checkout, inspeksi LO, dan penukaran kartu identitas jaminan KTP/SIM. • Sidang Pleno: Rekapitulasi final, pengesahan nilai murni, pemotongan penalti, dan penandatanganan SK Juara Umum/Peleton oleh Dewan Juri.', location: '• Ruang VIP Pleno Juri • Ruang Informasi Sanggah • Ruang Kelas Basecamp' },
       { time: '15.00 – 15.45', duration: "45'", agenda: 'Istirahat Sore, Salat Ashar Berjamaah', desc: 'Pelaksanaan salat Ashar berjamaah di Masjid Kampus Terpadu.', location: 'Masjid Kampus Terpadu' },
       { time: '15.45 – 16.00', duration: "15'", agenda: 'Standby & Pengecekan Barisan Apel Penutupan', desc: 'Seluruh perwakilan kontingen (1 Danton + 4 Anggota berseragam lengkap) wajib telah berbaris rapi di Lapangan Mini Soccer. Pengecekan kehadiran oleh protokol panitia.', location: 'Lapangan Mini Soccer' },
       { time: '16.00 – 16.30', duration: "30'", agenda: 'Upacara / Apel Penutupan Resmi', desc: 'Upacara penutupan resmi dipimpin Pimpinan Madrasah Mu\'allimin Muhammadiyah Yogyakarta dan amanat penutup.', location: 'Lapangan Mini Soccer' },
-      { time: '16.30 – 17.15', duration: "45'", agenda: 'Pengumuman Kejuaraan & Penganugerahan Hadiah', desc: 'Pembacaan SK Kejuaraan. Penyerahan Piala Bergilir Juara Umum SD & SMP, Trophy Tetap, Piagam Penghargaan, dan Uang Pembinaan secara simbolis.', location: 'Panggung Kehormatan Lapangan Mini Soccer' },
+      { time: '16.30 – 17.15', duration: "45'", agenda: 'Pengumuman Kejuaraan & Penganugerahan Hadiah', desc: 'Pembacaan SK Kejuaraan. Penyerahan 20 trofi mandiri (2 JU bergilir, 18 tetap), piagam, dan pembinaan Rp9,6 juta bagi 8 pemenang secara simbolis.', location: 'Panggung Kehormatan Lapangan Mini Soccer' },
       { time: '17.15 – Selesai', duration: "-", agenda: 'Pembubaran Kontingen & Kepulangan Peserta', desc: 'Pelepasan kepulangan armada peleton secara tertib meninggalkan kawasan kampus melalui koordinasi petugas keamanan dan parkir.', location: 'Gerbang Utama Kampus Terpadu Sedayu' }
     ]
   }

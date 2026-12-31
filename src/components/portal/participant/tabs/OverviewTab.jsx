@@ -222,7 +222,7 @@ export default function OverviewTab({
     .slice(0, 2)
     .map(w => w[0]?.toUpperCase() || '')
     .join('') || 'LO';
-  const loRole = currentTeam?.loRole || (isLocalhost ? 'LO Pendamping Peleton' : null);
+  const loRole = currentTeam?.loRole || (isLocalhost ? 'LO Pendamping Sekolah' : null);
   const loPhoto = currentTeam?.loPhoto || null;
   const isLoAssigned = Boolean(loName);
 

@@ -1,3 +1,4 @@
+import { isOpeningCeremonySlot } from '../../context/competitionHelpers.js';
 import { isDigitalUploadClosed } from '../../data/tmSchedule.mjs';
 import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
 import React, { useState, useEffect, useRef } from 'react';
@@ -1042,8 +1043,7 @@ export default function ParticipantDashboard() {
         )}
 
         {/* Notifikasi Wajib Upacara Pembukaan untuk Peleton Urutan 6 s.d. 10 (Juknis Bab D.3 & Pasal 6) */}
-        {((Number(currentTeam.lotNumber) >= 6 && Number(currentTeam.lotNumber) <= 10) ||
-          ['SD-131', 'SD-133', 'SD-135', 'SD-137', 'SD-139', 'SMP-242', 'SMP-244', 'SMP-246', 'SMP-248', 'SMP-260'].includes(String(currentTeam.chestNumber || '').trim())) && (
+        {isOpeningCeremonySlot(currentTeam.jenjang,currentTeam.lotNumber) && (
           <div className="rounded-2xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 flex items-start gap-3">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div className="min-w-0 text-xs leading-relaxed text-slate-700">

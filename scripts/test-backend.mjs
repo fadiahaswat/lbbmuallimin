@@ -277,3 +277,15 @@ assert.equal(actual.juries.pos1.peletonTotal,50);
 assert.equal(actual.juries.pos2.peletonTotal,80);
 assert.equal(actual.finalScore,179);
 console.log('Rubrik per-pos terverifikasi, jenjang dan assignment wajib, nilai pos lain/murni/penalti terlindungi OK');
+
+// Approved operational draw pool, exact boundary without any real data.
+assert.equal(gs.validateDrawPool_({jenjang:'SD',lotNumber:9,chestNumber:'137'},null),true);
+assert.equal(gs.validateDrawPool_({jenjang:'SD',lotNumber:10,chestNumber:'139'},null),false);
+assert.equal(gs.validateDrawPool_({jenjang:'SMP',lotNumber:18,chestNumber:'286'},null),true);
+assert.equal(gs.validateDrawPool_({jenjang:'SMP',lotNumber:19,chestNumber:'288'},null),false);
+assert.equal(gs.validateDrawPool_({jenjang:'SD',lotNumber:2,chestNumber:'111'},null),false);
+assert.equal(gs.validateDayHCheckIn_({checkedIn:true},null,Date.parse('2027-01-24T08:59:59.999+07:00')),true);
+assert.equal(gs.validateDayHCheckIn_({checkedIn:true},null,Date.parse('2027-01-24T09:00:00+07:00')),false);
+assert.equal(gs.validateDayHCheckIn_({checkedIn:true},{checkedIn:true},Date.parse('2027-01-24T09:00:00+07:00')),true);
+assert.equal(gs.validateDayHCheckIn_({stage:'checkout'},null,Date.parse('2027-01-24T09:00:00+07:00')),true);
+console.log('Operational pool and 09.00 check-in cutoff PASS');

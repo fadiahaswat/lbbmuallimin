@@ -141,7 +141,7 @@ const FAQ_DATA = [
     tag: 'Urutan 6–10',
     q: 'Apakah semua peleton wajib ikut Upacara Pembukaan, dan apa konsekuensinya jika terlambat?',
     summary: 'Upacara Pembukaan wajib khusus Urutan Tampil 6–10 (-150 poin jika absen). Apel Penutupan wajib seluruh kontingen.',
-    a: 'Tidak semua peleton. Upacara Pembukaan (pukul 07.00 WIB, barisan siap 06.45 WIB) WAJIB diikuti khusus peleton urutan tampil 6 s.d. 10 (SD-131 s.d. SD-139 & SMP-242 s.d. SMP-260) dengan formasi 1 Danton + 15 anggota berseragam lomba. Tidak hadir dikenai -150 poin; terlambat dikenai -50 poin per kelipatan 5 menit (maks. toleransi 15 menit). Adapun Apel Penutupan (hadir 15.45 WIB) wajib diikuti seluruh kontingen (1 Danton + 4 anggota).',
+    a: 'Tidak semua peleton. Upacara Pembukaan (pukul 07.00 WIB, barisan siap 06.45 WIB) WAJIB diikuti khusus peleton SD urutan 6–9 dan SMP urutan 6–10 (SD-131 s.d. SD-137 (4 peleton) & SMP-242 s.d. SMP-260) dengan formasi 1 Danton + 15 anggota berseragam lomba. Tidak hadir dikenai -150 poin; terlambat dikenai -50 poin per kelipatan 5 menit (maks. toleransi 15 menit). Adapun Apel Penutupan (hadir 15.45 WIB) wajib diikuti seluruh kontingen (1 Danton + 4 anggota).',
     ref: 'Pasal 6 & 13.1 Tatib; Bab C.1 Penilaian',
   },
   {
@@ -170,7 +170,7 @@ const FAQ_DATA = [
     tag: 'Zonasi & Parkir Bus',
     q: 'Apakah wali murid, suporter, dan bus kontingen boleh masuk ke area basecamp atau parkir di dalam kampus?',
     summary: 'Basecamp steril dari wali murid/suporter. Bus hanya boleh drop-off lalu wajib parkir di Lapangan Hibrida Argomulyo.',
-    a: 'Area basecamp (1 ruang kelas untuk maks. 2 peleton; prioritas se-ruang bagi sekolah pengirim 2 peleton) dijaga ketat dan HANYA boleh dimasuki personel berseragam lengkap serta 1 Official + 2 Pendukung Resmi ber-ID Card (cadangan tidak diberi ID Card tapi wajib berseragam lengkap). Wali murid dan suporter dilarang keras masuk basecamp maupun area Asrama Santri. Untuk armada: bus kontingen hanya diizinkan drop-off di dalam kampus lalu wajib parkir di Lapangan Hibrida Argomulyo, sedangkan mobil/motor parkir di dalam kampus (dialihkan ke Hibrida jika penuh).',
+    a: 'Area basecamp (19 ruang, 19 LO pendamping; 1 ruang kelas per sekolah; sekolah dengan 2 peleton menggunakan ruang yang sama) dijaga ketat dan HANYA boleh dimasuki personel berseragam lengkap serta 1 Official + 2 Pendukung Resmi ber-ID Card (cadangan tidak diberi ID Card tapi wajib berseragam lengkap). Wali murid dan suporter dilarang keras masuk basecamp maupun area Asrama Santri. Untuk armada: bus kontingen hanya diizinkan drop-off di dalam kampus lalu wajib parkir di Lapangan Hibrida Argomulyo, sedangkan mobil/motor parkir di dalam kampus (dialihkan ke Hibrida jika penuh).',
     ref: 'Pasal 5.3.c & Pasal 8 Tata Tertib',
   },
   {

@@ -38,7 +38,7 @@ export default function StickyCta({ isVisible }) {
       {/* Tombol Juknis */}
       <GlassButton asChild size="md" className="flex-1 min-w-0 text-slate-100 font-bold" icon={<FileText className="text-amber-400" />} iconPosition="start">
         <a
-          href={DOWNLOADS[0]?.url || "/juknis-lbb-muallimin-2027-revisi-20261229.pdf"}
+          href={DOWNLOADS[0]?.url || "/juknis-lbb-muallimin-2027-revisi-operasional-20261229.pdf"}
           target="_blank"
           rel="noopener noreferrer"
         >

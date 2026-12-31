@@ -405,6 +405,17 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
     if (!canManagePlacement || !team) return;
     const cleanCode = (roomCode || '').trim();
     const roomMeta = getRoomMetaByCode(cleanCode);
+    if (cleanCode) {
+      const schoolKey = team.jenjang + '::' + (getNormalizedSchoolKey(team) || team.id);
+      const matchingSchool = other => other.jenjang + '::' + (getNormalizedSchoolKey(other) || other.id) === schoolKey;
+      const others = competitionTeams.filter(other => other.id !== team.id);
+      const foreignOccupant = others.some(other => getTeamRoomCode(other)?.toUpperCase() === cleanCode.toUpperCase() && !matchingSchool(other));
+      const twinElsewhere = others.some(other => matchingSchool(other) && getTeamRoomCode(other) && getTeamRoomCode(other).toUpperCase() !== cleanCode.toUpperCase());
+      if (foreignOccupant || twinElsewhere) {
+        appAlert('Satu sekolah hanya satu ruang basecamp; jangan gabungkan sekolah berbeda. Kosongkan penempatan lama sebelum memindahkan satu sekolah.', {title:'Penempatan tidak sesuai',variant:'warning'});
+        return;
+      }
+    }
     const existing = getTeamStaging(team.id);
     const currentStage = existing?.stage || 'waiting';
 
@@ -720,13 +731,14 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
       return;
     }
 
-    checkInBasecamp(modalTeamId, {
+    const result = checkInBasecamp(modalTeamId, {
       ktpOfficialName: ktpOfficialName.trim(),
       ktpType,
       logistics: logisticsChecklist,
-      checkedInAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      checkedInAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit',timeZone:'Asia/Jakarta' }),
     });
 
+    if (result?.success===false) { appAlert(result.message,{title:'Registrasi sudah ditutup',variant:'warning'}); return; }
     const targetTeam = teams.find(t => t.id === modalTeamId);
     showToast(`Check-In berhasil: ${targetTeam?.schoolName || ''} telah tercatat hadir & menerima logistik!`);
     setModalTeamId(null);
@@ -866,7 +878,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                 </div>
                 <p className="text-[11.5px] text-slate-500 mt-0.5">
                   {activeTab === 'placement'
-                    ? 'Langkah 1: Atur penempatan ruang kelas basecamp untuk setiap peleton & sahkan denah.'
+                    ? 'Langkah 1: Atur 1 ruang kelas per sekolah (19 ruang untuk 19 sekolah) & sahkan denah.'
                     : activeTab === 'checkin'
                     ? 'Langkah 2: Catat kedatangan peleton, terima KTP jaminan pembina, dan serahkan paket logistik.'
                     : 'Langkah 3: Cek kebersihan ruang transit, setoran sampah terpilah, dan kembalikan KTP pembina.'}
