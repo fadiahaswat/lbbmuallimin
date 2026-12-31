@@ -927,7 +927,7 @@ export default function SimpaskorSidebarLayout({
         isCollapsed ? 'lg:pl-[76px]' : 'lg:pl-[280px]'
       }`}>
         {/* Top Sticky Header Bar (Dark Obsidian — Menyatu dengan Sidebar) */}
-        <header className="sticky top-0 z-20 flex h-16 sm:h-[68px] items-center justify-between border-b border-white/8 bg-[#0d1421]/95 px-3 sm:px-6 lg:px-8 backdrop-blur-xl gap-3 text-white">
+        <header data-pwa-theme-color="#0d1421" className="sticky top-0 z-20 flex h-16 sm:h-[68px] items-center justify-between border-b border-white/8 bg-[#0d1421]/95 px-3 sm:px-6 lg:px-8 backdrop-blur-xl gap-3 text-white">
           {/* Sisi Kiri: Mobile Menu + Logo (Mobile) / Breadcrumb Modul Aktif (Desktop) */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <button
