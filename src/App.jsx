@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import { SITE, NAVBAR } from './config.js';
 import { CompetitionProvider, useCompetition } from './context/CompetitionContext.jsx';
 import Navbar from './components/Navbar.jsx';
@@ -82,6 +82,8 @@ function RequireLogin() {
 
 const HERO_THEME_COLOR = '#0d060e';
 const SCROLLED_THEME_COLOR = '#ffffff';
+const PORTAL_THEME_COLOR = '#0d1421';
+const PORTAL_VIEWS = new Set(['peserta_dashboard', 'staff_home', 'admin', 'juri', 'superadmin', 'staging', 'live_leaderboard', 'tm', 'checkin', 'dp', 'rekap_nilai', 'checkout', 'rab']);
 
 function MainApp() {
   const { activeView, setActiveView, currentUser, canAccessStage } = useCompetition();
@@ -163,11 +165,12 @@ function MainApp() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Sync browser status bar (theme-color) & overscroll background with Hero / Scrolled Navbar
-  useEffect(() => {
+  // Sync installed PWA title bar and browser status bar with the visible header.
+  useLayoutEffect(() => {
     let lastColor = null;
     let ticking = false;
     let settleTimer = null;
+    let scrollFrame = null;
 
     const writeThemeMeta = (color) => {
       // iOS Safari reliably re-tints the top bar when replacing the <meta> node rather than mutating content in-place
@@ -176,8 +179,10 @@ function MainApp() {
       metaTheme.setAttribute('name', 'theme-color');
       metaTheme.setAttribute('content', color);
       document.head.appendChild(metaTheme);
-      document.documentElement.style.backgroundColor = color;
-      document.body.style.backgroundColor = color;
+      // Keep portal overscroll light; only the native title bar should match the header.
+      const backgroundColor = color === PORTAL_THEME_COLOR ? SCROLLED_THEME_COLOR : color;
+      document.documentElement.style.backgroundColor = backgroundColor;
+      document.body.style.backgroundColor = backgroundColor;
     };
 
     const applyThemeColor = (color, force = false) => {
@@ -186,10 +191,20 @@ function MainApp() {
       writeThemeMeta(color);
     };
 
-    const isLanding = !scannedRegCode && activeView === 'landing';
+    const isLanding = !isPeta3DOpen && !scannedRegCode && activeView === 'landing';
     if (!isLanding) {
-      applyThemeColor(SCROLLED_THEME_COLOR);
-      return undefined;
+      const root = document.getElementById('root');
+      const syncHeaderColor = () => {
+        const header = root?.querySelector('header[data-pwa-theme-color]');
+        const fallbackColor = !isPeta3DOpen && !scannedRegCode && PORTAL_VIEWS.has(activeView)
+          ? PORTAL_THEME_COLOR : SCROLLED_THEME_COLOR;
+        applyThemeColor(header?.getAttribute('data-pwa-theme-color') || fallbackColor);
+      };
+      syncHeaderColor();
+      // The actual header may appear after a lazy route is loaded or change with a theme toggle.
+      const observer = new MutationObserver(syncHeaderColor);
+      if (root) observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-pwa-theme-color'] });
+      return () => observer.disconnect();
     }
 
     const updateThemeForScroll = (force = false) => {
@@ -211,7 +226,7 @@ function MainApp() {
 
     const onScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(() => {
+        scrollFrame = window.requestAnimationFrame(() => {
           updateThemeForScroll(false);
           ticking = false;
         });
@@ -231,11 +246,12 @@ function MainApp() {
     window.addEventListener('touchend', onScrollSettled, { passive: true });
     return () => {
       if (settleTimer) clearTimeout(settleTimer);
+      if (scrollFrame !== null) window.cancelAnimationFrame(scrollFrame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('scrollend', onScrollSettled);
       window.removeEventListener('touchend', onScrollSettled);
     };
-  }, [activeView, scannedRegCode]);
+  }, [activeView, scannedRegCode, isPeta3DOpen]);
 
   useEffect(() => {
     const robots = document.querySelector('meta[name="robots"]');

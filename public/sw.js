@@ -1,8 +1,9 @@
-const CACHE_NAME = 'lbb-muallimin-v10';
+const CACHE_NAME = 'lbb-muallimin-v11';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
+  '/manifest.json',
   '/favicon.png',
   '/apple-touch-icon.png',
   '/pwa-192x192.png',
