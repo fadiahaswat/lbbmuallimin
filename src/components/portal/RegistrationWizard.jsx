@@ -46,9 +46,9 @@ function RegistrationProgress({ step }) {
           return (
             <li key={label} aria-current={isCurrent ? 'step' : undefined} className="relative flex flex-col items-center gap-1.5 text-center">
               {index < REGISTRATION_STEPS.length - 1 && (
-                <span aria-hidden="true" className={`absolute left-1/2 top-[15px] h-0.5 w-full ${isDone ? 'bg-emerald-700' : 'bg-slate-300'}`} />
+                <span aria-hidden="true" className={`absolute left-1/2 top-[15px] h-0.5 w-full motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-out ${isDone ? 'bg-emerald-700' : 'bg-slate-300'}`} />
               )}
-              <span aria-hidden="true" className={`relative z-10 grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-bold ${isDone ? 'bg-emerald-700 border-emerald-700 text-white' : isCurrent ? 'bg-red-800 border-red-800 text-white' : 'bg-white border-slate-300 text-slate-600'}`}>
+              <span aria-hidden="true" className={`relative z-10 grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-bold motion-safe:transition-[background-color,border-color,color,transform] motion-safe:duration-200 motion-safe:ease-out ${isDone ? 'bg-emerald-700 border-emerald-700 text-white' : isCurrent ? 'bg-red-800 border-red-800 text-white motion-safe:scale-105' : 'bg-white border-slate-300 text-slate-600'}`}>
                 {isDone ? '✓' : index + 1}
               </span>
               <span aria-hidden="true" className={`text-[11px] sm:text-sm ${isCurrent ? 'font-bold text-red-900' : 'text-slate-700'}`}>{label}</span>
