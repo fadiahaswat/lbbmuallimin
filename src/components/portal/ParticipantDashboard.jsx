@@ -1,6 +1,6 @@
 import { resolveTeamLot, isCeremonyLot } from '../../data/drawPlan.js';
 import { isDigitalUploadClosed } from '../../data/tmSchedule.mjs';
-import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
+import { comparePeleton, compareDanton, eligibleDanton, isFinalScore, hasMeaningfulScore, isAwardReadyScore } from '@/utils/competitionRanking.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { appAlert } from '../../utils/appDialog.js';
 import {
@@ -293,8 +293,8 @@ export default function ParticipantDashboard() {
   }
 
   const teamScore = (() => {
-    if (!rawTeamScore || !canViewTeamScore) return null;
-    if (!canShowRank) {
+    if (!hasMeaningfulScore(rawTeamScore) || !canViewTeamScore) return null;
+    if (!canShowRank || !isAwardReadyScore(rawTeamScore)) {
       return {
         ...rawTeamScore,
         rank: null,
@@ -305,7 +305,7 @@ export default function ParticipantDashboard() {
     }
     const jKey = currentTeam.jenjang || 'SMP';
     const jenjangScored = (teams || [])
-      .filter(t => t.jenjang === jKey && isFinalScore(scores[t.id]))
+      .filter(t => t.jenjang === jKey && isAwardReadyScore(scores[t.id]))
       .map(t => {
         const s = scores[t.id];
         const jr = s.juries || {};

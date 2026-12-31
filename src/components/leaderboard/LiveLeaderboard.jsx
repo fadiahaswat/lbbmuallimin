@@ -1,5 +1,5 @@
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
-import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
+import { comparePeleton, compareDanton, eligibleDanton, isFinalScore, hasMeaningfulScore, isAwardReadyScore } from '@/utils/competitionRanking.js';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -277,64 +277,6 @@ const DANTON_POINTS = {
   3: 1, // Juara 3 Komandan = 1 Poin
 };
 
-// Unoccupied award slots do not represent ranked teams.
-function PendingPodium({ category, jenjang, byRank, scored, total, dark, onTable }) {
-  const isOverall = category === 'juara_umum';
-  const ranks = isOverall ? [1] : [2, 1, 3];
-  const pedestalClasses = {
-    1: 'h-32 sm:h-48 bg-linear-to-b from-[#e6bc59] via-[#b38b34] to-[#74500d] border-[#ffdf83]',
-    2: 'h-24 sm:h-36 bg-linear-to-b from-[#cdd6df] via-[#8796a7] to-[#49586b] border-[#e8eef5]',
-    3: 'h-20 sm:h-28 bg-linear-to-b from-[#c28f65] via-[#9d6539] to-[#693d24] border-[#e8bd96]'
-  };
-  return (
-    <section aria-label="Podium sementara" className={`relative overflow-hidden rounded-[28px] border px-3 py-6 sm:p-9 ${dark ? 'bg-linear-to-b from-slate-900 to-slate-950 border-slate-800 text-white' : 'bg-linear-to-b from-amber-50/60 via-white to-slate-100 border-slate-200 text-slate-900'}`}>
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 h-56 w-3/4 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-amber-300/20 to-transparent pointer-events-none" />
-      <div className="relative text-center space-y-2">
-        <p className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-amber-600">{isOverall ? 'Piala Bergilir' : category === 'danton' ? 'Podium Danton' : 'Podium Utama'} • {jenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}</p>
-        <h3 className="text-lg sm:text-2xl font-black tracking-tight">Menunggu hasil penilaian</h3>
-        <p className={`text-xs sm:text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>{scored} dari {total} peleton telah memiliki nilai.{scored > 0 && !isOverall ? ' Peringkat yang tersedia masih sementara.' : ' Podium akan terisi saat nilai tersedia.'}</p>
-      </div>
-      <div className={`relative mx-auto mt-6 sm:mt-10 grid items-end gap-1.5 sm:gap-4 ${isOverall ? 'max-w-xs grid-cols-1' : 'max-w-3xl grid-cols-3'}`}>
-        {ranks.map(rank => {
-          const item = byRank.get(rank);
-          return (
-            <div key={rank} className="min-w-0 flex flex-col items-center text-center">
-              <div className="min-h-36 sm:min-h-44 px-1 flex flex-col items-center justify-end gap-2 pb-2 w-full">
-                {item ? (
-                  <>
-                    {category === 'danton'
-                      ? <DantonAvatar team={item.team} dantonName={item.mainTitle} schoolName={item.schoolName} size={rank === 1 ? 'podium-lg' : 'podium-md'} rank={rank} isDark={dark} />
-                      : <SchoolLogo team={item.team} schoolName={item.schoolName} size={rank === 1 ? 'podium-lg' : 'podium-md'} isDark={dark} />}
-                    <p className="text-xs sm:text-sm font-bold break-words w-full" title={item.mainTitle}>{item.mainTitle}</p>
-                    <p className="font-mono text-xs font-bold">{item.score}</p>
-                  </>
-                ) : (
-                  <>
-                    <div className={`w-12 h-12 sm:w-20 sm:h-20 rounded-full border-2 border-dashed flex items-center justify-center ${dark ? 'border-slate-600 text-slate-500' : 'border-slate-300 text-slate-400'}`}>
-                      {isOverall ? <Crown aria-hidden="true" className="w-6 h-6 sm:w-10 sm:h-10" /> : <Trophy aria-hidden="true" className="w-6 h-6 sm:w-9 sm:h-9" />}
-                    </div>
-                    <p className={`text-[10px] sm:text-xs font-semibold ${dark ? 'text-slate-400' : 'text-slate-500'}`}>Belum terisi</p>
-                    <span className="font-mono text-xs text-slate-400">—</span>
-                  </>
-                )}
-              </div>
-              <div className={`w-full rounded-t-xl sm:rounded-t-3xl border-t-4 relative overflow-hidden shadow-lg flex flex-col items-center justify-center gap-1 text-white ${pedestalClasses[rank]}`}>
-                <div className="absolute inset-0 bg-linear-to-r from-black/15 via-white/20 to-black/20 pointer-events-none" />
-                {isOverall ? <Crown className="w-12 h-12 sm:w-20 sm:h-20 relative" aria-hidden="true" /> : <RankMedal rank={rank} className="w-10 h-10 sm:w-16 sm:h-16 relative" />}
-                <span className="relative rounded-full px-2 py-1 font-black text-[8px] sm:text-[11px] bg-black/60 text-white leading-tight">{isOverall ? 'JUARA UMUM' : category === 'danton' ? `DANTON ${rank}` : `UTAMA ${rank}`}</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <div className={`mx-auto h-2.5 rounded-b-xl shadow-md ${isOverall ? 'max-w-xs' : 'max-w-3xl'} ${dark ? 'bg-slate-700' : 'bg-slate-300'}`} />
-      <div className="relative flex justify-center mt-6">
-        <button type="button" onClick={onTable} className={`min-h-11 rounded-xl px-4 text-xs font-bold border ${dark ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-white' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800'}`}>Lihat tabel peserta</button>
-      </div>
-    </section>
-  );
-}
-
 export default function LiveLeaderboard() {
   const { teams, scores, role, currentUser, currentTeam, settings, updateSettings, setActiveView, isLocalhost } = useCompetition();
 
@@ -526,7 +468,7 @@ export default function LiveLeaderboard() {
       const j2P = Number(juries.pos2?.peletonTotal ?? juries.pos2?.total ?? s.pbb?.j2 ?? 0);
       const j3P = Number(juries.pos3?.peletonTotal ?? s.pbb?.j3 ?? 0);
       const nilaiMurniPeleton = Number(
-        s.nilaiMurniPeleton ?? ((j1P + j2P + j3P) || Number(s.pbb?.total || 0))
+        s.nilaiMurniPeleton ?? s.pbbTotal ?? ((j1P + j2P + j3P) || Number(s.pbb?.total || 0))
       );
       const peletonPenalty = Number(s.penalties?.peletonPenalty ?? s.penalties?.totalPenalty ?? 0);
       const nilaiAkhirPeleton = Number(
@@ -538,7 +480,7 @@ export default function LiveLeaderboard() {
       const j2D = Number(juries.pos2?.dantonTotal ?? 0);
       const j3D = Number(juries.pos3?.dantonTotal ?? 0);
       const nilaiMurniDanton = Number(
-        s.nilaiMurniDanton ?? parseFloat((j1D + j2D + j3D).toFixed(2))
+        s.nilaiMurniDanton ?? s.dantonTotal ?? s.danton?.total ?? parseFloat((j1D + j2D + j3D).toFixed(2))
       );
       const dantonPenalty = Number(s.penalties?.dantonPenalty ?? 0);
       const nilaiAkhirDanton = Number(
@@ -561,7 +503,7 @@ export default function LiveLeaderboard() {
         : Number(s.danton?.rubricScores?.vokal ?? 0);
 
       const penaltyTotal = Number(s.penalties?.totalPenalty ?? (peletonPenalty + dantonPenalty));
-      const hasScore = Boolean(s && (nilaiMurniPeleton > 0 || nilaiMurniDanton > 0 || s.scoredAt));
+      const hasScore = hasMeaningfulScore(s);
 
       return {
         team,
@@ -589,7 +531,7 @@ export default function LiveLeaderboard() {
   // Saring berdasarkan Jenjang yang dipilih
   const jenjangFilteredTeams = useMemo(() => {
     return teamsWithScores.filter(item => {
-      if (settings?.announcementPublished && !isFinalScore(item.scoreData)) return false;
+      if (settings?.announcementPublished && !isAwardReadyScore(item.scoreData)) return false;
       if (selectedJenjang === 'ALL') return true;
       return item.team.jenjang === selectedJenjang;
     });
@@ -597,7 +539,7 @@ export default function LiveLeaderboard() {
 
   // 1. KLASEMEN PELETON (Sesuai Juknis Bab A Poin 5)
   const rankedPeletonTeams = useMemo(() => {
-    const list = [...jenjangFilteredTeams].sort(comparePeleton);
+    const list = jenjangFilteredTeams.filter(item => hasMeaningfulScore(item.scoreData, 'peleton')).sort(comparePeleton);
 
     return list.map((item, idx) => {
       const rank = idx + 1;
@@ -636,7 +578,7 @@ export default function LiveLeaderboard() {
 
   // 2. KLASEMEN KOMANDAN PELETON / DANTON (Sesuai Juknis Bab A Poin 6)
   const rankedDantonTeams = useMemo(() => {
-    const list = [...jenjangFilteredTeams].filter(eligibleDanton).sort(compareDanton);
+    const list = jenjangFilteredTeams.filter(item => eligibleDanton(item) && hasMeaningfulScore(item.scoreData, 'danton')).sort(compareDanton);
 
     return list.map((item, idx) => {
       const rank = idx + 1;
@@ -763,7 +705,7 @@ export default function LiveLeaderboard() {
       }
     });
 
-    const list = Array.from(schoolMap.values()).sort((a, b) => {
+    const list = Array.from(schoolMap.values()).filter(school => school.totalPoints > 0).sort((a, b) => {
       if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
       if (b.bestMurniPeleton !== a.bestMurniPeleton) return b.bestMurniPeleton - a.bestMurniPeleton;
       if (a.leastPeletonPenalty !== b.leastPeletonPenalty) return a.leastPeletonPenalty - b.leastPeletonPenalty;
@@ -797,26 +739,28 @@ export default function LiveLeaderboard() {
 
   // Filter pencarian teks
   const finalFilteredPeleton = useMemo(() => {
-    if (!searchQuery) return rankedPeletonTeams;
+    const rows = [...rankedPeletonTeams, ...jenjangFilteredTeams.filter(item => !hasMeaningfulScore(item.scoreData, 'peleton')).map(item => ({ ...item, rank: null, title: '', shortTitle: '', points: 0 }))];
+    if (!searchQuery) return rows;
     const q = searchQuery.toLowerCase();
-    return rankedPeletonTeams.filter(
+    return rows.filter(
       item =>
         item.team.schoolName.toLowerCase().includes(q) ||
         (item.team.platoonName && item.team.platoonName.toLowerCase().includes(q)) ||
         (item.team.dantonName && item.team.dantonName.toLowerCase().includes(q))
     );
-  }, [rankedPeletonTeams, searchQuery]);
+  }, [rankedPeletonTeams, jenjangFilteredTeams, searchQuery]);
 
   const finalFilteredDanton = useMemo(() => {
-    if (!searchQuery) return rankedDantonTeams;
+    const rows = [...rankedDantonTeams, ...jenjangFilteredTeams.filter(item => eligibleDanton(item) && !hasMeaningfulScore(item.scoreData, 'danton')).map(item => ({ ...item, rank: null, title: '', shortTitle: '', points: 0 }))];
+    if (!searchQuery) return rows;
     const q = searchQuery.toLowerCase();
-    return rankedDantonTeams.filter(
+    return rows.filter(
       item =>
         item.team.schoolName.toLowerCase().includes(q) ||
         (item.team.dantonName && item.team.dantonName.toLowerCase().includes(q)) ||
         (item.team.platoonName && item.team.platoonName.toLowerCase().includes(q))
     );
-  }, [rankedDantonTeams, searchQuery]);
+  }, [rankedDantonTeams, jenjangFilteredTeams, searchQuery]);
 
   const finalFilteredJuaraUmum = useMemo(() => {
     if (!searchQuery) return rankedJuaraUmum;
@@ -840,7 +784,7 @@ export default function LiveLeaderboard() {
   // Unified Ranking List untuk Podium 3D & Kartu Skor
   const currentRankingList = useMemo(() => {
     if (activeCategory === 'peleton') {
-      return finalFilteredPeleton.filter(item => item.hasScore || (settings?.announcementPublished && isFinalScore(item.scoreData))).map(item => ({
+      return finalFilteredPeleton.filter(item => item.rank != null).map(item => ({
         rank: item.rank,
         title: item.title,
         team: item.team,
@@ -852,7 +796,7 @@ export default function LiveLeaderboard() {
         subScore: ''
       }));
     } else if (activeCategory === 'danton') {
-      return finalFilteredDanton.filter(item => item.hasScore || (settings?.announcementPublished && isFinalScore(item.scoreData))).map(item => ({
+      return finalFilteredDanton.filter(item => item.rank != null).map(item => ({
         rank: item.rank,
         title: item.title,
         team: item.team,
@@ -881,7 +825,7 @@ export default function LiveLeaderboard() {
   }, [activeCategory, finalFilteredPeleton, finalFilteredDanton, finalFilteredJuaraUmum, settings?.announcementPublished]);
 
   const currentPodiumData = useMemo(() => {
-    return currentRankingList.filter(item => item.rank <= 3);
+    return currentRankingList.filter(item => item.rank != null && item.rank <= 3);
   }, [currentRankingList]);
 
   const currentHarapanPodiumData = useMemo(() => {
@@ -903,11 +847,8 @@ export default function LiveLeaderboard() {
   }, [currentRankingList, viewMode, activeCategory]);
 
   const podiumTeams = teamsWithScores.filter(item => selectedJenjang === 'ALL' || item.team.jenjang === selectedJenjang);
-  const podiumScored = podiumTeams.filter(item => item.hasScore || (settings?.announcementPublished && isFinalScore(item.scoreData))).length;
-  const podiumComplete = activeCategory === 'juara_umum'
-    ? currentRankingList.length >= 1 && (settings?.announcementPublished || (podiumTeams.length > 0 && podiumTeams.length === podiumScored))
-    : currentPodiumData.length >= 3;
-  const podiumByRank = new Map(activeCategory === 'juara_umum' ? [] : currentPodiumData.map(item => [item.rank, item]));
+  const awardReady = podiumTeams.length > 0 && podiumTeams.every(item => isAwardReadyScore(item.scoreData));
+  const podiumComplete = awardReady && (activeCategory === 'juara_umum' ? currentRankingList.length >= 1 : currentPodiumData.length >= 3);
 
   const headerActions = (
     <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
@@ -1343,9 +1284,6 @@ export default function LiveLeaderboard() {
       )}
 
             {/* 5. GRAND CHAMPIONSHIP PODIUM STAGE */}
-      {isOfficialScoreVisible && viewMode === 'podium' && !searchQuery && !podiumComplete && (
-        <PendingPodium category={activeCategory} jenjang={selectedJenjang} byRank={podiumByRank} scored={podiumScored} total={podiumTeams.length} dark={effectiveDark} onTable={() => setViewMode('table')} />
-      )}
       {isOfficialScoreVisible && viewMode === 'podium' && !searchQuery && podiumComplete && (
         <div className="space-y-6">
           {/* STAGE PODIUM JUARA */}
@@ -1819,7 +1757,7 @@ export default function LiveLeaderboard() {
                   >
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                       {/* Rank Number / Medal Emblem */}
-                      {(activeCategory !== 'juara_umum' && (item.rank <= 3 || (activeCategory === 'peleton' && item.rank <= 6))) ? (
+                      {(activeCategory !== 'juara_umum' && (item.rank != null && item.rank <= 3 || (activeCategory === 'peleton' && item.rank <= 6))) ? (
                         <div className="w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
                           <RankMedal rank={item.rank} className="w-9 h-9 sm:w-11 sm:h-11" />
                         </div>
@@ -1854,7 +1792,7 @@ export default function LiveLeaderboard() {
                           dantonName={item.mainTitle}
                           schoolName={item.schoolName}
                           size="card"
-                          rank={item.rank <= 3 ? item.rank : null}
+                          rank={awardReady && item.rank != null && item.rank <= 3 ? item.rank : null}
                           isDark={effectiveDark}
                         />
                       ) : (
@@ -2001,9 +1939,9 @@ export default function LiveLeaderboard() {
                     const j1 = item.j1Peleton > 0 ? item.j1Peleton : '-';
                     const j2 = item.j2Peleton > 0 ? item.j2Peleton : '-';
                     const j3 = item.j3Peleton > 0 ? item.j3Peleton : '-';
-                    const murni = item.nilaiMurniPeleton > 0 ? item.nilaiMurniPeleton : '-';
-                    const akhir = item.nilaiAkhirPeleton > 0 ? item.nilaiAkhirPeleton : '-';
-                    const penalty = item.peletonPenalty || 0;
+                    const murni = item.rank != null ? item.nilaiMurniPeleton : '-';
+                    const akhir = item.rank != null ? item.nilaiAkhirPeleton : '-';
+                    const penalty = item.rank == null ? null : item.peletonPenalty || 0;
                     const chestNumber = item.team.chestNumber || (item.team.lotNumber ? getChestNumberByLot(item.team.jenjang, item.team.lotNumber) : '') || '--';
 
                     return (
@@ -2025,17 +1963,19 @@ export default function LiveLeaderboard() {
                       >
                         {isOfficialScoreVisible && (
                           <td className="py-2.5 px-3 text-center">
-                            {item.rank <= 3 && (
+                            {item.rank == null && <span className="text-slate-400">Belum dinilai</span>}
+                            {item.rank != null && !awardReady && <span className="text-xs font-mono">#{item.rank} sementara</span>}
+                            {awardReady && item.rank != null && item.rank <= 3 && (
                               <div className="inline-flex items-center justify-center">
                                 <RankMedal rank={item.rank} className="w-10 h-10" />
                               </div>
                             )}
-                            {item.rank >= 4 && item.rank <= 6 && (
+                            {awardReady && item.rank >= 4 && item.rank <= 6 && (
                               <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 text-[10.5px] font-bold whitespace-nowrap">
                                 {item.shortTitle}
                               </span>
                             )}
-                            {item.rank > 6 && (
+                            {awardReady && item.rank > 6 && (
                               <span className={`font-mono text-xs font-bold ${effectiveDark ? 'text-slate-200' : 'text-slate-900'}`}>
                                 {item.rank}
                               </span>
@@ -2089,7 +2029,7 @@ export default function LiveLeaderboard() {
                               {murni}
                             </td>
                             <td className="py-2.5 px-2 text-center font-mono text-xs">
-                              {penalty > 0 ? (
+                              {penalty == null ? '—' : penalty > 0 ? (
                                 <span className="text-rose-600 font-black">-{penalty}</span>
                               ) : (
                                 <span className={`font-bold ${effectiveDark ? 'text-slate-400' : 'text-slate-950'}`}>0</span>
@@ -2190,7 +2130,7 @@ export default function LiveLeaderboard() {
                     const j3 = item.j3Danton > 0 ? Number(item.j3Danton).toFixed(1) : '-';
                     const murni = item.nilaiMurniDanton > 0 ? Number(item.nilaiMurniDanton).toFixed(1) : '-';
                     const akhir = item.nilaiAkhirDanton > 0 ? Number(item.nilaiAkhirDanton).toFixed(1) : '-';
-                    const penalty = item.dantonPenalty || 0;
+                    const penalty = item.rank == null ? null : item.dantonPenalty || 0;
                     const chestNumber = item.team.chestNumber || (item.team.lotNumber ? getChestNumberByLot(item.team.jenjang, item.team.lotNumber) : '') || '--';
 
                     return (
@@ -2212,12 +2152,14 @@ export default function LiveLeaderboard() {
                       >
                         {isOfficialScoreVisible && (
                           <td className="py-2.5 px-3 text-center">
-                            {item.rank <= 3 && (
+                            {item.rank == null && <span className="text-slate-400">Belum dinilai</span>}
+                            {item.rank != null && !awardReady && <span className="text-xs font-mono">#{item.rank} sementara</span>}
+                            {awardReady && item.rank != null && item.rank <= 3 && (
                               <div className="inline-flex items-center justify-center">
                                 <RankMedal rank={item.rank} className="w-10 h-10" />
                               </div>
                             )}
-                            {item.rank > 3 && (
+                            {awardReady && item.rank > 3 && (
                               <span className={`font-mono text-xs font-bold ${effectiveDark ? 'text-slate-200' : 'text-slate-900'}`}>
                                 {item.rank}
                               </span>
@@ -2236,7 +2178,7 @@ export default function LiveLeaderboard() {
                               dantonName={item.team.dantonName || 'Komandan Peleton'}
                               schoolName={item.team.schoolName}
                               size="table"
-                              rank={item.rank <= 3 ? item.rank : null}
+                              rank={item.rank != null && item.rank <= 3 ? item.rank : null}
                               isDark={effectiveDark}
                               showSchoolBadge={false}
                             />
@@ -2284,7 +2226,7 @@ export default function LiveLeaderboard() {
                               {murni}
                             </td>
                             <td className="py-2.5 px-2 text-center font-mono text-xs">
-                              {penalty > 0 ? (
+                              {penalty == null ? '—' : penalty > 0 ? (
                                 <span className="text-rose-600 font-black">-{penalty}</span>
                               ) : (
                                 <span className={`font-bold ${effectiveDark ? 'text-slate-400' : 'text-slate-950'}`}>0</span>
@@ -2322,7 +2264,8 @@ export default function LiveLeaderboard() {
           )}
 
           {/* TAB 3: KLASEMEN JUARA UMUM SEKOLAH */}
-          {activeCategory === 'juara_umum' && (() => {
+          {activeCategory === 'juara_umum' && isOfficialScoreVisible && !awardReady && <p className="p-10 text-center text-slate-500">Juara Umum menunggu seluruh nilai difinalisasi.</p>}
+          {activeCategory === 'juara_umum' && isOfficialScoreVisible && awardReady && (() => {
             const maxPoints = Math.max(1, ...finalFilteredJuaraUmum.map(s => Number(s.totalPoints) || 0));
             return (
               <table className="leaderboard-table w-full min-w-[820px] text-left text-xs border-collapse">

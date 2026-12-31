@@ -1,3 +1,4 @@
+import { hasMeaningfulScore, assertAwardResultsReady, eligibleDanton } from './competitionRanking.js';
 import { resolveSchoolLogoForExport, getOriginalSchoolLogoUrl } from '../services/sheetService.js';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -329,7 +330,7 @@ function extractScoreMetrics(teamId, scores = {}) {
     sc.nilaiAkhirDanton ?? Math.max(0, parseFloat((nilaiMurniDanton - dantonPenalty).toFixed(2)))
   );
 
-  const hasScore = Boolean(nilaiMurniPeleton > 0 || nilaiMurniDanton > 0 || sc.scoredAt || sc.status);
+  const hasScore = hasMeaningfulScore(sc);
 
   return {
     hasScore,
@@ -376,7 +377,7 @@ function computeJenjangWinners(jenjangTeams, scores, logoMap) {
   });
 
   // 2. Komandan Peleton (Danton) Terbaik (Juara 1-3)
-  const dantonRanked = [...scoredOnly].sort((a, b) => {
+  const dantonRanked = scoredOnly.filter(item => eligibleDanton(scores[item.team.id])).sort((a, b) => {
     if (b.metrics.nilaiAkhirDanton !== a.metrics.nilaiAkhirDanton) return b.metrics.nilaiAkhirDanton - a.metrics.nilaiAkhirDanton;
     if (b.metrics.nilaiMurniDanton !== a.metrics.nilaiMurniDanton) return b.metrics.nilaiMurniDanton - a.metrics.nilaiMurniDanton;
     if (a.metrics.dantonPenalty !== b.metrics.dantonPenalty) return a.metrics.dantonPenalty - b.metrics.dantonPenalty;
@@ -945,6 +946,7 @@ export async function exportBeritaAcaraPDF({
   const sdTeams = cleanTeams.filter((t) => t.jenjang === 'SD');
   const smpTeams = cleanTeams.filter((t) => t.jenjang === 'SMP');
   const targetTeams = [...sdTeams, ...smpTeams];
+  assertAwardResultsReady(targetTeams, scores);
 
   if (targetTeams.length === 0) {
     throw new Error('Tidak ada data peleton untuk dibuatkan Berita Acara.');
