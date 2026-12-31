@@ -197,14 +197,14 @@ export async function exportLotteryDOCX({ teams = [] } = {}) {
   const mapRows = (jKey) => {
     const matrix = HARI_H_SCHEDULE[jKey] || [];
     return clean
-      .filter((t) => t.jenjang === jKey)
+      .filter((t) => t.jenjang === jKey && getChestNumberByLot(jKey, t.lotNumber))
       .sort((a, b) => (Number(a.lotNumber) || 999) - (Number(b.lotNumber) || 999) || compareByChest(a, b))
-      .map((t, idx) => {
+      .map((t) => {
         const lot = Number(t.lotNumber) || null;
         const slot = lot ? matrix[lot - 1] : null;
         return {
-          noUrut: lot ? String(lot).padStart(2, '0') : String(idx + 1).padStart(2, '0'),
-          noDada: getChestNumStr(t),
+          noUrut: String(lot).padStart(2, '0'),
+          noDada: getChestNumberByLot(jKey, lot),
           sekolah: t.schoolName || '-',
           basecamp: t.basecampRoom || t.basecampNumber || '-',
           masukDp1: slot?.callDP1 || '-',

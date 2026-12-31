@@ -16,6 +16,7 @@ const cases = [
   ['superadmin', 'superadmin', 'SuperadminPanel'],
   ['superadmin', 'rab', 'RabFinanceView'],
   ['superadmin', 'staff_home', 'StaffHomeView'],
+  ['superadmin', 'tm', 'TechnicalMeetingView'],
   ['peserta', 'tm', 'TechnicalMeetingView'],
   ['peserta', 'peserta_dashboard', 'ParticipantDashboard'],
   ['publik', 'field_trial', 'FieldTrialView'],
@@ -84,6 +85,17 @@ try {
       const body = await page.locator('body').innerText();
       assert.ok(scripts.some(name => name === component + '.jsx' || name.startsWith(component + '-')), component);
       assert.doesNotMatch(body, /Terjadi Gangguan Sistem|Akses Ditolak/i);
+      if (view === 'tm' && role === 'superadmin') {
+        for (const width of [1366,390]) {
+          await page.setViewportSize({width, height:840});
+          for (const [label,count,range] of [['SD / MI',9,'#05 – #09'],['SMP / MTs',18,'#06 – #10']]) {
+            await page.getByLabel('Pilih Jenjang Undian Technical Meeting').getByText(label,{exact:true}).first().click({timeout:10000});
+            await page.getByText(range+' Pasukan Upacara').waitFor({timeout:5000});
+            assert.equal(await page.getByText('Slot kosong',{exact:true}).count(),count);
+            assert.equal(await page.getByText('★ Upacara',{exact:true}).count(),5);
+          }
+        }
+      }
       assert.deepEqual(errors, []);
       console.log(role, view, component, 'OK');
     } catch (error) {

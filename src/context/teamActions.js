@@ -1,3 +1,4 @@
+import { availableDrawLots } from '../data/drawPlan.js';
 import { saveRecordToSheet, bulkSyncToSheet, deleteRecordFromSheet } from '../services/sheetService.js';
 import { generatePersonnels } from '../data/seedData.js';
 import { checkTeamVerificationEligibility, getChestNumberByLot, canFillRegistrationForm, findTeamByEmail, isLocalhostEnvironment, isTestingTeam } from './competitionHelpers.js';
@@ -531,7 +532,10 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
 
   function assignLotNumber(teamId, lotNumber, chestNumber = undefined, estimatedTime = undefined, basecampNumber = undefined) {
     const target = teams.find(t => t.id === teamId);
-    const num = (lotNumber !== undefined && lotNumber !== '' && lotNumber !== null) ? parseInt(lotNumber, 10) : null;
+    const num = (lotNumber !== undefined && lotNumber !== '' && lotNumber !== null) ? Number(lotNumber) : null;
+    if (!target || (num !== null && !getChestNumberByLot(target.jenjang, num))) return { success: false };
+    const displaced = num && teams.find(t => t.jenjang === target.jenjang && t.id !== teamId && Number(t.lotNumber) === num);
+    if (displaced && target.lotNumber && !getChestNumberByLot(target.jenjang, target.lotNumber)) return { success: false };
     
     // Validasi ketat: Peleton HANYA bisa diundi jika berkas & biodata (Danton, 21 Pasukan, Surat Rekomendasi) sudah lengkap
     // Khusus localhost: bypass validasi kelengkapan untuk pengujian
@@ -544,21 +548,11 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
       }
     }
 
-    let updatedTeam = null;
     const nowIso = new Date().toISOString();
-
-    const applyLotUpdate = (team) => {
-      const defaultChestFromLot = num ? getChestNumberByLot(team.jenjang, num) : '';
-      let chest = team.chestNumber || '';
-      if (chestNumber !== undefined) {
-        chest = chestNumber ? String(chestNumber).trim() : defaultChestFromLot;
-      } else if (num) {
-        chest = defaultChestFromLot || chest;
-      } else {
-        chest = '';
-      }
-
-      const estTime = (estimatedTime !== undefined) ? (estimatedTime ? String(estimatedTime).trim() : '') : (team.estimatedTime || '');
+    const applyLotUpdate = (team, num, estimatedTime, basecampNumber) => {
+      const chest = num ? getChestNumberByLot(team.jenjang, num) : '';
+      const estTime = estimatedTime !== undefined ? String(estimatedTime || '').trim() :
+        (Number(team.lotNumber) === num ? team.estimatedTime || '' : '');
       const basecamp = (basecampNumber !== undefined) ? (basecampNumber ? String(basecampNumber).trim() : '') : (team.basecampNumber || '');
       const nextStatus = num ? 'drawn' : (team.status === 'drawn' ? 'verified' : team.status);
       return {
@@ -573,25 +567,14 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
       };
     };
 
-    setTeams(prev =>
-      prev.map(team => {
-        if (team.id === teamId) {
-          updatedTeam = applyLotUpdate(team);
-          return updatedTeam;
-        }
-        return team;
-      })
-    );
-
-    const fallbackTeam = target || teams.find(t => t.id === teamId);
-    const toSave = updatedTeam || (fallbackTeam ? applyLotUpdate(fallbackTeam) : null);
-
-    if (toSave) {
-      saveRecordToSheet('teams', toSave).catch(err =>
-        console.warn('[CompetitionContext] Sync assignLot failed:', err)
-      );
-    }
-    return { success: true, team: toSave };
+    // Submit both sides of a swap together so validation sees the final board.
+    const updated = applyLotUpdate(target, num, estimatedTime, basecampNumber);
+    const changes = [updated];
+    if (displaced) changes.push(applyLotUpdate(displaced, Number(target.lotNumber) || null));
+    setTeams(prev => prev.map(t => changes.find(change => change.id === t.id) || t));
+    const write = displaced ? bulkSyncToSheet('teams', changes) : saveRecordToSheet('teams', updated);
+    write.catch(err => console.warn('[CompetitionContext] Sync assignLot failed:', err));
+    return { success: true, team: updated };
   }
 
   function updateTeamDraw(teamId, lotNumber, chestNumber, estimatedTime, basecampNumber) {
@@ -599,10 +582,11 @@ export function createTeamActions({ teams, setTeams, scores, setScores, setStagi
   }
 
   function randomizeLotNumbers(jenjang) {
-    const eligibleTeams = teams.filter(t => t.jenjang === jenjang && (t.status === 'verified' || t.status === 'drawn'));
+    const eligibleTeams = teams.filter(t => t.jenjang === jenjang && !t.lotNumber && (t.status === 'drawn' || (t.status === 'verified' && (isLocalhostEnvironment() || checkTeamVerificationEligibility(t).isEligible))));
     if (eligibleTeams.length === 0) return 0;
 
-    const numbers = Array.from({ length: eligibleTeams.length }, (_, i) => i + 1);
+    const numbers = availableDrawLots(teams, jenjang, eligibleTeams.length);
+    if (!numbers) return 0;
     for (let i = numbers.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [numbers[i], numbers[j]] = [numbers[j], numbers[i]];

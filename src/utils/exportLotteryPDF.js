@@ -1,3 +1,4 @@
+import { isCeremonyLot } from '../data/drawPlan.js';
 import { resolveSchoolLogoForExport, getOriginalSchoolLogoUrl } from '../services/sheetService.js';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -324,13 +325,12 @@ function buildLotteryRowsForJenjang(teams, jenjang, logoMap) {
   const scheduleData = HARI_H_SCHEDULE[jenjang] || [];
 
   return teams
-    .filter((t) => t.jenjang === jenjang && Number(t.lotNumber) > 0)
+    .filter((t) => t.jenjang === jenjang && getChestNumberByLot(t.jenjang, t.lotNumber))
     .sort((a, b) => Number(a.lotNumber) - Number(b.lotNumber))
     .map((team) => {
       const lotNumber = Number(team.lotNumber);
       const idx = lotNumber - 1;
       const chestNumber =
-        team.chestNumber ||
         chestMapList[idx] ||
         getChestNumberByLot(jenjang, lotNumber) ||
         '-';
@@ -338,7 +338,7 @@ function buildLotteryRowsForJenjang(teams, jenjang, logoMap) {
       const readyBasecamp = sched.readyBasecamp || '-';
       const callDP1 = sched.callDP1 || '-';
       const startTampil = sched.startTampil || '-';
-      const isCeremony = lotNumber >= 6 && lotNumber <= 10;
+      const isCeremony = isCeremonyLot(jenjang, lotNumber);
 
       return {
         team,
@@ -564,10 +564,10 @@ export async function exportLotteryPDF({
 
   const targetTeams =
     mode === 'SD'
-      ? teams.filter((t) => t.jenjang === 'SD' && Number(t.lotNumber) > 0)
+      ? teams.filter((t) => t.jenjang === 'SD' && getChestNumberByLot(t.jenjang, t.lotNumber))
       : mode === 'SMP'
-      ? teams.filter((t) => t.jenjang === 'SMP' && Number(t.lotNumber) > 0)
-      : teams.filter((t) => Number(t.lotNumber) > 0);
+      ? teams.filter((t) => t.jenjang === 'SMP' && getChestNumberByLot(t.jenjang, t.lotNumber))
+      : teams.filter((t) => getChestNumberByLot(t.jenjang, t.lotNumber));
 
   if (targetTeams.length === 0) {
     throw new Error('Belum ada peleton yang terpasang di papan undian untuk diekspor.');

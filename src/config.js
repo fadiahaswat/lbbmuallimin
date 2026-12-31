@@ -743,9 +743,9 @@ export function parseMaterialsList(materialsList = []) {
 // ---------------------------------------------------------------------------
 export const PENALTIES = [
     {
-        label: 'Tidak ikut Upacara Pembukaan (Urutan 6 s.d. 10)',
+        label: 'Tidak ikut Upacara Pembukaan (SD 5–9, SMP 6–10)',
         value: '-150 Poin (Nilai Peleton)',
-        desc: 'Urutan tampil 6 s.d. 10 (SD-131, 133, 135, 137, 139 & SMP-242, 244, 246, 248, 260) wajib hadir 1 Danton + 15 Anggota (5 trio lengkap) mengenakan seragam lomba.',
+        desc: 'Urutan tampil SD 5–9 dan SMP 6–10 (SD-119, 131, 133, 135, 137 & SMP-242, 244, 246, 248, 260) wajib hadir 1 Danton + 15 Anggota (5 trio lengkap) mengenakan seragam lomba.',
     },
     {
         label: 'Keterlambatan Upacara Pembukaan',
@@ -1313,7 +1313,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
         period: "2 - 8 Januari 2027",
         title: "PERSIAPAN ADMINISTRASI & MATERI TM PESERTA",
-        desc: "Cetak 50 buku Juknis Final, penyiapan tabung & gulungan nomor undian lotting (SD-111 s.d. SD-175 & SMP-222 s.d. SMP-286), lembar presensi, formulir biodata, dan konsumsi coffee break siang 80 orang.",
+        desc: "Cetak 50 buku Juknis Final, penyiapan tabung & gulungan nomor undian lotting (SD-111 s.d. SD-137 & SMP-222 s.d. SMP-286), lembar presensi, formulir biodata, dan konsumsi coffee break siang 80 orang.",
         pic: "Divisi Acara, Divisi LO & Humas, Divisi Perlengkapan, Divisi Konsumsi",
     },
     {
@@ -1329,7 +1329,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
         period: "Senin, 11 Januari 2027 (Bakda Zuhur; jam pasti menyusul)",
         title: "PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA)",
-        desc: "Registrasi ulang 36 kontingen, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (tidak dibatasi kuota, mempengaruhi penilaian Penguasaan Lapangan), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. Sesi tanya jawab teknis & klarifikasi multitafsir. Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-175 & SMP-222 s.d. SMP-286). Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
+        desc: "Registrasi ulang 27 peleton, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (tidak dibatasi kuota, mempengaruhi penilaian Penguasaan Lapangan), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. Sesi tanya jawab teknis & klarifikasi multitafsir. Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-137 & SMP-222 s.d. SMP-286). Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
         pic: "Panitia Inti, Divisi Acara, Divisi LO & Humas, Divisi Teknis Lapangan, Divisi Juri",
     },
     {
@@ -1361,7 +1361,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "F. Rangkaian Agenda Uji Coba Lapangan / Familiarisasi Medan (Januari 2027)",
         period: "Sabtu, 16 Januari 2027 (Pukul 06.30 - 12.00 WIB)",
         title: "PELAKSANAAN UJI COBA LAPANGAN (SIMULASI GLADI HARI-H TANPA UPACARA)",
-        desc: "06.30 - 07.00: Presensi & kedatangan kontingen. 07.00 - 11.30: Pelaksanaan Uji Coba Paralel Arena 1 (SD/MI: SD-111 s.d. SD-175) & Arena 2 (SMP/MTs: SMP-222 s.d. SMP-286), 18 slot @15 menit per peleton (orientasi bersih + 5 menit transisi). 11.30 - 12.00: Evaluasi & pengosongan venue.",
+        desc: "06.30 - 07.00: Presensi & kedatangan kontingen. 07.00 - 11.30: Pelaksanaan Uji Coba Paralel Arena 1 (SD/MI: SD-111 s.d. SD-137) & Arena 2 (SMP/MTs: SMP-222 s.d. SMP-286), 9 slot SD dan 18 slot SMP @15 menit (transisi SMP 3 menit). 11.30 - 12.00: Evaluasi & pengosongan venue.",
         pic: "Divisi Teknis Lapangan, Divisi Acara, Divisi LO & Humas, Divisi Medis, Divisi Keamanan",
     },
     {
@@ -1393,7 +1393,7 @@ export const OFFICIAL_TIMELINE = [
         phase: "H. Tahap Pelaksanaan Perlombaan (Hari-H: Ahad, 24 Januari 2027)",
         period: "Ahad, 24 Januari 2027 (Pukul 06.00 - 17.15 WIB)",
         title: "PELAKSANAAN RESMI HARI-H LBB MU'ALLIMIN 2027",
-        desc: "06.00 - 06.45: Check-in registrasi kontingen & penempatan basecamp kelas (registrasi tutup 09.00 WIB). 06.45 - 07.00: Sterilisasi arena, persiapan upacara di Mini Soccer & penyambutan 6 Dewan Juri di Ruang VIP. 07.00 - 07.45: Upacara Pembukaan Resmi LBB Mu'allimin 2027. 07.45 - 08.00: Jeda kesiapan peleton awal & panggilan DP 1 pukul 07.45 WIB. 08.00 - 11.30: Pelaksanaan Lomba Sesi I (14 Peleton: SD-111 s.d. SD-157 & SMP-222 s.d. SMP-268). 11.30 - 12.30: ISHOMA Sholat Dhuhur di Masjid Kampus Terpadu. 12.30 - 13.30: Pelaksanaan Lomba Sesi II (4 Peleton: SD-159 s.d. SD-175 & SMP-280 s.d. SMP-286). 13.30 - 15.00: Sidang Pleno Dewan Juri, Masa Sanggah Administrasi (tutup 15.00 WIB), & Checkout Basecamp (batas 15.00 WIB). 15.00 - 15.45: Istirahat sore & Salat Ashar. 15.45 - 16.00: Standby barisan Apel Penutupan. 16.00 - 16.30: Apel Penutupan Resmi. 16.30 - 17.15: Pengumuman Kejuaraan & Penganugerahan Hadiah. 17.15 - Selesai: Pembubaran & kepulangan kontingen.",
+        desc: "06.00 - 06.45: Check-in registrasi kontingen & penempatan basecamp kelas (registrasi tutup 09.00 WIB). 06.45 - 07.00: Sterilisasi arena, persiapan upacara di Mini Soccer & penyambutan 6 Dewan Juri di Ruang VIP. 07.00 - 07.45: Upacara Pembukaan Resmi LBB Mu'allimin 2027. 07.45 - 08.00: Jeda kesiapan peleton awal & panggilan DP 1 pukul 07.45 WIB. 08.00 - 11.30: Pelaksanaan Lomba Sesi I (9 SD: SD-111 s.d. SD-137; 14 SMP: SMP-222 s.d. SMP-268). 11.30 - 12.30: ISHOMA Sholat Dhuhur di Masjid Kampus Terpadu. 12.30 - 13.30: Pelaksanaan Lomba Sesi II (4 Peleton: SMP-280 s.d. SMP-286). 13.30 - 15.00: Sidang Pleno Dewan Juri, Masa Sanggah Administrasi (tutup 15.00 WIB), & Checkout Basecamp (batas 15.00 WIB). 15.00 - 15.45: Istirahat sore & Salat Ashar. 15.45 - 16.00: Standby barisan Apel Penutupan. 16.00 - 16.30: Apel Penutupan Resmi. 16.30 - 17.15: Pengumuman Kejuaraan & Penganugerahan Hadiah. 17.15 - Selesai: Pembubaran & kepulangan kontingen.",
         pic: "Seluruh Panitia Pelaksana, Dewan Juri, Seluruh Kontingen",
     },
     {

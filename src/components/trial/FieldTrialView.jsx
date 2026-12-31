@@ -1,3 +1,4 @@
+import { LOTTERY_CHEST_MAP } from '../../data/drawPlan.js';
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -42,7 +43,7 @@ import { EVENT, VENUE } from '../../config.js';
 import { formatImageUrl } from '../../services/sheetService.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import {
-  generateSmartTrialPlan,
+  fitsTrialPlan, generateSmartTrialPlan,
   TRIAL_TIME_SLOTS,
   normalizeSchoolName,
   isTeamWillingToTrial
@@ -176,7 +177,7 @@ export default function FieldTrialView() {
     const hasValidSd = savedPlan?.SD?.slots?.some(Boolean);
     const hasValidSmp = savedPlan?.SMP?.slots?.some(Boolean);
 
-    if ((hasValidSd || hasValidSmp) && savedPlan?.tmLotSignature === currentTmLotSignature) {
+    if ((hasValidSd || hasValidSmp) && fitsTrialPlan(savedPlan) && savedPlan?.tmLotSignature === currentTmLotSignature) {
       return savedPlan;
     }
     return generateSmartTrialPlan(teams);
@@ -296,6 +297,7 @@ export default function FieldTrialView() {
   }, [currentPlan, trialAttendance]);
 
   const activeJenjang = mobileArenaFilter === 'SMP' ? 'SMP' : 'SD';
+  const arenaSlots = TRIAL_TIME_SLOTS.slice(0, LOTTERY_CHEST_MAP[activeJenjang].length);
   const activeAttendanceStats = attendanceStats[activeJenjang] || attendanceStats;
 
   const handleSelectJenjangTab = (jenjang) => {
@@ -1440,7 +1442,7 @@ export default function FieldTrialView() {
                     </span>
                   </div>
                   <span className="text-[11px] font-mono font-bold tabular-nums bg-black/20 border border-white/15 px-3 py-1 rounded-full whitespace-nowrap">
-                    {activeAttendanceStats.totalScheduled} / {TRIAL_TIME_SLOTS.length} Slot Terisi
+                    {activeAttendanceStats.totalScheduled} / {arenaSlots.length} Slot Terisi
                   </span>
                 </div>
 
@@ -1459,7 +1461,7 @@ export default function FieldTrialView() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {TRIAL_TIME_SLOTS.map((slotInfo, slotIdx) => {
+                      {arenaSlots.map((slotInfo, slotIdx) => {
                         const teamId = currentPlan[activeJenjang]?.slots?.[slotIdx];
                         const team = teamId ? teamsMap.get(teamId) : null;
                         const isSwapSelected =

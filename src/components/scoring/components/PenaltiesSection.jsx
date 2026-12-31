@@ -61,7 +61,7 @@ export default function PenaltiesSection({
       key: 'upacara',
       type: 'toggle',
       title: 'Absen Upacara',
-      desc: 'Urutan 6–10 tidak ikut upacara',
+      desc: 'SD 5–9, SMP 6–10 tidak ikut upacara',
       rateLabel: '-150 Poin',
       unitPoints: 150,
     },

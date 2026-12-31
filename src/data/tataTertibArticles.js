@@ -58,7 +58,7 @@ export const TATA_TERTIB_ARTICLES = [
     title: 'Upacara Pembukaan dan Sterilisasi Arena',
     points: [
       "1. Mulai pukul 06.45 WIB, Lapangan Mini Soccer resmi ditutup dan disterilkan dari seluruh aktivitas umum, penonton, maupun latihan mandiri, serta seluruh peserta upacara pembukaan wajib telah berada di lokasi barisan upacara. Upacara pembukaan dimulai tepat pukul 07.00 WIB. Lapangan hanya diperuntukkan bagi peserta dan petugas upacara pembukaan. Aktivitas peleton di luar rangkaian upacara baru diperbolehkan kembali setelah seluruh rangkaian upacara selesai. Perlombaan dimulai pukul 08.00 WIB.",
-      "2. Upacara pembukaan resmi wajib diikuti oleh peserta dengan urutan tampil lomba 6 sampai dengan 10 (SD-131, SD-133, SD-135, SD-137, SD-139 dan SMP-242, SMP-244, SMP-246, SMP-248, SMP-260) dengan formasi 1 komandan dan 15 anggota (5 trio lengkap) mengenakan seragam perlombaan lengkap.",
+      "2. Upacara pembukaan resmi wajib diikuti oleh peserta dengan urutan tampil lomba SD 5–9 dan SMP 6–10 (SD-119, SD-131, SD-133, SD-135, SD-137 dan SMP-242, SMP-244, SMP-246, SMP-248, SMP-260) dengan formasi 1 komandan dan 15 anggota (5 trio lengkap) mengenakan seragam perlombaan lengkap.",
       "3. Pengecekan barisan upacara dilakukan oleh panitia 15 menit sebelum upacara dimulai. Peleton yang tidak hadir atau terlambat dikenakan sanksi penalti pengurangan nilai sesuai ketentuan Petunjuk Teknis Penilaian & Kejuaraan."
     ]
   },

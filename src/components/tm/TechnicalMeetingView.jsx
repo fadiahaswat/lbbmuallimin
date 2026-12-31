@@ -1,3 +1,4 @@
+import { isCeremonyLot, ceremonyRange } from '../../data/drawPlan.js';
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -45,7 +46,6 @@ import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 export default function TechnicalMeetingView() {
   const {
     teams,
-    settings,
     assignLotNumber,
     randomizeAllLotNumbers,
     randomizeJenjangLotNumbers,
@@ -195,9 +195,9 @@ export default function TechnicalMeetingView() {
   const totalUnassignedAll = allUnassignedSD.length + allUnassignedSMP.length;
   const drawnCount = useMemo(() => currentJenjangTeams.filter(t => t.lotNumber).length, [currentJenjangTeams]);
   const totalCount = currentJenjangTeams.length;
-  const targetQuota = selectedJenjang === 'SD' ? (settings?.quotaSD || 18) : (settings?.quotaSMP || 18);
-  const totalSlotsCount = Math.max(targetQuota, currentJenjangTeams.length);
-  const percentComplete = totalCount > 0 ? Math.min(100, Math.round((drawnCount / totalCount) * 100)) : 0;
+  const totalSlotsCount = LOTTERY_CHEST_MAP[selectedJenjang].length;
+  const ceremonyLabel = ceremonyRange(selectedJenjang).map(n => '#' + String(n).padStart(2, '0')).join(' – ');
+  const percentComplete = Math.min(100, Math.round((drawnCount / totalSlotsCount) * 100));
 
   const chestMapList = LOTTERY_CHEST_MAP[selectedJenjang] || [];
   const scheduleData = HARI_H_SCHEDULE[selectedJenjang] || [];
@@ -243,20 +243,9 @@ export default function TechnicalMeetingView() {
   // Actions
   const handlePairTeamToLot = (teamId, targetLotNumber) => {
     if (!canManageLottery) return;
-    const num = parseInt(targetLotNumber, 10);
-    if (!isNaN(num) && num > 0) {
-      const currentAssignedToTarget = currentJenjangTeams.find(t => Number(t.lotNumber) === num && t.id !== teamId);
-      const movingTeam = currentJenjangTeams.find(t => t.id === teamId);
-      const oldLotOfMovingTeam = movingTeam?.lotNumber ? Number(movingTeam.lotNumber) : null;
-
-      if (currentAssignedToTarget) {
-        if (oldLotOfMovingTeam) {
-          assignLotNumber(currentAssignedToTarget.id, oldLotOfMovingTeam);
-        } else {
-          assignLotNumber(currentAssignedToTarget.id, null);
-        }
-      }
-      assignLotNumber(teamId, num);
+    const num = Number(targetLotNumber);
+    if (getChestNumberByLot(selectedJenjang, num) && currentJenjangTeams.some(t => t.id === teamId)) {
+      if (!assignLotNumber(teamId, num)?.success) return;
       setLotSuccessMsg(`Peleton resmi dipasangkan ke Urutan #${String(num).padStart(2, '0')}`);
       setTimeout(() => setLotSuccessMsg(''), 3000);
       setArmedTeamId(null);
@@ -289,7 +278,10 @@ export default function TechnicalMeetingView() {
     );
     if (ok) {
       if (typeof randomizeAllLotNumbers === 'function') {
-        randomizeAllLotNumbers();
+        if (randomizeAllLotNumbers()?.error) {
+          appToast('Periksa jumlah peserta atau nomor undian ganda di papan SD/SMP.', { variant: 'error' });
+          return;
+        }
       } else if (typeof randomizeJenjangLotNumbers === 'function') {
         randomizeJenjangLotNumbers('SD');
         randomizeJenjangLotNumbers('SMP');
@@ -360,7 +352,7 @@ export default function TechnicalMeetingView() {
       const school = safeCsvCell(team?.schoolName || '[BELUM TERISI]');
       const danton = safeCsvCell(team?.dantonName || '-');
       const regCode = safeCsvCell(team?.regCode || '-');
-      const ceremony = (s.lotNumber >= 6 && s.lotNumber <= 10) ? '"Wajib Pasukan Upacara"' : '"-"';
+      const ceremony = (isCeremonyLot(selectedJenjang, s.lotNumber)) ? '"Wajib Pasukan Upacara"' : '"-"';
       const session = safeCsvCell(s.session);
       const tampilTime = safeCsvCell(s.startTampil);
       const arena = safeCsvCell(s.arena);
@@ -478,7 +470,7 @@ export default function TechnicalMeetingView() {
                 <div className="space-y-1 min-w-[115px]">
                   <div className="flex items-center justify-between gap-2 text-[10px]">
                     <span className="font-bold text-slate-500 uppercase tracking-wider">Terpasang</span>
-                    <span className="font-mono font-black text-slate-900">{drawnCount}/{totalCount}</span>
+                    <span className="font-mono font-black text-slate-900">{filledSlots.length}/{totalSlotsCount}</span>
                   </div>
                   <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
                     <div
@@ -981,7 +973,7 @@ export default function TechnicalMeetingView() {
                 {/* Ceremony Info Pill */}
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-amber-800 bg-amber-50/90 border border-amber-200/80 px-2.5 py-1 rounded-full whitespace-nowrap">
                   <Award className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span>#06 – #10 Pasukan Upacara</span>
+                  <span>{ceremonyLabel} Pasukan Upacara</span>
                 </span>
               </div>
 
@@ -1036,7 +1028,7 @@ export default function TechnicalMeetingView() {
               </div>
             )}
 
-            {/* 18 Slot Draw Targets */}
+            {/* Slot Draw Targets */}
             <div className="space-y-1.5">
               {filteredSlots.length === 0 ? (
                 <div className="py-12 text-center bg-[#F6F7F9] rounded-2xl border border-dashed border-slate-200 p-5">
@@ -1050,7 +1042,7 @@ export default function TechnicalMeetingView() {
                 filteredSlots.map((slot) => {
                   const isHovered = dragOverLotNumber === slot.lotNumber;
                   const assignedTeam = slot.team;
-                  const isCeremonySlot = slot.lotNumber >= 6 && slot.lotNumber <= 10;
+                  const isCeremonySlot = isCeremonyLot(selectedJenjang, slot.lotNumber);
                   const isQuickAssignable = Boolean(canManageLottery && armedTeam);
 
                   const rawLogo = assignedTeam?.files?.schoolLogo?.url || assignedTeam?.file_logo_sekolah || assignedTeam?.logoUrl;
@@ -1317,7 +1309,7 @@ export default function TechnicalMeetingView() {
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {emptySlots.map((s) => {
-                    const isCeremony = s.lotNumber >= 6 && s.lotNumber <= 10;
+                    const isCeremony = isCeremonyLot(selectedJenjang, s.lotNumber);
                     return (
                       <button
                         key={s.lotNumber}
@@ -1390,7 +1382,7 @@ export default function TechnicalMeetingView() {
                 </div>
                 <h3 className="font-black text-sm sm:text-base text-slate-900 mt-0.5 flex items-center gap-2">
                   <span>Urutan Tampil #{String(activeTeamPickerSlot.lotNumber).padStart(2, '0')}</span>
-                  {activeTeamPickerSlot.lotNumber >= 6 && activeTeamPickerSlot.lotNumber <= 10 && (
+                  {isCeremonyLot(selectedJenjang, activeTeamPickerSlot.lotNumber) && (
                     <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
                       ★ Wajib Upacara
                     </span>

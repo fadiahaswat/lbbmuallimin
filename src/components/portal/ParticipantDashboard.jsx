@@ -1,3 +1,4 @@
+import { resolveTeamLot, isCeremonyLot } from '../../data/drawPlan.js';
 import { isDigitalUploadClosed } from '../../data/tmSchedule.mjs';
 import { comparePeleton, compareDanton, eligibleDanton, isFinalScore } from '@/utils/competitionRanking.js';
 import React, { useState, useEffect, useRef } from 'react';
@@ -1041,14 +1042,12 @@ export default function ParticipantDashboard() {
           </div>
         )}
 
-        {/* Notifikasi Wajib Upacara Pembukaan untuk Peleton Urutan 6 s.d. 10 (Juknis Bab D.3 & Pasal 6) */}
-        {((Number(currentTeam.lotNumber) >= 6 && Number(currentTeam.lotNumber) <= 10) ||
-          ['SD-131', 'SD-133', 'SD-135', 'SD-137', 'SD-139', 'SMP-242', 'SMP-244', 'SMP-246', 'SMP-248', 'SMP-260'].includes(String(currentTeam.chestNumber || '').trim())) && (
+        {isCeremonyLot(currentTeam.jenjang, resolveTeamLot(currentTeam)) && (
           <div className="rounded-2xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 flex items-start gap-3">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div className="min-w-0 text-xs leading-relaxed text-slate-700">
               <span className="font-bold text-slate-900">
-                Wajib Upacara Pembukaan (Urutan #{String(currentTeam.lotNumber || '').padStart(2, '0')}):
+                Wajib Upacara Pembukaan (Urutan #{String(resolveTeamLot(currentTeam)).padStart(2, '0')}):
               </span>{' '}
               Hadir <strong className="text-slate-900">06.45 WIB</strong> di Lapangan Upacara (1 Danton + 15 Anggota, seragam lomba lengkap). Sanksi tidak hadir <strong className="text-red-700">-150 poin</strong>, telat <strong className="text-red-700">-50 poin / 5 menit</strong>.
             </div>

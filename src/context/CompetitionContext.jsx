@@ -1,3 +1,4 @@
+import { availableDrawLots } from '../data/drawPlan.js';
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import {
   INITIAL_TEAMS,
@@ -1539,7 +1540,7 @@ export function CompetitionProvider({ children }) {
     removeItem(STORAGE_KEYS.CURRENT_TEAM_ID);
   }
 
-  // Khusus Localhost & Testing Superadmin: Muat 36 Peleton Dummy Lengkap di Seluruh 8 Menu
+  // Khusus Localhost & Testing Superadmin: Muat 27 Peleton Dummy Lengkap di Seluruh 8 Menu
   function loadDummyTestingTeams() {
     return loadFullLocalhostDummySuite();
   }
@@ -1727,27 +1728,17 @@ export function CompetitionProvider({ children }) {
     };
 
     const isEligibleForLottery = (t) =>
-      isLocalhostEnvironment() ? t.status !== 'rejected' : ['verified', 'drawn'].includes(t.status);
+      isLocalhostEnvironment() ? t.status !== 'rejected' : t.status === 'drawn' || (t.status === 'verified' && checkTeamVerificationEligibility(t).isEligible);
 
     const assignedLotsByTeamId = new Map();
     let sdCount = 0;
     let smpCount = 0;
 
-    ['SD', 'SMP'].forEach((jenjangKey) => {
+    for (const jenjangKey of ['SD', 'SMP']) {
       const eligible = teams.filter(t => t.jenjang === jenjangKey && isEligibleForLottery(t));
-      const alreadyAssigned = eligible.filter(t => Boolean(t.lotNumber));
       const unassigned = eligible.filter(t => !t.lotNumber);
-      if (unassigned.length === 0) return;
-
-      const usedLots = new Set(alreadyAssigned.map(t => Number(t.lotNumber)));
-      const availableLots = [];
-      let slotCursor = 1;
-      while (availableLots.length < unassigned.length) {
-        if (!usedLots.has(slotCursor)) {
-          availableLots.push(slotCursor);
-        }
-        slotCursor++;
-      }
+      const availableLots = availableDrawLots(teams, jenjangKey, unassigned.length);
+      if (!availableLots) return { error: 'invalid-draw', totalCount: 0 };
 
       const shuffledLots = shuffle(availableLots);
       unassigned.forEach((team, idx) => {
@@ -1756,7 +1747,7 @@ export function CompetitionProvider({ children }) {
 
       if (jenjangKey === 'SD') sdCount = unassigned.length;
       if (jenjangKey === 'SMP') smpCount = unassigned.length;
-    });
+    }
 
     if (assignedLotsByTeamId.size === 0) {
       return { sdCount: 0, smpCount: 0, totalCount: 0 };
@@ -1772,6 +1763,7 @@ export function CompetitionProvider({ children }) {
       const updated = {
         ...team,
         lotNumber: lot || null,
+        estimatedTime: '',
         chestNumber: chest || '',
         status: lot ? 'drawn' : team.status,
         drawTime: nowIso,
@@ -1804,25 +1796,12 @@ export function CompetitionProvider({ children }) {
       return copy;
     };
     const isEligibleForLottery = (t) =>
-      isLocalhostEnvironment() ? t.status !== 'rejected' : ['verified', 'drawn'].includes(t.status);
+      isLocalhostEnvironment() ? t.status !== 'rejected' : t.status === 'drawn' || (t.status === 'verified' && checkTeamVerificationEligibility(t).isEligible);
 
     const eligible = teams.filter(t => t.jenjang === targetJenjang && isEligibleForLottery(t));
-    const alreadyAssigned = eligible.filter(t => Boolean(t.lotNumber));
     const unassigned = eligible.filter(t => !t.lotNumber);
-    if (unassigned.length === 0) return;
-
-    // Kumpulkan slot yang sudah dipakai tim terpasang manual
-    const usedLots = new Set(alreadyAssigned.map(t => Number(t.lotNumber)));
-
-    // Ambil slot kosong paling awal (rapat dari #01 s.d. #N) sebanyak jumlah peleton belum terpasang
-    const availableLots = [];
-    let slotCursor = 1;
-    while (availableLots.length < unassigned.length) {
-      if (!usedLots.has(slotCursor)) {
-        availableLots.push(slotCursor);
-      }
-      slotCursor++;
-    }
+    const availableLots = availableDrawLots(teams, targetJenjang, unassigned.length);
+    if (!availableLots || !unassigned.length) return;
 
     const lots = shuffle(availableLots);
     let lotIdx = 0;
@@ -1836,6 +1815,7 @@ export function CompetitionProvider({ children }) {
       const updated = {
         ...team,
         lotNumber: lot || null,
+        estimatedTime: '',
         chestNumber: chest || '',
         status: lot ? 'drawn' : team.status,
         drawTime: nowIso,
@@ -1863,6 +1843,7 @@ export function CompetitionProvider({ children }) {
       const updated = {
         ...team,
         lotNumber: null,
+        estimatedTime: '',
         chestNumber: '',
         status: team.status === 'drawn' ? 'verified' : team.status,
         drawTime: null,
@@ -1890,6 +1871,7 @@ export function CompetitionProvider({ children }) {
       const updated = {
         ...team,
         lotNumber: null,
+        estimatedTime: '',
         chestNumber: '',
         status: team.status === 'drawn' ? 'verified' : team.status,
         drawTime: null,
