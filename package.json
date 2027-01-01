@@ -12,7 +12,7 @@
     "test": "npm run test:security && npm run test:backend && npm run test:public && npm run test:staff && npm run test:timer && npm run test:map",
     "test:timer": "node scripts/test-timer-browser.mjs",
     "test:production": "node scripts/test-production.mjs",
-    "test:backend": "node scripts/test-backend.mjs && node scripts/test-ucl-desk.mjs && node scripts/test-school-logo-backend.mjs && node scripts/test-private-attachments.mjs && node scripts/test-public-logo-gateway.mjs && node scripts/test-signed-receipt.mjs && node scripts/test-request-hardening.mjs",
+    "test:backend": "node scripts/test-backend.mjs && node scripts/test-ucl-desk.mjs && node scripts/test-school-logo-backend.mjs && node scripts/test-private-attachments.mjs && node scripts/test-public-logo-gateway.mjs && node scripts/test-signed-receipt.mjs && node scripts/test-request-hardening.mjs && node scripts/test-upload-digest.mjs",
     "test:public": "node scripts/test-public-browser.mjs",
     "test:staff": "node scripts/test-staff-browser.mjs",
     "test:security": "node scripts/test-suite.mjs && node scripts/test-public-school-logos.mjs && node scripts/test-app-session-storage.mjs && node scripts/test-registration-receipt.mjs && node scripts/test-tm-schedule.mjs && node --test src/components/portal/participant/readiness.test.mjs src/utils/competitionRanking.test.mjs",

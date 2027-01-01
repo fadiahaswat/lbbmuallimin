@@ -1155,6 +1155,11 @@ function doPost(e) {
           var closedError=participantDeadlineGuard_(item,previousTeam,Date.now());
           if (closedError) return denied_(closedError);
         }
+        var uploadDelta = null;
+        if (actor.role === 'peserta' && previousTeam) {
+          try { uploadDelta = participantUploads_(previousTeam, item); }
+          catch (_) { console.warn('Cannot classify participant uploads'); }
+        }
         item = prepareSchoolLogo_(item,previousTeam);
       }
       // 1. OTOMATIS UPLOAD BASE64 KE GOOGLE DRIVE
@@ -1167,6 +1172,11 @@ function doPost(e) {
 
       // 3. UPSERT KE TAB UTAMA
       var result = upsertRecord(sheet, item);
+      if (uploadDelta && uploadDelta.length) {
+        // Already under the upsert script lock. Never fail a saved upload on mail errors.
+        try { queueParticipantUploads_(previousTeam, uploadDelta); }
+        catch (_) { console.warn('Cannot queue participant upload notification'); }
+      }
       return jsonResponse({
         success: true,
         action: 'upsert',
@@ -1930,4 +1940,114 @@ function readSignedRegistrationReceipt_(params,actor,teams) {
         signedReceiptHex_(bytes)!==issue.sha256)throw Error('Invalid PDF');
     return jsonResponse({success:true,data:{mime:'application/pdf',fileName:filename,base64:Utilities.base64Encode(bytes)},timestamp:new Date().toISOString()});
   } catch (_) {return denied_('Kuitansi belum dapat diunduh. Hubungi panitia.');}
+}
+
+// Admin-only notifications. No public route, recipients or private file links in payloads.
+// Set LBB_UPLOAD_ADMINS to the two approved addresses in Script Properties.
+// Run enableUploadDigest once as the owner. No initial scan of historical uploads.
+function participantUploads_(before, incoming) {
+  if (!before || !before.id || before.status === 'rejected' ||
+      String(before.isDummy).toLowerCase() === 'true' ||
+      String(before.regCode).trim().toUpperCase() === 'LBB27-SD-8S1P-UQRD' ||
+      /\b(TESTING|TEST|DUMMY|COBA)\b/i.test([before.schoolName,before.schoolBaseName,before.platoonName].join(' '))) return [];
+  var old = attachmentSlots_(before), next = attachmentSlots_(incoming);
+  old.logo = before.files?.schoolLogo?.url || before.file_logo_sekolah;
+  next.logo = incoming.files?.schoolLogo?.url;
+  var labels = {dantonCard:'Kartu Danton',officialKtp:'Identitas official',paymentProof:'Bukti bayar',
+    integrityPact:'Pakta integritas',recommendationLetter:'Surat rekomendasi',logo:'Logo sekolah',
+    danton:'Foto Danton',pasukan:'Foto anggota inti',cadangan:'Foto cadangan',officials:'Foto official'};
+  var changes = [];
+  Object.keys(next).forEach(function(slot) {
+    if (typeof next[slot] !== 'string' || !isDataUrl(next[slot])) return;
+    var parts = slot.split('.'), field = parts[1] || slot;
+    if (parts[2] === 'signatureUrl' && next[slot] === next['files.integrityPact.url']) return;
+    var label = parts[2] === 'signatureUrl' ? 'Tanda tangan pakta' : labels[field];
+    if (label) changes.push({slot:slot,label:label,replace:!!old[slot] && old[slot] !== '#'});
+  });
+  return changes;
+}
+
+function uploadRecipients_(props) {
+  var addresses = (props.getProperty('LBB_UPLOAD_ADMINS') || '').toLowerCase().split(',').map(function(v){return v.trim();});
+  if (addresses.length !== 2 || addresses[0] === addresses[1] ||
+      !addresses.every(function(v){return /^[a-z0-9._+-]+@gmail\.com$/.test(v);})) return [];
+  var staff = rows_(SpreadsheetApp.getActiveSpreadsheet(), 'staff_access');
+  return addresses.filter(function(email) {
+    return staff.some(function(row) {
+      return String(row.email).toLowerCase().trim() === email && row.role === 'admin' && String(row.disabled).toLowerCase() !== 'true';
+    });
+  });
+}
+
+function enableUploadDigest() {
+  var props = PropertiesService.getScriptProperties();
+  var recipients = uploadRecipients_(props);
+  if (recipients.length !== 2) throw Error('Periksa kedua alamat ADMIN aktif.');
+  if (!ScriptApp.getProjectTriggers().some(function(t){return t.getHandlerFunction() === 'sendUploadDigest';})) {
+    ScriptApp.newTrigger('sendUploadDigest').timeBased().everyMinutes(10).create();
+  }
+  props.setProperty('LBB_UPLOAD_ENABLED', digest_(recipients.join(',')));
+}
+
+function queueParticipantUploads_(team, changes) {
+  var props = PropertiesService.getScriptProperties();
+  var enabled = props.getProperty('LBB_UPLOAD_ENABLED');
+  if (!enabled || !changes.length) return;
+  var key = 'uploadDigest:' + digest_(team.id);
+  var batch = JSON.parse(props.getProperty(key) || 'null');
+  if (!batch || batch.enabled !== enabled) {
+    batch = {enabled:enabled,school:String(team.schoolName || '').replace(/[^A-Za-z0-9 '()-]/g,' ').slice(0,90),slots:{}};
+  }
+  var revision = Utilities.getUuid();
+  changes.forEach(function(change) {
+    var prior = batch.slots[change.slot];
+    batch.slots[change.slot] = [change.label,prior ? prior[1] : change.replace,revision];
+  });
+  props.setProperty(key, JSON.stringify(batch));
+}
+
+// One consolidated message per interval. Keep the write lock off the mail call.
+function sendUploadDigest() {
+  var lock = LockService.getUserLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var enabled = props.getProperty('LBB_UPLOAD_ENABLED');
+    if (!enabled) return;
+    var keys = props.getKeys().filter(function(k){return k.indexOf('uploadDigest:') === 0;});
+    if (!keys.length) return;
+    var recipients = uploadRecipients_(props);
+    if (recipients.length !== 2 || enabled !== digest_(recipients.join(',')) || MailApp.getRemainingDailyQuota() < 2) return;
+    var sent = {}, lines = [];
+    keys.forEach(function(key) {
+      var raw = props.getProperty(key), batch = JSON.parse(raw || 'null');
+      if (!batch || batch.enabled !== enabled) return;
+      var counts = {};
+      Object.values(batch.slots).forEach(function(pair) {
+        var line = pair[0] + (pair[1] ? ' diganti' : ' ditambahkan');
+        counts[line] = (counts[line] || 0) + 1;
+      });
+      lines.push(batch.school + '\n' + Object.keys(counts).map(function(k){return '- ' + k + ': ' + counts[k];}).join('\n'));
+      sent[key] = batch;
+    });
+    if (!lines.length) return;
+    MailApp.sendEmail({
+      to:recipients.join(','), name:'LBB Mu’allimin 2027',
+      subject:'[LBB 2027] Pembaruan berkas: ' + lines.length + ' peleton',
+      body:lines.join('\n\n') + '\n\nPeriksa di Beranda panitia:\nhttps://lbb.tontimuallimin.com/'
+    });
+    var writer = LockService.getScriptLock();
+    writer.waitLock(10000);
+    try {
+      Object.keys(sent).forEach(function(key) {
+        var current = JSON.parse(props.getProperty(key) || 'null');
+        if (!current || current.enabled !== enabled) return;
+        Object.keys(sent[key].slots).forEach(function(slot) {
+          if (current.slots[slot]?.[2] === sent[key].slots[slot][2]) delete current.slots[slot];
+        });
+        if (Object.keys(current.slots).length) props.setProperty(key,JSON.stringify(current));
+        else props.deleteProperty(key);
+      });
+    } finally { writer.releaseLock(); }
+  } finally { lock.releaseLock(); }
 }
