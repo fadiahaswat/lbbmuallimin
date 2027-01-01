@@ -70,7 +70,7 @@ function SchoolLogo({ team, schoolName, size = 'table', className = '', isDark =
         loading="lazy"
         decoding="async"
         onError={() => setHasError(true)}
-        className={`${sizeClasses} object-contain filter drop-shadow-xs select-none shrink-0 ${!isDark ? 'mix-blend-multiply' : ''} ${className}`}
+        className={`${sizeClasses} object-contain filter drop-shadow-xs select-none shrink-0 ${!isDark ? 'mix-blend-multiply' : /al[ -]?azhar\s+66/i.test(name) ? 'rounded-full bg-white p-[1px]' : ''} ${className}`}
         title={name}
       />
     );

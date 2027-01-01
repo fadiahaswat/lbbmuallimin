@@ -47,7 +47,7 @@ function SchoolLogoImage({ school, sizeClass = 'w-10 h-10', onBroken }) {
         setFailed(true);
         if (onBroken) onBroken(school.key + "|" + school.logoUrl);
       }}
-      className={`${sizeClass} object-contain shrink-0 select-none`}
+      className={`${sizeClass} object-contain shrink-0 select-none ${/al[ -]?azhar\s+66/i.test(school.name) ? 'rounded-full bg-white p-[1px]' : ''}`}
     />
   );
 }
