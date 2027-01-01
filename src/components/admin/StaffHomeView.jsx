@@ -13,7 +13,6 @@ import {
   Search,
   ArrowUpRight,
   Building2,
-  Download,
   CheckCircle2,
   Sparkles,
   FileCheck2,
@@ -25,7 +24,6 @@ import {
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import {
   isTestingTeam,
-  getEffectiveTeamFee,
   isPaidTeam,
   calculateRegistrationRevenue,
   checkTeamVerificationEligibility,
@@ -73,8 +71,6 @@ const MILESTONES = [
   },
 ];
 
-const WAVE_2_START_TS = new Date('2026-11-08T23:59:59+07:00').getTime();
-
 function computeTimeLeft(milestone) {
   if (milestone.dateOnly) return { days: calendarDaysWib(Date.parse(milestone.targetIso)),hours:null,minutes:null,seconds:null };
   const diff = Math.max(0, new Date(milestone.targetIso).getTime() - Date.now());
@@ -105,18 +101,6 @@ function formatCompactRp(amount) {
     return `Rp${Math.round(amount / 1_000).toLocaleString('id-ID')}rb`;
   }
   return `Rp${amount.toLocaleString('id-ID')}`;
-}
-
-function getTeamWave(team) {
-  const fee = getEffectiveTeamFee(team, 0);
-  if (fee >= 400000) return 2;
-  if (fee > 0 && fee < 400000) return 1;
-  const regDate = team?.registeredAt || team?.createdAt;
-  if (regDate) {
-    const ts = new Date(regDate).getTime();
-    if (!Number.isNaN(ts)) return ts > WAVE_2_START_TS ? 2 : 1;
-  }
-  return Number(team?.wave) || 2;
 }
 
 function hasValidFile(fileObj, legacyUrl) {
@@ -209,7 +193,6 @@ export default function StaffHomeView() {
     setActiveView,
     setAdminActiveTab,
     pullFromGoogleSheet,
-    exportTeamsCSV,
   } = useCompetition();
 
   const userRole = currentUser?.role || role || 'admin';
@@ -304,8 +287,6 @@ export default function StaffHomeView() {
     const plottedBasecampCount = scopedTeams.filter(t => Boolean(t.basecampNumber)).length;
 
     const paidTeams = scopedTeams.filter(isPaidTeam);
-    const wave1Count = paidTeams.filter(t => getTeamWave(t) === 1).length;
-    const wave2Count = paidTeams.filter(t => getTeamWave(t) === 2).length;
     const totalRevenue = calculateRegistrationRevenue(paidTeams);
 
     let checkedInCount = 0;
@@ -391,8 +372,6 @@ export default function StaffHomeView() {
       totalFilled,
       totalRevenue,
       paidCount: paidTeams.length,
-      wave1Count,
-      wave2Count,
       stage1Pending,
       stage2Pending,
       totalPending: stage1Pending + stage2Pending,
@@ -575,48 +554,11 @@ export default function StaffHomeView() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Global Jenjang Filter Pill */}
-            <GlassTabs
-              aria-label="Filter Jenjang Overview"
-              size="md"
-              value={jenjangFilter}
-              onValueChange={setJenjangFilter}
-              className="bg-[#F6F7F9] border border-slate-200/70"
-              highlightClassName="bg-[#0d1421] shadow-2xs"
-              options={[
-                { id: 'ALL', label: 'Semua', count: metrics.countSD + metrics.countSMP },
-                { id: 'SD', label: 'SD', count: metrics.countSD },
-                { id: 'SMP', label: 'SMP', count: metrics.countSMP },
-              ].map(opt => {
-                const isActive = jenjangFilter === opt.id;
-                return {
-                  value: opt.id,
-                  label: (
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${isActive ? 'text-white' : 'text-slate-600'}`}>
-                      <span>{opt.label}</span>
-                      <span className={`font-mono text-[10px] tabular-nums ${isActive ? 'text-[#FFD700]' : 'text-slate-400'}`}>
-                        {opt.count}
-                      </span>
-                    </span>
-                  ),
-                };
-              })}
-            />
-
-            {exportTeamsCSV && (
-              <GlassButton
-                type="button"
-                size="md"
-                material="tinted"
-                onClick={exportTeamsCSV}
-                className="bg-slate-100 text-slate-700 text-xs font-semibold"
-                icon={<Download className="w-3.5 h-3.5 text-slate-500" />}
-                iconPosition="start"
-              >
-                Ekspor
-              </GlassButton>
+            {jenjangFilter !== 'ALL' && (
+              <button type="button" onClick={() => setJenjangFilter('ALL')} className="rounded-full px-3 py-2 text-xs font-semibold bg-slate-100 text-slate-800">
+                {jenjangFilter === 'SD' ? 'SD / MI' : 'SMP / MTs'} · Tampilkan semua
+              </button>
             )}
-
             <GlassButton
               type="button"
               size="md"
@@ -640,9 +582,6 @@ export default function StaffHomeView() {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-500">Penerimaan Dana</span>
-                <span className="rounded-full bg-[#F6F7F9] px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
-                  {metrics.wave1Count > 0 ? `G1: ${metrics.wave1Count} · G2: ${metrics.wave2Count}` : `${metrics.paidCount}/${metrics.totalFilled} lunas`}
-                </span>
               </div>
 
               <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
@@ -684,6 +623,8 @@ export default function StaffHomeView() {
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
+                  aria-pressed={jenjangFilter === 'SD'}
+                  title="Filter SD · klik lagi untuk semua jenjang"
                   onClick={() => setJenjangFilter(prev => (prev === 'SD' ? 'ALL' : 'SD'))}
                   className={`rounded-2xl p-3 text-left transition-all cursor-pointer border ${
                     jenjangFilter === 'SD'
@@ -705,6 +646,8 @@ export default function StaffHomeView() {
 
                 <button
                   type="button"
+                  aria-pressed={jenjangFilter === 'SMP'}
+                  title="Filter SMP · klik lagi untuk semua jenjang"
                   onClick={() => setJenjangFilter(prev => (prev === 'SMP' ? 'ALL' : 'SMP'))}
                   className={`rounded-2xl p-3 text-left transition-all cursor-pointer border ${
                     jenjangFilter === 'SMP'
@@ -1330,8 +1273,9 @@ export default function StaffHomeView() {
                   <tr className="bg-[#F6F7F9] text-[11px] font-semibold text-slate-500">
                     <th className="py-2.5 pl-3.5 pr-2 rounded-l-xl">Sekolah</th>
                     <th className="py-2.5 px-2 hidden sm:table-cell">Jenjang</th>
-                    <th className="py-2.5 px-2 hidden md:table-cell">Berkas</th>
-                    <th className="py-2.5 px-2 hidden lg:table-cell">Daftar Personel</th>
+                    <th className="py-2.5 px-2 hidden md:table-cell">Berkas awal</th>
+                    <th className="py-2.5 px-2 hidden md:table-cell">Surat rekomendasi</th>
+                    <th className="py-2.5 px-2 hidden lg:table-cell">Nama inti</th>
                     <th className="py-2.5 px-2">Status</th>
                     <th className="py-2.5 pl-2 pr-3.5 text-right rounded-r-xl">Aksi</th>
                   </tr>
@@ -1360,6 +1304,10 @@ export default function StaffHomeView() {
                               <p className="text-[10.5px] font-mono text-slate-400 whitespace-normal">
                                 {team.regCode}
                               </p>
+                              <p className="mt-1 text-[11px] text-slate-600 lg:hidden">
+                                <span className="md:hidden">Berkas awal {docScore.done}/{docScore.total} · Surat rekomendasi: {docScore.hasRekom ? 'sudah diunggah' : 'belum diunggah'} · </span>
+                                Nama inti {rosterInfo.filledInti}/{rosterInfo.targetInti}
+                              </p>
                             </div>
                           </div>
                         </td>
@@ -1376,6 +1324,7 @@ export default function StaffHomeView() {
                               {docScore.checks.map((ok, i) => (
                                 <span
                                   key={i}
+                                  title={['Bukti bayar', 'Kartu Danton', 'Logo sekolah', 'Pakta integritas'][i] + (ok ? ': sudah diunggah' : ': belum diunggah')}
                                   className={`h-2 w-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-slate-200'}`}
                                 />
                               ))}
@@ -1384,6 +1333,11 @@ export default function StaffHomeView() {
                               {docScore.done}/{docScore.total}
                             </span>
                           </div>
+                        </td>
+                        <td className="py-3 px-2 hidden md:table-cell">
+                          <span className={docScore.hasRekom ? 'text-emerald-700' : 'text-slate-600'}>
+                            {docScore.hasRekom ? 'Sudah diunggah' : 'Belum diunggah'}
+                          </span>
                         </td>
                         <td className="py-3 px-2 hidden lg:table-cell whitespace-nowrap">
                           <span className={`font-mono text-[11px] font-semibold ${

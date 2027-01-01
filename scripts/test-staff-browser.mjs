@@ -94,6 +94,10 @@ try {
       }
       if (['admin','staff_home','live_leaderboard'].includes(view) && ['admin','superadmin'].includes(role)) {
         fixture = ['SD','SMP'].flatMap(jenjang => Array.from({length: jenjang === 'SD' ? 9 : 18}, (_,i)=>({...team,jenjang,id:jenjang+i,schoolName:jenjang+' Simulasi '+i,status:'registered'})));
+        if (view === 'staff_home') fixture.forEach((t,i) => {
+          const file = {url:'https://example.invalid/test'};
+          t.files = {schoolLogo:file,paymentProof:file,integrityPact:file,dantonCard:file,recommendationLetter:i%2 ? file : null};
+        });
         fixture.push({...team,id:'fixture-testing',jenjang:'SD',schoolName:'SD TESTING'}, {...team,id:'fixture-rejected',jenjang:'SD',status:'rejected'});
         localStorage.setItem('lbb_muallimin_settings_v10', JSON.stringify({registrationOpen:false,quotaSD:18,quotaSMP:18}));
       }
@@ -145,6 +149,22 @@ try {
       assert.ok(scripts.some(name => name === component + '.jsx' || name.startsWith(component + '-')), component);
       assert.doesNotMatch(body, /Terjadi Gangguan Sistem|Akses Ditolak/i);
       if (['admin', 'staff_home', 'rab'].includes(view) && ['admin', 'superadmin'].includes(role)) {
+        if (view === 'staff_home') {
+          await page.getByText('Berkas awal', {exact:true}).first().waitFor({state:'attached',timeout:6000});
+          for (const width of [1366,390]) {
+            await page.setViewportSize({width,height:840});
+            const rows = page.locator('tr').filter({hasText:/Simulasi/});
+            const visible = (await rows.allInnerTexts()).join(' ');
+            assert.match(visible,/4\/4/);
+            assert.match(visible,/belum diunggah/i);
+            assert.match(visible,/sudah diunggah/i);
+            assert.doesNotMatch(await page.locator('body').innerText(),/G1:|G2:/);
+            await page.locator('button[title^="Filter SD"]').click({timeout:3000});
+            await page.waitForFunction(()=>document.body.innerText.includes('Tampilkan semua'),null,{timeout:3000});
+            assert.doesNotMatch((await rows.allInnerTexts()).join(' '),/SMP Simulasi/);
+            await page.getByText(/Tampilkan semua/).first().click({timeout:3000});
+          }
+        }
         const label = view === 'rab' ? 'semua nominal RAB' : 'nominal penerimaan';
         const show = page.getByRole('button', { name: 'Tampilkan ' + label });
         const hide = page.getByRole('button', { name: 'Sembunyikan ' + label });
