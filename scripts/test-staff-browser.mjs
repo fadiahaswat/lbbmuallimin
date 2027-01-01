@@ -72,6 +72,11 @@ try {
         localStorage.setItem('lbb_muallimin_current_team_id_v5', team.id);
       }
       if (role !== 'publik') localStorage.setItem('lbb_muallimin_current_user_v4', JSON.stringify(user));
+      if (view === 'superadmin' && role === 'superadmin') {
+        const staff = ['superadmin','admin','checkin','dp','staging','juri','penginput','verifikator','finalisator']
+          .map(r => ({ id:r, role:r, name:r, email:r+'@example.invalid', googleAvatar:'https://lh3.googleusercontent.com/example' }));
+        localStorage.setItem('lbb_muallimin_users_v4', JSON.stringify(staff));
+      }
       let fixture = [team];
       if (['admin','staff_home'].includes(view) && ['admin','superadmin'].includes(role)) {
         fixture = ['SD','SMP'].flatMap(jenjang => Array.from({length: jenjang === 'SD' ? 9 : 18}, (_,i)=>({...team,jenjang,id:jenjang+i,schoolName:jenjang+' Simulasi '+i,status:'registered'})));
@@ -88,6 +93,17 @@ try {
         const text = document.querySelector('#root')?.innerText.trim();
         return text && !/^memuat tampilan/i.test(text);
       }, null, { timeout: 15000 });
+      if (view === 'superadmin' && role === 'superadmin') {
+        await page.getByText('Akun & Role Petugas', { exact:false }).first().click({timeout:5000});
+        for (const width of [1366,390]) {
+          await page.setViewportSize({width,height:840});
+          const cells = page.locator('table tbody tr td:first-child');
+          const icons = cells.locator('span[aria-hidden="true"] svg');
+          await icons.first().waitFor({timeout:4000});
+          assert.equal(await cells.locator('img').count(), 0);
+          assert.equal(new Set(await icons.evaluateAll(nodes => nodes.map(n => n.innerHTML))).size, 9);
+        }
+      }
       const body = await page.locator('body').innerText();
       assert.ok(scripts.some(name => name === component + '.jsx' || name.startsWith(component + '-')), component);
       assert.doesNotMatch(body, /Terjadi Gangguan Sistem|Akses Ditolak/i);
