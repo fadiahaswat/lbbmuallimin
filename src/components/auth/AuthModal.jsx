@@ -1,10 +1,12 @@
-import titleLogo from '../../assets/title-logo-small.webp';
+import { GlassButton } from '../liquid-glass/glass-button';
+import promosi from '../../assets/logo-muallimin-white-small.webp';
+import sekolah from '../../assets/sekolah-pemimpin-bangsa.webp';
 import { loadGoogleIdentity } from '../../services/googleIdentity.js';
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, AlertCircle, Clock, Loader2, SearchCheck } from 'lucide-react';
+import { ArrowLeft, MessageCircle, AlertCircle, Clock, Loader2, SearchCheck } from 'lucide-react';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import logoImg from '../../assets/logo-tonti.png';
-import { SITE, GOOGLE_AUTH } from '../../config.js';
+import { GOOGLE_AUTH } from '../../config.js';
 
 export default function AuthModal() {
   const {
@@ -129,9 +131,8 @@ export default function AuthModal() {
         >
           <ArrowLeft className="w-4 h-4" /> Beranda
         </button>
-        <img src={titleLogo} alt={`LBB Mu'allimin ${SITE.YEAR}`} className="w-32 sm:w-40 h-auto object-contain" />
       </header>
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))] sm:pb-20">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 pt-6 pb-16 sm:pb-24">
         <div className="w-full max-w-[360px] text-center relative isolate">
           <div aria-hidden="true" className="pointer-events-none absolute -z-10 left-1/2 -translate-x-1/2 -top-16 h-[205px] w-[min(126vw,720px)]"
             style={{
@@ -143,8 +144,8 @@ export default function AuthModal() {
           />
           <img src={logoImg} alt="Logo LBB Mu’allimin 2027" width="80" height="80" className="mx-auto h-16 sm:h-[76px] w-auto object-contain mb-5" loading="eager" decoding="async" />
           <h1 className="text-[clamp(1.65rem,6.5vw,2.1rem)] leading-[1.12] tracking-tight font-extrabold text-white">Masuk Portal Tim</h1>
-          <p className="mt-2 text-sm leading-relaxed text-white/70 max-w-[290px] mx-auto">
-            Gunakan akun Google yang terdaftar atau diberi akses oleh panitia LBB Mu’allimin.
+          <p className="mt-2 text-sm leading-relaxed text-white/70 max-w-[340px] text-balance mx-auto">
+            Pilih akun Google yang digunakan saat mendaftar atau yang diberi akses oleh panitia.
           </p>
 
           {loginError && (
@@ -158,13 +159,15 @@ export default function AuthModal() {
           )}
 
           <div className="mt-6 space-y-2">
-            <button
+            <GlassButton
               type="button"
+              size="lg"
+              material="tinted"
               onClick={handleGoogleSignIn}
               disabled={isSigningIn}
-              className="w-full min-h-[54px] px-5 rounded-full border border-white/80 bg-white text-[#080809] font-bold text-sm sm:text-base flex justify-center items-center gap-3 shadow-lg hover:bg-amber-50 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 disabled:opacity-65 disabled:cursor-wait transition-all"
-            >
-              {isSigningIn ? <Loader2 className="w-5 h-5 animate-spin text-slate-700" /> : (<svg className="w-5 h-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24">
+              className="w-full min-h-[54px] bg-white/15 text-white font-bold text-sm sm:text-base focus-visible:ring-amber-300 disabled:cursor-wait"
+              iconPosition="start"
+              icon={isSigningIn ? <Loader2 className="w-5 h-5 animate-spin text-white" /> : (<svg className="w-5 h-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24">
               <path
                 fill="#4285F4"
                 d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
@@ -182,32 +185,34 @@ export default function AuthModal() {
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
               />
             </svg>)}
-              {isSigningIn ? 'Menghubungkan Google...' : 'Masuk dengan Google'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                handleClose();
-                setActiveView('status_check');
-              }}
-              className="mx-auto min-h-11 px-3 inline-flex items-center justify-center gap-2 text-sm text-white/75 font-medium hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-lg"
             >
-              <SearchCheck className="w-4 h-4" /> Cek Status Pendaftaran <ArrowRight className="w-3.5 h-3.5 opacity-70" />
-            </button>
+              {isSigningIn ? 'Menghubungkan Google...' : 'Masuk dengan Google'}
+            </GlassButton>
+
+            <div className="flex items-center justify-center gap-4">
+              <button type="button" onClick={() => { handleClose(); setActiveView('status_check'); }}
+                title="Cek Status Pendaftaran" aria-label="Cek Status Pendaftaran"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-white/75 hover:text-white focus-visible:outline-amber-300">
+                <SearchCheck className="size-4" /> Cek status
+              </button>
+              <a href="https://wa.me/6281947491505?text=Halo%20Panitia%20LBB%20Mu'allimin%202027,%20saya%20butuh%20bantuan%20login%20portal." target="_blank" rel="noopener noreferrer"
+                title="Hubungi Panitia (WA)" aria-label="Hubungi Panitia (WA)"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-white/75 hover:text-white focus-visible:outline-amber-300">
+                <MessageCircle className="size-4" /> WhatsApp
+              </a>
+            </div>
             {registrationOpen && (
               <button type="button" onClick={() => { handleClose(); setActiveView('register'); }} className="mx-auto block min-h-11 px-3 rounded-lg text-sm font-semibold text-amber-300 hover:text-amber-100">
                 Daftar Peleton Baru
               </button>
             )}
           </div>
-          <div className="mt-3 text-xs text-white/65">
-            Butuh bantuan login?{' '}
-            <a href="https://wa.me/6281947491505?text=Halo%20Panitia%20LBB%20Mu'allimin%202027,%20saya%20butuh%20bantuan%20login%20portal." target="_blank" rel="noopener noreferrer" className="text-white/90 font-semibold underline underline-offset-4 hover:text-amber-200">Hubungi Panitia (WA)</a>
-          </div>
-          <p className="mt-8 text-[10px] leading-relaxed text-white/50">© {SITE.YEAR} Madrasah Mu’allimin Muhammadiyah Yogyakarta</p>
         </div>
       </section>
+      <footer className="flex shrink-0 items-center justify-center gap-3 opacity-50 pt-1 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+            <img src={promosi} alt="Madrasah Mu'allimin Muhammadiyah Yogyakarta" className="h-[22px] w-auto" />
+            <img src={sekolah} alt="Sekolah Pemimpin Bangsa" className="h-8 w-auto brightness-0 invert" />
+      </footer>
     </main>
   );
 }
