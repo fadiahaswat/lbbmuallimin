@@ -312,6 +312,19 @@ export async function resolveSchoolLogoForExport(ref) {
 
 export const isPrivateAttachmentRef = ref => typeof ref === 'string' && ref.startsWith('lbb-attachment://');
 const attachmentRequests = new Map();
+// Older teams may have a raw Drive URL instead of a portal reference.
+// Bind it to this team's registered letter and let the server check the session.
+export async function fetchRecommendationLetter(teamId, source) {
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(teamId || '') || typeof source !== 'string') return null;
+  const prefix = `lbb-attachment://${teamId}/files.recommendationLetter.url/`;
+  if (source.startsWith(prefix)) return fetchPrivateAttachment(source);
+  if (!/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)/.test(source)) return null;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+  const revision = btoa(String.fromCharCode(...new Uint8Array(hash)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return fetchPrivateAttachment(prefix + revision);
+}
+
 export async function fetchPrivateAttachment(ref) {
   const match = /^lbb-attachment:\/\/([A-Za-z0-9_-]{1,100})\/([A-Za-z0-9_.]+)\/([A-Za-z0-9_-]+)$/.exec(ref || '');
   if (!match || !sessionToken() || isLocalhost()) return null;

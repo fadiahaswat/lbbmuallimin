@@ -3,7 +3,7 @@ import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/P
 import React, { useState, useEffect, useRef } from 'react';
 import { appConfirm } from '../../../utils/appDialog.js';
 import { ExternalLink, FileText, AlertTriangle, Upload, Trash2 } from 'lucide-react';
-import { formatImageUrl, getFallbackImageUrl } from '../../../services/sheetService.js';
+import { formatImageUrl, getFallbackImageUrl, fetchRecommendationLetter } from '../../../services/sheetService.js';
 import { GlassButton } from '@/components/liquid-glass';
 
 export default function DocumentFileCard({
@@ -13,6 +13,7 @@ export default function DocumentFileCard({
   colorClass = 'text-blue-700',
   isSignature = false,
   privatePayment = false,
+  recommendationTeamId = null,
   onUpload,
   onDelete
 }) {
@@ -20,9 +21,26 @@ export default function DocumentFileCard({
   const [imgFailed, setImgFailed] = useState(false);
   const fileInputRef = useRef(null);
 
-  const rawUrl = isSignature ? (file?.signatureUrl || file?.url) : file?.url;
+  const source = isSignature ? (file?.signatureUrl || file?.url) : file?.url;
+  const protectedLetter = recommendationTeamId !== null && source && source !== '#' &&
+    !/^(?:blob:|data:(?:image\/|application\/pdf))/.test(source);
+  const [letter, setLetter] = useState(null);
+  const [attempt, retry] = useState(0);
+  const resolved = letter?.source === source && letter?.teamId === recommendationTeamId &&
+    letter?.attempt === attempt ? letter : null;
+  useEffect(() => {
+    if (!protectedLetter) return;
+    let live = true, url;
+    fetchRecommendationLetter(recommendationTeamId, source).catch(() => null).then(blob => {
+      if (!live) return;
+      url = blob ? URL.createObjectURL(blob) : '';
+      setLetter({ source, teamId: recommendationTeamId, attempt, url, mime: blob?.type });
+    });
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [protectedLetter, recommendationTeamId, source, attempt]);
+  const rawUrl = protectedLetter ? resolved?.url : source;
   const fileName = file?.name || title;
-  const hasFile = Boolean(rawUrl && rawUrl !== '#');
+  const hasFile = Boolean(source && source !== '#');
 
   useEffect(() => {
     setImgFailed(false);
@@ -33,7 +51,7 @@ export default function DocumentFileCard({
     : '';
   const isImageExt = ['.jpg', '.jpeg', '.png', '.webp', '.gif'].includes(fileExt);
 
-  const isImageCandidate = hasFile && typeof rawUrl === 'string' && (
+  const isImageCandidate = resolved?.mime !== 'application/pdf' && hasFile && typeof rawUrl === 'string' && (
     rawUrl.startsWith('lbb-logo:') || rawUrl.startsWith('lbb-attachment:') || rawUrl.startsWith('data:image') ||
     rawUrl.startsWith('blob:') ||
     rawUrl.startsWith('http://') ||
@@ -170,7 +188,14 @@ export default function DocumentFileCard({
 
       {/* Preview Stage */}
       <div className="h-40 bg-slate-50/80 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[14px_14px] flex flex-col items-center justify-center overflow-hidden p-3 relative">
-        {privatePayment && hasFile && !privacy.visible ? (
+        {protectedLetter && !rawUrl ? (
+          <div role="status" className="text-center text-xs text-slate-600">
+            {!resolved ? 'Memuat surat melalui portal...' : <>
+              <p>Surat tidak dapat dimuat. Segarkan data atau periksa sesi login.</p>
+              <button type="button" className="p-3 font-bold text-blue-700" onClick={() => retry(n => n+1)}>Coba lagi</button>
+            </>}
+          </div>
+        ) : privatePayment && hasFile && !privacy.visible ? (
           <MoneyToggle {...privacy} label="bukti transfer" expanded />
         ) : hasFile ? (
           isImageCandidate && !imgFailed ? (
@@ -239,7 +264,7 @@ export default function DocumentFileCard({
         {privatePayment && hasFile && privacy.visible && (
           <MoneyToggle {...privacy} label="bukti transfer" />
         )}
-        {hasFile && (!privatePayment || privacy.visible) && (
+        {hasFile && rawUrl && (!privatePayment || privacy.visible) && (
           <AttachmentLink
             href={rawUrl}
             target="_blank"
