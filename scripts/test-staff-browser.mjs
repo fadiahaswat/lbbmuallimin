@@ -20,6 +20,10 @@ const cases = [
   ['peserta', 'tm', 'TechnicalMeetingView'],
   ['peserta', 'peserta_dashboard', 'ParticipantDashboard'],
   ['publik', 'field_trial', 'FieldTrialView'],
+  ['admin', 'live_leaderboard', 'LiveLeaderboard'],
+  ['superadmin', 'live_leaderboard', 'LiveLeaderboard'],
+  ['juri', 'live_leaderboard', 'LiveLeaderboard'],
+  ['peserta', 'live_leaderboard', 'LiveLeaderboard'],
   ['publik', 'live_leaderboard', 'LiveLeaderboard'],
   ['publik', 'admin', 'AuthModal'],
   ['peserta', 'juri', 'AuthModal'],
@@ -77,6 +81,7 @@ try {
           .map(r => ({ id:r, role:r, name:r, email:r+'@example.invalid', googleAvatar:'https://lh3.googleusercontent.com/example' }));
         localStorage.setItem('lbb_muallimin_users_v4', JSON.stringify(staff));
       }
+      if (view === 'live_leaderboard') localStorage.setItem('lbb_localhost_scores_cleared','1');
       let fixture = [team];
       if (role === 'checkin') {
         fixture = [{...team, schoolName:'MIN 1 YOGYAKARTA', jenjang:'SD'}];
@@ -85,7 +90,7 @@ try {
           trialPlan:{SD:{slots:[team.id]}}
         }));
       }
-      if (['admin','staff_home'].includes(view) && ['admin','superadmin'].includes(role)) {
+      if (['admin','staff_home','live_leaderboard'].includes(view) && ['admin','superadmin'].includes(role)) {
         fixture = ['SD','SMP'].flatMap(jenjang => Array.from({length: jenjang === 'SD' ? 9 : 18}, (_,i)=>({...team,jenjang,id:jenjang+i,schoolName:jenjang+' Simulasi '+i,status:'registered'})));
         fixture.push({...team,id:'fixture-testing',jenjang:'SD',schoolName:'SD TESTING'}, {...team,id:'fixture-rejected',jenjang:'SD',status:'rejected'});
         localStorage.setItem('lbb_muallimin_settings_v10', JSON.stringify({registrationOpen:false,quotaSD:18,quotaSMP:18}));
@@ -166,6 +171,31 @@ try {
           assert.match(text,/Pendaftaran Ditutup/i);
           assert.doesNotMatch(text,/Sisa 9 slot/i);
           if (view === 'staff_home') assert.match(text,/27\s*\/\s*27/);
+        }
+      }
+      if (view === 'live_leaderboard') {
+        const waiting = page.getByText(/Menunggu hasil penilaian/i);
+        if (['admin','superadmin'].includes(role)) {
+          for (const width of [1366,390]) {
+            await page.setViewportSize({width,height:970});
+            for (const [label,count] of [['SD / MI (9)',9],['SMP / MTs (18)',18]]) {
+              await page.getByText(label,{exact:true}).first().click({timeout:4500});
+              await waiting.waitFor({timeout:4500});
+              const text = await page.locator('body').innerText();
+              assert.ok(text.includes(count+' peleton terdaftar'));
+              if (width >= 768) assert.ok(text.includes('0/'+count));
+              assert.doesNotMatch(text,/SD Simulasi|SMP Simulasi|SD TESTING/i);
+              assert.equal(await page.getByText('Belum Ada Juara',{exact:true}).count(),3);
+            }
+          }
+          await page.getByText('Danton',{exact:true}).first().click({timeout:4500});
+          assert.equal(await page.getByText('Belum Ada Juara',{exact:true}).count(),3);
+          await page.getByText('Juara Umum',{exact:true}).first().click({timeout:4500});
+          assert.equal(await page.getByText('Belum Ada Juara',{exact:true}).count(),1);
+          await page.getByText('Tabel',{exact:true}).first().click({timeout:4500});
+          assert.equal(await waiting.count(),0);
+        } else {
+          assert.equal(await waiting.count(),0);
         }
       }
       assert.deepEqual(errors, []);

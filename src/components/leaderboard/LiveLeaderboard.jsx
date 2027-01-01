@@ -850,6 +850,18 @@ export default function LiveLeaderboard() {
   const awardReady = podiumTeams.length > 0 && podiumTeams.every(item => isAwardReadyScore(item.scoreData));
   const podiumComplete = awardReady && (activeCategory === 'juara_umum' ? currentRankingList.length >= 1 : currentPodiumData.length >= 3);
 
+  // Registration counts are for display only. Ranking and exports still use verifiedTeams.
+  const internalPreview = isSuperOrAdmin && !isStageMode;
+  const showWaitingPodium = internalPreview && viewMode === 'podium' && !searchQuery && !podiumComplete;
+  const registeredCounts = useMemo(() => {
+    const counts = { SD: 0, SMP: 0 };
+    for (const team of teams) {
+      if (isTestingTeam(team) || !['registered', 'verified', 'drawn'].includes(team.status)) continue;
+      if (team.jenjang === 'SD' || team.jenjang === 'SMP') counts[team.jenjang]++;
+    }
+    return counts;
+  }, [teams]);
+
   const headerActions = (
     <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
       {/* Tombol Info Kriteria Juara Resmi (Bisa diakses oleh semua: Peserta, Publik & Panitia) */}
@@ -1064,6 +1076,9 @@ export default function LiveLeaderboard() {
         const sdAll = teamsWithScores.filter(i => i.team.jenjang === 'SD');
         const smpAll = teamsWithScores.filter(i => i.team.jenjang === 'SMP');
         const activeDivAll = selectedJenjang === 'SD' ? sdAll : smpAll;
+        const sdCount = internalPreview ? registeredCounts.SD : sdAll.length;
+        const smpCount = internalPreview ? registeredCounts.SMP : smpAll.length;
+        const activeCount = selectedJenjang === 'SD' ? sdCount : smpCount;
         const activeDivScored = activeDivAll.filter(i => i.hasScore).length;
         const isSD = selectedJenjang === 'SD';
 
@@ -1141,7 +1156,7 @@ export default function LiveLeaderboard() {
                   options={[
                     {
                       value: 'SD',
-                      label: `SD / MI (${sdAll.length})`,
+                      label: `SD / MI (${sdCount})`,
                       icon: (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${selectedJenjang === 'SD' ? 'bg-white' : 'bg-rose-500'}`}
@@ -1150,7 +1165,7 @@ export default function LiveLeaderboard() {
                     },
                     {
                       value: 'SMP',
-                      label: `SMP / MTs (${smpAll.length})`,
+                      label: `SMP / MTs (${smpCount})`,
                       icon: (
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${selectedJenjang === 'SMP' ? 'bg-white' : 'bg-blue-500'}`}
@@ -1169,7 +1184,7 @@ export default function LiveLeaderboard() {
                       }`} />
                       <span>
                         <strong className="font-mono font-black text-white">
-                          {activeDivScored}/{activeDivAll.length}
+                          {activeDivScored}/{activeCount}
                         </strong>{' '}
                         ternilai
                       </span>
@@ -1190,7 +1205,7 @@ export default function LiveLeaderboard() {
               </div>
 
               {/* Right Group: View Mode + Split Berita Acara */}
-              <div className="flex items-center justify-between lg:justify-end gap-2 w-full lg:w-auto">
+              <div className={`flex items-center justify-between lg:justify-end gap-2 w-full lg:w-auto ${internalPreview ? 'flex-wrap' : ''}`}>
                 {/* View Mode Toggle: Podium vs Tabel */}
                 <GlassTabs
                   aria-label="Mode Tampilan Klasemen"
@@ -1265,9 +1280,9 @@ export default function LiveLeaderboard() {
       })()}
 
       {/* 4. Podium Kosong (Desain Identik Podium Utama & Harapan Sebelum Lomba) */}
-      {!isOfficialScoreVisible && (() => {
+      {(!isOfficialScoreVisible || showWaitingPodium) && (() => {
         const isJuaraUmumCat = activeCategory === 'juara_umum';
-        const showHarapanEmpty = activeCategory === 'peleton';
+        const showHarapanEmpty = !showWaitingPodium && activeCategory === 'peleton';
         const stageKicker =
           activeCategory === 'peleton'
             ? `Podium Utama Kejuaraan · Jenjang ${selectedJenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}`
@@ -1316,7 +1331,12 @@ export default function LiveLeaderboard() {
                   {stageTitle}
                 </h3>
                 <p className={`mt-1 text-xs sm:text-sm ${effectiveDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Podium masih kosong — menunggu Hari-H LBB Mu’allimin 2027 &amp; pengesahan Dewan Juri.
+                  {showWaitingPodium ? (
+                    <span role="status">
+                      Menunggu hasil penilaian
+                      <span className="block mt-1 text-xs">{registeredCounts[selectedJenjang]} peleton terdaftar</span>
+                    </span>
+                  ) : <>Podium masih kosong — menunggu Hari-H LBB Mu’allimin 2027 &amp; pengesahan Dewan Juri.</>}
                 </p>
               </div>
 
@@ -1539,7 +1559,7 @@ export default function LiveLeaderboard() {
             )}
 
             {/* Status Footer Bar (Rapi & Terpusat) */}
-            <div
+            {!showWaitingPodium && <div
               className={`rounded-2xl border px-4 py-3.5 sm:px-5 text-center space-y-1 ${
                 effectiveDark
                   ? 'bg-slate-900/80 border-slate-800 text-slate-300'
@@ -1555,7 +1575,7 @@ export default function LiveLeaderboard() {
               <p className="text-[11.5px] leading-relaxed">
                 Peringkat dan perolehan poin resmi akan tampil otomatis setelah Sidang Pleno Dewan Juri dan pengesahan Berita Acara Kejuaraan.
               </p>
-            </div>
+            </div>}
           </div>
         );
       })()}
