@@ -4,6 +4,7 @@ import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { appAlert, appConfirm, appToast } from '../../utils/appDialog.js';
 import {
   Shield,
+  ShieldCheck, ClipboardList, Tent, Scale, Keyboard, BadgeCheck, Flag, ListOrdered, UserRound,
   Award,
   Users,
   RotateCcw,
@@ -30,25 +31,24 @@ import {
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 
-function StaffAvatar({ user, currentUser }) {
-  const [failedUrl, setFailedUrl] = useState(null);
-  const session = user.id && user.id === currentUser?.id ? currentUser : null;
-  const src = [session?.googleAvatar, session?.avatar, user.googleAvatar, user.avatar]
-    .find(url => typeof url === 'string' && /^https:\/\/lh\d+\.googleusercontent\.com\//i.test(url));
-  const initials = String(user.name || '').trim().split(/\s+/).slice(0, 2)
-    .map(word => Array.from(word)[0]).join('').toUpperCase() || '?';
-  const size = 'w-7 h-7 rounded-full border border-slate-200 shrink-0';
+const STAFF_ICONS = new Map([
+  ['superadmin', [ShieldCheck, 'bg-rose-50 text-rose-700']],
+  ['admin', [ClipboardList, 'bg-blue-50 text-blue-700']],
+  ['checkin', [Tent, 'bg-teal-50 text-teal-700']],
+  ['juri', [Scale, 'bg-indigo-50 text-indigo-700']],
+  ['penginput', [Keyboard, 'bg-amber-50 text-amber-800']],
+  ['finalisator', [Award, 'bg-purple-50 text-purple-700']],
+  ['dp', [Flag, 'bg-sky-50 text-sky-700']],
+  ['staging', [ListOrdered, 'bg-orange-50 text-orange-700']],
+  ['verifikator', [BadgeCheck, 'bg-emerald-50 text-emerald-700']],
+]);
 
-  if (!src || failedUrl === src) {
-    return (
-      <span aria-hidden="true" className={size + ' inline-grid place-items-center bg-slate-100 text-[10px] font-bold text-slate-600'}>
-        {initials}
-      </span>
-    );
-  }
+function StaffRoleIcon({ role }) {
+  const [Icon, colors] = STAFF_ICONS.get(role) ?? [UserRound, 'bg-slate-100 text-slate-600'];
   return (
-    <img src={src} alt="" referrerPolicy="no-referrer" className={size + ' object-cover'}
-      onError={() => setFailedUrl(src)} />
+    <span aria-hidden="true" className={`inline-grid h-7 w-7 shrink-0 place-items-center rounded-full ${colors}`}>
+      <Icon size={16} strokeWidth={2} />
+    </span>
   );
 }
 
@@ -820,7 +820,7 @@ export default function SuperadminPanel() {
                               />
                             ) : (
                               <div className="flex items-center gap-2.5">
-                                <StaffAvatar user={user} currentUser={currentUser} />
+                                <StaffRoleIcon role={user.role} />
                                 <span className="font-bold text-slate-900">{user.name}</span>
                               </div>
                             )}

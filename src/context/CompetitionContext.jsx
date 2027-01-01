@@ -959,8 +959,6 @@ export function CompetitionProvider({ children }) {
       else if (['juri', 'penginput'].includes(user.role)) targetView = 'juri';
       else if (['verifikator', 'finalisator'].includes(user.role)) targetView = 'rekap_nilai';
       safeSetItem(STORAGE_KEYS.ACTIVE_VIEW, targetView);
-      // Visual confirmation only for a fresh, server-verified Google sign-in (not restored sessions).
-      if (!restoredSnapshot && typeof window !== 'undefined') window.dispatchEvent(new Event('lbb-login-success'));
       closeAuthModal(targetView);
       return { success: true, user };
     }
@@ -1036,8 +1034,6 @@ export function CompetitionProvider({ children }) {
       safeSetItem(STORAGE_KEYS.ROLE, 'peserta');
       safeSetItem(STORAGE_KEYS.CURRENT_TEAM_ID, team.id);
       safeSetItem(STORAGE_KEYS.ACTIVE_VIEW, 'peserta_dashboard');
-      // Visual confirmation only for a fresh, server-verified Google sign-in (not restored sessions).
-      if (!restoredSnapshot && typeof window !== 'undefined') window.dispatchEvent(new Event('lbb-login-success'));
       closeAuthModal('peserta_dashboard');
       return { success: true, user };
     }
