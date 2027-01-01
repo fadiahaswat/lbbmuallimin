@@ -154,6 +154,11 @@ try {
           for (const width of [1366,390]) {
             await page.setViewportSize({width,height:840});
             const rows = page.locator('tr').filter({hasText:/Simulasi/});
+            assert.equal(await rows.count(),27);
+            await page.getByRole('button',{name:'Belum ada surat',exact:true}).click();
+            assert.equal(await rows.count(),14);
+            await page.getByRole('button',{name:'Hapus filter',exact:true}).click();
+            assert.equal(await rows.count(),27);
             const visible = (await rows.allInnerTexts()).join(' ');
             assert.match(visible,/4\/4/);
             assert.match(visible,/belum diunggah/i);
@@ -161,6 +166,7 @@ try {
             assert.doesNotMatch(await page.locator('body').innerText(),/G1:|G2:/);
             await page.locator('button[title^="Filter SD"]').click({timeout:3000});
             await page.waitForFunction(()=>document.body.innerText.includes('Tampilkan semua'),null,{timeout:3000});
+            assert.equal(await rows.count(),9);
             assert.doesNotMatch((await rows.allInnerTexts()).join(' '),/SMP Simulasi/);
             await page.getByText(/Tampilkan semua/).first().click({timeout:3000});
           }

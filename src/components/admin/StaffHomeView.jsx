@@ -15,7 +15,6 @@ import {
   Building2,
   CheckCircle2,
   Sparkles,
-  FileCheck2,
   Radio,
   ChevronRight,
   MessageCircle,
@@ -479,34 +478,16 @@ export default function StaffHomeView() {
     return items;
   }, [metrics, userRole, settings, canAccessStage, navigateToStage, setActiveView, setAdminActiveTab]);
 
-  // --- Tabel Pendaftar Terbaru (paling baru di paling atas) ---
-  const recentTeams = useMemo(() => {
+  const visibleTeams = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return teams
-      .map((t, idx) => ({ team: t, origIdx: idx }))
-      .filter(({ team: t }) => t && t.status !== 'rejected')
-      .filter(({ team: t }) => (jenjangFilter === 'ALL' ? true : t.jenjang === jenjangFilter))
-      .filter(({ team: t }) => {
-        if (statusFilter === 'PENDING') return ['pending', 'registered', 'revision'].includes(t.status);
-        if (statusFilter === 'SAH') return ['verified', 'drawn'].includes(t.status);
-        return true;
-      })
-      .filter(({ team: t }) => {
-        if (!q) return true;
-        return (
-          (t.schoolName || '').toLowerCase().includes(q) ||
-          (t.regCode || '').toLowerCase().includes(q) ||
-          (t.dantonName || '').toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => {
-        const tsA = new Date(a.team.registeredAt || a.team.createdAt || 0).getTime() || 0;
-        const tsB = new Date(b.team.registeredAt || b.team.createdAt || 0).getTime() || 0;
-        if (tsB !== tsA) return tsB - tsA;
-        return b.origIdx - a.origIdx;
-      })
-      .map(({ team }) => team)
-      .slice(0, 6);
+    return teams.filter(t => {
+      if (!t || t.status === 'rejected' || isTestingTeam(t)) return false;
+      if (jenjangFilter !== 'ALL' && t.jenjang !== jenjangFilter) return false;
+      if (statusFilter === 'PENDING' && !['pending','registered','revision'].includes(t.status)) return false;
+      if (statusFilter === 'SAH' && !['verified','drawn'].includes(t.status)) return false;
+      if (statusFilter === 'LETTER' && getTeamDocScore(t).hasRekom) return false;
+      return !q || [t.schoolName,t.regCode,t.dantonName].some(v => String(v || '').toLowerCase().includes(q));
+    }).sort((a,b) => (a.schoolName || '').localeCompare(b.schoolName || '', 'id', {numeric:true}));
   }, [teams, jenjangFilter, searchQuery, statusFilter]);
 
 
@@ -1214,62 +1195,44 @@ export default function StaffHomeView() {
           </div>
         </section>
 
-        {/* 4. ROW 3: FULL-WIDTH RECENT TEAMS + DIRECT INSPECT + 1-CLICK WA FOLLOW-UP */}
+        {/* 4. ROW 3: FULL TEAM DIRECTORY + DIRECT INSPECT + 1-CLICK WA FOLLOW-UP */}
         <section className="rounded-[24px] bg-white p-5 sm:p-6 shadow-[0_2px_16px_rgba(15,23,42,0.04)] border border-slate-100 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F7F9] text-slate-700">
-                <FileCheck2 className="w-4 h-4" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Pendaftar &amp; Kelengkapan Berkas</h2>
-                <p className="text-xs text-slate-400">Menampilkan {recentTeams.length} peleton terbaru · klik baris untuk inspeksi langsung</p>
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Kelengkapan peleton</h2>
+              <p className="mt-1 text-xs text-slate-500" aria-live="polite">
+                {visibleTeams.length} dari {metrics.countSD + metrics.countSMP} peleton · Urut A–Z
+              </p>
             </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <div className="relative flex-1 sm:w-52">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari sekolah atau kode..."
-                  className="w-full rounded-full bg-[#F6F7F9] pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-slate-900/10"
-                />
-              </div>
-
-              <GlassTabs
-                aria-label="Filter Status Peleton"
-                size="sm"
-                value={statusFilter}
-                onValueChange={setStatusFilter}
-                className="bg-[#F6F7F9]"
-                highlightClassName="bg-[#0d1421] shadow-2xs"
-                options={[
-                  { id: 'ALL', label: 'Semua' },
-                  { id: 'PENDING', label: 'Antrean' },
-                  { id: 'SAH', label: 'Sah' },
-                ].map(tab => ({
-                  value: tab.id,
-                  label: (
-                    <span className={`text-[11px] font-semibold ${statusFilter === tab.id ? 'text-white' : 'text-slate-600'}`}>
-                      {tab.label}
-                    </span>
-                  ),
-                }))}
-              />
-            </div>
+            <label className="relative w-full sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <input type="search" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                aria-label="Cari sekolah, kode, atau Danton" placeholder="Cari sekolah, kode, atau Danton"
+                className="w-full rounded-xl bg-slate-50 border border-slate-200 pl-9 pr-3 h-10 text-xs focus:ring-2 focus:ring-slate-300" />
+            </label>
           </div>
-
-          <div className="overflow-x-auto -mx-2 px-2">
-            {recentTeams.length === 0 ? (
+          <div className="flex items-center flex-wrap gap-2">
+            {[['ALL','Semua'],['LETTER','Belum ada surat'],['PENDING','Antrean'],['SAH','Sah']].map(([id,label]) => (
+              <button key={id} type="button" aria-pressed={statusFilter === id} onClick={() => setStatusFilter(id)}
+                className={`rounded-full px-3 py-2 text-xs font-semibold ${statusFilter === id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                {label}
+              </button>
+            ))}
+            {(jenjangFilter !== 'ALL' || statusFilter !== 'ALL' || searchQuery) && (
+              <button type="button" className="ml-auto py-2 text-xs font-semibold text-red-800"
+                onClick={() => {setJenjangFilter('ALL'); setStatusFilter('ALL'); setSearchQuery('');}}>
+                {jenjangFilter !== 'ALL' ? jenjangFilter + ' · ' : ''}Hapus filter
+              </button>
+            )}
+          </div>
+          <div key={JSON.stringify([searchQuery,statusFilter,jenjangFilter])} className="overflow-auto max-h-[68vh] -mx-2 px-2" tabIndex={0} role="region" aria-label="Daftar peleton">
+            {visibleTeams.length === 0 ? (
               <div className="py-10 text-center text-xs text-slate-400">
                 Tidak ada peleton yang cocok dengan filter ini.
               </div>
             ) : (
               <table className="block w-full text-left border-collapse sm:table">
-                <thead className="hidden sm:table-header-group">
+                <thead className="hidden sm:table-header-group sticky top-0 z-10 bg-slate-50">
                   <tr className="bg-[#F6F7F9] text-[11px] font-semibold text-slate-500">
                     <th className="py-2.5 pl-3.5 pr-2 rounded-l-xl">Sekolah</th>
                     <th className="py-2.5 px-2 hidden sm:table-cell">Jenjang</th>
@@ -1281,7 +1244,7 @@ export default function StaffHomeView() {
                   </tr>
                 </thead>
                 <tbody className="block divide-y divide-slate-100 text-xs sm:table-row-group">
-                  {recentTeams.map(team => {
+                  {visibleTeams.map(team => {
                     const isSah = ['verified', 'drawn'].includes(team.status);
                     const isPending = team.status === 'pending';
                     const docScore = getTeamDocScore(team);
@@ -1292,7 +1255,7 @@ export default function StaffHomeView() {
                       <tr
                         key={team.id}
                         onClick={() => openTeamInspection(team)}
-                        className="group grid grid-cols-[minmax(0,1fr)_auto] items-center py-3 gap-y-2 hover:bg-slate-50/80 transition-colors cursor-pointer sm:table-row sm:py-0 sm:gap-0"
+                        className="group grid border-b border-slate-100 grid-cols-[minmax(0,1fr)_auto] items-center py-3 gap-y-2 hover:bg-slate-50/80 transition-colors cursor-pointer sm:table-row sm:py-0 sm:gap-0"
                       >
                         <td className="col-span-2 min-w-0 px-2 sm:py-3 sm:pl-3.5 sm:pr-2">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -1304,9 +1267,12 @@ export default function StaffHomeView() {
                               <p className="text-[10.5px] font-mono text-slate-400 whitespace-normal">
                                 {team.regCode}
                               </p>
-                              <p className="mt-1 text-[11px] text-slate-600 lg:hidden">
-                                <span className="md:hidden">Berkas awal {docScore.done}/{docScore.total} · Surat rekomendasi: {docScore.hasRekom ? 'sudah diunggah' : 'belum diunggah'} · </span>
-                                Nama inti {rosterInfo.filledInti}/{rosterInfo.targetInti}
+                              <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 lg:hidden">
+                                <span className="md:hidden">Berkas awal <b>{docScore.done}/{docScore.total}</b></span>
+                                <span>Nama inti <b>{rosterInfo.filledInti}/{rosterInfo.targetInti}</b></span>
+                                <span className={`md:hidden rounded-md px-2 py-1 font-medium ${docScore.hasRekom ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}`}>
+                                  Surat rekomendasi: {docScore.hasRekom ? 'sudah diunggah' : 'belum diunggah'}
+                                </span>
                               </p>
                             </div>
                           </div>
@@ -1335,7 +1301,7 @@ export default function StaffHomeView() {
                           </div>
                         </td>
                         <td className="py-3 px-2 hidden md:table-cell">
-                          <span className={docScore.hasRekom ? 'text-emerald-700' : 'text-slate-600'}>
+                          <span className={`inline-block rounded-md px-2 py-1 text-[11px] font-semibold ${docScore.hasRekom ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}`}>
                             {docScore.hasRekom ? 'Sudah diunggah' : 'Belum diunggah'}
                           </span>
                         </td>
@@ -1345,7 +1311,9 @@ export default function StaffHomeView() {
                           }`}>
                             {rosterInfo.filledInti}/{rosterInfo.targetInti}
                           </span>
-                          <span className="text-[10.5px] text-slate-400 ml-1">inti</span>
+                          <div className="mt-1 h-1 w-16 overflow-hidden rounded-full bg-slate-100">
+                            <div className="h-full bg-emerald-500" style={{width: Math.min(100,100 * rosterInfo.filledInti / rosterInfo.targetInti) + '%'}} />
+                          </div>
                         </td>
                         <td className="pl-[50px] pr-1 whitespace-nowrap sm:py-3 sm:px-2">
                           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
@@ -1369,10 +1337,11 @@ export default function StaffHomeView() {
                                 <MessageCircle className="w-3.5 h-3.5" />
                               </a>
                             )}
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] group-hover:bg-[#8B0000] group-hover:text-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors">
+                            <button type="button" aria-label={`Cek ${team.schoolName}`} onClick={e => {e.stopPropagation(); openTeamInspection(team);}}
+                              className="inline-flex items-center gap-1 rounded-full bg-[#F6F7F9] group-hover:bg-[#8B0000] group-hover:text-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-colors">
                               <span>Cek</span>
                               <ArrowUpRight className="w-3 h-3" />
-                            </span>
+                            </button>
                           </div>
                         </td>
                       </tr>
