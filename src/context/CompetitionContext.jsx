@@ -1,3 +1,4 @@
+import { readFormEntry } from './formEntry.mjs';
 import { availableDrawLots } from '../data/drawPlan.js';
 import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -76,6 +77,7 @@ export { checkTeamVerificationEligibility, resolveUserAvatar, normalizeTeamData 
 cleanLegacyStorage();
 
 // Browser produksi hanya menyimpan sesi tab. Data lomba dibaca kembali dari server.
+let formEntry=readFormEntry(typeof window==='undefined'?null:window);
 const sandbox = isLocalhostEnvironment();
 // Fail closed on first render in production. The fresh server snapshot may explicitly reopen registration.
 // Keep the development seed unchanged for local simulations and align the public TM fallback with the confirmed schedule.
@@ -945,6 +947,7 @@ export function CompetitionProvider({ children }) {
       const appTicket = snapshot.identity.appSession || (restoredSnapshot ? token : '');
       if (!storeAppSession(appTicket)) return { success: false, message: 'Penyimpanan sesi aplikasi tidak tersedia. Izinkan penyimpanan situs ini.' };
       sessionStorage.setItem('lbb_staff_session_expires', String(snapshot.identity.sessionExpiresAt));
+      formEntry = null;
       setCurrentUser(user);
       setRole(user.role);
       setCurrentTeamId(null);
@@ -1034,6 +1037,10 @@ export function CompetitionProvider({ children }) {
       safeSetItem(STORAGE_KEYS.ROLE, 'peserta');
       safeSetItem(STORAGE_KEYS.CURRENT_TEAM_ID, team.id);
       safeSetItem(STORAGE_KEYS.ACTIVE_VIEW, 'peserta_dashboard');
+      if (formEntry) {
+        try {localStorage.setItem('lbb_participant_active_tab','documents');} catch {}
+        formEntry=null;
+      }
       closeAuthModal('peserta_dashboard');
       return { success: true, user };
     }
@@ -1117,13 +1124,28 @@ export function CompetitionProvider({ children }) {
     if (sandbox) return;
     let active = true;
     const ticket = sessionToken();
+    if (formEntry && ticket) formEntry.secret = '';
+    if (formEntry && !ticket && !currentUser) {
+      if (!formEntry.secret && !formEntry.request) openAuthModal();
+      else {
+        formEntry.request ||= fetchAllDataFromSheet(false,formEntry.secret,true);
+        formEntry.secret = '';
+        formEntry.request.then(async snapshot=>{
+          if (!active || sessionToken()) return;
+          const id=snapshot?.identity;
+          if (!snapshot?.success || id?.role !== 'peserta' || !id.email || !id.appSession) return openAuthModal();
+          const result=await loginUser(id.email,null,null,id.appSession,snapshot);
+          if(active && !result.success) openAuthModal();
+        }).catch(()=>{if(active && !sessionToken()) openAuthModal();});
+      }
+    }
     if (ticket && !currentUser) {
       fetchAllDataFromSheet(false, ticket).then(async snapshot => {
         if (!active || sessionToken() !== ticket) return;
         if (snapshot?.success && snapshot.identity?.email) {
           const result = await loginUser(snapshot.identity.email, null, null, ticket, snapshot);
           if (active && !result.success) logoutUser();
-        } else if (snapshot?.code === 'SESSION_EXPIRED') logoutUser();
+        } else if (snapshot?.code === 'SESSION_EXPIRED') { logoutUser(); if (formEntry) openAuthModal(); }
       });
     }
     const changed = event => {

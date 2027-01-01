@@ -193,6 +193,7 @@ function identifyAppSession_(ticket, end) {
   var record = JSON.parse(stored);
   if (end) { props.deleteProperty(key); return { email: record.email, role: record.role }; }
   if (!(record.expiresAt > Date.now())) { props.deleteProperty(key); return null; }
+  if(record.formTeam && (props.getProperty('LBB_REMINDER_LINKS')!=='true'||!reminderOwner_(record.formTeam,record.email))) return null;
   var actor = currentActor_(record.email);
   if (actor.disabledStaff || actor.role !== record.role || (actor.role === 'peserta' && !participantEligible_(actor.email))) {
     props.deleteProperty(key); return null;
@@ -965,6 +966,47 @@ function validateScore_(item, existing, actor, fieldChange) {
   return Object.assign({}, item, { status: 'draft', isVerified: false, isLocked: false, verifiedBy: '', verifiedAt: '' });
 }
 
+// Internal only. Link grants access to one existing participant, never staff.
+function reminderOwner_(id,email) {
+  var matches=rows_(SpreadsheetApp.getActiveSpreadsheet(),'teams').filter(function(t){
+    return normalizeGmailAddress(t.email||'')===normalizeGmailAddress(email);
+  });
+  var t=matches[0];
+  if(matches.length!==1 || !id || !email || t.id!==id || String(t.email).trim().toLowerCase()!==email ||
+     ['registered','verified','drawn'].indexOf(t.status)<0 || t.isTest || t.isTesting ||
+     t.regCode==='LBB27-SD-8S1P-UQRD' || /\b(TESTING|TEST|DUMMY|COBA|SIMULASI)\b/i.test([t.schoolName,t.schoolBaseName,t.platoonName].join(' '))) return null;
+  if(rows_(SpreadsheetApp.getActiveSpreadsheet(),'staff_access').some(function(u){
+    return normalizeGmailAddress(u.email||'')===normalizeGmailAddress(email);
+  })) return null;
+  var a=currentActor_(email);
+  return a.role==='peserta' && !a.disabledStaff && !a.staff ? a : null;
+}
+function reminderLink_(team) {
+  var email=String(team.email||'').trim().toLowerCase();
+  if(PropertiesService.getScriptProperties().getProperty('LBB_REMINDER_LINKS')!=='true'||!reminderOwner_(team.id,email)) throw Error('Reminder unavailable');
+  var secret='lbb_form_'+Utilities.getUuid()+Utilities.getUuid();
+  CacheService.getScriptCache().put('form:'+digest_(secret),JSON.stringify({id:team.id,email:email,until:Date.now()+900000}),900);
+  return 'https://lbb.tontimuallimin.com/#lengkapi-berkas/'+secret;
+}
+function useReminder_(token) {
+  if(!/^lbb_form_[0-9a-f-]{72}$/i.test(token)) return null;
+  var cache=CacheService.getScriptCache(),key='form:'+digest_(token);
+  if(!cache.get(key)) return null;
+  var lock=LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    var p=PropertiesService.getScriptProperties(), r=JSON.parse(cache.get(key)||'null');
+    if(!r || r.until<=Date.now() || p.getProperty('LBB_REMINDER_LINKS')!=='true'||p.getProperty(LOGIN_USED_PREFIX+key)) return null;
+    cache.remove(key);
+    var a=reminderOwner_(r.id,r.email);
+    if(!a) return null;
+    p.setProperty(LOGIN_USED_PREFIX+key,JSON.stringify({expiresAt:r.until}));
+    a.appSession=APP_TICKET_PREFIX+Utilities.getUuid()+Utilities.getUuid();
+    a.sessionExpiresAt=Date.now()+1800000;
+    p.setProperty(APP_SESSION_PREFIX+digest_(a.appSession),JSON.stringify({email:r.email,role:'peserta',expiresAt:a.sessionExpiresAt,formTeam:r.id}));
+    return a;
+  } finally {lock.releaseLock();}
+}
 function doPost(e) {
   var payload, actor;
   try {
@@ -973,6 +1015,11 @@ function doPost(e) {
     payload = JSON.parse(raw);
     if (!validEnvelope_(payload)) return denied_('Permintaan tidak valid.');
     var token = payload.accessToken;
+    if (token && token.indexOf('lbb_form_')===0) {
+      if(payload.action!=='read'||payload.startSession!==true||payload.query?.action!=='getAll') return sessionExpired_();
+      var official=useReminder_(token);
+      return official ? readRequest_({action:'getAll'},official) : sessionExpired_();
+    }
     var ticket = isAppTicket_(token);
     if (!ticket && token && token.indexOf(APP_TICKET_PREFIX) === 0) return sessionExpired_();
     if (!ticket && token && !allowGoogleGrant_(token)) return jsonResponse({success:false,code:'RATE_LIMITED',error:'Terlalu banyak percobaan masuk. Coba lagi dalam satu menit.'});
