@@ -217,6 +217,12 @@ function MainApp() {
       writeThemeMeta(color);
     };
 
+    // Match the login canvas even while the lazy route is still loading.
+    if (activeView === 'auth' && !isPeta3DOpen && !scannedRegCode) {
+      applyThemeColor('#080809');
+      return;
+    }
+
     const isLanding = !isPeta3DOpen && !scannedRegCode && activeView === 'landing';
     if (!isLanding) {
       const root = document.getElementById('root');
