@@ -1,3 +1,4 @@
+import titleLogo from '../../assets/title-logo-small.webp';
 import { loadGoogleIdentity } from '../../services/googleIdentity.js';
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, AlertCircle, Clock, Loader2, SearchCheck } from 'lucide-react';
@@ -117,24 +118,9 @@ export default function AuthModal() {
 
   return (
     <main className="relative isolate min-h-screen supports-[height:100svh]:min-h-svh flex flex-col bg-[#080809] text-white overflow-x-hidden font-sans">
-      {/* An original luminous halo, inspired by the reference, using the LBB crimson/gold palette. */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
-        <div className="absolute inset-0" style={{background: 'linear-gradient(180deg, #0c0a0b 0%, #080809 45%, #050506 100%)'}} />
-        <div
-          className="absolute left-1/2 -translate-x-1/2 top-[max(2rem,6vh)]"
-          style={{
-            width: 'min(130vw, 1080px)',
-            height: 'clamp(250px, 48vh, 480px)',
-            background: 'radial-gradient(ellipse 49% 76% at 50% 86%, #080809 0 44%, #32121b 50%, #841e29 57%, #d84c43 62%, #efb361 69%, #fde5bb 73%, rgba(248,204,146,.26) 79%, transparent 88%)',
-            filter: 'blur(14px)',
-            maskImage: 'linear-gradient(to bottom, #000 0%, #000 56%, transparent 95%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 56%, transparent 95%)',
-            opacity: 0.94,
-          }}
-        />
-        <div className="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-[#080809] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-[#080809] via-[#080809]/95 to-transparent" />
-      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10"
+        style={{ background: 'radial-gradient(ellipse 440px 330px at 50% 38%, #281017 0%, transparent 100%)' }}
+      />
       <header className="relative z-10 mx-auto w-full max-w-6xl flex items-center justify-between gap-3 px-5 sm:px-8 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
         <button
           type="button"
@@ -143,13 +129,21 @@ export default function AuthModal() {
         >
           <ArrowLeft className="w-4 h-4" /> Beranda
         </button>
-        <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-white/55">LBB Mu’allimin {SITE.YEAR}</span>
+        <img src={titleLogo} alt={`LBB Mu'allimin ${SITE.YEAR}`} className="w-32 sm:w-40 h-auto object-contain" />
       </header>
-      <section className="relative z-10 flex-1 flex flex-col items-center justify-end px-6 sm:px-8 pt-[clamp(6.5rem,20vh,13rem)] pb-[max(2rem,env(safe-area-inset-bottom))] lg:justify-center lg:pt-24 lg:pb-12">
-        <div className="w-full max-w-[400px] text-center">
-          <img src={logoImg} alt="Logo LBB Mu’allimin 2027" width="80" height="80" className="mx-auto h-[72px] sm:h-20 w-auto object-contain mb-7" loading="eager" decoding="async" />
-          <h1 className="text-[clamp(1.8rem,6.5vw,2.4rem)] leading-[1.12] tracking-tight font-extrabold text-white">Masuk Portal Tim</h1>
-          <p className="mt-3 text-sm sm:text-base leading-relaxed text-white/70 max-w-[330px] mx-auto">
+      <section className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 pt-6 pb-[max(3rem,env(safe-area-inset-bottom))] sm:pb-20">
+        <div className="w-full max-w-[360px] text-center relative isolate">
+          <div aria-hidden="true" className="pointer-events-none absolute -z-10 left-1/2 -translate-x-1/2 -top-16 h-[205px] w-[min(126vw,720px)]"
+            style={{
+              background: 'radial-gradient(ellipse 49% 100% at 50% 98%, transparent 53%, #871d2d70 67%, #e15348a6 74%, #ffcb80cc 78%, #ffcd8230 81%, transparent 91%)',
+              filter: 'blur(7px)',
+              maskImage: 'linear-gradient(black 30%, transparent 95%)',
+              WebkitMaskImage: 'linear-gradient(black 30%, transparent 95%)',
+            }}
+          />
+          <img src={logoImg} alt="Logo LBB Mu’allimin 2027" width="80" height="80" className="mx-auto h-16 sm:h-[76px] w-auto object-contain mb-5" loading="eager" decoding="async" />
+          <h1 className="text-[clamp(1.65rem,6.5vw,2.1rem)] leading-[1.12] tracking-tight font-extrabold text-white">Masuk Portal Tim</h1>
+          <p className="mt-2 text-sm leading-relaxed text-white/70 max-w-[290px] mx-auto">
             Gunakan akun Google yang terdaftar atau diberi akses oleh panitia LBB Mu’allimin.
           </p>
 
@@ -163,12 +157,12 @@ export default function AuthModal() {
             </div>
           )}
 
-          <div className="mt-7 sm:mt-9 space-y-3">
+          <div className="mt-6 space-y-2">
             <button
               type="button"
               onClick={handleGoogleSignIn}
               disabled={isSigningIn}
-              className="w-full min-h-[54px] px-5 rounded-full border border-white/80 bg-white text-[#080809] font-bold text-sm sm:text-base flex justify-center items-center gap-3 shadow-[0_0_24px_rgba(255,255,255,.16)] hover:bg-amber-50 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 disabled:opacity-65 disabled:cursor-wait transition-all"
+              className="w-full min-h-[54px] px-5 rounded-full border border-white/80 bg-white text-[#080809] font-bold text-sm sm:text-base flex justify-center items-center gap-3 shadow-lg hover:bg-amber-50 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 disabled:opacity-65 disabled:cursor-wait transition-all"
             >
               {isSigningIn ? <Loader2 className="w-5 h-5 animate-spin text-slate-700" /> : (<svg className="w-5 h-5 shrink-0" aria-hidden="true" viewBox="0 0 24 24">
               <path
@@ -197,7 +191,7 @@ export default function AuthModal() {
                 handleClose();
                 setActiveView('status_check');
               }}
-              className="mx-auto min-h-11 px-3 inline-flex items-center justify-center gap-2 text-sm text-white/80 font-semibold hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-lg"
+              className="mx-auto min-h-11 px-3 inline-flex items-center justify-center gap-2 text-sm text-white/75 font-medium hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-lg"
             >
               <SearchCheck className="w-4 h-4" /> Cek Status Pendaftaran <ArrowRight className="w-3.5 h-3.5 opacity-70" />
             </button>
@@ -207,11 +201,11 @@ export default function AuthModal() {
               </button>
             )}
           </div>
-          <div className="mt-5 pt-5 border-t border-white/10 text-xs sm:text-sm text-white/55">
+          <div className="mt-3 text-xs text-white/65">
             Butuh bantuan login?{' '}
             <a href="https://wa.me/6281947491505?text=Halo%20Panitia%20LBB%20Mu'allimin%202027,%20saya%20butuh%20bantuan%20login%20portal." target="_blank" rel="noopener noreferrer" className="text-white/90 font-semibold underline underline-offset-4 hover:text-amber-200">Hubungi Panitia (WA)</a>
           </div>
-          <p className="mt-7 text-[10px] leading-relaxed text-white/35">© {SITE.YEAR} Madrasah Mu’allimin Muhammadiyah Yogyakarta</p>
+          <p className="mt-8 text-[10px] leading-relaxed text-white/50">© {SITE.YEAR} Madrasah Mu’allimin Muhammadiyah Yogyakarta</p>
         </div>
       </section>
     </main>
