@@ -97,7 +97,7 @@ function TrialSchoolLogo({ team, jenjang, className = 'w-8 h-8 object-contain sh
 }
 
 export default function FieldTrialView() {
-  const { teams, settings, updateSettings, role, currentUser, currentTeam } = useCompetition();
+  const { teams, settings, updateSettings, saveTrialVisit, role, currentUser, currentTeam } = useCompetition();
 
   // Role permissions
   const userRole = currentUser?.role || (currentTeam ? 'peserta' : (role || 'publik'));
@@ -110,7 +110,11 @@ export default function FieldTrialView() {
     window.location.hostname.startsWith('172.') ||
     window.location.hostname.startsWith('10.')
   );
-  const isPublished = Boolean((settings?.trialSchedulePublished && settings?.trialScheduleRatifiedAt) || isLocalhost);
+  const isDesk = userRole === 'checkin';
+  const ratified = String(settings?.trialSchedulePublished) === 'true' && Boolean(settings?.trialScheduleRatifiedAt);
+  const isPublished = ratified || (isLocalhost && !isDesk);
+  const canAttend = isStaff || (isDesk && ratified);
+  const [savingVisit, setSavingVisit] = useState(false);
 
   // Interactive Swap & Team Assign state for Panitia
   const [swapSource, setSwapSource] = useState(null); // { jenjang: 'SD'|'SMP', slotIdx: number, teamId: string }
@@ -221,6 +225,11 @@ export default function FieldTrialView() {
   // Current active plan: otomatis mengikuti hasil lotting TM (1 sekolah berdekatan) jika belum disesuaikan manual untuk lotting TM saat ini
   const currentPlan = useMemo(() => {
     const savedPlan = settings?.trialPlan;
+    // Never regenerate a published desk schedule from partial staff data.
+    if (ratified && (isStaff || isDesk) && (Array.isArray(savedPlan?.SD?.slots) || Array.isArray(savedPlan?.SMP?.slots))) {
+      return { SD: {slots:[]}, SMP: {slots:[]}, ...savedPlan };
+    }
+    if (isDesk) return {SD:{slots:[]}, SMP:{slots:[]}};
     const hasValidSd = savedPlan?.SD?.slots?.some(Boolean);
     const hasValidSmp = savedPlan?.SMP?.slots?.some(Boolean);
 
@@ -228,7 +237,7 @@ export default function FieldTrialView() {
       return savedPlan;
     }
     return generateSmartTrialPlan(teams);
-  }, [settings?.trialPlan, currentTmLotSignature, teams]);
+  }, [settings?.trialPlan, currentTmLotSignature, teams, isStaff, isDesk, ratified]);
 
   // Active attendance data from settings
   const trialAttendance = useMemo(() => {
@@ -410,45 +419,24 @@ export default function FieldTrialView() {
     });
   }, [scheduledTeamsList, activeJenjang, trialAttendance, leftAttendanceTab, searchQuery]);
 
-  // Quick Action: 1-Click Check-In (KIRI)
-  const handleQuickCheckIn = (team, slotInfo) => {
-    const timeNow = formatCurrentTimeWIB();
-    const nextAttendance = {
-      ...trialAttendance,
-      [team.id]: {
-        ...(trialAttendance[team.id] || {}),
-        teamId: team.id,
-        schoolName: team.schoolName,
-        jenjang: team.jenjang,
-        slotIndex: slotInfo.index,
-        scheduledIn: slotInfo.checkIn || slotInfo.arrival,
-        scheduledOut: slotInfo.checkOut,
-        status: 'checked_in',
-        checkInTime: timeNow,
-        checkInTimestamp: new Date().toISOString(),
-        checkedInBy: currentUser?.name || 'Panitia Uji Coba',
-      }
-    };
-    updateSettings({ trialAttendance: nextAttendance });
-    showToast(`✓ Check-In berhasil: ${team.schoolName} (${timeNow})`);
-  };
-
-  // Quick Action: 1-Click Check-Out (KIRI)
-  const handleQuickCheckOut = (team, slotInfo) => {
-    const timeNow = formatCurrentTimeWIB();
-    const nextAttendance = {
-      ...trialAttendance,
-      [team.id]: {
-        ...(trialAttendance[team.id] || {}),
-        status: 'checked_out',
-        checkOutTime: timeNow,
-        checkOutTimestamp: new Date().toISOString(),
-        checkedOutBy: currentUser?.name || 'Panitia Uji Coba',
-      }
-    };
-    updateSettings({ trialAttendance: nextAttendance });
-    showToast(`✓ Check-Out selesai: ${team.schoolName} (${timeNow})`);
-  };
+  async function recordVisit(team, slotInfo, status) {
+    if (!canAttend || !ratified || savingVisit) return;
+    setSavingVisit(true);
+    try {
+      const ok = await saveTrialVisit({
+        teamId: team.id, slot: slotInfo.index, status, version: settings.trialScheduleRatifiedAt,
+      });
+      if (!ok) return showToast('Presensi belum terkonfirmasi. Muat ulang jadwal UCL.');
+      showToast((status === 'checked_in' ? 'Check-in: ' : 'Check-out: ') + team.schoolName);
+      setActiveSelectedTeam(null);
+    } catch {
+      showToast('Presensi belum terkonfirmasi. Periksa koneksi dan muat ulang.');
+    } finally {
+      setSavingVisit(false);
+    }
+  }
+  const handleQuickCheckIn = (team, slot) => recordVisit(team, slot, 'checked_in');
+  const handleQuickCheckOut = (team, slot) => recordVisit(team, slot, 'checked_out');
 
   // Open Attendance Modal for Custom Time / Notes
   const handleOpenAttendanceModal = (team, slotInfo, jenjang, slotIdx) => {
@@ -518,12 +506,13 @@ export default function FieldTrialView() {
   };
 
   // Action: Confirm Publish
-  const handlePublishSchedule = () => {
-    updateSettings({
+  const handlePublishSchedule = async () => {
+    const saved = await updateSettings({
       trialPlan: currentPlan,
       trialSchedulePublished: true,
       trialScheduleRatifiedAt: new Date().toISOString()
     });
+    if (!saved) return showToast('Jadwal belum berhasil disahkan. Segarkan data dan coba lagi.');
     setShowConfirmPublishModal(false);
     showToast('📜 Jadwal Uji Coba Lapangan RESMI disahkan & ditayangkan ke peserta!');
   };
@@ -643,7 +632,7 @@ export default function FieldTrialView() {
     return (
       <div
         onClick={() => {
-          if (!isStaff) return;
+          if (!canAttend) return;
           if (!isPublished && swapSource) {
             handleSlotClick(jenjang, slotIdx, team.id);
           } else {
@@ -651,7 +640,7 @@ export default function FieldTrialView() {
           }
         }}
         className={`p-2.5 sm:p-3 rounded-2xl border flex flex-col justify-between gap-1.5 shadow-2xs group transition-all relative ${
-          isStaff ? 'cursor-pointer' : ''
+          canAttend ? 'cursor-pointer' : ''
         } ${
           isSwapSelected
             ? 'border-amber-400 ring-2 ring-amber-400 bg-amber-50/50'
@@ -661,7 +650,7 @@ export default function FieldTrialView() {
             ? 'border-2 border-emerald-500 ring-4 ring-emerald-400/20 bg-linear-to-br from-emerald-50/90 via-white to-emerald-50/30 shadow-md'
             : `${themeBorder} bg-white hover:bg-slate-50/40`
         }`}
-        title={isStaff && !isPublished && swapSource ? 'Klik untuk menukar slot' : isStaff ? 'Klik untuk memilih di Pos Presensi Kiri' : team.schoolName}
+        title={isStaff && !isPublished && swapSource ? 'Klik untuk menukar slot' : canAttend ? 'Klik untuk memilih di Pos Presensi Kiri' : team.schoolName}
       >
         {/* Atas: Nama Sekolah & Status / Peleton Anda */}
         <div className="flex items-start justify-between gap-2 min-w-0">
@@ -834,13 +823,13 @@ export default function FieldTrialView() {
         {/* ======================================================== */}
         {/* 2 BAGIAN SPLIT: KIRI (POS AKSI PRESENSI) & KANAN (JADWAL) */}
         {/* ======================================================== */}
-        <div className={`grid grid-cols-1 ${isStaff ? 'lg:grid-cols-12' : ''} gap-3.5 sm:gap-4 items-start`}>
+        <div className={`grid grid-cols-1 ${canAttend ? 'lg:grid-cols-12' : ''} gap-3.5 sm:gap-4 items-start`}>
 
         {/* -------------------------------------------------------- */}
         {/* BAGIAN KIRI: POS OPERASIONAL & AKSI CHECK-IN / CHECK-OUT  */}
         {/* KHUSUS ROLE STAFF / PANITIA (TIDAK TAMPIL UNTUK PESERTA) */}
         {/* -------------------------------------------------------- */}
-        {isStaff && (
+        {canAttend && (
           <div className="lg:col-span-4 xl:col-span-4 space-y-3.5 lg:sticky lg:top-4">
 
           {/* MASTER CARD: POS PRESENSI & KONTROL GLADI */}
@@ -1022,6 +1011,7 @@ export default function FieldTrialView() {
                       trialAttendance[activeSelectedTeam.team.id]?.status === 'not_arrived') && (
                       <button
                         type="button"
+                        disabled={!ratified || savingVisit}
                         onClick={() => handleQuickCheckIn(activeSelectedTeam.team, activeSelectedTeam.slotInfo)}
                         className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-2xs"
                       >
@@ -1034,6 +1024,7 @@ export default function FieldTrialView() {
                     {trialAttendance[activeSelectedTeam.team.id]?.status === 'checked_in' && (
                       <button
                         type="button"
+                        disabled={!ratified || savingVisit}
                         onClick={() => handleQuickCheckOut(activeSelectedTeam.team, activeSelectedTeam.slotInfo)}
                         className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-black text-xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shadow-2xs"
                       >
@@ -1043,7 +1034,7 @@ export default function FieldTrialView() {
                     )}
 
                     {/* Edit Modal */}
-                    <button
+                    {isStaff && <button
                       type="button"
                       onClick={() => handleOpenAttendanceModal(
                         activeSelectedTeam.team,
@@ -1055,7 +1046,7 @@ export default function FieldTrialView() {
                       title="Edit Jam Manual / Catatan"
                     >
                       <Edit3 className="w-3 h-3" />
-                    </button>
+                    </button>}
 
                     {/* Tutup Pilihan */}
                     <button
@@ -1136,8 +1127,9 @@ export default function FieldTrialView() {
                             {leftAttendanceTab === 'not_arrived' && (
                               <button
                                 type="button"
+                                disabled={!ratified || savingVisit}
                                 onClick={() => handleQuickCheckIn(item.team, item.slotInfo)}
-                                className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-[11px] flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                                className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-[11px] flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                                 title="Check-In Peleton"
                               >
                                 <LogIn className="w-3.5 h-3.5" />
@@ -1148,8 +1140,9 @@ export default function FieldTrialView() {
                             {leftAttendanceTab === 'checked_in' && (
                               <button
                                 type="button"
+                                disabled={!ratified || savingVisit}
                                 onClick={() => handleQuickCheckOut(item.team, item.slotInfo)}
-                                className="flex-1 py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-[11px] flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+                                className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black text-[11px] flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
                                 title="Check-Out Peleton"
                               >
                                 <LogOut className="w-3.5 h-3.5" />
@@ -1165,14 +1158,14 @@ export default function FieldTrialView() {
                             )}
 
                             {/* Tombol Edit Jam Manual Langsung di Kartu */}
-                            <button
+                            {isStaff && <button
                               type="button"
                               onClick={() => handleOpenAttendanceModal(item.team, item.slotInfo, item.jenjang, item.slotIdx)}
                               className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer shrink-0"
                               title="Edit Jam Manual / Catatan"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
-                            </button>
+                            </button>}
                           </div>
                         </div>
                       );
@@ -1201,7 +1194,7 @@ export default function FieldTrialView() {
         {/* -------------------------------------------------------- */}
         {/* BAGIAN KANAN: KHUSUS MATRIKS JADWAL SAJA                 */}
         {/* -------------------------------------------------------- */}
-        <div className={`${isStaff ? 'lg:col-span-8 xl:col-span-8' : 'w-full'} space-y-3.5`}>
+        <div className={`${canAttend ? 'lg:col-span-8 xl:col-span-8' : 'w-full'} space-y-3.5`}>
 
           {/* TAMPILAN KHUSUS JIKA JADWAL BELUM DI-ACC / BELUM DISAHKAN PANITIA (UNTUK PESERTA & PUBLIK) */}
           {!isPublished && !isStaff ? (
@@ -1515,7 +1508,7 @@ export default function FieldTrialView() {
                         const checkOutClean = (slotInfo.checkOut || '-').replace(/\s*WIB/i, '');
 
                         const handleRowClick = () => {
-                          if (!isStaff) return;
+                          if (!canAttend) return;
                           if (!team) {
                             if (!isPublished) handleSlotClick(activeJenjang, slotIdx, null);
                             return;
@@ -1532,7 +1525,7 @@ export default function FieldTrialView() {
                             key={slotInfo.index}
                             onClick={handleRowClick}
                             className={`transition-colors ${
-                              isStaff && (team || !isPublished) ? 'cursor-pointer' : ''
+                              canAttend && (team || !isPublished) ? 'cursor-pointer' : ''
                             } ${
                               isSwapSelected
                                 ? 'bg-amber-50/90 shadow-[inset_3px_0_0_0_#f59e0b]'
@@ -1692,7 +1685,7 @@ export default function FieldTrialView() {
       {/* ======================================================== */}
       {/* MODAL: DETAIL / KONTROL PRESENSI (CHECK-IN & CHECK-OUT) */}
       {/* ======================================================== */}
-      {showAttendanceModal && selectedAttendanceTeam && (
+      {isStaff && showAttendanceModal && selectedAttendanceTeam && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden flex flex-col">
             <div className={`p-4 text-white flex items-center justify-between ${

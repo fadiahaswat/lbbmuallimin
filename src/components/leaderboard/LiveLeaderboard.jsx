@@ -1282,7 +1282,7 @@ export default function LiveLeaderboard() {
       {/* 4. Podium Kosong (Desain Identik Podium Utama & Harapan Sebelum Lomba) */}
       {(!isOfficialScoreVisible || showWaitingPodium) && (() => {
         const isJuaraUmumCat = activeCategory === 'juara_umum';
-        const showHarapanEmpty = !showWaitingPodium && activeCategory === 'peleton';
+        const showHarapanEmpty = activeCategory === 'peleton';
         const stageKicker =
           activeCategory === 'peleton'
             ? `Podium Utama Kejuaraan · Jenjang ${selectedJenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}`

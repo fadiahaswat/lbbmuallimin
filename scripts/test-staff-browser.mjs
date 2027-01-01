@@ -13,6 +13,8 @@ const cases = [
   ['staging', 'staging', 'StagingDashboard'],
   ['checkin', 'checkin', 'BasecampCheckInView'],
   ['checkin', 'checkout', 'BasecampCheckOutView'],
+  ['checkin', 'field_trial', 'FieldTrialView'],
+  ['checkin', 'field_trial', 'FieldTrialView', 'draft'],
   ['superadmin', 'superadmin', 'SuperadminPanel'],
   ['superadmin', 'rab', 'RabFinanceView'],
   ['superadmin', 'staff_home', 'StaffHomeView'],
@@ -47,7 +49,7 @@ try {
   const origin = server.resolvedUrls.local[0];
   browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }), headless: true });
   const failures = [];
-  for (const [role, view, component] of cases) {
+  for (const [role, view, component, scenario] of cases) {
     const page = await browser.newPage({ serviceWorkers: 'block' });
     const errors = [];
     const scripts = [];
@@ -63,7 +65,7 @@ try {
       if (request.resourceType() === 'script' && request.url().startsWith(origin)) errors.push(request.url());
     });
     await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
-    await page.addInitScript(({ role, view }) => {
+    await page.addInitScript(({ role, view, scenario }) => {
       if (window.top !== window) return;
       const team = {
         id: 'test-01', schoolName: 'SMP Simulasi', jenjang: 'SMP',
@@ -86,8 +88,8 @@ try {
       if (role === 'checkin') {
         fixture = [{...team, schoolName:'MIN 1 YOGYAKARTA', jenjang:'SD'}];
         localStorage.setItem('lbb_muallimin_settings_v10',JSON.stringify({
-          trialSchedulePublished:true, trialScheduleRatifiedAt:'2027-01-11T08:00:00.000Z',
-          trialPlan:{SD:{slots:[team.id]}}
+          trialSchedulePublished:scenario !== 'draft', trialScheduleRatifiedAt:scenario === 'draft' ? null : '2027-01-11T08:00:00.000Z',
+          trialPlan:{SD:{slots:[team.id]},SMP:{slots:[]}}
         }));
       }
       if (['admin','staff_home','live_leaderboard'].includes(view) && ['admin','superadmin'].includes(role)) {
@@ -98,7 +100,7 @@ try {
       localStorage.setItem('lbb_muallimin_teams_v5', JSON.stringify(fixture));
       localStorage.setItem('lbb_muallimin_active_role_v3', role);
       localStorage.setItem('lbb_muallimin_active_view_v1', view);
-    }, { role, view });
+    }, { role, view, scenario });
     try {
       await page.goto(origin, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => {
@@ -121,13 +123,23 @@ try {
         const badge = page.locator('img[src*="school-logos-original"]').first();
         await badge.waitFor({timeout:4000});
         await badge.evaluate(img => img.decode());
-        await page.getByText('Presensi UCL',{exact:true}).click({timeout:4000});
-        for (const name of ['Check-in UCL','Check-out UCL']) {
-          await page.getByRole('button',{name,exact:true}).click({timeout:4000});
-        }
-        await page.getByText('Selesai',{exact:true}).first().waitFor({timeout:4000});
-        await page.getByText('Hari H',{exact:true}).first().click({timeout:4000});
-        await badge.waitFor({timeout:4000});
+        assert.equal(await page.getByText('Presensi UCL',{exact:true}).count(),0);
+        await page.setViewportSize({width:1366,height:840});
+        await page.getByText('Uji Coba Lapangan',{exact:true}).first().click({timeout:5000});
+        await page.getByText('Pos Presensi Gladi',{exact:true}).first().waitFor({timeout:6000});
+      }
+      if (scenario === 'draft') {
+        await page.getByText('Jadwal Gladi Belum Disahkan').waitFor({timeout:5000});
+        assert.equal(await page.getByTitle('Check-In Peleton').count(),0);
+      } else if (role === 'checkin' && view === 'field_trial') {
+        await page.setViewportSize({width:390,height:844});
+        assert.equal(await page.getByTitle('Edit Jam Manual / Catatan').count(),0);
+        assert.doesNotMatch(await page.locator('body').innerText(),/Sinkron Hasil TM|Cabut Pengesahan|Sahkan & Terbitkan/i);
+        await page.getByTitle('Check-In Peleton',{exact:true}).click({timeout:5000});
+        await page.getByText('Di Lokasi',{exact:true}).first().click({timeout:5000});
+        await page.getByTitle('Check-Out Peleton',{exact:true}).click({timeout:5000});
+        await page.getByText('Selesai',{exact:true}).first().click({timeout:5000});
+        await page.getByText(/^Selesai \(/).first().waitFor({timeout:5000});
       }
       const body = await page.locator('body').innerText();
       assert.ok(scripts.some(name => name === component + '.jsx' || name.startsWith(component + '-')), component);
@@ -185,7 +197,10 @@ try {
               assert.ok(text.includes(count+' peleton terdaftar'));
               if (width >= 768) assert.ok(text.includes('0/'+count));
               assert.doesNotMatch(text,/SD Simulasi|SMP Simulasi|SD TESTING/i);
-              assert.equal(await page.getByText('Belum Ada Juara',{exact:true}).count(),3);
+              assert.equal(await page.getByText('Belum Ada Juara',{exact:true}).count(),6);
+              for (const rank of [1,2,3]) {
+                assert.equal(await page.getByText('HARAPAN '+rank,{exact:true}).count(),1);
+              }
             }
           }
           await page.getByText('Danton',{exact:true}).first().click({timeout:4500});
