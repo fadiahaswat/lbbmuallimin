@@ -91,6 +91,25 @@ try {
       const body = await page.locator('body').innerText();
       assert.ok(scripts.some(name => name === component + '.jsx' || name.startsWith(component + '-')), component);
       assert.doesNotMatch(body, /Terjadi Gangguan Sistem|Akses Ditolak/i);
+      if (['admin', 'staff_home', 'rab'].includes(view) && ['admin', 'superadmin'].includes(role)) {
+        const label = view === 'rab' ? 'semua nominal RAB' : 'nominal penerimaan';
+        const show = page.getByRole('button', { name: 'Tampilkan ' + label });
+        const hide = page.getByRole('button', { name: 'Sembunyikan ' + label });
+        for (const width of [1366, 390]) {
+          await page.setViewportSize({ width, height: 840 });
+          await show.first().waitFor({ timeout: 5000 });
+          assert.doesNotMatch(await page.locator('body').innerText(), /Rp\s*\d/);
+          assert.equal(await page.locator('[title^="Rp"]').count(), 0);
+          await show.first().click({ timeout: 5000 });
+          assert.match(await page.locator('body').innerText(), /Rp\s*\d/);
+          await hide.first().click({ timeout: 5000 });
+          assert.doesNotMatch(await page.locator('body').innerText(), /Rp\s*\d/);
+        }
+        await show.first().click();
+        await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+        await show.first().waitFor({ timeout: 5000 });
+        await page.setViewportSize({ width: 1280, height: 720 });
+      }
       if (view === 'tm' && role === 'superadmin') {
         for (const width of [1366,390]) {
           await page.setViewportSize({width, height:840});

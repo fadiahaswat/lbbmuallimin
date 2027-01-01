@@ -1,3 +1,4 @@
+import PrivateMoney from '../MoneyVisibility.jsx';
 import { displayRegistrationCapacity } from '../../context/competitionHelpers.js';
 import { TM_PARTICIPANT, calendarDaysWib } from '../../data/tmSchedule.mjs';
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
@@ -647,9 +648,10 @@ export default function StaffHomeView() {
               <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
                 <p
                   className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums"
-                  title={`Rp${metrics.totalRevenue.toLocaleString('id-ID')}`}
                 >
-                  {formatCompactRp(metrics.totalRevenue)}
+                  <PrivateMoney label="nominal penerimaan" title={`Rp${metrics.totalRevenue.toLocaleString('id-ID')}`}>
+                    {formatCompactRp(metrics.totalRevenue)}
+                  </PrivateMoney>
                 </p>
                 <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 tabular-nums">
                   {metrics.paidCount}/{metrics.totalFilled} lunas

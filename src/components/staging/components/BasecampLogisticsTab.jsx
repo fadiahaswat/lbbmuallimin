@@ -1,3 +1,4 @@
+import PrivateMoney from '../../MoneyVisibility.jsx';
 import React, { useState } from 'react';
 import { appAlert } from '../../../utils/appDialog.js';
 import {
@@ -328,7 +329,7 @@ export default function BasecampLogisticsTab({
                     <span>SOP Check-out Kepulangan Peleton</span>
                   </h4>
                   <p className="text-xs text-amber-700">
-                    Batas checkout pukul 15.00 WIB. Sebelum mengembalikan KTP/SIM, panitia wajib memeriksa kebersihan &amp; keutuhan inventaris ruangan (kerusakan aset dikenai ganti rugi + denda Rp 500.000) serta memastikan 2 kantong sampah terpilah diserahkan ke Pos Checkout.
+                    Batas checkout pukul 15.00 WIB. Sebelum mengembalikan KTP/SIM, panitia wajib memeriksa kebersihan &amp; keutuhan inventaris ruangan (kerusakan aset dikenai ganti rugi + denda <PrivateMoney label="nominal denda">Rp 500.000</PrivateMoney>) serta memastikan 2 kantong sampah terpilah diserahkan ke Pos Checkout.
                   </p>
                 </div>
 

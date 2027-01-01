@@ -1,3 +1,4 @@
+import PrivateMoney from '../../MoneyVisibility.jsx';
 import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect } from 'react';
 import { appAlert } from '../../../utils/appDialog.js';
@@ -404,7 +405,7 @@ export default function TeamInspectionPage({
           <div className="bg-slate-950/90 px-4 py-2.5">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">Biaya</span>
             <span className="text-sm font-mono font-bold text-white mt-0.5 block whitespace-nowrap">
-              Rp{feeFormatted}{' '}
+              <PrivateMoney key={team.id} label="biaya peleton">Rp{feeFormatted}</PrivateMoney>{' '}
               <span className="text-[10.5px] font-sans font-semibold text-emerald-400">
                 · G{(() => {
                   const fee = Number(String(team?.feeAmount || '').replace(/\D/g, '')) || 0;
@@ -741,6 +742,8 @@ export default function TeamInspectionPage({
               />
               <DocumentFileCard
                 number="3"
+                key={team.id}
+                privatePayment
                 title="Bukti Transfer Pendaftaran"
                 file={team.files?.paymentProof}
                 colorClass="text-slate-800"

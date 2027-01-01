@@ -1,3 +1,4 @@
+import { MoneyToggle, useMoneyVisibility } from '../MoneyVisibility.jsx';
 import React, { useState } from 'react';
 import { safeCsvCell } from '../../utils/safeCsv.js';
 import {
@@ -73,6 +74,8 @@ export default function RabFinanceView() {
 }
 
 function RabFinanceViewContent() {
+  const privacy = useMoneyVisibility();
+  const money = amount => privacy.visible ? amount : '••••••';
   const {
     teams,
     currentUser,
@@ -125,7 +128,7 @@ function RabFinanceViewContent() {
     <SimpaskorSidebarLayout
       activeMenu="rab"
       title="RAB & Manajemen Keuangan SaaS"
-      subtitle="Rencana Anggaran Biaya Resmi LBB Mu'allimin 2027 (12 Divisi, Total Rp 63.711.450, Saldo Rp 0)"
+      subtitle="Rencana Anggaran Biaya Resmi LBB Mu'allimin 2027 (12 Divisi)"
       rightActions={
         <div className="flex items-center gap-2">
           <GlassButton
@@ -179,8 +182,9 @@ function RabFinanceViewContent() {
               <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-white">
                 Rencana Anggaran Biaya (RAB) 12 Divisi
               </h1>
+              <MoneyToggle {...privacy} label="semua nominal RAB" expanded />
               <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-                Struktur neraca anggaran berimbang: Total Pemasukan <strong>Rp 63.711.450</strong> dan Total Alokasi Pengeluaran <strong>Rp 63.711.450</strong> mencakup hadiah piala & uang pembinaan Rp 9.600.000, 6 dewan juri, dan 12 divisi operasional.
+                Struktur neraca anggaran berimbang: Total Pemasukan <strong>{money('Rp 63.711.450')}</strong> dan Total Alokasi Pengeluaran <strong>{money('Rp 63.711.450')}</strong> mencakup hadiah piala & uang pembinaan {money('Rp 9.600.000')}, 6 dewan juri, dan 12 divisi operasional.
               </p>
             </div>
 
@@ -189,10 +193,10 @@ function RabFinanceViewContent() {
                 <div className="overflow-hidden rounded-[inherit]">
                   <span className="text-[10px] uppercase font-bold text-emerald-300 block">Total Neraca Anggaran</span>
                   <span className="text-2xl sm:text-3xl font-black text-white font-mono">
-                    Rp {OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID')}
+                    {money('Rp ' + OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID'))}
                   </span>
                   <span className="text-[10px] text-emerald-300 font-bold block mt-1">
-                    Saldo Neraca: Rp 0 (Berimbang)
+                    Saldo Neraca: {money('Rp 0')} (Berimbang)
                   </span>
                 </div>
               </GlassCard>
@@ -208,10 +212,10 @@ function RabFinanceViewContent() {
               <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-sm">RAB Resmi</span>
             </div>
             <div className="text-2xl font-black text-emerald-700 font-mono">
-              Rp {OFFICIAL_RAB.TOTAL_INCOME.toLocaleString('id-ID')}
+              {money('Rp ' + OFFICIAL_RAB.TOTAL_INCOME.toLocaleString('id-ID'))}
             </div>
             <p className="text-[11px] text-slate-400 mt-2">
-              Realisasi Pendaftaran: <strong className="text-emerald-700 font-mono">Rp {realizedRegistrationRevenue.toLocaleString('id-ID')}</strong> ({realizedPaidTeams} tim)
+              Realisasi Pendaftaran: <strong className="text-emerald-700 font-mono">{money('Rp ' + realizedRegistrationRevenue.toLocaleString('id-ID'))}</strong> ({realizedPaidTeams} tim)
             </p>
           </div>
 
@@ -221,7 +225,7 @@ function RabFinanceViewContent() {
               <span className="text-[10px] font-black text-blue-700 bg-blue-50 px-2 py-0.5 rounded-sm">12 Divisi</span>
             </div>
             <div className="text-2xl font-black text-slate-900 font-mono">
-              Rp {OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID')}
+              {money('Rp ' + OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID'))}
             </div>
             <p className="text-[11px] text-slate-400 mt-2">
               Seluruh Kebutuhan Operasional & Logistik
@@ -234,7 +238,7 @@ function RabFinanceViewContent() {
               <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm">Tunai</span>
             </div>
             <div className="text-2xl font-black text-amber-700 font-mono">
-              Rp 9.600.000
+              {money('Rp 9.600.000')}
             </div>
             <p className="text-[11px] text-slate-400 mt-2">
               Juara 1-3 Peleton & Danton SD/SMP
@@ -247,7 +251,7 @@ function RabFinanceViewContent() {
               <span className="text-[10px] font-black text-purple-700 bg-purple-50 px-2 py-0.5 rounded-sm">Balance</span>
             </div>
             <div className="text-2xl font-black text-slate-900 font-mono">
-              Rp 0
+              {money('Rp 0')}
             </div>
             <p className="text-[11px] text-slate-400 mt-2">
               Anggaran Dirancang Tepat Sasaran
@@ -318,7 +322,7 @@ function RabFinanceViewContent() {
 
                       <div className="flex items-center gap-3">
                         <span className="font-mono font-black text-xs sm:text-sm text-slate-900">
-                          Rp {div.subtotal.toLocaleString('id-ID')}
+                          {money('Rp ' + div.subtotal.toLocaleString('id-ID'))}
                         </span>
                         {isExpanded ? (
                           <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -353,10 +357,10 @@ function RabFinanceViewContent() {
                                   {it.unit}
                                 </td>
                                 <td className="py-2.5 px-3 text-right text-slate-600">
-                                  Rp {it.price.toLocaleString('id-ID')}
+                                  {money('Rp ' + it.price.toLocaleString('id-ID'))}
                                 </td>
                                 <td className="py-2.5 px-3 text-right font-black text-slate-900">
-                                  Rp {it.total.toLocaleString('id-ID')}
+                                  {money('Rp ' + it.total.toLocaleString('id-ID'))}
                                 </td>
                               </tr>
                             ))}
@@ -374,7 +378,7 @@ function RabFinanceViewContent() {
                 Total Alokasi Seluruh 12 Divisi
               </span>
               <span className="font-mono font-black text-lg text-emerald-400">
-                Rp {OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID')}
+                {money('Rp ' + OFFICIAL_RAB.TOTAL_EXPENSE.toLocaleString('id-ID'))}
               </span>
             </div>
           </div>
@@ -422,10 +426,10 @@ function RabFinanceViewContent() {
                         {inc.unit}
                       </td>
                       <td className="py-3.5 px-3 text-right font-mono font-bold text-slate-800">
-                        Rp {inc.price.toLocaleString('id-ID')}
+                        {money('Rp ' + inc.price.toLocaleString('id-ID'))}
                       </td>
                       <td className="py-3.5 px-3 text-right font-mono font-black text-emerald-700">
-                        Rp {inc.total.toLocaleString('id-ID')}
+                        {money('Rp ' + inc.total.toLocaleString('id-ID'))}
                       </td>
                     </tr>
                   ))}
@@ -436,7 +440,7 @@ function RabFinanceViewContent() {
                       Total Rencana Pemasukan Resmi
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono font-black text-emerald-700 text-base">
-                      Rp {OFFICIAL_RAB.TOTAL_INCOME.toLocaleString('id-ID')}
+                      {money('Rp ' + OFFICIAL_RAB.TOTAL_INCOME.toLocaleString('id-ID'))}
                     </td>
                   </tr>
                 </tfoot>
