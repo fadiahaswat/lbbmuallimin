@@ -23,13 +23,6 @@ export default function AuthModal() {
 
   const isOpen = activeView === 'auth' || Boolean(authModal?.isOpen);
 
-  // Preload only on the login screen; CSS frame motion works even when iOS blocks autoplay.
-  useEffect(() => {
-    if (!isOpen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const motion = new Image();
-    motion.src = '/lbb-splash-sprite.webp';
-  }, [isOpen]);
-
   const clientId = GOOGLE_AUTH.CLIENT_ID;
 
   const handleClose = () => {
