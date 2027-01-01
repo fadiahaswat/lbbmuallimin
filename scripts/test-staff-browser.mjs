@@ -78,6 +78,13 @@ try {
         localStorage.setItem('lbb_muallimin_users_v4', JSON.stringify(staff));
       }
       let fixture = [team];
+      if (role === 'checkin') {
+        fixture = [{...team, schoolName:'MIN 1 YOGYAKARTA', jenjang:'SD'}];
+        localStorage.setItem('lbb_muallimin_settings_v10',JSON.stringify({
+          trialSchedulePublished:true, trialScheduleRatifiedAt:'2027-01-11T08:00:00.000Z',
+          trialPlan:{SD:{slots:[team.id]}}
+        }));
+      }
       if (['admin','staff_home'].includes(view) && ['admin','superadmin'].includes(role)) {
         fixture = ['SD','SMP'].flatMap(jenjang => Array.from({length: jenjang === 'SD' ? 9 : 18}, (_,i)=>({...team,jenjang,id:jenjang+i,schoolName:jenjang+' Simulasi '+i,status:'registered'})));
         fixture.push({...team,id:'fixture-testing',jenjang:'SD',schoolName:'SD TESTING'}, {...team,id:'fixture-rejected',jenjang:'SD',status:'rejected'});
@@ -103,6 +110,19 @@ try {
           assert.equal(await cells.locator('img').count(), 0);
           assert.equal(new Set(await icons.evaluateAll(nodes => nodes.map(n => n.innerHTML))).size, 9);
         }
+      }
+      if (role === 'checkin' && view === 'checkin') {
+        await page.setViewportSize({width:390,height:844});
+        const badge = page.locator('img[src*="school-logos-original"]').first();
+        await badge.waitFor({timeout:4000});
+        await badge.evaluate(img => img.decode());
+        await page.getByText('Presensi UCL',{exact:true}).click({timeout:4000});
+        for (const name of ['Check-in UCL','Check-out UCL']) {
+          await page.getByRole('button',{name,exact:true}).click({timeout:4000});
+        }
+        await page.getByText('Selesai',{exact:true}).first().waitFor({timeout:4000});
+        await page.getByText('Hari H',{exact:true}).first().click({timeout:4000});
+        await badge.waitFor({timeout:4000});
       }
       const body = await page.locator('body').innerText();
       assert.ok(scripts.some(name => name === component + '.jsx' || name.startsWith(component + '-')), component);

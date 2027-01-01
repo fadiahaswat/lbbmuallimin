@@ -762,6 +762,7 @@ function readRequest_(params, actor) {
       if (name === 'settings') return [admin ? settings : pick_(settings,
         'registrationOpen scoringOpen announcementPublished trialSchedulePublished trialScheduleRatifiedAt basecampPublished basecampRatifiedAt juknisPenilaianPublished juknisPenilaianRatifiedAt quotaSD quotaSMP currentWave eventDates activeAcademicYear' +
         (String(settings.trialSchedulePublished) === 'true' ? ' trialPlan' : '') +
+        (role === 'checkin' ? ' trialAttendance' : '') +
         (published || role === 'finalisator' ? ' beritaAcaraUrl beritaAcaraUrlSD beritaAcaraUrlSMP' : ''))];
       if (name === 'staging') return rows_(ss, name).map(function(row) {
         if (actor.staff) return row;
@@ -1032,6 +1033,34 @@ function doPost(e) {
       }
       if (tableName === 'settings') {
         var current = readSheetData(sheet)[0] || { id: 'competition_settings' };
+        // One scheduled team per request, under the existing write lock.
+        if (item.trialVisit) {
+          if (['checkin','admin','superadmin'].indexOf(actor.role) < 0 ||
+              String(current.trialSchedulePublished) !== 'true' || !current.trialScheduleRatifiedAt ||
+              item.trialVisit.version !== current.trialScheduleRatifiedAt) return denied_('Muat ulang jadwal UCL.');
+          var visit = item.trialVisit;
+          var squad = rows_(ss, 'teams').find(function(t) { return t.id === visit.teamId; });
+          if (!squad || !publicLogoEligible_(squad) || squad.isDummy === true ||
+              squad.regCode === 'LBB27-SD-8S1P-UQRD' || /\b(TESTING|TEST|DUMMY|COBA)\b/i.test(squad.schoolName) ||
+              !['SD','SMP'].includes(squad.jenjang)) return denied_();
+          var slots = current.trialPlan?.[squad.jenjang]?.slots;
+          var pos = Array.isArray(slots) ? slots.indexOf(squad.id) : -1;
+          if (pos < 0 || visit.slot !== pos + 1) return denied_('Jadwal berubah. Muat ulang UCL.');
+          var visits = Object.assign({}, current.trialAttendance || {});
+          var prior = visits[squad.id] || {};
+          var instant = new Date();
+          var clock = new Date(instant.getTime() + 7 * 3600000).toISOString().slice(11,16).replace(':','.');
+          if (visit.status === 'checked_in' && (!prior.status || prior.status === 'not_arrived')) {
+            visits[squad.id] = Object.assign({}, prior, {teamId:squad.id, schoolName:squad.schoolName,
+              jenjang:squad.jenjang, slotIndex:pos+1, status:'checked_in', checkInTime:clock,
+              checkInTimestamp:instant.toISOString(), checkedInBy:actor.name || actor.role});
+          } else if (visit.status === 'checked_out' && prior.status === 'checked_in') {
+            visits[squad.id] = Object.assign({}, prior, {status:'checked_out', checkOutTime:clock,
+              checkOutTimestamp:instant.toISOString(), checkedOutBy:actor.name || actor.role});
+          } else return denied_('Status presensi berubah. Muat ulang UCL.');
+          upsertRecord(sheet, Object.assign({}, current, {trialAttendance:visits}));
+          return jsonResponse({success:true, trialAttendance:visits});
+        }
         if (actor.role === 'checkin') item = pick_(item, 'basecampPublished basecampRatifiedAt');
         if (actor.role === 'finalisator') item = pick_(item, 'announcementPublished beritaAcaraUrl beritaAcaraUrlSD beritaAcaraUrlSMP');
         if (!Object.keys(item).length) return denied_();
