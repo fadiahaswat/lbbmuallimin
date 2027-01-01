@@ -371,7 +371,7 @@ export function CompetitionProvider({ children }) {
     if (userR === 'superadmin') return true;
     if (userR === 'publik') return ['klasemen', 'uji_coba'].includes(stageId);
     if (userR === 'peserta') return ['tm', 'uji_coba', 'klasemen'].includes(stageId);
-    if (userR === 'checkin') return ['checkin', 'checkout', 'klasemen'].includes(stageId);
+    if (userR === 'checkin') return ['uji_coba', 'checkin', 'checkout', 'klasemen'].includes(stageId);
     if (userR === 'dp' || userR === 'staging') return ['dp', 'uji_coba', 'klasemen'].includes(stageId);
     if (userR === 'juri') return ['penjurian', 'rekap_nilai', 'klasemen', 'dp'].includes(stageId);
     if (userR === 'penginput') return ['penjurian', 'rekap_nilai', 'klasemen'].includes(stageId);

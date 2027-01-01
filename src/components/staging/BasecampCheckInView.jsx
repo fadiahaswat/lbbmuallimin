@@ -1,4 +1,3 @@
-import { TRIAL_TIME_SLOTS } from '../trial/trialPlanGenerator.js';
 import PrivateMoney from '../MoneyVisibility.jsx';
 import { useAttachmentUrl } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -44,61 +43,6 @@ function SchoolBadge({ team, src, className }) {
   return <span aria-hidden="true" className={className + ' inline-grid place-items-center rounded bg-slate-100 text-xs font-bold'}>{initials}</span>;
 }
 
-function TrialDesk({ teams, logo }) {
-  const { settings, saveTrialVisit } = useCompetition();
-  const [search, setSearch] = useState('');
-  const [busy, setBusy] = useState(null);
-  const [error, setError] = useState('');
-  const version = settings.trialScheduleRatifiedAt;
-  if (!version || String(settings.trialSchedulePublished) !== 'true') {
-    return <p role="status" className="p-5 rounded-xl bg-white">Menunggu pengesahan jadwal UCL.</p>;
-  }
-  const scheduled = teams.map(team => ({
-    team, index: settings.trialPlan?.[team.jenjang]?.slots?.indexOf(team.id) ?? -1,
-  })).filter(row => row.index >= 0).sort((a,b) => a.index - b.index);
-  const rows = scheduled.filter(({team}) => team.schoolName.toLowerCase().includes(search.trim().toLowerCase()));
-  async function mark(team, index, status) {
-    if (busy) return;
-    setBusy(team.id);
-    setError('');
-    try {
-      if (!await saveTrialVisit({teamId:team.id, slot:index+1, version, status})) {
-        setError('Presensi belum terkonfirmasi. Muat ulang sebelum mencoba lagi.');
-      }
-    } catch {
-      setError('Koneksi terganggu. Muat ulang untuk memeriksa presensi.');
-    } finally { setBusy(null); }
-  }
-  return (
-    <section className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
-      <h2 className="font-bold">Presensi Uji Coba Lapangan</h2>
-      <p className="text-xs text-slate-600">Khusus UCL. Tidak mengubah presensi atau logistik hari H.</p>
-      <input type="search" aria-label="Cari sekolah UCL" placeholder="Cari sekolah" value={search}
-        onChange={e => setSearch(e.target.value)} className="w-full rounded-xl border p-3 text-sm" />
-      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
-      {!rows.length && <p>Belum ada peleton yang cocok dengan jadwal.</p>}
-      {rows.map(({team,index}) => {
-        const att = settings.trialAttendance?.[team.id];
-        const inside = att?.status === 'checked_in';
-        return <div key={team.id} className="flex items-center gap-2 border-t py-3">
-          <SchoolBadge team={team} src={logo(team)} className="w-8 h-8 object-contain shrink-0" />
-          <div className="min-w-0 flex-1 text-xs text-slate-600">
-            <div>{team.jenjang} · Sesi {index+1} · {TRIAL_TIME_SLOTS[index]?.time}</div>
-            <strong className="text-slate-900">{team.schoolName}</strong>
-            <div aria-live="polite">{att?.checkInTime ? 'Masuk '+att.checkInTime : 'Belum tiba'}
-              {att?.checkOutTime && ' / Keluar '+att.checkOutTime}</div>
-          </div>
-          {att?.status === 'checked_out' ? <span className="text-xs font-bold text-emerald-700">Selesai</span> :
-            <button type="button" disabled={!!busy} onClick={() => mark(team,index,inside?'checked_out':'checked_in')}
-              className="rounded-lg bg-slate-900 text-white p-3 text-xs font-bold disabled:opacity-50">
-              {busy === team.id ? 'Menyimpan...' : inside ? 'Check-out UCL' : 'Check-in UCL'}
-            </button>}
-        </div>;
-      })}
-    </section>
-  );
-}
-
 export default function BasecampCheckInView({ initialTab = 'checkin' }) {
   const {
     teams,
@@ -119,7 +63,6 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
   const canManagePlacement = ['admin', 'superadmin', 'checkin'].includes(userRole);
 
   // 3 Tab Utama Sejajar: 'placement' | 'checkin' | 'checkout'
-  const [ucl, setUcl] = useState(false);
   const [activeTab, setActiveTab] = useState(initialTab === 'checkout' ? 'checkout' : initialTab === 'placement' ? 'placement' : 'checkin');
   const [placementViewMode, setPlacementViewMode] = useState('table'); // 'table' | 'map'
   const [activeJenjang, setActiveJenjang] = useState('SD'); // 'SD' | 'SMP'
@@ -179,7 +122,6 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
   }, [isExportMenuOpen]);
 
   useEffect(() => {
-    setUcl(false);
     if (initialTab === 'checkout') {
       setActiveTab('checkout');
     } else if (initialTab === 'placement') {
@@ -862,16 +804,6 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
     >
       <div className="space-y-4 sm:space-y-5">
 
-        {canProcess && <div className="flex rounded-xl bg-slate-100 p-1 gap-1">
-          {['Hari H', 'Presensi UCL'].map((label,i) => (
-            <button key={label} type="button" aria-pressed={ucl === Boolean(i)}
-              onClick={() => setUcl(Boolean(i))}
-              className="flex-1 rounded-lg p-3 text-sm font-bold text-slate-600 aria-pressed:bg-slate-900 aria-pressed:text-white">
-              {label}
-            </button>
-          ))}
-        </div>}
-        {ucl && canProcess ? <TrialDesk teams={competitionTeams} logo={getTeamLogo} /> : <>
         {/* Floating Toast Notification (pojok kanan bawah, tanpa menggeser layout) */}
         {toastMsg && (
           <div
@@ -1555,7 +1487,6 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
             )}
           </div>
         </section>
-        </>}
       </div>
 
       {/* ============================================================== */}
