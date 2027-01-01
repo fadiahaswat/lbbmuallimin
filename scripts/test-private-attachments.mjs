@@ -39,6 +39,11 @@ assert.throws(()=>gs.validateTeamAttachmentWrite_({...team,files:{dantonCard:{ur
 assert.throws(()=>gs.validateTeamAttachmentWrite_({...team,files:{schoolLogo:{url:team.files.dantonCard.url}}},team));
 assert.throws(()=>gs.validateTeamAttachmentWrite_(other,null));
 assert.throws(()=>gs.validateTeamAttachmentWrite_({...team,files:{dantonCard:{url:'lbb-attachment://'+other.id+'/files.dantonCard.url'}}},team));
+const letter = {...team, files:{recommendationLetter:{url:url('valid_letter_id')}}};
+for (const role of ['admin','superadmin','checkin','dp','juri','penginput','verifikator','finalisator']) {
+  assert.equal(read(actor(role),'files.recommendationLetter.url',letter.id,[letter]).success,
+    ['admin','superadmin'].includes(role));
+}
 props.deleteProperty('LBB_PRIVATE_ATTACHMENT_FOLDER_IDS');
 assert.equal(read(actor('admin'),'files.dantonCard.url').success,false);
 console.log('Private attachment gateway: owner/admin/roster roles, path, duplicate refs, folder, MIME, no arbitrary IDs, projection and write binding OK');

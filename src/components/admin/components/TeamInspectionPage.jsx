@@ -762,6 +762,7 @@ export default function TeamInspectionPage({
               <DocumentFileCard
                 number="5"
                 title="Surat Rekomendasi Kepala Sekolah"
+                recommendationTeamId={team.id}
                 file={team.files?.recommendationLetter}
                 colorClass="text-slate-800"
                 onUpload={(fileData) => updateTeamFiles(team.id, 'recommendationLetter', fileData)}
