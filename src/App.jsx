@@ -33,7 +33,33 @@ const FieldTrialView = React.lazy(() => import('./components/trial/FieldTrialVie
 const TechnicalMeetingView = React.lazy(() => import('./components/tm/TechnicalMeetingView.jsx'));
 const BasecampCheckInView = React.lazy(() => import('./components/staging/BasecampCheckInView.jsx'));
 const DaerahPersiapanView = React.lazy(() => import('./components/staging/DaerahPersiapanView.jsx'));
-const RekapNilaiView = React.lazy(() => import('./components/recap/RekapNilaiView.jsx'));
+// An open tab can outlive its hashed recap bundle after a Pages release.
+// Only recover while opening Rekap, never during score entry or on unrelated errors.
+const recapRetryKey = 'lbb:rekap:release-retry';
+const RekapNilaiView = React.lazy(async () => {
+  try {
+    const recap = await import('./components/recap/RekapNilaiView.jsx');
+    try { sessionStorage.removeItem(recapRetryKey); } catch { /* optional storage */ }
+    return recap;
+  } catch (error) {
+    if (!navigator.onLine || !/failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|unable to preload css/i.test(error?.message)) throw error;
+    try {
+      if (sessionStorage.getItem(recapRetryKey)) throw error;
+      const selector = 'script[type="module"][src]';
+      const current = document.querySelector(selector)?.getAttribute('src');
+      const probe = new URL('index.html', document.baseURI);
+      probe.searchParams.set('releaseCheck', String(Date.now()));
+      const response = await fetch(probe, {cache:'no-store', signal:AbortSignal.timeout(5000)});
+      if (!response.ok || response.redirected) throw error;
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const next = html.querySelector(selector)?.getAttribute('src');
+      if (!current || !next || current === next || !/\/assets\/main-[\w-]+\.js$/.test(next)) throw error;
+      sessionStorage.setItem(recapRetryKey, '1');
+      window.location.reload();
+      return new Promise(() => {});
+    } catch { throw error; }
+  }
+});
 const BasecampCheckOutView = React.lazy(() => import('./components/staging/BasecampCheckOutView.jsx'));
 
 // Full SaaS Modules: RAB & Rundown

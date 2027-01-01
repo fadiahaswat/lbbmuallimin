@@ -34,6 +34,7 @@ const cases = [
 ];
 
 const outDir = process.env.STAFF_TEST_DIST;
+if (outDir) cases.push(['verifikator','rekap_nilai','RekapNilaiView','stale-recap']);
 const options = { host: '127.0.0.1', port: 5187, open: false };
 let server, browser;
 try {
@@ -62,9 +63,18 @@ try {
       }
     });
     page.on('requestfailed', request => {
+      if (scenario === 'stale-recap' && request.url().includes('RekapNilaiView-') && request.failure()?.errorText === 'net::ERR_ABORTED') return;
       if (request.resourceType() === 'script' && request.url().startsWith(origin)) errors.push(request.url());
     });
     await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+    let recapRequests = 0;
+    if (scenario === 'stale-recap') {
+      await page.route(origin + 'index.html?releaseCheck=*', route => route.fulfill({
+        contentType:'text/html', body:'<script type="module" src="/assets/main-next1234.js"></script>'
+      }));
+      await page.route('**/assets/RekapNilaiView-*.js', route => ++recapRequests === 1
+        ? route.fulfill({status:404,body:'Removed old build'}) : route.continue());
+    }
     await page.addInitScript(({ role, view, scenario }) => {
       if (window.top !== window) return;
       const team = {
@@ -107,6 +117,13 @@ try {
     }, { role, view, scenario });
     try {
       await page.goto(origin, { waitUntil: 'domcontentloaded' });
+      if (scenario === 'stale-recap') {
+        await page.waitForResponse(r => r.url().includes('RekapNilaiView-') && r.ok(), {timeout:10000});
+        assert.equal(recapRequests,2);
+        assert.equal(errors.filter(e => e.startsWith('404 ') && e.includes('RekapNilaiView-')).length,1);
+        errors.splice(errors.findIndex(e => e.startsWith('404 ') && e.includes('RekapNilaiView-')),1);
+        await page.waitForFunction(() => !sessionStorage.getItem('lbb:rekap:release-retry'),null,{timeout:4000});
+      }
       await page.waitForFunction(() => {
         const text = document.querySelector('#root')?.innerText.trim();
         return text && !/^memuat tampilan/i.test(text);
