@@ -1,3 +1,4 @@
+import { MoneyToggle, useMoneyVisibility } from '../../MoneyVisibility.jsx';
 import { AttachmentImage, AttachmentFrame, AttachmentLink } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { appConfirm } from '../../../utils/appDialog.js';
@@ -11,9 +12,11 @@ export default function DocumentFileCard({
   number,
   colorClass = 'text-blue-700',
   isSignature = false,
+  privatePayment = false,
   onUpload,
   onDelete
 }) {
+  const privacy = useMoneyVisibility();
   const [imgFailed, setImgFailed] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -167,7 +170,9 @@ export default function DocumentFileCard({
 
       {/* Preview Stage */}
       <div className="h-40 bg-slate-50/80 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] bg-size-[14px_14px] flex flex-col items-center justify-center overflow-hidden p-3 relative">
-        {hasFile ? (
+        {privatePayment && hasFile && !privacy.visible ? (
+          <MoneyToggle {...privacy} label="bukti transfer" expanded />
+        ) : hasFile ? (
           isImageCandidate && !imgFailed ? (
             <AttachmentLink
               href={rawUrl}
@@ -231,7 +236,10 @@ export default function DocumentFileCard({
           <span className={`w-1.5 h-1.5 rounded-full ${hasFile ? 'bg-emerald-500' : 'bg-amber-400'}`} />
           {hasFile ? 'Tersedia' : 'Wajib dilengkapi'}
         </span>
-        {hasFile && (
+        {privatePayment && hasFile && privacy.visible && (
+          <MoneyToggle {...privacy} label="bukti transfer" />
+        )}
+        {hasFile && (!privatePayment || privacy.visible) && (
           <AttachmentLink
             href={rawUrl}
             target="_blank"

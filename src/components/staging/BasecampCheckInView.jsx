@@ -1,3 +1,4 @@
+import PrivateMoney from '../MoneyVisibility.jsx';
 import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
@@ -1746,7 +1747,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                     <form onSubmit={handleProcessCheckOut} className="flex flex-col">
                       <div className="p-5 sm:p-6 space-y-4">
                         <div className="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/90 text-xs text-rose-900 leading-relaxed">
-                          <strong className="font-extrabold">Pemeriksaan Kliring (Batas 15.00 WIB):</strong> Pastikan ruang basecamp bersih &amp; fasilitas utuh (kerusakan aset dikenai ganti rugi + denda Rp 500.000), 2 kantong sampah terpilah disetorkan ke pos kebersihan, dan KTP/SIM jaminan dikembalikan ke Official.
+                          <strong className="font-extrabold">Pemeriksaan Kliring (Batas 15.00 WIB):</strong> Pastikan ruang basecamp bersih &amp; fasilitas utuh (kerusakan aset dikenai ganti rugi + denda <PrivateMoney label="nominal denda">Rp 500.000</PrivateMoney>), 2 kantong sampah terpilah disetorkan ke pos kebersihan, dan KTP/SIM jaminan dikembalikan ke Official.
                         </div>
 
                         <div className="flex items-center justify-between gap-2">

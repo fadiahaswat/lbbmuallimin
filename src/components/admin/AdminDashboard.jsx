@@ -1,3 +1,4 @@
+import PrivateMoney from '../MoneyVisibility.jsx';
 import { displayRegistrationCapacity } from '../../context/competitionHelpers.js';
 import React, { useState, useMemo, useEffect } from 'react';
 import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
@@ -436,9 +437,10 @@ function AdminDashboardContent() {
                     <div className="flex items-baseline min-w-0">
                       <p
                         className="text-lg sm:text-2xl font-black tracking-tight font-mono truncate"
-                        title={m.valTitle || undefined}
                       >
-                        {m.val}
+                        {m.valTitle ? (
+                          <PrivateMoney label="nominal penerimaan" title={m.valTitle}>{m.val}</PrivateMoney>
+                        ) : m.val}
                       </p>
                       {m.max && (
                         <span className="text-[11px] font-mono font-bold text-slate-500 ml-1 shrink-0">/{m.max}</span>
