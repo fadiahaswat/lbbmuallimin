@@ -128,6 +128,10 @@ try {
         const text = document.querySelector('#root')?.innerText.trim();
         return text && !/^memuat tampilan/i.test(text);
       }, null, { timeout: 15000 });
+      if (component === 'AuthModal') {
+        await page.getByRole('heading', { name:'Masuk Portal Tim' }).waitFor({timeout:6000});
+        assert.deepEqual(await page.locator('meta[name="theme-color"]').evaluateAll(nodes => nodes.map(n=>n.content)), ['#080809']);
+      }
       if (view === 'superadmin' && role === 'superadmin') {
         await page.getByText('Akun & Role Petugas', { exact:false }).first().click({timeout:5000});
         for (const width of [1366,390]) {
