@@ -23,7 +23,54 @@ import {
 } from 'lucide-react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import { FLOORS_CONFIG, getAllRoomsFlat } from '../../../data/basecampFloorplanData.js';
-import { formatImageUrl } from '../../../services/sheetService.js';
+import { getImageCandidateUrls, getOriginalSchoolLogoUrl } from '../../../services/sheetService.js';
+
+function BasecampSchoolLogo({ team, className = 'w-7 h-7 object-contain shrink-0' }) {
+  const rawLogo = getOriginalSchoolLogoUrl(team) || team?.avatar || '';
+  const candidates = useMemo(() => {
+    if (!rawLogo || rawLogo === '#') return [];
+    const urls = getImageCandidateUrls(rawLogo);
+    const staticLogo = urls.filter(url => url.includes('/school-logos-original/'));
+    const cdn = urls.filter(url => url.startsWith('https://lh3.googleusercontent.com/d/'));
+    return [...staticLogo, ...cdn, ...urls.filter(url => !staticLogo.includes(url) && !cdn.includes(url))];
+  }, [rawLogo]);
+  const [index, setIndex] = useState(0);
+  useEffect(() => { setIndex(0); }, [rawLogo]);
+
+  const src = candidates[index] || '';
+  const fallbackBg = team?.jenjang === 'SMP' ? 'bg-blue-700' : 'bg-red-700';
+  const initials = String(team?.schoolName || 'LBB')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0])
+    .join('')
+    .toUpperCase();
+
+  if (src) {
+    return (
+      <AttachmentImage
+        key={src}
+        src={src}
+        alt={team?.schoolName || 'Logo Sekolah'}
+        referrerPolicy="no-referrer"
+        decoding="async"
+        onError={() => setIndex(current => current + 1)}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-label={team?.schoolName || 'Logo Sekolah'}
+      className={`${className} rounded-lg ${fallbackBg} text-white font-black text-[10px] flex items-center justify-center select-none`}
+    >
+      {initials}
+    </span>
+  );
+}
 
 export default function InteractiveBasecampMap({
   teams = [],
@@ -62,25 +109,6 @@ export default function InteractiveBasecampMap({
   const getCheckInTime = (teamId) => {
     const st = getTeamStaging(teamId);
     return st?.checkedInAt || st?.basecampLogistics?.checkedInAt || null;
-  };
-
-  const getTeamLogo = (team) => {
-    if (!team) return '';
-    const raw =
-      (team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? team.files.schoolLogo.url : '') ||
-      (typeof team.files?.schoolLogo === 'string' && team.files.schoolLogo.length > 5 ? team.files.schoolLogo : '') ||
-      team.file_logo_sekolah ||
-      team.logoUrl ||
-      team.avatar ||
-      '';
-    if (raw) return formatImageUrl(raw);
-    const bg = team.jenjang === 'SD' ? 'b91c1c' : '1d4ed8';
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(team.schoolName || 'LBB')}&background=${bg}&color=fff&bold=true`;
-  };
-
-  const getFallbackAvatar = (team) => {
-    const bg = team?.jenjang === 'SD' ? 'b91c1c' : '1d4ed8';
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(team?.schoolName || 'LBB')}&background=${bg}&color=fff&bold=true`;
   };
 
   // Map semua ruangan dengan daftar tim yang menempatinya (mendukung 2 peleton 1 sekolah di 1 ruang)
@@ -374,14 +402,9 @@ export default function InteractiveBasecampMap({
         {hasTeam ? (
           <div className="min-w-0 flex-1 flex flex-col justify-between gap-2 pt-0.5">
             <div className="flex flex-col items-start gap-1.5 min-w-0 w-full">
-              <AttachmentImage
-                src={getTeamLogo(team)}
-                alt={displaySchoolName}
-                className="w-7 h-7 object-contain shrink-0"
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = getFallbackAvatar(team);
-                }}
+              <BasecampSchoolLogo
+                team={team}
+                className="w-8 h-8 object-contain shrink-0"
               />
               <div className={`text-[10.5px] sm:text-[11px] font-bold leading-snug wrap-break-word w-full ${isSelected ? 'text-white' : 'text-slate-900'}`}>
                 {displaySchoolName}
@@ -664,14 +687,9 @@ export default function InteractiveBasecampMap({
             <div className="flex items-start sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {primaryTeam ? (
-                  <AttachmentImage
-                    src={getTeamLogo(primaryTeam)}
-                    alt={primaryTeam.schoolName}
+                  <BasecampSchoolLogo
+                    team={primaryTeam}
                     className="w-9 h-9 object-contain shrink-0"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = getFallbackAvatar(primaryTeam);
-                    }}
                   />
                 ) : (
                   <span className="font-mono font-bold text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 text-white shrink-0">

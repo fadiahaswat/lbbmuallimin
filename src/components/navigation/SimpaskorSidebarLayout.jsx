@@ -964,10 +964,15 @@ export default function SimpaskorSidebarLayout({
               <button
                 type="button"
                 onClick={() => {
-                  if (setActiveView) setActiveView('landing');
+                  if (isPeserta) {
+                    if (setActiveView) setActiveView('peserta_dashboard');
+                    if (typeof onSelectTab === 'function') onSelectTab('overview');
+                  } else if (setActiveView) {
+                    setActiveView('staff_home');
+                  }
                 }}
                 className="font-medium text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
-                title="Kembali ke Website Utama"
+                title={isPeserta ? 'Ke Beranda Portal Peserta' : 'Ke Beranda Portal Panitia'}
               >
                 LBB Mu’allimin 2027
               </button>
@@ -994,7 +999,7 @@ export default function SimpaskorSidebarLayout({
                       src={schoolLogoFormatted}
                       alt={currentTeam?.schoolName || 'Logo Sekolah'}
                       referrerPolicy="no-referrer"
-                      className="h-8 w-8 rounded-full bg-white border border-white/20 p-0.5 object-contain shrink-0"
+                      className="h-8 w-8 object-contain shrink-0"
                       onError={handleSchoolLogoError}
                     />
                   ) : (

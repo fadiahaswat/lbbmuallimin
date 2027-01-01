@@ -1312,19 +1312,17 @@ export function CompetitionProvider({ children }) {
   }
 
   const currentTeam = useMemo(() => {
+    let found = null;
     if (currentTeamId) {
-      const found = teams.find(t => t.id === currentTeamId);
-      if (found) return found;
+      found = teams.find(t => t.id === currentTeamId) || null;
     }
-    if (currentUser?.teamId) {
-      const found = teams.find(t => t.id === currentUser.teamId);
-      if (found) return found;
+    if (!found && currentUser?.teamId) {
+      found = teams.find(t => t.id === currentUser.teamId) || null;
     }
-    if (currentUser?.regCode) {
-      const found = teams.find(t => String(t.regCode || '').trim().toUpperCase() === String(currentUser.regCode).trim().toUpperCase());
-      if (found) return found;
+    if (!found && currentUser?.regCode) {
+      found = teams.find(t => String(t.regCode || '').trim().toUpperCase() === String(currentUser.regCode).trim().toUpperCase()) || null;
     }
-    if (currentUser?.email && currentUser.role === 'peserta') {
+    if (!found && currentUser?.email && currentUser.role === 'peserta') {
       const cleanEmail = currentUser.email.toLowerCase().trim();
       const normalizeGmail = (e) => {
         const parts = String(e || '').trim().toLowerCase().split('@');
@@ -1336,14 +1334,42 @@ export function CompetitionProvider({ children }) {
         return `${parts[0]}@${parts[1]}`;
       };
       const normEmail = normalizeGmail(cleanEmail);
-      const found = teams.find(t => t.email && (t.email.toLowerCase().trim() === cleanEmail || normalizeGmail(t.email) === normEmail));
-      if (found) return found;
+      found = teams.find(t => t.email && (t.email.toLowerCase().trim() === cleanEmail || normalizeGmail(t.email) === normEmail)) || null;
     }
-    if (currentUser?.schoolName && currentUser.role === 'peserta') {
-      const found = teams.find(t => t.schoolName === currentUser.schoolName);
-      if (found) return found;
+    if (!found && currentUser?.schoolName && currentUser.role === 'peserta') {
+      found = teams.find(t => t.schoolName === currentUser.schoolName) || null;
     }
-    return null;
+    if (!found) return null;
+
+    // Di localhost sandbox, tampilkan akun TESTING layaknya akun peserta riil
+    // pada kondisi saat ini (pra-Technical Meeting, sudah terverifikasi & lunas)
+    // tanpa mengubah data produksi maupun aturan keamanan produksi.
+    if (sandbox && currentUser?.role === 'peserta' && isTestingTeam(found)) {
+      const previewLogoUrl = '/school-logos-original/11cndR8R7Ss0vyVj9O_5qZEKKgKzHi2Xl.webp';
+      return {
+        ...found,
+        schoolName: 'SD Muhammadiyah Sokonandi',
+        platoonName: 'Peleton Inti SD Muhammadiyah Sokonandi',
+        address: 'Jl. Sultan Agung No. 14, Pakualaman, Kota Yogyakarta',
+        status: 'verified',
+        paymentStatus: 'verified',
+        feeAmount: found.feeAmount && Number(found.feeAmount) >= 350000 ? found.feeAmount : 350000,
+        lotNumber: null,
+        chestNumber: '',
+        basecampRoom: '',
+        basecampNumber: '',
+        files: {
+          ...(found.files || {}),
+          schoolLogo: {
+            ...(typeof found.files?.schoolLogo === 'object' ? found.files.schoolLogo : {}),
+            url: previewLogoUrl,
+            name: 'logo-sd-muhammadiyah-sokonandi.webp',
+          },
+        },
+      };
+    }
+
+    return found;
   }, [teams, currentTeamId, currentUser]);
 
   useEffect(() => {

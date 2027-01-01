@@ -1042,18 +1042,6 @@ export default function ParticipantDashboard() {
           </div>
         )}
 
-        {isCeremonyLot(currentTeam.jenjang, resolveTeamLot(currentTeam)) && (
-          <div className="rounded-2xl border border-amber-200/90 bg-amber-50/80 px-4 py-3 flex items-start gap-3">
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-            <div className="min-w-0 text-xs leading-relaxed text-slate-700">
-              <span className="font-bold text-slate-900">
-                Wajib Upacara Pembukaan (Urutan #{String(resolveTeamLot(currentTeam)).padStart(2, '0')}):
-              </span>{' '}
-              Hadir <strong className="text-slate-900">06.45 WIB</strong> di Lapangan Upacara (1 Danton + 15 Anggota, seragam lomba lengkap). Sanksi tidak hadir <strong className="text-red-700">-150 poin</strong>, telat <strong className="text-red-700">-50 poin / 5 menit</strong>.
-            </div>
-          </div>
-        )}
-
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'overview' && (
           <OverviewTab

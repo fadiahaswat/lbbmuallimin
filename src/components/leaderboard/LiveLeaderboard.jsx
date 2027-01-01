@@ -315,7 +315,7 @@ export default function LiveLeaderboard() {
   const isPeserta = userRole === 'peserta';
   const isSuperOrAdmin = ['admin', 'superadmin'].includes(userRole);
   const isStaffOrJury = !isPeserta && userRole !== 'publik' && ['admin', 'juri', 'superadmin', 'penginput', 'verifikator', 'finalisator'].includes(userRole);
-  const isOfficialScoreVisible = isLocalhost || isStaffOrJury || Boolean(settings?.announcementPublished);
+  const isOfficialScoreVisible = isStaffOrJury || Boolean(settings?.announcementPublished);
 
   // State Modal, Link Google Drive, & Ekspor PDF Berita Acara
   const [isBeritaAcaraModalOpen, setIsBeritaAcaraModalOpen] = useState(false);
@@ -417,7 +417,7 @@ export default function LiveLeaderboard() {
 
   const handleBeritaAcaraClick = () => {
     if (isExportingBeritaAcara) return;
-    if (isStaffOrJury || isLocalhost || isOfficialScoreVisible) {
+    if (isStaffOrJury || isOfficialScoreVisible) {
       handleExportSKDocx();
     } else if (currentBeritaAcaraUrl && currentBeritaAcaraUrl.trim() !== '') {
       window.open(currentBeritaAcaraUrl.trim(), '_blank', 'noopener,noreferrer');
@@ -1162,19 +1162,30 @@ export default function LiveLeaderboard() {
 
                 {/* Live Telemetry Chip */}
                 <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-800 bg-slate-900/80 text-[11px] font-semibold text-slate-300 shrink-0">
-                  <span className={`w-1.5 h-1.5 rounded-full ${
-                    settings?.announcementPublished ? 'bg-emerald-400' : 'bg-amber-400'
-                  }`} />
-                  <span>
-                    <strong className="font-mono font-black text-white">
-                      {activeDivScored}/{activeDivAll.length}
-                    </strong>{' '}
-                    ternilai
-                  </span>
-                  <span className="text-slate-700">·</span>
-                  <span className={settings?.announcementPublished ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
-                    {settings?.announcementPublished ? 'Publik' : 'Preview'}
-                  </span>
+                  {isOfficialScoreVisible ? (
+                    <>
+                      <span className={`w-1.5 h-1.5 rounded-full ${
+                        settings?.announcementPublished ? 'bg-emerald-400' : 'bg-amber-400'
+                      }`} />
+                      <span>
+                        <strong className="font-mono font-black text-white">
+                          {activeDivScored}/{activeDivAll.length}
+                        </strong>{' '}
+                        ternilai
+                      </span>
+                      <span className="text-slate-700">·</span>
+                      <span className={settings?.announcementPublished ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
+                        {settings?.announcementPublished ? 'Publik' : 'Preview'}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                      <span className="text-slate-300 font-bold">Belum Dinilai</span>
+                      <span className="text-slate-700">·</span>
+                      <span className="text-amber-400 font-bold">Menunggu Lomba</span>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -1210,78 +1221,344 @@ export default function LiveLeaderboard() {
                   ]}
                 />
 
-                {/* Unified Split Berita Acara Button (1-Klik PDF SD & SMP) */}
-                <div className="relative shrink-0" ref={beritaAcaraMenuRef}>
-                  <div className="inline-flex items-center rounded-xl border border-slate-700 bg-slate-900 overflow-hidden divide-x divide-slate-800">
-                    <GlassButton
-                      type="button"
-                      size="sm"
-                      material="tinted"
-                      onClick={handleBeritaAcaraClick}
-                      disabled={isExportingBeritaAcara}
-                      className="bg-slate-800 text-slate-100 text-xs font-bold whitespace-nowrap"
-                      icon={
-                        isExportingBeritaAcara ? (
-                          <Loader2 className="w-3.5 h-3.5 text-rose-400 animate-spin" />
-                        ) : (
-                          <Download className="w-3.5 h-3.5 text-rose-400" />
-                        )
-                      }
-                      iconPosition="start"
-                      title="Unduh Surat Keputusan (SK) Penetapan Pemenang format Word (.docx) dari template public/templates/06_SK_Penetapan_Pemenang.docx"
-                    >
-                      {isExportingBeritaAcara ? (beritaAcaraProgress || 'Menyusun...') : 'SK Pemenang (.docx)'}
-                    </GlassButton>
-
-                    {isSuperOrAdmin && (
-                      <button
+                {/* Unified Split Berita Acara Button (hanya saat resmi dipublikasikan atau untuk staf/juri) */}
+                {isOfficialScoreVisible && (
+                  <div className="relative shrink-0" ref={beritaAcaraMenuRef}>
+                    <div className="inline-flex items-center rounded-xl border border-slate-700 bg-slate-900 overflow-hidden divide-x divide-slate-800">
+                      <GlassButton
                         type="button"
-                        onClick={openBeritaAcaraModal}
-                        className="px-2.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer flex items-center justify-center"
-                        title="Kelola Link Google Drive Berita Acara (Admin / Superadmin)"
+                        size="sm"
+                        material="tinted"
+                        onClick={handleBeritaAcaraClick}
+                        disabled={isExportingBeritaAcara}
+                        className="bg-slate-800 text-slate-100 text-xs font-bold whitespace-nowrap"
+                        icon={
+                          isExportingBeritaAcara ? (
+                            <Loader2 className="w-3.5 h-3.5 text-rose-400 animate-spin" />
+                          ) : (
+                            <Download className="w-3.5 h-3.5 text-rose-400" />
+                          )
+                        }
+                        iconPosition="start"
+                        title="Unduh Surat Keputusan (SK) Penetapan Pemenang format Word (.docx) dari template public/templates/06_SK_Penetapan_Pemenang.docx"
                       >
-                        <Settings className="w-3.5 h-3.5 shrink-0" />
-                      </button>
-                    )}
+                        {isExportingBeritaAcara ? (beritaAcaraProgress || 'Menyusun...') : 'SK Pemenang (.docx)'}
+                      </GlassButton>
+
+                      {isSuperOrAdmin && (
+                        <button
+                          type="button"
+                          onClick={openBeritaAcaraModal}
+                          className="px-2.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer flex items-center justify-center"
+                          title="Kelola Link Google Drive Berita Acara (Admin / Superadmin)"
+                        >
+                          <Settings className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
         );
       })()}
 
-      {/* 4. Banner Kerahasiaan Jika Skor Belum Dipublikasikan Resmi */}
-      {!isOfficialScoreVisible && (
-        <div
-          className={`border rounded-3xl p-6 sm:p-8 text-center space-y-4 shadow-2xs transition-colors ${
-            effectiveDark
-              ? 'bg-amber-950/20 border-amber-500/30 text-slate-200'
-              : 'bg-amber-50 border-amber-200 text-slate-800'
-          }`}
-        >
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-500 mx-auto flex items-center justify-center">
-            <Lock className="w-7 h-7" />
+      {/* 4. Podium Kosong (Desain Identik Podium Utama & Harapan Sebelum Lomba) */}
+      {!isOfficialScoreVisible && (() => {
+        const isJuaraUmumCat = activeCategory === 'juara_umum';
+        const showHarapanEmpty = activeCategory === 'peleton';
+        const stageKicker =
+          activeCategory === 'peleton'
+            ? `Podium Utama Kejuaraan · Jenjang ${selectedJenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}`
+            : activeCategory === 'danton'
+              ? `Podium Komandan Terbaik · Jenjang ${selectedJenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}`
+              : `Podium Juara Umum Piala Bergilir · Jenjang ${selectedJenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}`;
+        const stageTitle =
+          activeCategory === 'peleton'
+            ? 'JUARA UTAMA PELETON 1, 2, & 3'
+            : activeCategory === 'danton'
+              ? 'KOMANDAN PELETON TERBAIK 1, 2, & 3'
+              : 'JUARA UMUM PIALA BERGILIR';
+
+        return (
+          <div className="space-y-6">
+            {/* STAGE PODIUM UTAMA KOSONG */}
+            <div
+              className={`relative w-full rounded-[28px] border p-3 sm:p-7 md:p-9 overflow-hidden shadow-[0_20px_50px_rgba(15,23,42,0.06)] transition-all ${
+                effectiveDark
+                  ? 'bg-linear-to-b from-slate-900 via-slate-900 to-slate-950 border-slate-800'
+                  : 'bg-linear-to-b from-amber-50/50 via-white to-slate-50 border-slate-200/90'
+              }`}
+            >
+              {/* Radial ambient glow */}
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-56 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-amber-300/20 via-amber-100/10 to-transparent pointer-events-none" />
+
+              {/* Championship Kicker */}
+              <div className="text-center relative z-10 mb-5 sm:mb-8">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-2xs whitespace-nowrap ${
+                    effectiveDark
+                      ? 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
+                      : 'bg-amber-100/80 text-amber-900 border border-amber-300/80'
+                  }`}
+                >
+                  {activeCategory === 'peleton' && <Trophy className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
+                  {activeCategory === 'danton' && <Award className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
+                  {activeCategory === 'juara_umum' && <Crown className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
+                  <span>{stageKicker}</span>
+                </span>
+                <h3
+                  className={`mt-2 text-lg sm:text-2xl md:text-3xl font-black uppercase tracking-tight ${
+                    effectiveDark ? 'text-white' : 'text-slate-950'
+                  }`}
+                >
+                  {stageTitle}
+                </h3>
+                <p className={`mt-1 text-xs sm:text-sm ${effectiveDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Podium masih kosong — menunggu Hari-H LBB Mu’allimin 2027 &amp; pengesahan Dewan Juri.
+                </p>
+              </div>
+
+              {isJuaraUmumCat ? (
+                /* SINGLE PEDESTAL KOSONG (JUARA UMUM) */
+                <div className="flex flex-col items-center max-w-md mx-auto pt-3 sm:pt-6 relative z-10">
+                  <div className="flex flex-col items-center mb-3 sm:mb-4 text-center w-full">
+                    <h4 className="font-black text-sm sm:text-lg leading-tight text-slate-400">
+                      Belum Ada Juara
+                    </h4>
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-950/85 text-white shadow-2xs border border-amber-400/35">
+                      <span className="text-sm sm:text-base font-mono font-black text-amber-300/80">—</span>
+                      <span className="text-[8.5px] sm:text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Poin</span>
+                    </div>
+                  </div>
+
+                  <div className="w-full h-36 sm:h-52 rounded-2xl sm:rounded-3xl bg-linear-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+                    <div className="flex flex-col items-center text-center relative z-10">
+                      <RankMedal rank={1} className="w-16 h-16 sm:w-20 sm:h-20 mb-2 drop-shadow-[0_6px_12px_rgba(120,53,15,0.45)]" />
+                      <span className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-amber-100 bg-amber-950/75 border border-amber-200/50 backdrop-blur-xs px-4 sm:px-6 py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(120,53,15,0.28)] whitespace-nowrap">
+                        JUARA UMUM
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* 3 PEDESTAL METALLIC STAGE KOSONG */
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-5 max-w-3xl mx-auto items-end pt-4 sm:pt-8 relative z-10">
+                  {/* RANK 2: PERAK / SILVER (KIRI) */}
+                  <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center mb-2.5 sm:mb-3 text-center w-full">
+                      <h4 className="font-black text-[11px] sm:text-xs md:text-sm leading-snug text-slate-400">
+                        Belum Ada Juara
+                      </h4>
+                      <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900/85 text-white shadow-2xs border border-slate-400/30">
+                        <span className="text-[10.5px] sm:text-xs font-mono font-black text-slate-300">—</span>
+                        <span className="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-slate-400">Poin</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-32 sm:h-48 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#d9d9dd] via-[#b5b6bb] to-[#888a90] border-t-4 border-[#f4f4f5] shadow-[0_16px_36px_rgba(113,113,122,0.32)] flex flex-col items-center justify-center gap-1 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                      <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+                      <div className="flex flex-col items-center relative z-10">
+                        <RankMedal rank={2} className="w-14 h-14 sm:w-20 sm:h-20 drop-shadow-[0_6px_12px_rgba(39,39,42,0.45)]" />
+                        <span className="text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-zinc-100 bg-zinc-900/70 border border-white/40 backdrop-blur-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full mt-1 sm:mt-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(39,39,42,0.25)] whitespace-nowrap">
+                          {activeCategory === 'peleton' ? 'JUARA 2 UTAMA' : 'DANTON TERBAIK 2'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* RANK 1: EMAS / GOLD (TENGAH) */}
+                  <div className="flex flex-col items-center -mt-3 sm:-mt-6">
+                    <div className="flex flex-col items-center mb-2.5 sm:mb-3 text-center w-full">
+                      <h4 className={`font-black text-xs sm:text-sm md:text-base leading-snug ${effectiveDark ? 'text-slate-300' : 'text-slate-500'}`}>
+                        Belum Ada Juara
+                      </h4>
+                      <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-slate-950/90 text-white shadow-md border border-amber-400/50">
+                        <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400/80" />
+                        <span className="text-[11px] sm:text-sm font-mono font-black text-amber-300/85">—</span>
+                        <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-300">Poin</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-44 sm:h-64 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.4)] flex flex-col items-center justify-center gap-1.5 sm:gap-2.5 p-2 sm:p-4 relative overflow-hidden">
+                      <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+                      <div className="flex flex-col items-center relative z-10">
+                        <RankMedal rank={1} className="w-16 h-16 sm:w-24 sm:h-24 drop-shadow-[0_8px_16px_rgba(120,53,15,0.45)]" />
+                        <span className="text-[8px] sm:text-[11px] font-black uppercase tracking-wider text-amber-100 bg-amber-950/75 border border-amber-200/50 backdrop-blur-xs px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full mt-1.5 sm:mt-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(120,53,15,0.28)] whitespace-nowrap">
+                          {activeCategory === 'peleton' ? 'JUARA 1 UTAMA' : 'DANTON TERBAIK 1'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* RANK 3: PERUNGGU / BRONZE (KANAN) */}
+                  <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center mb-2.5 sm:mb-3 text-center w-full">
+                      <h4 className="font-black text-[11px] sm:text-xs md:text-sm leading-snug text-slate-400">
+                        Belum Ada Juara
+                      </h4>
+                      <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900/85 text-white shadow-2xs border border-amber-600/40">
+                        <span className="text-[10.5px] sm:text-xs font-mono font-black text-amber-300/80">—</span>
+                        <span className="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-slate-400">Poin</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-28 sm:h-40 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#b88158] via-[#925c36] to-[#633b1f] border-t-4 border-[#e0b899]/90 shadow-[0_14px_35px_rgba(99,59,31,0.32)] flex flex-col items-center justify-center gap-1 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                      <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+                      <div className="flex flex-col items-center relative z-10">
+                        <RankMedal rank={3} className="w-12 h-12 sm:w-18 sm:h-18 drop-shadow-[0_6px_12px_rgba(45,22,8,0.5)]" />
+                        <span className="text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-[#f7e2d0] bg-[#3a1f0e]/75 border border-[#e0b899]/45 backdrop-blur-xs px-2 sm:px-3 py-0.5 sm:py-1 rounded-full mt-1 sm:mt-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(45,22,8,0.35)] whitespace-nowrap">
+                          {activeCategory === 'peleton' ? 'JUARA 3 UTAMA' : 'DANTON TERBAIK 3'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Stage Base Plinth (hanya untuk 3 podium, tidak untuk Juara Umum) */}
+              {!isJuaraUmumCat && (
+                <div
+                  className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-2xs border-t relative z-10 ${
+                    effectiveDark
+                      ? 'bg-linear-to-r from-slate-800 via-slate-700 to-slate-800 border-slate-700/60'
+                      : 'bg-linear-to-r from-slate-200 via-slate-300 to-slate-200 border-slate-300/60'
+                  }`}
+                />
+              )}
+            </div>
+
+            {/* STAGE PODIUM JUARA HARAPAN KOSONG (KHUSUS KATEGORI PELETON) */}
+            {showHarapanEmpty && (
+              <div
+                className={`relative w-full rounded-[26px] border p-3.5 sm:p-6 md:p-8 overflow-hidden shadow-2xs transition-all ${
+                  effectiveDark
+                    ? 'bg-linear-to-b from-slate-900/90 via-slate-900 to-slate-950 border-slate-800'
+                    : 'bg-linear-to-b from-sky-50/40 via-white to-slate-50 border-slate-200/90'
+                }`}
+              >
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-40 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-sky-400/15 via-blue-200/5 to-transparent pointer-events-none" />
+
+                <div className="text-center relative z-10 mb-3 sm:mb-6">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-2xs whitespace-nowrap ${
+                      effectiveDark
+                        ? 'bg-sky-950 text-sky-300 border border-sky-800'
+                        : 'bg-sky-100/90 text-sky-900 border border-sky-200'
+                    }`}
+                  >
+                    <Award className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                    <span>
+                      PODIUM JUARA HARAPAN · JENJANG {selectedJenjang === 'SD' ? 'SD/MI' : 'SMP/MTs'}
+                    </span>
+                  </span>
+                  <h3
+                    className={`mt-1.5 text-base sm:text-xl font-black uppercase tracking-tight ${
+                      effectiveDark ? 'text-white' : 'text-slate-950'
+                    }`}
+                  >
+                    Juara Harapan 1, 2, &amp; 3
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-5 max-w-3xl mx-auto items-end pt-3 sm:pt-5 relative z-10">
+                  {/* HARAPAN 2 (#5) - KIRI */}
+                  <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center mb-2.5 sm:mb-3 text-center w-full">
+                      <h4 className="font-black text-[11px] sm:text-xs md:text-sm leading-snug text-slate-400">
+                        Belum Ada Juara
+                      </h4>
+                      <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900/85 text-white shadow-2xs border border-slate-700">
+                        <span className="text-[10.5px] sm:text-xs font-mono font-black text-slate-300">—</span>
+                        <span className="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-slate-400">Poin</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-28 sm:h-40 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-slate-500 via-slate-700 to-slate-900 border-t-4 border-slate-400/80 shadow-[0_12px_28px_rgba(15,23,42,0.32)] flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                      <div className="absolute inset-0 bg-linear-to-tr from-black/25 via-white/10 to-transparent pointer-events-none" />
+                      <RankMedal rank={5} className="w-12 h-12 sm:w-18 sm:h-18 relative z-10 drop-shadow-[0_6px_12px_rgba(0,0,0,0.55)]" />
+                      <span className="relative z-10 text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-slate-100 bg-slate-950/75 border border-slate-300/35 backdrop-blur-xs px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(15,23,42,0.4)] whitespace-nowrap">
+                        HARAPAN 2
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* HARAPAN 1 (#4) - TENGAH */}
+                  <div className="flex flex-col items-center -mt-2 sm:-mt-5">
+                    <div className="flex flex-col items-center mb-2.5 sm:mb-3 text-center w-full">
+                      <h4 className={`font-black text-xs sm:text-sm md:text-base leading-snug ${effectiveDark ? 'text-slate-300' : 'text-slate-500'}`}>
+                        Belum Ada Juara
+                      </h4>
+                      <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-slate-950/90 text-white shadow-2xs border border-white/25">
+                        <Award className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-200" />
+                        <span className="text-[11px] sm:text-sm font-mono font-black text-slate-200">—</span>
+                        <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-300">Poin</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-36 sm:h-52 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#d8e1ea] via-[#bcc9d6] to-[#98a9ba] border-t-4 border-white/95 border-x border-[#b2c0cf] shadow-[0_14px_34px_rgba(71,85,105,0.22),inset_0_1px_1px_rgba(255,255,255,0.9)] flex flex-col items-center justify-center gap-1.5 sm:gap-2.5 p-2 sm:p-3.5 relative overflow-hidden">
+                      <div className="absolute inset-0 bg-linear-to-tr from-transparent via-white/35 to-white/10 pointer-events-none" />
+                      <RankMedal rank={4} className="w-14 h-14 sm:w-22 sm:h-22 relative z-10 drop-shadow-[0_6px_14px_rgba(30,41,59,0.42)]" />
+                      <span className="relative z-10 text-[8px] sm:text-[10.5px] font-black uppercase tracking-wider text-slate-100 bg-slate-900/70 border border-white/45 backdrop-blur-xs px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_2px_8px_rgba(30,41,59,0.25)] whitespace-nowrap">
+                        HARAPAN 1
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* HARAPAN 3 (#6) - KANAN */}
+                  <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center mb-2.5 sm:mb-3 text-center w-full">
+                      <h4 className="font-black text-[11px] sm:text-xs md:text-sm leading-snug text-slate-400">
+                        Belum Ada Juara
+                      </h4>
+                      <div className="mt-1 sm:mt-1.5 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900/85 text-white shadow-2xs border border-slate-700">
+                        <span className="text-[10.5px] sm:text-xs font-mono font-black text-slate-300">—</span>
+                        <span className="text-[7.5px] sm:text-[8.5px] font-bold uppercase tracking-wider text-slate-400">Poin</span>
+                      </div>
+                    </div>
+
+                    <div className="w-full h-24 sm:h-36 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-[#a46a3e] via-[#7c4926] to-[#4f2d16] border-t-4 border-[#d4a373]/90 shadow-[0_12px_26px_rgba(92,51,23,0.3)] flex flex-col items-center justify-center gap-1.5 sm:gap-2 p-1.5 sm:p-3 relative overflow-hidden">
+                      <div className="absolute inset-0 bg-linear-to-r from-black/15 via-amber-200/10 to-black/20 pointer-events-none" />
+                      <RankMedal rank={6} className="w-11 h-11 sm:w-16 sm:h-16 relative z-10 drop-shadow-[0_6px_12px_rgba(38,19,8,0.55)]" />
+                      <span className="relative z-10 text-[7.5px] sm:text-[10px] font-black uppercase tracking-wider text-amber-100 bg-[#2d180a]/75 border border-[#d4a373]/45 backdrop-blur-xs px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_2px_8px_rgba(38,19,8,0.4)] whitespace-nowrap">
+                        HARAPAN 3
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Base Deck for Harapan */}
+                <div
+                  className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-2xs border-t relative z-10 ${
+                    effectiveDark ? 'bg-slate-800 border-slate-700' : 'bg-slate-200 border-slate-300'
+                  }`}
+                />
+              </div>
+            )}
+
+            {/* Status Footer Bar (Rapi & Terpusat) */}
+            <div
+              className={`rounded-2xl border px-4 py-3.5 sm:px-5 text-center space-y-1 ${
+                effectiveDark
+                  ? 'bg-slate-900/80 border-slate-800 text-slate-300'
+                  : 'bg-slate-50 border-slate-200 text-slate-600'
+              }`}
+            >
+              <div className="inline-flex items-center justify-center gap-2 text-xs font-extrabold">
+                <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span className={effectiveDark ? 'text-white' : 'text-slate-900'}>
+                  Menunggu Hari-H LBB Mu’allimin 2027 · 24 Januari 2027
+                </span>
+              </div>
+              <p className="text-[11.5px] leading-relaxed">
+                Peringkat dan perolehan poin resmi akan tampil otomatis setelah Sidang Pleno Dewan Juri dan pengesahan Berita Acara Kejuaraan.
+              </p>
+            </div>
           </div>
-          <div className="max-w-xl mx-auto space-y-1.5">
-            <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-amber-500/30 ${
-              effectiveDark ? 'text-amber-400 bg-amber-500/15' : 'text-amber-800 bg-amber-100'
-            }`}>
-              Kerahasiaan Penjurian Resmi LBB 2027
-            </span>
-            <h3 className={`text-lg sm:text-xl font-black uppercase tracking-tight ${
-              effectiveDark ? 'text-white' : 'text-slate-900'
-            }`}>
-              Hasil Klasemen & Skor Sementara Sedang Direkap
-            </h3>
-            <p className={`text-xs leading-relaxed ${
-              effectiveDark ? 'text-slate-300' : 'text-slate-600'
-            }`}>
-              Sesuai Juknis Bab A.9 & A.10, perolehan nilai sedang diverifikasi dalam Sidang Pleno Dewan Juri. Skor resmi akan ditampilkan secara transparan setelah penandatanganan Berita Acara Kejuaraan.
-            </p>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
             {/* 5. GRAND CHAMPIONSHIP PODIUM STAGE */}
       {isOfficialScoreVisible && viewMode === 'podium' && !searchQuery && podiumComplete && (
@@ -1378,7 +1655,7 @@ export default function LiveLeaderboard() {
                 </div>
 
                 {/* Single Architectural Pedestal for Juara Umum */}
-                <div className="w-full h-36 sm:h-52 rounded-t-2xl sm:rounded-t-3xl bg-linear-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+                <div className="w-full h-36 sm:h-52 rounded-2xl sm:rounded-3xl bg-linear-to-b from-amber-300 via-amber-400 to-amber-500 border-t-4 border-amber-100 shadow-[0_20px_50px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center p-4 relative overflow-hidden">
                   <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
                   <div className="flex flex-col items-center text-center">
                     <RankMedal rank={1} className="w-16 h-16 sm:w-20 sm:h-20 mb-2 drop-shadow-[0_6px_12px_rgba(120,53,15,0.45)]" />
@@ -1542,12 +1819,14 @@ export default function LiveLeaderboard() {
               </div>
             )}
 
-            {/* Stage Base Plinth */}
-            <div className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-2xs border-t ${
-              effectiveDark
-                ? 'bg-linear-to-r from-slate-800 via-slate-700 to-slate-800 border-slate-700/60'
-                : 'bg-linear-to-r from-slate-200 via-slate-300 to-slate-200 border-slate-300/60'
-            }`} />
+            {/* Stage Base Plinth (hanya untuk 3 podium, tidak untuk Juara Umum) */}
+            {activeCategory !== 'juara_umum' && (
+              <div className={`max-w-3xl mx-auto h-2.5 sm:h-3.5 rounded-b-xl sm:rounded-b-2xl shadow-2xs border-t ${
+                effectiveDark
+                  ? 'bg-linear-to-r from-slate-800 via-slate-700 to-slate-800 border-slate-700/60'
+                  : 'bg-linear-to-r from-slate-200 via-slate-300 to-slate-200 border-slate-300/60'
+              }`} />
+            )}
           </div>
 
           {/* ======================================================== */}

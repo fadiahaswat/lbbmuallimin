@@ -40,7 +40,7 @@ import {
 } from 'lucide-react';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
 import { EVENT, VENUE } from '../../config.js';
-import { formatImageUrl } from '../../services/sheetService.js';
+import { getImageCandidateUrls, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import {
   fitsTrialPlan, generateSmartTrialPlan,
@@ -48,6 +48,53 @@ import {
   normalizeSchoolName,
   isTeamWillingToTrial
 } from './trialPlanGenerator.js';
+
+function TrialSchoolLogo({ team, jenjang, className = 'w-8 h-8 object-contain shrink-0' }) {
+  const rawLogo = getOriginalSchoolLogoUrl(team);
+  const candidates = useMemo(() => {
+    if (!rawLogo || rawLogo === '#') return [];
+    const urls = getImageCandidateUrls(rawLogo);
+    const staticLogo = urls.filter(url => url.includes('/school-logos-original/'));
+    const cdn = urls.filter(url => url.startsWith('https://lh3.googleusercontent.com/d/'));
+    return [...staticLogo, ...cdn, ...urls.filter(url => !staticLogo.includes(url) && !cdn.includes(url))];
+  }, [rawLogo]);
+  const [index, setIndex] = useState(0);
+  useEffect(() => { setIndex(0); }, [rawLogo]);
+
+  const src = candidates[index] || '';
+  const fallbackBg = (jenjang || team?.jenjang) === 'SMP' ? 'bg-blue-700' : 'bg-red-700';
+  const initials = String(team?.schoolName || 'TM')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0])
+    .join('')
+    .toUpperCase();
+
+  if (src) {
+    return (
+      <AttachmentImage
+        key={src}
+        src={src}
+        alt={team?.schoolName || 'Logo Sekolah'}
+        referrerPolicy="no-referrer"
+        decoding="async"
+        onError={() => setIndex(current => current + 1)}
+        className={className}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-label={team?.schoolName || 'Logo Sekolah'}
+      className={`${className} rounded-lg ${fallbackBg} text-white font-black text-[11px] flex items-center justify-center select-none`}
+    >
+      {initials}
+    </span>
+  );
+}
 
 export default function FieldTrialView() {
   const { teams, settings, updateSettings, role, currentUser, currentTeam } = useCompetition();
@@ -1069,18 +1116,10 @@ export default function FieldTrialView() {
 
                           {/* Body Kotak: Logo Sekolah + Nama Sekolah & Danton */}
                           <div className="flex items-center gap-2.5 min-w-0 my-0.5">
-                            <AttachmentImage
-                              src={
-                                (item.team.files?.schoolLogo?.url || item.team.file_logo_sekolah || item.team.logoUrl)
-                                  ? formatImageUrl(item.team.files?.schoolLogo?.url || item.team.file_logo_sekolah || item.team.logoUrl)
-                                  : `https://ui-avatars.com/api/?name=${encodeURIComponent(item.team.schoolName)}&background=${item.jenjang === 'SD' ? 'b91c1c' : '1d4ed8'}&color=fff&bold=true`
-                              }
-                              alt={item.team.schoolName}
+                            <TrialSchoolLogo
+                              team={item.team}
+                              jenjang={item.jenjang}
                               className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
-                              onError={(e) => {
-                                e.target.onerror = null;
-                                e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.team.schoolName)}&background=${item.jenjang === 'SD' ? 'b91c1c' : '1d4ed8'}&color=fff&bold=true`;
-                              }}
                             />
                             <div className="min-w-0 flex-1">
                               <h5 className="font-bold text-xs text-slate-900 leading-snug line-clamp-1" title={item.team.schoolName}>
@@ -1222,22 +1261,15 @@ export default function FieldTrialView() {
             const mySlotTime = myTeamTrialSlot?.slotInfo?.time ? myTeamTrialSlot.slotInfo.time.replace(/\s*WIB/i, '') : '-';
             const mySlotIndex = myTeamTrialSlot?.slotInfo?.index || (myTeamTrialSlot ? myTeamTrialSlot.slotIdx + 1 : '-');
             const myCheckInTime = myTeamTrialSlot?.slotInfo?.checkIn || myTeamTrialSlot?.slotInfo?.arrival || '06.30 WIB';
-            const myLogoRaw = currentTeam?.files?.schoolLogo?.url || currentTeam?.file_logo_sekolah || currentTeam?.logoUrl || '';
-            const myFallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentTeam.schoolName || 'Tim')}&background=${currentTeam.jenjang === 'SMP' ? '1d4ed8' : 'b91c1c'}&color=fff&bold=true`;
-
             return (
               <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white">
                 {/* Header Ringkas */}
                 <div className="px-4 sm:px-5 py-3.5 border-b border-slate-800/80 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <AttachmentImage
-                      src={myLogoRaw ? formatImageUrl(myLogoRaw) : myFallbackAvatar}
-                      alt={currentTeam.schoolName}
+                    <TrialSchoolLogo
+                      team={currentTeam}
+                      jenjang={currentTeam.jenjang}
                       className="w-9 h-9 object-contain shrink-0"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = myFallbackAvatar;
-                      }}
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -1475,14 +1507,6 @@ export default function FieldTrialView() {
                         const isCheckedIn = att?.status === 'checked_in';
                         const isCheckedOut = att?.status === 'checked_out';
                         const dantonName = team ? team.dantonName || team.roster?.danton?.name || '-' : '';
-                        const logoRaw = team
-                          ? team.files?.schoolLogo?.url || team.file_logo_sekolah || team.logoUrl
-                          : '';
-                        const fallbackAvatar = team
-                          ? `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                              team.schoolName
-                            )}&background=${activeJenjang === 'SD' ? 'b91c1c' : '1d4ed8'}&color=fff&bold=true`
-                          : '';
                         const checkInClean = (slotInfo.checkIn || slotInfo.arrival || '-').replace(
                           /\s*WIB/i,
                           ''
@@ -1579,14 +1603,10 @@ export default function FieldTrialView() {
                                 {/* Kolom 5: Peleton / Sekolah */}
                                 <td className="py-2.5 px-4 align-middle">
                                   <div className="flex items-center gap-3 min-w-0">
-                                    <AttachmentImage
-                                      src={logoRaw ? formatImageUrl(logoRaw) : fallbackAvatar}
-                                      alt={team.schoolName}
+                                    <TrialSchoolLogo
+                                      team={team}
+                                      jenjang={activeJenjang}
                                       className="w-8 h-8 object-contain shrink-0"
-                                      onError={(e) => {
-                                        e.target.onerror = null;
-                                        e.target.src = fallbackAvatar;
-                                      }}
                                     />
                                     <div className="min-w-0">
                                       <div className="flex items-center gap-2 flex-wrap">
@@ -2076,18 +2096,10 @@ export default function FieldTrialView() {
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       {/* Logo */}
-                      <AttachmentImage
-                        src={
-                          (team.files?.schoolLogo?.url || team.file_logo_sekolah || team.logoUrl)
-                            ? formatImageUrl(team.files?.schoolLogo?.url || team.file_logo_sekolah || team.logoUrl)
-                            : `https://ui-avatars.com/api/?name=${encodeURIComponent(team.schoolName)}&background=${teamPickerTarget.jenjang === 'SD' ? 'dc2626' : '2563eb'}&color=fff&bold=true`
-                        }
-                        alt={team.schoolName}
+                      <TrialSchoolLogo
+                        team={team}
+                        jenjang={teamPickerTarget.jenjang}
                         className="w-9 h-9 object-contain shrink-0"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(team.schoolName)}&background=${teamPickerTarget.jenjang === 'SD' ? 'dc2626' : '2563eb'}&color=fff&bold=true`;
-                        }}
                       />
 
                       {/* Info Tim & Danton */}

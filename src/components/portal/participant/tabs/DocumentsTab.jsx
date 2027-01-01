@@ -15,7 +15,8 @@ import {
   Eye,
   ExternalLink,
   X,
-  FileCheck2
+  FileCheck2,
+  Clock
 } from 'lucide-react';
 import { formatImageUrl, getFallbackImageUrl } from '../../../../services/sheetService.js';
 import UnduhanTab from './UnduhanTab.jsx';
@@ -92,27 +93,32 @@ export default function DocumentsTab({
   const actionRequired = totalFiles - completedFiles;
 
   return (
-    <section className="rounded-2xl sm:rounded-[26px] border border-slate-200/80 bg-white p-4 sm:p-7 shadow-[0_18px_46px_rgba(15,23,42,0.06)] space-y-6">
-      <PrivacyReminder />
-
+    <section className="rounded-3xl border border-slate-200/90 bg-white shadow-[0_18px_46px_rgba(15,23,42,0.06)]">
+      <div className="p-4 sm:p-7 space-y-5 sm:space-y-6">
       {/* Panel Header */}
-      <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col gap-3.5 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-xs">
             {activeSubTab === 'upload' ? (
               <FileText className="w-5 h-5 text-amber-400" />
             ) : (
-              <Download className="w-5 h-5 text-blue-400" />
+              <Download className="w-5 h-5 text-amber-400" />
             )}
           </span>
           <div>
-            <h2 className="text-lg font-black tracking-tight text-slate-950 sm:text-xl">
+            <p className="text-[10px] font-black uppercase tracking-[0.16em] text-red-700">
+              {activeSubTab === 'upload' ? 'Administrasi Peleton' : 'Dokumen Resmi LBB 2027'}
+            </p>
+            <h2 className="mt-0.5 text-lg font-black tracking-tight text-slate-950 sm:text-xl">
               {activeSubTab === 'upload' ? 'Pusat Berkas & Administrasi' : 'Pusat Unduhan Berkas Resmi'}
             </h2>
-            <p className="text-xs text-slate-500">
-              {activeSubTab === 'upload'
-                ? (isDigitalUploadClosed ? 'Batas unggah telah lewat. Hubungi panitia untuk perubahan.' : 'Batas unggah: 10 Januari 2027, 23.59 WIB.')
-                : 'Unduh petunjuk teknis, regulasi juri, materi gerakan PBB, dan format resmi lomba.'}
+            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500">
+              {activeSubTab === 'upload' && <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
+              <span>
+                {activeSubTab === 'upload'
+                  ? (isDigitalUploadClosed ? 'Batas unggah telah lewat. Hubungi panitia untuk perubahan.' : 'Batas unggah: 10 Januari 2027, 23.59 WIB.')
+                  : 'Unduh petunjuk teknis, regulasi juri, materi gerakan PBB, dan format resmi lomba.'}
+              </span>
             </p>
           </div>
         </div>
@@ -519,6 +525,8 @@ export default function DocumentsTab({
 
         </>
       )}
+      <PrivacyReminder />
+      </div>
     </section>
   );
 }

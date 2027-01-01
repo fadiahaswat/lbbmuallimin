@@ -811,7 +811,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
               </GlassButton>
             </div>
           </div>
-        </main>
+      </main>
 
         <footer className="py-4 text-center text-xs text-slate-400">
           © 2027 Korps Tonti Madrasah Mu'allimin Muhammadiyah Yogyakarta
@@ -922,8 +922,6 @@ export default function RegistrationWizard({ isOpen, onClose }) {
           </div>
         )}
 
-      {step < 4 && <PrivacyReminder />}
-
         {/* STEP 1: IDENTITAS SEKOLAH & AKUN */}
         {step === 1 && (
           <Step1SchoolAndAccount
@@ -982,6 +980,7 @@ export default function RegistrationWizard({ isOpen, onClose }) {
             openAuthModal={openAuthModal}
           />
         )}
+        {step < 4 && <PrivacyReminder />}
       </main>
 
       {/* MODAL PAKTA INTEGRITAS ONLINE */}

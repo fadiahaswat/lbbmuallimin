@@ -1,4 +1,5 @@
 import { TM_PARTICIPANT, isTrialConfirmationClosed } from '../../../../data/tmSchedule.mjs';
+import { resolveTeamLot, isCeremonyLot } from '../../../../data/drawPlan.js';
 import React, { useState } from 'react';
 import {
   Tag,
@@ -34,7 +35,8 @@ import {
   HeartPulse,
   MessageCircle,
   ShieldAlert,
-  Radio
+  Radio,
+  AlertTriangle
 } from 'lucide-react';
 import { EVENT, VENUE, DOWNLOADS } from '../../../../config.js';
 import { HARI_H_SCHEDULE, UJI_COBA_SCHEDULE } from '../../../../data/scheduleMatrices.js';
@@ -395,98 +397,276 @@ export default function OverviewTab({
         </div>
       )}
 
-      {/* 0. COUNTDOWN BATAS ROSTER & BERKAS */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-800/90 bg-linear-to-br from-slate-950 via-[#0d1323] to-slate-950 px-4 py-4 sm:px-6 text-white shadow-[0_12px_32px_rgba(2,6,23,0.18)] ring-1 ring-inset ring-white/5">
-        {/* Ambient Glow & Top Hairline */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-amber-400/40 to-transparent" />
-        <div className="pointer-events-none absolute -top-12 -left-10 h-32 w-48 rounded-full bg-amber-500/12 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-14 -right-8 h-32 w-56 rounded-full bg-rose-600/12 blur-2xl" />
-
-        <div className="relative flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
-          {/* Kiri: Ikon + Judul + Jadwal */}
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-linear-to-br from-amber-400/20 to-amber-500/5 text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-              <Timer className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-white">
-                  {activeTarget?.label || 'Agenda terjadwal telah dimulai'}
-                </h2>
-                <span className="rounded-md border border-amber-400/20 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-300">
-                  {activeTarget?.shortLabel || 'Hari-H'}
-                </span>
+      {/* 0. COUNTDOWN BATAS ROSTER & BERKAS + WAJIB UPACARA PEMBUKAAN (BERANDA ONLY) */}
+      {(() => {
+        const teamLot = resolveTeamLot(currentTeam);
+        const showCeremony = isCeremonyLot(currentTeam?.jenjang, teamLot);
+        return (
+          <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 text-white shadow-sm">
+            <div className="px-4 py-4 sm:px-6 flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
+              {/* Kiri: Ikon + Judul + Jadwal */}
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-400/10 text-amber-300">
+                  <Timer className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                      {activeTarget?.label || 'Agenda terjadwal telah dimulai'}
+                    </h2>
+                    <span className="rounded-md border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold tracking-wide text-amber-300">
+                      {activeTarget?.shortLabel || 'Hari-H'}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs font-medium text-slate-400 tabular-nums">
+                    {activeTarget?.dateText || 'Lihat jadwal dan informasi resmi di portal.'}
+                  </p>
+                </div>
               </div>
-              <p className="mt-0.5 text-xs font-medium text-slate-400 tabular-nums">
-                {activeTarget?.dateText || 'Lihat jadwal dan informasi resmi di portal.'}
-              </p>
-            </div>
-          </div>
 
-          {/* Kanan: 4 Tile Countdown */}
-          {timeLeft && <div className={activeTarget?.dateOnly ? 'flex shrink-0' : 'grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0'}>
-            {[
-              { label: 'Hari', val: timeLeft.days, accent: true },
-              { label: 'Jam', val: timeLeft.hours, accent: false },
-              { label: 'Menit', val: timeLeft.minutes, accent: false },
-              { label: 'Detik', val: timeLeft.seconds, accent: false }
-            ].filter(unit=>unit.val!==null).map((unit) => (
-              <div
-                key={unit.label}
-                className={`flex sm:min-w-[64px] flex-col items-center justify-center rounded-xl border py-2 px-2.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ${
-                  unit.accent
-                    ? 'border-amber-400/25 bg-linear-to-b from-amber-400/15 to-slate-900/90'
-                    : 'border-white/8 bg-linear-to-b from-white/6 to-slate-900/90'
-                }`}
-              >
-                <span
-                  className={`font-mono text-lg sm:text-xl font-black leading-none tabular-nums ${
-                    unit.accent ? 'text-amber-300' : 'text-white'
-                  }`}
-                >
-                  {String(unit.val).padStart(2, '0')}
-                </span>
-                <span className="mt-1 text-[9.5px] font-semibold uppercase tracking-wider text-slate-400">
-                  {unit.label}
-                </span>
+              {/* Kanan: 4 Tile Countdown */}
+              {timeLeft && (
+                <div className={activeTarget?.dateOnly ? 'flex shrink-0' : 'grid grid-cols-4 gap-2 sm:flex sm:items-center sm:gap-2.5 shrink-0'}>
+                  {[
+                    { label: 'Hari', val: timeLeft.days, accent: true },
+                    { label: 'Jam', val: timeLeft.hours, accent: false },
+                    { label: 'Menit', val: timeLeft.minutes, accent: false },
+                    { label: 'Detik', val: timeLeft.seconds, accent: false }
+                  ].filter(unit => unit.val !== null).map((unit) => (
+                    <div
+                      key={unit.label}
+                      className={`flex sm:min-w-[64px] flex-col items-center justify-center rounded-xl border py-2 px-2.5 text-center ${
+                        unit.accent
+                          ? 'border-amber-400/30 bg-amber-400/10'
+                          : 'border-white/10 bg-slate-900'
+                      }`}
+                    >
+                      <span
+                        className={`font-mono text-lg sm:text-xl font-black leading-none tabular-nums ${
+                          unit.accent ? 'text-amber-300' : 'text-white'
+                        }`}
+                      >
+                        {String(unit.val).padStart(2, '0')}
+                      </span>
+                      <span className="mt-1 text-[9.5px] font-semibold uppercase tracking-wider text-slate-400">
+                        {unit.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {showCeremony && (
+              <div className="border-t border-white/10 bg-slate-900/80 px-4 py-3 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-400/15 text-amber-300 mt-0.5 sm:mt-0">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                  </span>
+                  <div className="min-w-0 text-xs leading-relaxed text-slate-300">
+                    <span className="font-extrabold text-white">Wajib Upacara Pembukaan</span>
+                    <span className="mx-1.5 inline-flex items-center rounded bg-amber-400/15 border border-amber-400/30 px-1.5 py-0.2 font-mono text-[10px] font-black text-amber-300">
+                      Urutan #{String(teamLot).padStart(2, '0')}
+                    </span>
+                    <span>
+                      Hadir <strong className="text-white">06.45 WIB</strong> di Lapangan Upacara (1 Danton + 15 Anggota, seragam lomba lengkap).
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 pl-9 sm:pl-0 shrink-0">
+                  <span className="inline-flex items-center rounded-lg border border-red-500/35 bg-red-500/15 px-2.5 py-1 font-mono text-[10.5px] font-extrabold text-red-300">
+                    Tidak hadir: -150 poin
+                  </span>
+                  <span className="inline-flex items-center rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 font-mono text-[10.5px] font-bold text-amber-200">
+                    Telat: -50 poin / 5 mnt
+                  </span>
+                </div>
               </div>
-            ))}
-          </div>}
-        </div>
-      </section>
+            )}
+          </section>
+        );
+      })()}
 
       {/* TM preparation is actionable before the meeting, without implying verification. */}
-      {agendaNow < Date.parse(TM_PARTICIPANT.dateEndIso) && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-red-700">Langkah berikutnya</p>
-            <h2 className="mt-1 text-xl font-black text-slate-900">Persiapan Technical Meeting</h2>
-            <p className="mt-1 text-sm text-slate-600">Senin, 11 Januari 2027 · Bakda Zuhur (jam registrasi dan sesi menyusul)</p>
-            <p className="mt-1 text-sm text-slate-600">Lokasi sebelumnya: Aula Kampus Induk Mu’allimin, Jl. Letjen S. Parman No. 68 (konfirmasi menyusul). Maks. 2 utusan resmi per sekolah.</p>
-          </div>
-          <div className="rounded-xl bg-slate-50 border border-slate-100 p-3 space-y-3">
-            <p className="text-sm font-bold text-slate-900">{agendaNow < AGENDA_TARGETS[0].targetMs ? 'Selesaikan paling lambat 10 Januari 2027, pukul 23.59 WIB' : 'Batas berkas 10 Januari telah lewat. Hubungi panitia jika ada kendala.'}</p>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-slate-700">Nama &amp; foto Danton dan pasukan inti ({Number(hasDanton) + filledPasukan}/22). Cadangan 0–3 opsional.</span>
-              <button type="button" onClick={() => setActiveTab('roster')} className="font-bold text-red-700 underline">Lihat personel</button>
+      {agendaNow < Date.parse(TM_PARTICIPANT.dateEndIso) && (() => {
+        const coreFilled = Number(hasDanton) + filledPasukan;
+        const isCoreComplete = coreFilled >= 22;
+        const isBeforeDeadline = agendaNow < AGENDA_TARGETS[0].targetMs;
+        return (
+          <section className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs">
+            {/* Header Band */}
+            <div className="border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-amber-400 shadow-2xs">
+                    <Calendar className="w-5 h-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-black uppercase tracking-[0.16em] text-red-700">
+                      Langkah Berikutnya
+                    </p>
+                    <h2 className="mt-0.5 text-lg sm:text-xl font-black tracking-tight text-slate-950">
+                      Persiapan Technical Meeting
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200/90 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 shrink-0">
+                  <Clock className="w-3.5 h-3.5 text-red-700 shrink-0" />
+                  <span>Senin, 11 Januari 2027 · Bakda Zuhur</span>
+                </div>
+              </div>
+
+              <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                  <span>Lokasi sebelumnya: <strong className="font-semibold text-slate-800">Aula Kampus Induk Mu’allimin</strong>, Jl. Letjen S. Parman No. 68 (konfirmasi menyusul)</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                  <Users className="w-3 h-3 text-slate-500 shrink-0" />
+                  Maks. 2 utusan resmi / sekolah
+                </span>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="text-slate-700">Kartu pelajar Danton / surat keterangan ({hasDantonCard ? 'terunggah' : 'belum terunggah'}).</span>
-              <button type="button" onClick={() => setActiveTab('documents')} className="font-bold text-red-700 underline">Lihat berkas</button>
+
+            {/* Two-Column Action Body */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 p-5 sm:p-6">
+              {/* LEFT: Digital Readiness Checklist */}
+              <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 space-y-3.5">
+                <div className="space-y-3">
+                  <div className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${
+                    isBeforeDeadline
+                      ? 'border-amber-200/90 bg-amber-50/90 text-amber-900'
+                      : 'border-red-200 bg-red-50 text-red-800'
+                  }`}>
+                    <Clock className={`w-3.5 h-3.5 shrink-0 ${isBeforeDeadline ? 'text-amber-600' : 'text-red-600'}`} />
+                    <span>
+                      {isBeforeDeadline
+                        ? 'Selesaikan paling lambat 10 Januari 2027, pukul 23.59 WIB'
+                        : 'Batas berkas 10 Januari telah lewat. Hubungi panitia jika ada kendala.'}
+                    </span>
+                  </div>
+
+                  {/* Checklist Row 1: Roster */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-2xs">
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                        isCoreComplete ? 'bg-emerald-100 text-emerald-700' : 'bg-red-50 text-red-600'
+                      }`}>
+                        {isCoreComplete ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-[13px] font-bold text-slate-900">
+                          Nama &amp; foto Danton dan pasukan inti
+                          <span className={`ml-2 inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] font-extrabold ${
+                            isCoreComplete ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'
+                          }`}>
+                            {coreFilled}/22
+                          </span>
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">Cadangan 0–3 opsional.</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('roster')}
+                      className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50/70 px-3 py-1.5 text-xs font-extrabold text-red-700 hover:bg-red-700 hover:text-white hover:border-red-700 transition-colors cursor-pointer shrink-0"
+                    >
+                      <span>Lihat personel</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Checklist Row 2: Danton Card */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 shadow-2xs">
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                        hasDantonCard ? 'bg-emerald-100 text-emerald-700' : 'bg-red-50 text-red-600'
+                      }`}>
+                        {hasDantonCard ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertCircle className="w-3.5 h-3.5" />}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-[13px] font-bold text-slate-900">
+                          Kartu pelajar Danton / surat keterangan
+                          <span className={`ml-2 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold ${
+                            hasDantonCard ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+                          }`}>
+                            {hasDantonCard ? 'Terunggah' : 'Belum terunggah'}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('documents')}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-800 hover:bg-slate-950 hover:text-white hover:border-slate-950 transition-colors cursor-pointer shrink-0"
+                    >
+                      <span>Lihat berkas</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {incompleteCadangan > 0 && (
+                    <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs font-semibold text-amber-800">
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <span>{incompleteCadangan} cadangan yang sudah diisi belum lengkap nama/fotonya. Lengkapi atau kosongkan slot jika tidak digunakan.</span>
+                    </div>
+                  )}
+                </div>
+
+                <p className="text-[11px] leading-relaxed text-slate-500 pt-1 border-t border-slate-200/70">
+                  Perubahan personel wajib dilaporkan ke panitia dan disesuaikan dengan Surat Tugas resmi.
+                </p>
+              </div>
+
+              {/* RIGHT: Physical Documents Required at TM */}
+              <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-950 text-white p-4 sm:p-5">
+                <div className="space-y-3.5">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-amber-400">
+                      <FileText className="w-3.5 h-3.5" />
+                      Berkas Fisik Asli
+                    </span>
+                    <p className="mt-1 text-sm font-black text-white leading-snug">
+                      Bawa dua berkas fisik asli saat registrasi TM:
+                    </p>
+                  </div>
+
+                  <ol className="space-y-2.5 text-xs leading-relaxed text-slate-300">
+                    <li className="flex items-start gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/10 font-mono text-[10px] font-black text-amber-300 mt-0.5">
+                        01
+                      </span>
+                      <span>Surat Tugas/Rekomendasi Kepala Sekolah dengan <strong className="text-white">stempel basah</strong>, memuat seluruh personel dan pendamping.</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/10 font-mono text-[10px] font-black text-amber-300 mt-0.5">
+                        02
+                      </span>
+                      <span>Pakta Integritas <strong className="text-white">bertanda tangan basah</strong> Official.</span>
+                    </li>
+                  </ol>
+                </div>
+
+                {onOpenPactModal && (
+                  <div className="relative z-10 pt-4 mt-4 border-t border-white/10">
+                    <button
+                      type="button"
+                      onClick={onOpenPactModal}
+                      disabled={isDownloadingPact}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 hover:bg-red-600 disabled:opacity-60 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition-colors cursor-pointer"
+                    >
+                      {isDownloadingPact ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5 text-amber-300" />}
+                      <span>{isDownloadingPact ? 'Mengunduh…' : 'Unduh Pakta Integritas'}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-            {incompleteCadangan > 0 && <p className="text-sm font-semibold text-amber-700">{incompleteCadangan} cadangan yang sudah diisi belum lengkap nama/fotonya. Lengkapi atau kosongkan slot jika tidak digunakan.</p>}
-            <p className="text-xs text-slate-500">Perubahan personel wajib dilaporkan ke panitia dan disesuaikan dengan Surat Tugas resmi.</p>
-          </div>
-          <div className="text-sm leading-relaxed text-slate-700">
-            <p className="font-bold text-slate-900 mb-1">Bawa dua berkas fisik asli saat registrasi TM:</p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>Surat Tugas/Rekomendasi Kepala Sekolah dengan stempel basah, memuat seluruh personel dan pendamping.</li>
-              <li>Pakta Integritas bertanda tangan basah Official.</li>
-            </ul>
-            {onOpenPactModal && <button type="button" onClick={onOpenPactModal} disabled={isDownloadingPact} className="mt-2 font-bold text-red-700 underline">{isDownloadingPact ? 'Mengunduh…' : 'Unduh Pakta Integritas'}</button>}
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* 1. RACE CONTROL - STATUS KOMPETISI PELETON */}
       {(() => {
@@ -833,7 +1013,7 @@ export default function OverviewTab({
                 </div>
 
                 {/* Dokumen Wajib TM */}
-                <div className="flex flex-col gap-3.5 rounded-2xl border border-slate-200/90 border-l-4 border-l-red-700 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
                       <Shield className="w-4.5 h-4.5" />

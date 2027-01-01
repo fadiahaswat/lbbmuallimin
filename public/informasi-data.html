@@ -4,34 +4,918 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Informasi Privasi dan Penggunaan | LBB Mu’allimin 2027</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Informasi Privasi &amp; Ketentuan Penggunaan | LBB Mu’allimin 2027</title>
   <style>
-    body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; color: #1d1d1f; background: #f5f5f7; }
-    main { max-width: 46rem; padding: 1.5rem; margin: auto; background: white; }
-    h1 { color: #1d1d1f; line-height: 1.2; }
-    h2 { color: #1d1d1f; font-size: 1.2rem; }
-    main > p { color: #6e6e73; }
-    a { color: #0066cc; text-underline-offset: 3px; }
-    a:focus-visible { outline: 3px solid #b45309; outline-offset: 3px; }
-    .notice { border: 1px solid #dc9b39; padding: .8rem; border-radius: .6rem; background: #fff7e8; color: #45454a; }
+    :root {
+      --navy: #090f1e;
+      --navy-soft: #111a2e;
+      --crimson: #b91c1c;
+      --crimson-soft: #fef2f2;
+      --crimson-border: #fecaca;
+      --amber: #b45309;
+      --amber-bright: #f59e0b;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --surface: #ffffff;
+      --bg: #f8fafc;
+      --border: #e2e8f0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 15px/1.68 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--crimson); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    a:focus-visible {
+      outline: 2px solid var(--amber-bright);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--navy);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+    }
+    .brand-title-logo {
+      height: 26px;
+      width: auto;
+      max-width: 170px;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+      text-decoration: none;
+    }
+
+    /* Hero Band */
+    .hero {
+      background: var(--navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 20px 44px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      max-width: 24ch;
+    }
+    .hero-lead {
+      margin: 0;
+      max-width: 68ch;
+      color: #cbd5e1;
+      font-size: 15.5px;
+      line-height: 1.65;
+    }
+    .meta-row {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--navy-soft);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .meta-chip strong { color: #ffffff; font-weight: 800; }
+
+    /* Main Layout */
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Sticky Sidebar TOC */
+    .toc-wrap {
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .toc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .toc-heading {
+      margin: 0 0 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-subtle);
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-list a:hover {
+      background: #f1f5f9;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .toc-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--crimson);
+      min-width: 20px;
+    }
+    .toc-note {
+      background: var(--navy);
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .toc-note strong {
+      display: block;
+      color: #fcd34d;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    /* Content Stack */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      color: #78350f;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .callout-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #fef3c7;
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .callout strong { color: #451a03; }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      scroll-margin-top: 84px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .section-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--navy);
+      color: #fcd34d;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-kicker {
+      margin: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--crimson);
+    }
+    .section-card h2 {
+      margin: 2px 0 0;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .section-card p {
+      margin: 0 0 12px;
+      color: var(--ink-muted);
+    }
+    .section-card p:last-child { margin-bottom: 0; }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-top: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    thead th {
+      background: var(--navy);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 12px 14px;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 13px 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--ink-muted);
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    .td-title {
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill-private {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid var(--crimson-border);
+    }
+    .pill-public {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+    .pill-limited {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .sub-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: #f8fafc;
+    }
+    .sub-card.is-public {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .sub-card.is-private {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+    }
+    .sub-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sub-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Checklist */
+    .check-list {
+      list-style: none;
+      margin: 14px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .check-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--navy);
+      color: #fcd34d;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .check-list strong { color: var(--ink); }
+
+    /* Contact Cards */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .contact-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .contact-card:hover {
+      border-color: var(--crimson);
+      background: #ffffff;
+      text-decoration: none;
+    }
+    .contact-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-subtle);
+    }
+    .contact-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--crimson);
+      word-break: break-word;
+    }
+    .contact-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .security-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--crimson-border);
+      background: var(--crimson-soft);
+      font-size: 13px;
+      color: #7f1d1d;
+    }
+    .security-box strong { color: #7f1d1d; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+    }
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 700;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .toc-wrap { position: static; }
+      .toc-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 10px 14px; gap: 10px; }
+      .brand-logo { height: 30px; }
+      .brand-title-logo { height: 20px; max-width: 128px; }
+      .back-btn { padding: 7px 11px; font-size: 11.5px; gap: 6px; }
+      .hero-inner { padding: 28px 16px 32px; }
+      .shell { padding: 20px 16px 48px; }
+      .section-card { padding: 18px 16px; }
+      .grid-2, .contact-grid, .toc-list { grid-template-columns: 1fr; }
+    }
+
+    /* Print-friendly */
+    @media print {
+      .topbar, .toc-wrap, .back-btn { display: none !important; }
+      body { background: #ffffff; color: #000000; }
+      .hero { background: #ffffff; color: #000000; border-bottom: 2px solid #000000; }
+      .hero h1, .hero-lead, .meta-chip { color: #000000; }
+      .shell { display: block; padding: 16px 0; }
+      .section-card { break-inside: avoid; border: 1px solid #cbd5e1; margin-bottom: 16px; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <p><a href="/">Kembali ke situs LBB Mu’allimin</a></p>
-  <h1>Informasi privasi &amp; penggunaan</h1>
-  <p class="notice"><strong>Draf untuk peninjauan panitia.</strong> Informasi ini menjelaskan cara kerja portal dan bukan perubahan ketentuan pendaftaran, juknis atau Pakta Integritas.</p>
-  <h2>Data yang digunakan</h2>
-  <p>Portal menggunakan akun Google untuk autentikasi, informasi sekolah dan peleton, kontak official, biodata dan foto personel, berkas rekomendasi sekolah, bukti pembayaran serta kartu pelajar komandan. Informasi tersebut membantu panitia memverifikasi pendaftaran, mengelola lomba dan menerbitkan informasi hasil lomba.</p>
-  <h2>Data peserta di bawah umur</h2>
-  <p>Official sebaiknya memastikan izin orang tua atau wali sebelum memasukkan data dan foto peserta di bawah umur. Masukkan hanya data yang diminta portal dan diperlukan untuk lomba.</p>
-  <h2>Akses dan penyimpanan</h2>
-  <p>Portal menggunakan Google Sheets dan Google Drive, dan membatasi akses sistem menurut akun serta peran. Informasi publik seperti nama sekolah, status dan jadwal tampil serta hasil yang dipublikasikan berbeda dari dokumen administrasi peserta. Draf pendaftaran, draf roster dan sesi login dapat tersimpan pada browser; gunakan perangkat tepercaya dan keluar dari akun bila selesai. Jangan membagikan tautan berkas atau kredensial.</p>
-  <h2>Ketentuan penggunaan</h2>
-  <p>Gunakan akun sendiri atau akun official yang berwenang, isi data dengan benar, dan ikuti juknis serta Pakta Integritas. Informasi ini tidak menggantikan ketentuan penyelenggara.</p>
-  <h2>Pertanyaan atau koreksi data</h2>
-  <p>Untuk permintaan akses, salinan, koreksi atau penghapusan data, hubungi Panitia LBB Mu’allimin di <a href="mailto:lbb@tontimuallimin.com">lbb@tontimuallimin.com</a> atau <a href="https://wa.me/6281947491505">WhatsApp resmi panitia</a>. Masa simpan serta prosedur tindak lanjut permintaan data masih perlu ditetapkan panitia; informasi ini tidak menjanjikan penghapusan otomatis. Jangan mengirim dokumen sensitif kepada kontak yang tidak terverifikasi.</p>
-</main>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-logo" src="/favicon.png" alt="Logo LBB Mu’allimin 2027">
+        <img class="brand-title-logo" src="/title-logo.png" alt="Lomba Baris-Berbaris Mu’allimin 2027">
+      </div>
+      <a class="back-btn" href="/">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        <span>Kembali ke Portal</span>
+      </a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">Transparansi Data &amp; Tata Kelola Portal</span>
+      <h1>Informasi Privasi &amp; Ketentuan Penggunaan</h1>
+      <p class="hero-lead">
+        Panduan resmi mengenai jenis data yang dikumpulkan, perlindungan peserta di bawah umur, pemisahan informasi publik dan berkas privat, serta aturan penggunaan Portal LBB Mu’allimin 2027 bagi sekolah, Official, dan panitia.
+      </p>
+      <div class="meta-row">
+        <span class="meta-chip"><strong>Cakupan:</strong> Portal Peserta, Pendaftaran &amp; Publik</span>
+        <span class="meta-chip"><strong>Edisi:</strong> LBB Mu’allimin 2027</span>
+        <span class="meta-chip"><strong>Kontrol Akses:</strong> Berbasis Peran &amp; Akun Google</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="shell">
+    <aside class="toc-wrap" aria-label="Daftar isi dokumen">
+      <nav class="toc-card">
+        <p class="toc-heading">Daftar Isi</p>
+        <ul class="toc-list">
+          <li><a href="#ruang-lingkup"><span class="toc-num">01</span>Ruang Lingkup</a></li>
+          <li><a href="#matriks-data"><span class="toc-num">02</span>Matriks Data &amp; Tujuan</a></li>
+          <li><a href="#peserta-anak"><span class="toc-num">03</span>Peserta di Bawah Umur</a></li>
+          <li><a href="#publik-vs-privat"><span class="toc-num">04</span>Publik vs Privat</a></li>
+          <li><a href="#keamanan"><span class="toc-num">05</span>Penyimpanan &amp; Keamanan</a></li>
+          <li><a href="#ketentuan"><span class="toc-num">06</span>Ketentuan Penggunaan</a></li>
+          <li><a href="#hak-koreksi"><span class="toc-num">07</span>Koreksi &amp; Masa Simpan</a></li>
+          <li><a href="#kontak"><span class="toc-num">08</span>Kontak Resmi Panitia</a></li>
+        </ul>
+      </nav>
+
+      <div class="toc-note">
+        <strong>Ringkasan Cepat</strong>
+        Berkas administrasi (bukti transfer, surat tugas, kartu pelajar, foto personel) bersifat privat dan hanya diakses tim bersangkutan serta panitia berwenang.
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="callout" role="note">
+        <span class="callout-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </span>
+        <div>
+          <strong>Status Dokumen &amp; Hubungan dengan Juknis:</strong> Halaman ini menjelaskan cara kerja pengelolaan data di portal digital LBB Mu’allimin 2027. Informasi ini bersifat melengkapi dan <strong>tidak mengubah atau menggantikan</strong> ketentuan resmi pada Petunjuk Teknis (Juknis) maupun Pakta Integritas penyelenggara.
+        </div>
+      </div>
+
+      <!-- 01 -->
+      <section id="ruang-lingkup" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">01</span>
+          <div>
+            <p class="section-kicker">Dasar Kebijakan</p>
+            <h2>Ruang Lingkup &amp; Prinsip Pengelolaan Data</h2>
+          </div>
+        </div>
+        <p>
+          Portal LBB Mu’allimin 2027 dirancang untuk mendukung seluruh rangkaian administrasi dan operasional lomba secara tertib, mulai dari pendaftaran peleton, verifikasi berkas, Technical Meeting (TM), Uji Coba Lapangan (UCL), hingga publikasi hasil dan klasemen resmi.
+        </p>
+        <p>
+          Panitia menerapkan prinsip <strong>minimalisasi data</strong>: portal hanya meminta informasi yang benar-benar diperlukan untuk memverifikasi keabsahan peserta, menjamin keselamatan kontingen di lapangan, serta menjaga transparansi kompetisi.
+        </p>
+      </section>
+
+      <!-- 02 -->
+      <section id="matriks-data" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">02</span>
+          <div>
+            <p class="section-kicker">Inventarisasi Informasi</p>
+            <h2>Matriks Data yang Digunakan &amp; Tujuannya</h2>
+          </div>
+        </div>
+        <p>
+          Berikut rincian kategori data yang diproses dalam portal beserta tujuan operasional dan klasifikasi aksesnya:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kategori Data</th>
+                <th>Elemen Data</th>
+                <th>Tujuan Pemrosesan</th>
+                <th>Akses</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-title">Autentikasi Akun</td>
+                <td>Alamat email &amp; identitas dasar akun Google Official</td>
+                <td>Login aman ke Dashboard Peserta dan pembatasan kepemilikan data tim</td>
+                <td><span class="pill pill-private">Privat</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">Identitas Sekolah</td>
+                <td>Nama sekolah, jenjang (SD/MI atau SMP/MTs), alamat, logo sekolah</td>
+                <td>Pencatatan kontingen resmi, tampilan jadwal, papan klasemen, dan sertifikasi</td>
+                <td><span class="pill pill-public">Publik</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">Kontak Official</td>
+                <td>Nama pembina/official dan nomor WhatsApp aktif</td>
+                <td>Koordinasi teknis TM, UCL, verifikasi berkas, dan pengumuman darurat</td>
+                <td><span class="pill pill-private">Privat</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">Roster Personel</td>
+                <td>Nama, foto, peran (Danton, pasukan inti, cadangan), dan catatan medis opsional</td>
+                <td>Validasi komposisi pasukan, penerbitan ID Card, pemeriksaan DP-1, dan dukungan medis PMR/UKS</td>
+                <td><span class="pill pill-private">Privat</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">Berkas Administrasi</td>
+                <td>Surat Tugas Kepala Sekolah, bukti transfer pendaftaran, kartu pelajar Danton</td>
+                <td>Verifikasi keabsahan peserta, rekonsiliasi keuangan, dan penerbitan kuitansi resmi</td>
+                <td><span class="pill pill-private">Privat</span></td>
+              </tr>
+              <tr>
+                <td class="td-title">Operasional Lomba</td>
+                <td>Nomor urut undian TM, nomor dada, jadwal gladi/tampil, nilai juri, peringkat</td>
+                <td>Penjadwalan arena, informasi publik, dan rekapitulasi kejuaraan</td>
+                <td><span class="pill pill-limited">Terkontrol</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section id="peserta-anak" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">03</span>
+          <div>
+            <p class="section-kicker">Perlindungan Anak</p>
+            <h2>Kewajiban Data Peserta di Bawah Umur</h2>
+          </div>
+        </div>
+        <p>
+          Seluruh peserta jenjang SD/MI dan SMP/MTs merupakan anak/pelajar di bawah umur. Sekolah dan Official bertanggung jawab penuh atas kelayakan data yang diunggah ke portal.
+        </p>
+        <ul class="check-list">
+          <li>
+            <span class="check-dot" aria-hidden="true">✓</span>
+            <div><strong>Persetujuan Orang Tua / Wali:</strong> Pastikan sekolah dan Official telah memperoleh izin tertulis atau persetujuan resmi dari orang tua/wali sebelum mengunggah nama, foto, maupun informasi kesehatan siswa.</div>
+          </li>
+          <li>
+            <span class="check-dot" aria-hidden="true">✓</span>
+            <div><strong>Unggah Seperlunya Saja:</strong> Masukkan hanya data yang diminta oleh kolom formulir portal. Jangan mengunggah dokumen kependudukan tambahan (seperti Kartu Keluarga atau akta kelahiran) jika tidak diminta secara resmi oleh panitia.</div>
+          </li>
+          <li>
+            <span class="check-dot" aria-hidden="true">✓</span>
+            <div><strong>Catatan Medis Bersifat Opsional:</strong> Informasi riwayat sakit atau alergi personel hanya digunakan sebagai referensi cepat bagi tim PMR/Poskestren apabila terjadi kondisi darurat medis di area lomba.</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 04 -->
+      <section id="publik-vs-privat" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">04</span>
+          <div>
+            <p class="section-kicker">Klasifikasi Informasi</p>
+            <h2>Pemisahan Informasi Publik vs Dokumen Privat</h2>
+          </div>
+        </div>
+        <p>
+          Portal secara teknis memisahkan tampilan untuk pengunjung umum dengan dokumen administrasi peserta melalui mekanisme proyeksi peran (<em>role-based projection</em>).
+        </p>
+
+        <div class="grid-2">
+          <div class="sub-card is-public">
+            <h3>
+              <span>Tampil di Halaman Publik</span>
+              <span class="pill pill-public">Terbuka</span>
+            </h3>
+            <ul>
+              <li>Nama sekolah/peleton dan jenjang lomba (SD/MI atau SMP/MTs)</li>
+              <li>Logo publik sekolah yang telah dikonfirmasi</li>
+              <li>Nomor urut undian TM, nomor dada, dan jadwal gladi/tampil</li>
+              <li>Status kepesertaan serta hasil klasemen setelah disahkan panitia</li>
+            </ul>
+          </div>
+
+          <div class="sub-card is-private">
+            <h3>
+              <span>Dikunci Privat (Tim &amp; Panitia)</span>
+              <span class="pill pill-private">Terbatas</span>
+            </h3>
+            <ul>
+              <li>Surat Tugas/Rekomendasi Kepala Sekolah &amp; Kartu Pelajar Danton</li>
+              <li>Bukti transfer pembayaran &amp; Kuitansi PDF bertanda tangan</li>
+              <li>Biodata lengkap, foto personel, dan catatan medis anggota</li>
+              <li>Email akun Google, nomor WhatsApp pribadi, dan catatan internal</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 -->
+      <section id="keamanan" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">05</span>
+          <div>
+            <p class="section-kicker">Infrastruktur &amp; Sesi</p>
+            <h2>Penyimpanan Data, Sesi Browser &amp; Keamanan Akses</h2>
+          </div>
+        </div>
+        <p>
+          Sistem backend portal memanfaatkan ekosistem <strong>Google Sheets</strong> dan <strong>Google Drive</strong> yang dikelola oleh Panitia LBB Mu’allimin 2027 dengan lapisan autentikasi dan pembatasan hak akses berbasis peran (Peserta, Verifikator, Panitia Lapangan, Juri, dan Superadmin).
+        </p>
+        <ul class="check-list">
+          <li>
+            <span class="check-dot" aria-hidden="true">1</span>
+            <div><strong>Penerbitan Dokumen Resmi dari Server:</strong> Kuitansi pendaftaran resmi hanya dapat diterbitkan dan diunduh dalam format PDF bertanda tangan langsung dari server setelah verifikasi akun dan rekonsiliasi pembayaran dinyatakan sah.</div>
+          </li>
+          <li>
+            <span class="check-dot" aria-hidden="true">2</span>
+            <div><strong>Penyimpanan Draf Lokal di Browser:</strong> Selama proses pengisian formulir pendaftaran atau roster, draf sementara dan token sesi login dapat tersimpan pada penyimpanan lokal browser agar data tidak hilang saat koneksi terputus.</div>
+          </li>
+          <li>
+            <span class="check-dot" aria-hidden="true">3</span>
+            <div><strong>Keamanan Perangkat Official:</strong> Gunakan perangkat pribadi atau perangkat sekolah yang tepercaya. Apabila mengakses portal dari komputer bersama (lab sekolah/warnet), selalu klik <strong>Keluar (Logout)</strong> setelah selesai dan hindari menyimpan sandi pada browser publik.</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 06 -->
+      <section id="ketentuan" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">06</span>
+          <div>
+            <p class="section-kicker">Aturan Operasional</p>
+            <h2>Ketentuan Penggunaan Portal</h2>
+          </div>
+        </div>
+        <p>
+          Dengan mengakses atau mengunggah berkas melalui Portal LBB Mu’allimin 2027, setiap Official dan pengguna menyetujui ketentuan berikut:
+        </p>
+        <ul class="check-list">
+          <li>
+            <span class="check-dot" aria-hidden="true">•</span>
+            <div><strong>Kewenangan Akun:</strong> Gunakan hanya akun Google resmi milik Official/Pembina yang ditunjuk oleh pihak sekolah. Dilarang membagikan tautan berkas privat, kode registrasi untuk penyalahgunaan, maupun kredensial sesi kepada pihak luar.</div>
+          </li>
+          <li>
+            <span class="check-dot" aria-hidden="true">•</span>
+            <div><strong>Keakuratan &amp; Batas Waktu:</strong> Seluruh data personel dan berkas digital wajib dilengkapi secara jujur sebelum batas akhir <strong>10 Januari 2027 pukul 23.59 WIB</strong>. Setelah batas waktu terlewati, data personel dikunci (<em>read-only</em>) sesuai ketentuan Juknis.</div>
+          </li>
+          <li>
+            <span class="check-dot" aria-hidden="true">•</span>
+            <div><strong>Kepatuhan Juknis &amp; Pakta Integritas:</strong> Ketidaksesuaian data digital dengan berkas fisik berstempel basah saat Technical Meeting atau pemeriksaan DP-1 akan diproses berdasarkan regulasi resmi lomba.</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 07 -->
+      <section id="hak-koreksi" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">07</span>
+          <div>
+            <p class="section-kicker">Permintaan &amp; Retensi</p>
+            <h2>Koreksi Data, Hak Peleton &amp; Masa Simpan</h2>
+          </div>
+        </div>
+        <p>
+          Sekolah atau Official berhak meminta penjelasan, salinan data tim, koreksi kesalahan penulisan, maupun mengajukan permohonan penghapusan berkas setelah seluruh rangkaian lomba dan audit administrasi selesai.
+        </p>
+        <p>
+          Khusus perubahan susunan personel setelah masa penguncian mandiri berakhir (H-TM), perubahan hanya dapat diproses oleh panitia sekretariat dengan melampirkan <strong>Surat Tugas resmi bertanda tangan &amp; berstempel basah Kepala Sekolah</strong>.
+        </p>
+        <p>
+          Catatan: Kebijakan masa retensi arsip serta jadwal penghapusan data pasca-kegiatan ditetapkan secara berkala oleh Panitia Penyelenggara; portal tidak menjanjikan penghapusan otomatis seketika selama data masih dibutuhkan untuk verifikasi kejuaraan dan dokumentasi kegiatan.
+        </p>
+      </section>
+
+      <!-- 08 -->
+      <section id="kontak" class="section-card">
+        <div class="section-head">
+          <span class="section-badge">08</span>
+          <div>
+            <p class="section-kicker">Sekretariat Resmi</p>
+            <h2>Pertanyaan &amp; Kontak Resmi Panitia</h2>
+          </div>
+        </div>
+        <p>
+          Untuk pertanyaan terkait privasi data, kendala akses akun, permintaan koreksi berkas, atau pelaporan dugaan penyalahgunaan tautan, hubungi hanya kanal resmi Panitia LBB Mu’allimin 2027 berikut:
+        </p>
+
+        <div class="contact-grid">
+          <a class="contact-card" href="mailto:lbb@tontimuallimin.com">
+            <span class="contact-label">Email Resmi Sekretariat</span>
+            <span class="contact-val">lbb@tontimuallimin.com</span>
+            <span class="contact-desc">Untuk permintaan koreksi data, arsip resmi, atau konfirmasi tertulis dari sekolah.</span>
+          </a>
+
+          <a class="contact-card" href="https://wa.me/6281947491505" target="_blank" rel="noopener noreferrer">
+            <span class="contact-label">WhatsApp Resmi Panitia</span>
+            <span class="contact-val">+62 819-4749-1505</span>
+            <span class="contact-desc">Untuk bantuan cepat kendala login, unggah berkas, dan koordinasi Technical Meeting.</span>
+          </a>
+        </div>
+
+        <div class="security-box">
+          <strong>Peringatan Keamanan:</strong> Panitia LBB Mu’allimin 2027 <strong>tidak pernah</strong> meminta kata sandi (password) akun Google, kode OTP, atau transfer dana ke rekening pribadi di luar kanal resmi yang tercantum di portal. Jangan mengirim dokumen sensitif kepada kontak yang tidak terverifikasi.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2027 Panitia Lomba Baris-Berbaris (LBB) Madrasah Mu’allimin Muhammadiyah Yogyakarta</div>
+      <div class="footer-links">
+        <a href="/">Beranda Portal</a>
+        <a href="#ruang-lingkup">Kembali ke Atas</a>
+      </div>
+    </div>
+  </footer>
+
 </body>
 </html>

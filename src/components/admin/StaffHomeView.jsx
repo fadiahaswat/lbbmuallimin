@@ -186,7 +186,7 @@ function StaffSchoolLogo({ team }) {
       referrerPolicy="no-referrer"
       decoding="async"
       onError={() => setIndex(current => current + 1)}
-      className="w-8 h-8 rounded-xl bg-white border border-slate-100 p-0.5 object-contain shrink-0"
+      className="w-8 h-8 object-contain shrink-0"
     />
   ) : (
     <span aria-label="Logo sekolah tidak tersedia" className="w-8 h-8 rounded-xl bg-[#0d1421] text-white text-[10px] font-bold flex items-center justify-center shrink-0">

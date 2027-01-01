@@ -390,20 +390,17 @@ export default function TeamProfileHeader({
 
   return (
     <div className="relative rounded-3xl bg-white border border-slate-200/90 shadow-xs overflow-hidden font-sans">
-      {/* Subtle Top Brand Accent */}
-      <div className="h-1 w-full bg-linear-to-r from-red-700 via-amber-400 to-slate-900" />
-
       {/* ========================================================
           UPPER CREDENTIAL BAND (IDENTITY LEFT + INTEGRATED PASS STUB RIGHT)
           ======================================================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_330px]">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_380px]">
         {/* LEFT: Team Identity */}
         <div className="p-5 sm:p-6 lg:p-7 flex flex-col justify-center">
           <div className="flex items-start gap-4 sm:gap-5">
             {/* School Logo + Camera Upload Trigger */}
             <div className="relative shrink-0">
               {hasLogo && !logoLoadFailed ? (
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-50 border border-slate-200/80 p-1.5 flex items-center justify-center shadow-2xs">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center">
                   <AttachmentImage
                     src={logoFormattedUrl}
                     alt="Logo Sekolah"
@@ -511,17 +508,17 @@ export default function TeamProfileHeader({
         </div>
 
         {/* RIGHT: Integrated Dark Credential Pass Stub */}
-        <div className="bg-slate-950 text-white p-5 sm:p-6 flex items-center justify-between gap-4 border-t lg:border-t-0 lg:border-l border-slate-800 relative overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-32 h-32 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="min-w-0 flex-1 space-y-3 relative z-10">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">
+        <div className="bg-slate-950 text-white p-5 sm:p-6 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-slate-800">
+          {/* Top Row: Registration Code + Clickable QR Tile (never collides) */}
+          <div className="flex items-center justify-between gap-3.5">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-amber-400/90">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
                 Kode Registrasi
               </span>
-              <div className="flex items-center gap-1.5 mt-1">
+              <div className="flex items-center gap-1.5">
                 <span
-                  className="font-mono text-sm sm:text-base font-black text-white tracking-wider truncate"
+                  className="font-mono text-[13px] sm:text-sm font-black text-white tracking-wide break-all leading-snug"
                   title={currentTeam.regCode}
                 >
                   {currentTeam.regCode || 'LBB27-SD-01-SDM'}
@@ -529,7 +526,7 @@ export default function TeamProfileHeader({
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="p-1 rounded-md text-slate-400 hover:text-amber-300 hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
                   title="Salin kode registrasi"
                 >
                   {copiedCode ? (
@@ -539,54 +536,58 @@ export default function TeamProfileHeader({
                   )}
                 </button>
               </div>
+              <p className="text-[10.5px] text-slate-400 leading-snug">
+                Scan QR saat registrasi ulang &amp; check-in
+              </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <GlassButton
-                type="button"
-                size="sm"
-                onClick={handleDownloadQR}
-                className="text-[11px] font-bold text-white"
-                icon={<Download className="w-3.5 h-3.5 text-amber-400" />}
-                iconPosition="start"
-                title="Unduh QR Code Peleton"
-              >
-                Unduh QR
-              </GlassButton>
-
-              <GlassButton
-                type="button"
-                size="sm"
-                onClick={() => setIsQrModalOpen(true)}
-                className="text-[11px] font-semibold text-slate-200"
-                icon={<Maximize2 className="w-3 h-3" />}
-                iconPosition="start"
-                title="Perbesar QR Code"
-              >
-                Zoom
-              </GlassButton>
-            </div>
+            {/* Clickable QR Tile */}
+            <button
+              type="button"
+              onClick={() => setIsQrModalOpen(true)}
+              className="group relative w-[74px] h-[74px] sm:w-[78px] sm:h-[78px] p-1.5 rounded-2xl bg-white ring-2 ring-white/15 shadow-lg cursor-pointer hover:scale-105 active:scale-95 transition-transform flex items-center justify-center overflow-hidden shrink-0"
+              title="Klik untuk memperbesar QR Code"
+            >
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt={`QR Code ${currentTeam.regCode}`}
+                  className="w-full h-full object-contain block aspect-square"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
+                  <QrCode className="w-6 h-6 animate-pulse text-slate-500" />
+                </div>
+              )}
+            </button>
           </div>
 
-          {/* Clickable QR Tile */}
-          <button
-            type="button"
-            onClick={() => setIsQrModalOpen(true)}
-            className="group relative w-[78px] h-[78px] p-1.5 rounded-2xl bg-white shadow-lg cursor-pointer hover:scale-105 active:scale-95 transition-transform flex items-center justify-center overflow-hidden shrink-0 z-10"
-            title="Klik untuk memperbesar QR Code"
-          >
-            {qrDataUrl ? (
-              <img
-                src={qrDataUrl}
-                alt={`QR Code ${currentTeam.regCode}`}
-                className="w-full h-full object-contain block aspect-square"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                <QrCode className="w-6 h-6 animate-pulse text-slate-500" />
-              </div>
-            )}
-          </button>
+          {/* Bottom Row: Dedicated Full-Width Action Bar */}
+          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 relative z-10">
+            <GlassButton
+              type="button"
+              size="sm"
+              onClick={handleDownloadQR}
+              className="w-full justify-center text-[11px] font-bold text-white"
+              icon={<Download className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+              iconPosition="start"
+              title="Unduh QR Code Peleton"
+            >
+              Unduh QR
+            </GlassButton>
+
+            <GlassButton
+              type="button"
+              size="sm"
+              onClick={() => setIsQrModalOpen(true)}
+              className="w-full justify-center text-[11px] font-semibold text-slate-200"
+              icon={<Maximize2 className="w-3 h-3 shrink-0" />}
+              iconPosition="start"
+              title="Perbesar QR Code"
+            >
+              Zoom
+            </GlassButton>
+          </div>
         </div>
       </div>
 
