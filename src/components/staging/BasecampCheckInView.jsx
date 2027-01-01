@@ -1,5 +1,6 @@
+import { TRIAL_TIME_SLOTS } from '../trial/trialPlanGenerator.js';
 import PrivateMoney from '../MoneyVisibility.jsx';
-import { AttachmentImage } from '@/components/PrivateAttachment.jsx';
+import { useAttachmentUrl } from '@/components/PrivateAttachment.jsx';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { GlassButton, GlassTabs } from '@/components/liquid-glass';
 import {
@@ -27,12 +28,76 @@ import {
   Layers
 } from 'lucide-react';
 import { useCompetition } from '../../context/CompetitionContext.jsx';
-import { formatImageUrl } from '../../services/sheetService.js';
+import { PUBLIC_SCHOOL_LOGOS_BY_NAME } from '../../data/publicSchoolLogoIds.js';
+import { formatImageUrl, getOriginalSchoolLogoUrl } from '../../services/sheetService.js';
 import { appAlert, appConfirm } from '../../utils/appDialog.js';
 import { FLOORS_CONFIG, getAllRoomsFlat } from '../../data/basecampFloorplanData.js';
 import SimpaskorSidebarLayout from '../navigation/SimpaskorSidebarLayout.jsx';
 import QRScannerModal from '../common/QRScannerModal.jsx';
 import InteractiveBasecampMap from './components/InteractiveBasecampMap.jsx';
+
+function SchoolBadge({ team, src, className }) {
+  const url = useAttachmentUrl(src);
+  const [failed, setFailed] = useState(null);
+  if (url && failed !== url) return <img src={url} alt="" className={className} onError={() => setFailed(url)} />;
+  const initials = String(team.schoolName || '').split(/\s+/).slice(0,2).map(w => w[0]).join('');
+  return <span aria-hidden="true" className={className + ' inline-grid place-items-center rounded bg-slate-100 text-xs font-bold'}>{initials}</span>;
+}
+
+function TrialDesk({ teams, logo }) {
+  const { settings, saveTrialVisit } = useCompetition();
+  const [search, setSearch] = useState('');
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState('');
+  const version = settings.trialScheduleRatifiedAt;
+  if (!version || String(settings.trialSchedulePublished) !== 'true') {
+    return <p role="status" className="p-5 rounded-xl bg-white">Menunggu pengesahan jadwal UCL.</p>;
+  }
+  const scheduled = teams.map(team => ({
+    team, index: settings.trialPlan?.[team.jenjang]?.slots?.indexOf(team.id) ?? -1,
+  })).filter(row => row.index >= 0).sort((a,b) => a.index - b.index);
+  const rows = scheduled.filter(({team}) => team.schoolName.toLowerCase().includes(search.trim().toLowerCase()));
+  async function mark(team, index, status) {
+    if (busy) return;
+    setBusy(team.id);
+    setError('');
+    try {
+      if (!await saveTrialVisit({teamId:team.id, slot:index+1, version, status})) {
+        setError('Presensi belum terkonfirmasi. Muat ulang sebelum mencoba lagi.');
+      }
+    } catch {
+      setError('Koneksi terganggu. Muat ulang untuk memeriksa presensi.');
+    } finally { setBusy(null); }
+  }
+  return (
+    <section className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+      <h2 className="font-bold">Presensi Uji Coba Lapangan</h2>
+      <p className="text-xs text-slate-600">Khusus UCL. Tidak mengubah presensi atau logistik hari H.</p>
+      <input type="search" aria-label="Cari sekolah UCL" placeholder="Cari sekolah" value={search}
+        onChange={e => setSearch(e.target.value)} className="w-full rounded-xl border p-3 text-sm" />
+      {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      {!rows.length && <p>Belum ada peleton yang cocok dengan jadwal.</p>}
+      {rows.map(({team,index}) => {
+        const att = settings.trialAttendance?.[team.id];
+        const inside = att?.status === 'checked_in';
+        return <div key={team.id} className="flex items-center gap-2 border-t py-3">
+          <SchoolBadge team={team} src={logo(team)} className="w-8 h-8 object-contain shrink-0" />
+          <div className="min-w-0 flex-1 text-xs text-slate-600">
+            <div>{team.jenjang} · Sesi {index+1} · {TRIAL_TIME_SLOTS[index]?.time}</div>
+            <strong className="text-slate-900">{team.schoolName}</strong>
+            <div aria-live="polite">{att?.checkInTime ? 'Masuk '+att.checkInTime : 'Belum tiba'}
+              {att?.checkOutTime && ' / Keluar '+att.checkOutTime}</div>
+          </div>
+          {att?.status === 'checked_out' ? <span className="text-xs font-bold text-emerald-700">Selesai</span> :
+            <button type="button" disabled={!!busy} onClick={() => mark(team,index,inside?'checked_out':'checked_in')}
+              className="rounded-lg bg-slate-900 text-white p-3 text-xs font-bold disabled:opacity-50">
+              {busy === team.id ? 'Menyimpan...' : inside ? 'Check-out UCL' : 'Check-in UCL'}
+            </button>}
+        </div>;
+      })}
+    </section>
+  );
+}
 
 export default function BasecampCheckInView({ initialTab = 'checkin' }) {
   const {
@@ -54,6 +119,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
   const canManagePlacement = ['admin', 'superadmin', 'checkin'].includes(userRole);
 
   // 3 Tab Utama Sejajar: 'placement' | 'checkin' | 'checkout'
+  const [ucl, setUcl] = useState(false);
   const [activeTab, setActiveTab] = useState(initialTab === 'checkout' ? 'checkout' : initialTab === 'placement' ? 'placement' : 'checkin');
   const [placementViewMode, setPlacementViewMode] = useState('table'); // 'table' | 'map'
   const [activeJenjang, setActiveJenjang] = useState('SD'); // 'SD' | 'SMP'
@@ -113,6 +179,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
   }, [isExportMenuOpen]);
 
   useEffect(() => {
+    setUcl(false);
     if (initialTab === 'checkout') {
       setActiveTab('checkout');
     } else if (initialTab === 'placement') {
@@ -214,23 +281,10 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
     return st?.checkedOutAt || st?.basecampLogistics?.checkedOutAt || 'Selesai';
   };
 
-  const getTeamLogo = (team) => {
-    if (!team) return '';
-    const raw =
-      (team.files?.schoolLogo?.url && team.files.schoolLogo.url !== '#' ? team.files.schoolLogo.url : '') ||
-      (typeof team.files?.schoolLogo === 'string' && team.files.schoolLogo.length > 5 ? team.files.schoolLogo : '') ||
-      team.file_logo_sekolah ||
-      team.logoUrl ||
-      team.avatar ||
-      '';
-    if (raw) return formatImageUrl(raw);
-    const bg = team.jenjang === 'SD' ? 'b91c1c' : '1d4ed8';
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(team.schoolName || 'LBB')}&background=${bg}&color=fff&bold=true`;
-  };
-
-  const getFallbackAvatar = (team) => {
-    const bg = team?.jenjang === 'SD' ? 'b91c1c' : '1d4ed8';
-    return `https://ui-avatars.com/api/?name=${encodeURIComponent(team?.schoolName || 'LBB')}&background=${bg}&color=fff&bold=true`;
+  const getTeamLogo = team => {
+    const key = String(team.schoolName || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    const id = PUBLIC_SCHOOL_LOGOS_BY_NAME.get(key);
+    return id ? `/school-logos-original/${id}.webp` : formatImageUrl(getOriginalSchoolLogoUrl(team));
   };
 
   // Map ruang yang sudah terisi (roomCode -> team[]) — mendukung 2 peleton dari 1 sekolah dalam 1 ruang
@@ -808,6 +862,16 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
     >
       <div className="space-y-4 sm:space-y-5">
 
+        {canProcess && <div className="flex rounded-xl bg-slate-100 p-1 gap-1">
+          {['Hari H', 'Presensi UCL'].map((label,i) => (
+            <button key={label} type="button" aria-pressed={ucl === Boolean(i)}
+              onClick={() => setUcl(Boolean(i))}
+              className="flex-1 rounded-lg p-3 text-sm font-bold text-slate-600 aria-pressed:bg-slate-900 aria-pressed:text-white">
+              {label}
+            </button>
+          ))}
+        </div>}
+        {ucl && canProcess ? <TrialDesk teams={competitionTeams} logo={getTeamLogo} /> : <>
         {/* Floating Toast Notification (pojok kanan bawah, tanpa menggeser layout) */}
         {toastMsg && (
           <div
@@ -1347,15 +1411,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                                 {/* Peleton / Sekolah */}
                                 <td className="py-2 px-3 align-middle">
                                   <div className="flex items-center gap-2.5 min-w-0">
-                                    <AttachmentImage
-                                      src={getTeamLogo(team)}
-                                      alt={team.schoolName}
-                                      className="w-7 h-7 object-contain shrink-0"
-                                      onError={(e) => {
-                                        e.target.onerror = null;
-                                        e.target.src = getFallbackAvatar(team);
-                                      }}
-                                    />
+                                    <SchoolBadge key={team.id} team={team} src={getTeamLogo(team)} className="w-7 h-7 object-contain shrink-0" />
                                     <div className="min-w-0">
                                       <div className="font-bold text-xs sm:text-[13px] text-slate-900 leading-snug truncate">
                                         {team.schoolName}
@@ -1499,6 +1555,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
             )}
           </div>
         </section>
+        </>}
       </div>
 
       {/* ============================================================== */}
@@ -1542,15 +1599,7 @@ export default function BasecampCheckInView({ initialTab = 'checkin' }) {
                 {/* Dark Obsidian Modal Header */}
                 <div className="px-5 py-4 bg-[#0d1421] text-white flex items-center justify-between gap-3 shrink-0">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <AttachmentImage
-                      src={getTeamLogo(modalTeam)}
-                      alt={modalTeam.schoolName}
-                      className="w-11 h-11 object-contain shrink-0 drop-shadow-xs"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = getFallbackAvatar(modalTeam);
-                      }}
-                    />
+                    <SchoolBadge key={modalTeam.id} team={modalTeam} src={getTeamLogo(modalTeam)} className="w-11 h-11 object-contain shrink-0 drop-shadow-xs" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span

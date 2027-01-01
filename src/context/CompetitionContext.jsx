@@ -1536,6 +1536,21 @@ export function CompetitionProvider({ children }) {
     logoutUser();
   }
 
+  async function saveTrialVisit(trialVisit) {
+    const result = await saveRecordToSheet('settings', { id: 'competition_settings', trialVisit });
+    if (result.localOnly) {
+      const {teamId, status} = trialVisit;
+      const field = status === 'checked_in' ? 'checkInTime' : 'checkOutTime';
+      const time = new Date().toLocaleTimeString('id-ID', {timeZone:'Asia/Jakarta', hour:'2-digit',minute:'2-digit'});
+      setSettings(prev => ({...prev, trialAttendance: {...prev.trialAttendance,
+        [teamId]: {...prev.trialAttendance?.[teamId], teamId, status, [field]:time}}}));
+      return true;
+    }
+    if (!result.success || result.trialAttendance?.[trialVisit.teamId]?.status !== trialVisit.status) return false;
+    setSettings(prev => ({...prev, trialAttendance:result.trialAttendance}));
+    return true;
+  }
+
   async function updateSettings(newSettings) {
     const patch = { ...newSettings };
     if (patch.eventDates) patch.eventDates = { ...settings.eventDates, ...patch.eventDates };
@@ -1960,7 +1975,7 @@ export function CompetitionProvider({ children }) {
       return isNaN(d.getTime()) ? String(raw) : d.toLocaleString('id-ID');
     };
 
-    const rows = teams.map(t => {
+    const rows = visibleTeams.map(t => {
       const stg = staging?.[t.id] || {};
       const roomCode =
         stg.roomName ||
@@ -2006,6 +2021,9 @@ export function CompetitionProvider({ children }) {
     URL.revokeObjectURL(url);
   }
 
+  // Keep raw rows for sync, backup and the owner's test session only.
+  const visibleTeams = useMemo(() => isLocalhost ? teams : teams.filter(t => !isTestingTeam(t)), [teams, isLocalhost]);
+
   const contextValue = useMemo(
     () => ({
       role,
@@ -2014,7 +2032,7 @@ export function CompetitionProvider({ children }) {
       previousView,
       navigateTo,
       goBack,
-      teams,
+      teams: activeView === "superadmin" && role === "superadmin" ? teams : visibleTeams,
       scores,
       settings,
       currentTeam,
@@ -2091,6 +2109,7 @@ export function CompetitionProvider({ children }) {
       clearJenjangLotNumbers,
       clearAllLotNumbers,
       exportTeamsCSV,
+      saveTrialVisit,
 
       isGoogleSheetConfigured: isGoogleSheetConfigured(),
       cloudSyncStatus,
