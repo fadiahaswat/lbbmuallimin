@@ -450,9 +450,9 @@ async function runAllTests() {
   assert(
     scRecord?.pbb?.total === 1810 &&
       scRecord?.danton?.total === 236.25 &&
-      scRecord?.penalties?.totalPenalty === 750 &&
-      scRecord?.finalScore === 1296.25,
-    'saveJuryPostScore() menghitung akumulasi PBB (1810), Danton (236,25), dan 10 komponen penalti (750) -> Skor Akhir 1296,25',
+      scRecord?.penalties?.totalPenalty === 700 &&
+      scRecord?.finalScore === 1346.25,
+    'saveJuryPostScore() menghitung akumulasi PBB (1810), Danton (236,25), dan penalti upacara terbatasi -150 (total 700) -> Skor Akhir 1346,25',
     `PBB: ${scRecord?.pbb?.total}, Danton: ${scRecord?.danton?.total}, Penalti: ${scRecord?.penalties?.totalPenalty}, Final: ${scRecord?.finalScore}`
   );
   assert(

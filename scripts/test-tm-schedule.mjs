@@ -5,12 +5,12 @@ import { TM_PARTICIPANT, isDigitalUploadClosed, isTrialConfirmationClosed } from
 import { nextAgenda, countdownParts } from '../src/components/portal/participant/readiness.mjs';
 import fs from 'node:fs';
 assert.equal(EVENT.TECHNICAL_MEETING_FULL_DATE,'Senin, 11 Januari 2027');
-assert.match(EVENT.TECHNICAL_MEETING_TIME,/Bakda Zuhur.*menyusul/i);
+assert.match(EVENT.TECHNICAL_MEETING_TIME,/12\.30.*13\.00/i);
 assert.equal(EVENT.FIELD_TRIAL_FULL_DATE,'Sabtu, 16 Januari 2027');
 assert.match(EVENT.FIELD_TRIAL_TIME_RANGE,/06\.30.*12\.00/);
 assert.equal(EVENT.COMPETITION_DATE,'Ahad, 24 Januari 2027');
 assert.equal(RUNDOWN_DATA.tm.date,EVENT.TECHNICAL_MEETING_FULL_DATE);
-assert.ok(RUNDOWN_DATA.tm.items.every(i=>i.time==='Menyusul'));
+assert.ok(RUNDOWN_DATA.tm.items.every(i=>/^\d{2}\.\d{2}\s*[–-]\s*\d{2}\.\d{2}$/.test(i.time)));
 assert.ok(DOWNLOADS.filter(d=>d.id.startsWith('juknis')).every(d=>d.url==='/juknis-lbb-muallimin-2027-revisi-20261229.pdf'));
 assert.ok(fs.readFileSync('public/juknis-lbb-muallimin-2027.pdf').equals(fs.readFileSync('public/juknis-lbb-muallimin-2027-revisi-20261229.pdf')));
 const target={id:'tm',targetMs:Date.parse(TM_PARTICIPANT.dateStartIso),untilMs:Date.parse(TM_PARTICIPANT.dateEndIso),dateOnly:true};
