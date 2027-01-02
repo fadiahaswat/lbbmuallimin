@@ -68,11 +68,11 @@ export default function Rules({ embedded = false }) {
     return {
       intro: 'pendahuluan petunjuk teknis resmi lbb muallimin perpang tni 58 57 45 hormat kanan pbb ppm alur kronologis'.includes(query),
       def: 'definisi istilah clear area dp 1 dp 2 holding area kotak danton 1.5 bendera hakim garis gerakan penyesuaian dimensi basket embung 25x14 26x15 official pendukung'.includes(query),
-      tm: 'technical meeting tm peserta aula wirobrajan 11 januari 2027 bakda zuhur berkas fisik surat tugas kepala sekolah pakta integritas undian lotting sd-111 smp-222'.includes(query),
+      tm: 'technical meeting tm peserta aula wirobrajan 11 januari 2027 12.30 13.00 berkas fisik surat tugas kepala sekolah pakta integritas undian lotting sd-111 smp-222'.includes(query),
       trial: 'uji coba lapangan familiarisasi medan sedayu 16 januari 2027 15 menit 8 menit 12 menit 5 menit transisi 3 menit transisi'.includes(query),
       reg: 'registrasi s.d. upacara pembukaan kedatangan check-in 06.00 09.00 ktp jaminan nomor dada s2b1 kantong sampah terpilah sterilisasi upacara pembukaan sd-131 smp-242 15 anggota'.includes(query),
       arena: 'alur persiapan pelaksanaan tampil arena posisi center juri laporan pembuka penghormatan peluit 1 kali panjang 1 menit habis menit 8 12 bendera hakim garis atribut terjatuh bubar pergantian pemain cadangan cenderamata souvenir nomor dada'.includes(query),
-      checkout: 'pasca lomba checkout basecamp 15.00 wib 4 langkah meja kursi kantong sampah terpilah verifikasi lo ktp jaminan denda 500.000'.includes(query),
+      checkout: 'pasca lomba checkout basecamp 15.00 wib 4 langkah meja kursi kantong sampah terpilah verifikasi lo ktp jaminan berita acara foto'.includes(query),
       force: 'keadaan kahar force majeure darurat bencana alam hujan lebat badai petir henti reset stopwatch wewenang'.includes(query),
       closing: 'penutup juknis kesepakatan mengikat sah panitia dewan juri'.includes(query),
     };
@@ -443,7 +443,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Gerakan Penyesuaian:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Gerakan tambahan di tempat yang bertujuan untuk memperbaiki posisi atau formasi peleton di dalam arena lomba. Gerakan penyesuaian HANYA meliputi: Hadap (Kanan/Kiri/Serong), Balik (Kanan), dan Langkah Terbatas (langkah ke Kiri/Kanan/Depan/Belakang). Penggunaan Gerakan Penyesuaian TIDAK DIBATASI jumlahnya (tidak dikenakan penalti potongan angka), namun frekuensi dan efektivitas penggunaannya berpengaruh langsung terhadap penilaian aspek Penguasaan Lapangan Komandan Peleton. DILARANG menggunakan gerakan tambahan yang menyerupai materi sebelum dan sesudah gerakan tambahan tersebut dilakukan.
+                            Gerakan tambahan di tempat yang bertujuan untuk memperbaiki posisi atau formasi peleton di dalam arena lomba. Gerakan penyesuaian HANYA meliputi: Hadap (Kanan/Kiri/Serong), Balik (Kanan), dan Langkah Terbatas (langkah ke Kiri/Kanan/Depan/Belakang). Batas maksimal adalah 3 (tiga) aba-aba penyesuaian di luar pengondisian awal; saat materi Bubar, Danton tidak perlu meluruskan barisan (aba-aba lencang tambahan dihitung sebagai penyesuaian). Setiap kelebihan di atas 3 aba-aba dikenai penalti -50 poin terhadap Nilai Peleton. DILARANG menggunakan gerakan tambahan yang menyerupai materi sebelum dan sesudah gerakan tambahan tersebut dilakukan.
                           </p>
                         </div>
                       </div>
@@ -534,7 +534,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Waktu dan Tempat Pelaksanaan:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Dilaksanakan pada hari Senin, 11 Januari 2027 bakda Zuhur (jam pasti menyusul). Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan, Kota Yogyakarta); konfirmasi lokasi menyusul.
+                            Dilaksanakan pada hari Senin, 11 Januari 2027, registrasi pukul 12.30 WIB dan pembukaan pukul 13.00 WIB di Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan, Kota Yogyakarta).
                           </p>
                         </div>
                       </div>
@@ -1066,7 +1066,7 @@ export default function Rules({ embedded = false }) {
                         <div className="space-y-1">
                           <strong className="text-slate-900 text-sm block">Ketentuan Sanksi & Denda:</strong>
                           <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
-                            Peleton yang meninggalkan basecamp dalam keadaan kotor atau berantakan dikenai sanksi penalti pengurangan nilai sebesar -150 poin pada rekapitulasi nilai akhir. Apabila terbukti terjadi kerusakan fisik atau kehilangan fasilitas kelas (meja, kursi, kaca jendela, stopkontak, LCD/proyektor, dll.), kartu jaminan KTP/SIM ditahan serta dikenakan sanksi ganti rugi penuh dan denda administratif perbaikan sebesar Rp 500.000,00 sesuai Pasal 14 Tata Tertib Peserta dan Bab C.8 Juknis Penilaian.
+                            Peleton yang meninggalkan basecamp dalam keadaan kotor atau berantakan dikenai sanksi penalti pengurangan nilai sebesar -150 poin pada rekapitulasi nilai akhir. Pendukung ber-ID resmi boleh mewakili proses checkout apabila Official sedang mengajukan sanggah, namun KTP/SIM tetap dikembalikan langsung kepada pemiliknya (termasuk setelah pukul 15.00 WIB). Apabila terjadi kerusakan fisik atau kehilangan fasilitas kelas, KTP/SIM tetap dikembalikan saat checkout dan kerusakan dicatat melalui berita acara serta dokumentasi foto untuk ditindaklanjuti bersama pihak sekolah sesuai Pasal 14 Tata Tertib Peserta.
                           </p>
                         </div>
                       </div>

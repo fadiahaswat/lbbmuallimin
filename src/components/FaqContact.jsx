@@ -75,7 +75,7 @@ const FAQ_DATA = [
     tag: 'Wajib Saat TM',
     q: 'Pendaftaran sudah 100% online — apakah saat Technical Meeting (TM) masih wajib membawa berkas fisik?',
     summary: 'Wajib. Delegasi (maks. 2 orang per sekolah) harus menyerahkan 2 dokumen fisik asli saat registrasi TM.',
-    a: `Meskipun pendaftaran awal dilakukan paperless, utusan resmi sekolah (maksimal 2 orang per sekolah, termasuk bagi sekolah yang mengirim 2 peleton) WAJIB hadir dan menyerahkan berkas fisik asli saat registrasi TM (${EVENT.TECHNICAL_MEETING_FULL_DATE}, bakda Zuhur; jam registrasi menyusul): (1) Surat Tugas/Rekomendasi Kepala Sekolah asli berstempel basah berisi daftar lengkap seluruh personel & pendamping, serta (2) Pakta Integritas fisik bertanda tangan basah Official.`,
+    a: `Meskipun pendaftaran awal dilakukan paperless, utusan resmi sekolah (maksimal 2 orang per sekolah, termasuk bagi sekolah yang mengirim 2 peleton) WAJIB hadir dan menyerahkan berkas fisik asli saat registrasi TM (${EVENT.TECHNICAL_MEETING_FULL_DATE}, registrasi 12.30 WIB · pembukaan 13.00 WIB di Aula Kampus Induk Wirobrajan): (1) Surat Tugas/Rekomendasi Kepala Sekolah asli berstempel basah berisi daftar lengkap seluruh personel & pendamping, serta (2) Pakta Integritas fisik bertanda tangan basah Official.`,
     ref: 'Pasal 2 & 3 Tata Tertib',
   },
   {
@@ -178,8 +178,8 @@ const FAQ_DATA = [
     category: 'Logistik',
     tag: 'Checkout 15.00 WIB',
     q: 'Mengapa saat check-in pagi harus menjaminkan KTP/SIM Official, dan bagaimana syarat pengambilannya?',
-    summary: 'Jaminan kebersihan & keutuhan basecamp. Checkout maks. 15.00 WIB; kotor kena -150 poin, rusak kena denda Rp500.000.',
-    a: 'Daftar ulang hari-H dibuka pukul 06.00–09.00 WIB (lewat 09.00 WIB tidak dilayani dan peleton gugur). Official wajib menjaminkan 1 KTP/SIM asli. Sebelum pukul 15.00 WIB, peleton wajib membersihkan kelas, menata ulang meja/kursi, memilah sampah ke 2 trash bag resmi (organik & anorganik) untuk diserahkan ke Pos Checkout, dan lolos inspeksi LO agar KTP/SIM dapat diambil kembali. Basecamp kotor dikenai -150 poin; kerusakan fasilitas dikenai ganti rugi penuh + denda administratif Rp500.000.',
+    summary: 'Jaminan kebersihan & ketertiban basecamp. Checkout maks. 15.00 WIB; kotor kena -150 poin, KTP/SIM kembali ke pemilik & kerusakan dicatat lewat berita acara.',
+    a: 'Daftar ulang hari-H dibuka pukul 06.00–09.00 WIB (lewat 09.00 WIB tidak dilayani dan peleton gugur). Official menjaminkan 1 KTP/SIM asli per sekolah. Sebelum pukul 15.00 WIB, peleton wajib membersihkan kelas, menata ulang meja/kursi, memilah sampah ke 2 trash bag resmi (organik & anorganik) untuk diserahkan ke Pos Checkout, dan lolos inspeksi LO. Pendukung ber-ID boleh mewakili proses checkout jika Official sedang menyanggah, namun KTP/SIM tetap diambil langsung oleh pemiliknya (boleh setelah 15.00 WIB). Basecamp kotor dikenai -150 poin; jika ada kerusakan fasilitas, KTP/SIM tetap dikembalikan dan kerusakan dicatat melalui berita acara serta foto.',
     ref: 'Pasal 5 & Pasal 14 Tata Tertib',
   },
   {
@@ -205,10 +205,10 @@ const FAQ_DATA = [
   {
     id: 15,
     category: 'Penilaian',
-    tag: 'Tutup 15.00 WIB',
+    tag: 'Sanggah 15.00 / +30 mnt',
     q: 'Kapan rincian nilai bisa dilihat, dan hal apa saja yang boleh (serta tidak boleh) disanggah?',
-    summary: 'Nilai rilis ±1 jam pascatampil via Portal. Sanggah tertulis hanya untuk kesalahan administratif, ditutup serentak pukul 15.00 WIB.',
-    a: 'Rekapitulasi nilai peleton dirilis bertahap (rolling release) di Portal Peserta sekitar ±1 jam setelah penampilan selesai. Protes/sanggah HANYA dilayani untuk kekeliruan administratif non-penilaian (kesalahan penjumlahan skor, keliru input dari lembar juri, atau catatan penalti)—mutu penilaian juri bersifat mutlak. Pengajuan wajib tertulis menggunakan Formulir Sanggahan Resmi oleh 1 Official terdaftar di Ruang Informasi dengan bukti valid, dan ditutup serentak pukul 15.00 WIB.',
+    summary: 'Nilai rilis ±1 jam pascatampil via Portal. Batas sanggah: lebih akhir antara 15.00 WIB dan rilis aktual +30 menit.',
+    a: 'Rekapitulasi nilai peleton dirilis bertahap (rolling release) di Portal Peserta sekitar ±1 jam setelah penampilan selesai. Protes/sanggah HANYA dilayani untuk kekeliruan administratif non-penilaian (kesalahan penjumlahan skor, keliru input dari lembar juri, atau catatan penalti)—mutu penilaian juri bersifat mutlak. Pengajuan wajib tertulis menggunakan Formulir Sanggahan Resmi oleh 1 Official terdaftar di Ruang Informasi dengan bukti valid. Batas waktu sanggah adalah waktu yang lebih akhir antara pukul 15.00 WIB dan 30 menit setelah rilis aktual nilai peleton terkait (+ minimal 30 menit untuk penalti baru atau gangguan portal yang terkonfirmasi).',
     ref: 'Pasal 13 Tatib & Bab A.9–10 Penilaian',
   },
   {
@@ -318,7 +318,7 @@ export default function FaqContact() {
         }
       : {
           name: VENUE_INDUK.NAME,
-          badge: 'Lokasi TM sebelumnya (konfirmasi menyusul)',
+          badge: 'Lokasi Technical Meeting (TM)',
           badgeStyle: 'bg-blue-50 text-blue-700 border-blue-200',
           schedule: `${EVENT.TECHNICAL_MEETING_FULL_DATE} • ${EVENT.TECHNICAL_MEETING_TIME_RANGE}`,
           address: VENUE_INDUK.ADDRESS,

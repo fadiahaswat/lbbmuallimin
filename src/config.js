@@ -650,7 +650,8 @@ export function getScaleTemplateForMaterial(materiText) {
         lower.includes('haluan') ||
         lower.includes('2x belok') ||
         lower.includes('lari') ||
-        lower.includes('ganti langkah')
+        lower.includes('ganti langkah') ||
+        lower.includes('berkumpul')
     ) {
         return 'KOMPLEKS';
     }
@@ -660,9 +661,10 @@ export function getScaleTemplateForMaterial(materiText) {
         lower.includes('buka barisan') ||
         lower.includes('tutup barisan') ||
         lower.includes('bubar') ||
-        lower.includes('berkumpul') ||
         lower.includes('berhimpun') ||
         lower.includes('langkah perlahan') ||
+        lower.includes('setengah lengan lencang kanan') ||
+        lower.includes('lencang kiri') ||
         lower.includes('maju') ||
         lower.includes('– hadap') ||
         lower.includes('– balik')
@@ -749,8 +751,8 @@ export const PENALTIES = [
     },
     {
         label: 'Keterlambatan Upacara Pembukaan',
-        value: '-50 Poin / kelipatan 5 menit (Nilai Peleton)',
-        desc: 'Dikenakan per kelipatan 5 menit keterlambatan memasuki barisan upacara pembukaan (maks. toleransi 15 menit).',
+        value: '-50 Poin / kelipatan 5 menit (Maks. -150 Poin)',
+        desc: 'Dikenakan per kelipatan 5 menit penuh keterlambatan memasuki barisan upacara pembukaan sejak 06.45 WIB, maksimum -150 poin tanpa penumpukan dengan penalti absen upacara.',
     },
     {
         label: 'Keterlambatan Hadir di DP 1 (3x Panggilan Berturut-turut Interval 2 Menit)',
@@ -790,7 +792,7 @@ export const PENALTIES = [
     {
         label: 'Pelanggaran Kebersihan & Ketertiban Basecamp / Kerusakan Sarpras',
         value: '-150 Poin (Nilai Peleton)',
-        desc: '-150 Poin diberlakukan terhadap Nilai Peleton jika basecamp ditinggalkan kotor atau sampah tidak diserahkan ke Pos Checkout. Kerusakan fisik sarpras wajib diganti rugi penuh + denda perbaikan Rp 500.000,- (Pasal 14 Tatib & Bab C.8).',
+        desc: '-150 Poin diberlakukan terhadap Nilai Peleton jika basecamp ditinggalkan kotor atau sampah tidak diserahkan ke Pos Checkout. KTP/SIM tetap dikembalikan kepada pemilik saat checkout; kerusakan fisik sarpras dicatat melalui berita acara dan dokumentasi foto (Pasal 14 Tatib & Bab C.8).',
     },
     {
         label: 'Pelanggaran Kawasan Tanpa Rokok & Vape di Lingkungan Madrasah',
@@ -803,9 +805,9 @@ export const PENALTIES = [
         desc: 'Pelanggaran ke-1 dan ke-2 diberikan Peringatan Lisan oleh Panitia Lapangan; pelanggaran ketiga dan setiap pelanggaran berikutnya dikenai penalti -50 poin terhadap Nilai Peleton untuk setiap kejadian. Pelanggaran sengaja, berulang, atau berat dapat langsung dikenai penalti tanpa peringatan awal. Penalti akibat kegaduhan suporter dibebankan terhadap Nilai Peleton (Pasal 9 Tatib & Bab C.10).',
     },
     {
-        label: 'Penggunaan Gerakan Penyesuaian',
-        value: '0 Poin (Bebas Kuota / Bebas Penalti)',
-        desc: 'Tidak dibatasi kuota (0 Poin / Bebas Penalti), namun efektivitas dan kepatutannya dinilai secara kualitatif pada aspek Penguasaan Lapangan Komandan Peleton.',
+        label: 'Kelebihan Gerakan Penyesuaian (> 3 Aba-aba)',
+        value: '-50 Poin / kelebihan (Nilai Peleton)',
+        desc: 'Maksimal 3 aba-aba penyesuaian di luar pengondisian awal. Saat materi Bubar, Danton tidak perlu meluruskan barisan (aba-aba lencang tambahan dihitung sebagai penyesuaian). Setiap kelebihan dikenai penalti -50 poin terhadap Nilai Peleton.',
     },
     {
         label: 'Atribut Terlepas / Terjatuh di Arena',
@@ -1327,9 +1329,9 @@ export const OFFICIAL_TIMELINE = [
     {
         id: "tl-16",
         phase: "E. Rangkaian Agenda Technical Meeting Peserta / TM Peserta (Januari 2027)",
-        period: "Senin, 11 Januari 2027 (Bakda Zuhur; jam pasti menyusul)",
+        period: "Senin, 11 Januari 2027 (Registrasi 12.30 WIB, Pembukaan 13.00 WIB)",
         title: "PELAKSANAAN TECHNICAL MEETING PESERTA (TM PESERTA)",
-        desc: "Registrasi ulang 27 peleton, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (tidak dibatasi kuota, mempengaruhi penilaian Penguasaan Lapangan), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. Sesi tanya jawab teknis & klarifikasi multitafsir. Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-137 & SMP-222 s.d. SMP-286). Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
+        desc: "Registrasi ulang 27 peleton di Aula Kampus Induk Wirobrajan, verifikasi berkas fisik asli (Surat Tugas berstempel & Pakta Integritas ttd basah Official), pembagian snack box siang. Pembukaan resmi, lagu Indonesia Raya & Mars Mu'allimin, sambutan Ketua Panitia. Pemaparan mendalam Juknis Lapangan, dimensi 2 arena, alur DP 1 & DP 2, gerakan penyesuaian (maks. 3 aba-aba, kelebihan -50 poin ke Nilai Peleton), kotak danton, larangan sol paku/pines, sistem live score website, tata tertib basecamp kelas & parkir. Sesi tanya jawab teknis & klarifikasi multitafsir. Lotting undian nomor urut tampil resmi (SD-111 s.d. SD-137 & SMP-222 s.d. SMP-286). Pembagian slot Uji Coba Lapangan (16 Jan 2027), penandatanganan Berita Acara TM Peserta, dan temu LO pendamping.",
         pic: "Panitia Inti, Divisi Acara, Divisi LO & Humas, Divisi Teknis Lapangan, Divisi Juri",
     },
     {

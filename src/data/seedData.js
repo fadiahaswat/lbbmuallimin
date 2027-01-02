@@ -29,7 +29,7 @@ export const INITIAL_SETTINGS = {
     registrationRangeText: 'Dibuka s.d. Kuota Penuh',
     verificationRangeText: 'Dibuka s.d. Kuota Penuh',
     technicalMeetingDate: '11 Januari 2027',
-    technicalMeetingTime: 'Bakda Zuhur (jam pasti menyusul)',
+    technicalMeetingTime: 'Registrasi 12.30 WIB · Pembukaan 13.00 WIB',
     technicalMeetingFullDate: 'Senin, 11 Januari 2027',
     technicalMeetingVenue: "Aula Kampus Induk Madrasah Mu'allimin Muhammadiyah Yogyakarta, Jl. Letjen S. Parman No. 68, Patangpuluhan, Wirobrajan, Kota Yogyakarta, Daerah Istimewa Yogyakarta.",
     fieldTrialDate: '16 Januari 2027',

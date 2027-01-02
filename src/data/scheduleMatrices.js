@@ -35,7 +35,7 @@ const buildUjiCobaSlots = (jenjang) => {
       finishArena: fmtTime(finishArenaMins),
       exitArena: fmtTime(exitArenaMins),
       leaveCampus: `Maks. ${fmtTime(exitArenaMins + 30)}`,
-      allocation: isSD ? '8 Mnt Bersih + 5 Mnt Transisi' : '12 Mnt Bersih + 3 Mnt Transisi',
+      allocation: isSD ? '8 Mnt Bersih + 5 Mnt Transisi + 2 Mnt Cadangan' : '12 Mnt Bersih + 3 Mnt Transisi',
       session: isSD ? 'Uji Coba SD (07.00 - 09.15 WIB)' : 'Uji Coba Paralel (07.00 - 11.30 WIB)',
     };
   });

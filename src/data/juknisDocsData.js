@@ -123,7 +123,7 @@ export const JUKNIS_PENILAIAN_CHAPTERS = [
         content: `Ketentuan resmi pengajuan sanggahan:`,
         subItems: [
           `a. Batasan Sanggah: Protes HANYA diterima untuk dugaan kekeliruan administratif non-penilaian (kesalahan penjumlahan skor, keliru input sistem dari lembar juri, atau ketidaksesuaian catatan penalti). Penilaian kualitatif dewan juri mengenai mutu gerakan bersifat mutlak dan tidak dapat disanggah.`,
-          `b. Batas Waktu Pengajuan: Dibuka sejak nilai dirilis di portal dan DITUTUP SERENTAK pukul 15.00 WIB.`,
+          `b. Batas Waktu Pengajuan: Dibuka sejak nilai dirilis di portal hingga waktu yang lebih akhir antara pukul 15.00 WIB dan 30 menit setelah rilis aktual nilai peleton terkait. Khusus penalti baru yang diumumkan belakangan atau gangguan portal yang terkonfirmasi, diberikan tenggat minimal 30 menit sejak pemberitahuan / portal dapat diakses kembali tanpa memperpendek tenggat awal.`,
           `c. Prosedur Sanggah: Diajukan secara TERTULIS menggunakan Formulir Sanggahan Resmi oleh 1 (satu) orang Official resmi terdaftar di Ruang Informasi Resmi Panitia dengan melampirkan bukti fisik/digital yang valid. Panitia TIDAK melayani protes secara lisan.`,
           `d. Keputusan Sanggah: Jika protes diterima dan sah, Panitia menerbitkan 'Pemberitahuan Koreksi Hasil Resmi' sebelum upacara penutupan.`
         ]
@@ -258,7 +258,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         number: 2,
         title: 'Alokasi Kuota Peserta',
         sub: [
-          `a. Kuota total peserta dibatasi sebanyak 36 peleton se-Daerah Istimewa Yogyakarta dengan pembagian berimbang:\n1) Tingkat SD/MI Sederajat: Kuota 18 Peleton.\n2) Tingkat SMP/MTs Sederajat: Kuota 18 Peleton.`,
+          `a. Kuota awal pendaftaran ditetapkan sebanyak 36 peleton se-Daerah Istimewa Yogyakarta (18 SD/MI dan 18 SMP/MTs). Setelah pendaftaran ditutup, realisasi peserta final berjumlah 27 peleton:\n1) Tingkat SD/MI Sederajat: 9 Peleton.\n2) Tingkat SMP/MTs Sederajat: 18 Peleton.`,
           `b. Setiap sekolah/madrasah diperkenankan mengirimkan paling banyak 2 (dua) peleton (dapat berupa peleton putra, peleton putri, maupun peleton campuran).`
         ]
       },
@@ -267,7 +267,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         title: 'Jadwal dan Lini Masa Pendaftaran',
         sub: [
           `a. Dibuka mulai hari Senin, 26 Oktober 2026 pukul 00.00 WIB hingga kuota resmi 36 peleton terpenuhi (18 SD/MI dan 18 SMP/MTs). Pendaftaran otomatis ditutup apabila seluruh kuota telah terisi penuh.`,
-          `b. Pertemuan Teknis (Technical Meeting) & Verifikasi Berkas Fisik: Senin, 11 Januari 2027 bakda Zuhur (jam pasti menyusul). Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu’allimin Wirobrajan; konfirmasi lokasi menyusul.`,
+          `b. Pertemuan Teknis (Technical Meeting) & Verifikasi Berkas Fisik: Senin, 11 Januari 2027, registrasi pukul 12.30 WIB dan pembukaan pukul 13.00 WIB di Aula Kampus Induk Madrasah Mu’allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68, Wirobrajan).`,
           `c. Uji Coba Lapangan: Sabtu, 16 Januari 2027 pukul 06.30 – 12.00 WIB di Kampus Terpadu Sedayu.`,
           `d. Hari Pelaksanaan Lomba & Registrasi Ulang: Ahad, 24 Januari 2027 mulai pukul 06.00 WIB di Kampus Terpadu Sedayu.`
         ]
@@ -319,7 +319,7 @@ export const JUKNIS_PENDAFTARAN_CHAPTERS = [
         number: 8,
         title: 'Kewajiban Penyerahan Berkas Fisik Asli saat Technical Meeting',
         sub: [
-          `a. Meskipun pendaftaran awal dilakukan secara daring, utusan resmi sekolah/peleton (maksimal 2 orang perwakilan per sekolah/madrasah, baik yang mengirim 1 maupun 2 peleton) WAJIB membawa dan menyerahkan berkas fisik asli pada saat registrasi Pertemuan Teknis (Technical Meeting) pada Senin, 11 Januari 2027 bakda Zuhur (jam registrasi menyusul). Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu’allimin Wirobrajan; konfirmasi lokasi menyusul. Sekolah yang mengirimkan 2 peleton dapat diwakilkan verifikasi berkasnya oleh utusan yang hadir tersebut.`,
+          `a. Meskipun pendaftaran awal dilakukan secara daring, utusan resmi sekolah/peleton (maksimal 2 orang perwakilan per sekolah/madrasah, baik yang mengirim 1 maupun 2 peleton) WAJIB membawa dan menyerahkan berkas fisik asli pada saat registrasi Pertemuan Teknis (Technical Meeting) pada Senin, 11 Januari 2027 mulai pukul 12.30 WIB (pembukaan 13.00 WIB) di Aula Kampus Induk Madrasah Mu’allimin Wirobrajan. Sekolah yang mengirimkan 2 peleton dapat diwakilkan verifikasi berkasnya oleh utusan yang hadir tersebut.`,
           `b. Berkas fisik asli yang wajib diserahkan:\n1) Surat Tugas / Rekomendasi Kepala Sekolah asli berstempel basah yang memuat daftar nama lengkap seluruh unsur peleton (1 Danton, 21 Inti, hingga 3 Cadangan, 1 Official, dan 2 Pendukung Resmi).\n2) Pakta Integritas fisik yang telah ditandatangani basah oleh Official bersangkutan.`
         ]
       },
@@ -360,23 +360,23 @@ export const RUNDOWN_DATA = {
   tm: {
     title: 'A. RUNDOWN TECHNICAL MEETING (TM) PESERTA',
     date: 'Senin, 11 Januari 2027',
-    time: 'Bakda Zuhur (jam pasti menyusul)',
-    venue: 'Lokasi sebelumnya: Aula Kampus Induk Madrasah Mu’allimin Wirobrajan (Jl. Letjen S. Parman No. 68, Yogyakarta); konfirmasi menyusul',
+    time: 'Registrasi 12.30 WIB · Pembukaan 13.00 WIB',
+    venue: 'Aula Kampus Induk Madrasah Mu’allimin Muhammadiyah Yogyakarta (Jl. Letjen S. Parman No. 68, Wirobrajan, Yogyakarta)',
     items: [
-      { time: 'Menyusul', duration: "30'", agenda: 'Registrasi & Verifikasi Dokumen Fisik Asli', desc: 'Delegasi resmi sekolah (maksimal 2 orang) melakukan presensi dan menyerahkan berkas fisik: Surat Rekomendasi/Tugas Kepala Sekolah asli berstempel basah & Pakta Integritas. (Divisi Kesekretariatan)' },
-      { time: 'Menyusul', duration: "15'", agenda: 'Pembukaan Technical Meeting', desc: 'Pembukaan forum TM oleh MC, pembacaan kalam ilahi, menyanyikan lagu Indonesia Raya & Mars Sang Surya. (Divisi Acara)' },
-      { time: 'Menyusul', duration: "15'", agenda: 'Sambutan Panitia & Pimpinan', desc: 'Sambutan Perwakilan Direksi Madrasah Mu\'allimin Muhammadiyah Yogyakarta.' },
-      { time: 'Menyusul', duration: "60'", agenda: 'Pemaparan Materi Teknis & Juknis Lomba', desc: 'Pemaparan regulasi PBB Perpang TNI 58 & 57/2018 (Hormat Kanan Perpang 45/2014), ketentuan arena, alur DP 1 & DP 2, sistem e-penilaian, dan tata tertib madrasah/basecamp. (Divisi Acara & Dewan Juri)' },
-      { time: 'Menyusul', duration: "45'", agenda: 'Sesi Tanya Jawab Teknis', desc: 'Diskusi interaktif, klarifikasi materi teknis perlombaan, dan ditulis dalam Berita Acara / Notulen Resmi TM yang mengikat secara sah.' },
-      { time: 'Menyusul', duration: "45'", agenda: 'Pengundian Terbuka (Lotting) Nomor Urut Tampil', desc: 'Lotting resmi nomor dada: SD (SD-111 s.d. SD-137) dan SMP (SMP-222 s.d. SMP-286). Pencatatan resmi daftar urutan tampil. (Divisi Acara)' },
-      { time: 'Menyusul', duration: "30'", agenda: 'Konfirmasi Uji Coba Lapangan & Penutup', desc: 'Penjelasan teknis orientasi medan/uji coba lapangan, pengisian survei kesediaan melalui portal digital paling lambat 12 Januari 2027 pukul 23.59 WIB, doa bersama, dan penutupan.' }
+      { time: '12.30 – 13.00', duration: "30'", agenda: 'Registrasi & Verifikasi Dokumen Fisik Asli', desc: 'Delegasi resmi sekolah (maksimal 2 orang) melakukan presensi dan menyerahkan berkas fisik: Surat Rekomendasi/Tugas Kepala Sekolah asli berstempel basah & Pakta Integritas. (Divisi Kesekretariatan)' },
+      { time: '13.00 – 13.15', duration: "15'", agenda: 'Pembukaan Technical Meeting', desc: 'Pembukaan forum TM oleh MC, pembacaan kalam ilahi, menyanyikan lagu Indonesia Raya & Mars Sang Surya. (Divisi Acara)' },
+      { time: '13.15 – 13.30', duration: "15'", agenda: 'Sambutan Panitia & Pimpinan', desc: 'Sambutan Perwakilan Direksi Madrasah Mu\'allimin Muhammadiyah Yogyakarta.' },
+      { time: '13.30 – 14.30', duration: "60'", agenda: 'Pemaparan Materi Teknis & Juknis Lomba', desc: 'Pemaparan regulasi PBB Perpang TNI 58 & 57/2018 (Hormat Kanan Perpang 45/2014), ketentuan arena, alur DP 1 & DP 2, sistem e-penilaian, dan tata tertib madrasah/basecamp. (Divisi Acara & Dewan Juri)' },
+      { time: '14.30 – 15.15', duration: "45'", agenda: 'Sesi Tanya Jawab Teknis', desc: 'Diskusi interaktif, klarifikasi materi teknis perlombaan, dan ditulis dalam Berita Acara / Notulen Resmi TM yang mengikat secara sah.' },
+      { time: '15.15 – 16.00', duration: "45'", agenda: 'Pengundian Terbuka (Lotting) Nomor Urut Tampil', desc: 'Lotting resmi nomor dada: SD (SD-111 s.d. SD-137) dan SMP (SMP-222 s.d. SMP-286). Pencatatan resmi daftar urutan tampil. (Divisi Acara)' },
+      { time: '16.00 – 16.30', duration: "30'", agenda: 'Konfirmasi Uji Coba Lapangan & Penutup', desc: 'Penjelasan teknis orientasi medan/uji coba lapangan, pengisian survei kesediaan melalui portal digital paling lambat 12 Januari 2027 pukul 23.59 WIB, doa bersama, dan penutupan.' }
     ]
   },
   trial: {
     title: 'B. RUNDOWN UJI COBA LAPANGAN',
     date: 'Sabtu, 16 Januari 2027',
     venue: 'Kampus Terpadu Madrasah Mu’allimin Sedayu, Bantul',
-    notes: 'Berjalan paralel di 2 arena (Arena 1 Lapangan Basket untuk SD/MI; Arena 2 Pelataran Embung untuk SMP/MTs). Setiap peleton dialokasikan waktu total 15 menit (orientasi bersih sesuai durasi lomba + transisi 5 menit untuk SD dan 3 menit untuk SMP).',
+    notes: 'Berjalan paralel di 2 arena (Arena 1 Lapangan Basket untuk SD/MI; Arena 2 Pelataran Embung untuk SMP/MTs). Setiap peleton dialokasikan waktu total 15 menit (SD: 8 menit bersih + 5 menit transisi + 2 menit cadangan; SMP: 12 menit bersih + 3 menit transisi).',
     slots: [
       { time: '06.30 – 07.00', arena1: 'Presensi & Kedatangan Kontingen', arena2: 'Presensi & Kedatangan Kontingen' },
       { time: '07.00 – 07.15', arena1: 'Peleton Urutan 1 SD/MI', arena2: 'Peleton Urutan 1 SMP/MTs' },
@@ -412,7 +412,7 @@ export const RUNDOWN_DATA = {
       { time: '08.00 – 11.30', duration: "210'", agenda: 'Pelaksanaan Lomba Sesi I (Pagi) (SD 1–9, SMP 1–14)', desc: 'Dilaksanakan secara simultan/paralel: • Arena 1 (Basket): SD-111 s.d. SD-137 (9 Peleton) • Arena 2 (Embung): SMP-222 s.d. SMP-268 (14 Peleton). Estimasi rolling release e-nilai ±1 jam setelah tampil.', location: '• Arena 1 (Lap. Basket) • Arena 2 (Pelataran Embung)' },
       { time: '11.30 – 12.30', duration: "60'", agenda: 'ISHOMA (Istirahat, Salat Dhuhur Berjamaah, & Makan Siang)', desc: 'Penghentian sementara seluruh aktivitas arena lomba. Salat Dhuhur berjamaah di Masjid Kampus Terpadu.', location: 'Masjid Kampus Terpadu Sedayu' },
       { time: '12.30 – 13.30', duration: "60'", agenda: 'Pelaksanaan Lomba Sesi II (Siang) (SMP 15–18)', desc: 'Lanjutan penampilan 4 peleton terakhir: • Arena 2 (Embung): SMP-280 s.d. SMP-286 (4 Peleton). Seluruh penampilan tuntas pukul 13.30 WIB.', location: 'Arena 2 (Pelataran Embung)' },
-      { time: '13.30 – 15.00', duration: "90'", agenda: 'Sidang Pleno Dewan Juri, Masa Sanggah & Checkout Basecamp', desc: '• Masa Sanggah Administrasi: Ditutup tepat pukul 15.00 WIB. • Checkout Basecamp: Pembersihan kelas, penyerahan 2 trash bag sampah ke pos checkout, inspeksi LO, dan penukaran kartu identitas jaminan KTP/SIM. • Sidang Pleno: Rekapitulasi final, pengesahan nilai murni, pemotongan penalti, dan penandatanganan SK Juara Umum/Peleton oleh Dewan Juri.', location: '• Ruang VIP Pleno Juri • Ruang Informasi Sanggah • Ruang Kelas Basecamp' },
+      { time: '13.30 – 15.00', duration: "90'", agenda: 'Sidang Pleno Dewan Juri, Masa Sanggah & Checkout Basecamp', desc: '• Masa Sanggah Administrasi: Ditutup pada waktu yang lebih akhir antara pukul 15.00 WIB dan 30 menit pascarilis aktual nilai (+ minimal 30 menit untuk penalti baru atau gangguan portal terkonfirmasi). • Checkout Basecamp: Pembersihan kelas, penyerahan 2 trash bag sampah ke pos checkout, inspeksi LO, dan pengambilan kembali KTP/SIM oleh pemilik. • Sidang Pleno: Rekapitulasi final, pengesahan nilai murni, pemotongan penalti, dan penandatanganan SK Juara Umum/Peleton oleh Dewan Juri.', location: '• Ruang VIP Pleno Juri • Ruang Informasi Sanggah • Ruang Kelas Basecamp' },
       { time: '15.00 – 15.45', duration: "45'", agenda: 'Istirahat Sore, Salat Ashar Berjamaah', desc: 'Pelaksanaan salat Ashar berjamaah di Masjid Kampus Terpadu.', location: 'Masjid Kampus Terpadu' },
       { time: '15.45 – 16.00', duration: "15'", agenda: 'Standby & Pengecekan Barisan Apel Penutupan', desc: 'Seluruh perwakilan kontingen (1 Danton + 4 Anggota berseragam lengkap) wajib telah berbaris rapi di Lapangan Mini Soccer. Pengecekan kehadiran oleh protokol panitia.', location: 'Lapangan Mini Soccer' },
       { time: '16.00 – 16.30', duration: "30'", agenda: 'Upacara / Apel Penutupan Resmi', desc: 'Upacara penutupan resmi dipimpin Pimpinan Madrasah Mu\'allimin Muhammadiyah Yogyakarta dan amanat penutup.', location: 'Lapangan Mini Soccer' },

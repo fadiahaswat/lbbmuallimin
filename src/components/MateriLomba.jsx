@@ -107,7 +107,7 @@ export default function MateriLomba() {
     }
     text += `b. Gerakan materi dilaksanakan secara berurutan sesuai nomor;\n`;
     text += `c. Materi gerakan berantai bertanda strip ( – ) wajib dilaksanakan satu rangkaian tanpa gerakan tambahan;\n`;
-    text += `d. Materi gerakan lomba sudah dibuat runtut. Komandan Peleton diperbolehkan melakukan gerakan penyesuaian tanpa pembatasan jumlah, namun penggunaannya berpengaruh langsung terhadap penilaian aspek Penguasaan Lapangan Komandan Peleton;\n`;
+    text += `d. Maksimal 3 (tiga) aba-aba penyesuaian di luar pengondisian awal. Saat materi Bubar, Danton tidak perlu meluruskan barisan (aba-aba lencang tambahan dihitung sebagai penyesuaian). Setiap kelebihan dikenai penalti -50 poin terhadap Nilai Peleton;\n`;
     text += `e. Kebenaran teknik gerakan berpedoman pada Perpang TNI No. 58 dan 57 Tahun 2018, khusus pelaksanaan Hormat Kanan berpedoman pada Perpang TNI No. 45 Tahun 2014.\n`;
     text += `========================================================\n`;
     return text;
@@ -131,7 +131,7 @@ export default function MateriLomba() {
     current.specialNote,
     'Gerakan materi dilaksanakan secara berurutan sesuai nomor.',
     'Gerakan berangkai bertanda strip ( – ) wajib dilaksanakan dalam satu rangkaian tanpa jeda atau gerakan tambahan.',
-    'Danton diperbolehkan melakukan gerakan penyesuaian tanpa batas jumlah, namun berpengaruh langsung pada aspek Penguasaan Lapangan.',
+    'Maksimal 3 aba-aba penyesuaian di luar pengondisian awal (saat Bubar, lencang tambahan dihitung penyesuaian). Kelebihan dikenai -50 poin terhadap Nilai Peleton.',
     'Acuan teknik: Perpang TNI No. 58 & 57 Tahun 2018 (khusus Hormat Kanan: Perpang TNI No. 45 Tahun 2014).',
   ];
 

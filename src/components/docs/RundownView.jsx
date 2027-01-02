@@ -348,11 +348,11 @@ export default function RundownView({ embedded = false }) {
                   </span>
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Bakda Zuhur (jam pasti menyusul)</span>
+                    <span>Registrasi 12.30 WIB · Pembukaan 13.00 WIB</span>
                   </span>
                   <span className="flex items-center gap-1">
                     <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Lokasi sebelumnya: Aula Kampus Induk Wirobrajan (konfirmasi menyusul)</span>
+                    <span>Aula Kampus Induk Wirobrajan</span>
                   </span>
                 </div>
               </div>
@@ -385,7 +385,7 @@ export default function RundownView({ embedded = false }) {
                   <thead className="bg-slate-900 text-white uppercase text-[10px] tracking-wider">
                     <tr>
                       <th className="py-3 px-3 text-center w-12">No</th>
-                      <th className="py-3 px-3.5 w-36">Waktu (menyusul)</th>
+                      <th className="py-3 px-3.5 w-36">Waktu (WIB)</th>
                       <th className="py-3 px-3 w-16 text-center">Estimasi Durasi</th>
                       <th className="py-3 px-4 w-64">Agenda Kegiatan</th>
                       <th className="py-3 px-4">Deskripsi Operasional / Penanggung Jawab</th>
@@ -646,7 +646,7 @@ export default function RundownView({ embedded = false }) {
     <SimpaskorSidebarLayout
       activeMenu="rundown"
       title="Rundown Resmi Kegiatan LBB Mu'allimin 2027"
-      subtitle="Tanggal agenda: Hari-H Perlombaan (24 Jan), Technical Meeting (11 Jan, jam rinci menyusul), dan Uji Coba Lapangan 2 Arena (16 Jan)"
+      subtitle="Tanggal agenda: Hari-H Perlombaan (24 Jan), Technical Meeting (11 Jan, 12.30 WIB), dan Uji Coba Lapangan 2 Arena (16 Jan)"
       rightActions={actions}
     >
       {mainContent}

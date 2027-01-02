@@ -1259,7 +1259,7 @@ export default function TechnicalMeetingView() {
             <div id="tm-draw-guide" hidden={!isGuideOpen} className="mt-3 space-y-3 border-t border-slate-100 pt-3 pb-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-black text-slate-950">Technical Meeting • Senin, 11 Januari 2027</h3>
-                <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-bold">Bakda Zuhur (jam pasti menyusul)</span>
+                <span className="rounded-full bg-amber-50 text-amber-800 px-3 py-1 text-xs font-bold">Registrasi 12.30 WIB · Pembukaan 13.00 WIB</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-3 text-xs leading-relaxed text-slate-600">
                 <div><p className="font-bold text-slate-900 mb-1">1. Registrasi & berkas fisik</p><p>Catat kehadiran perwakilan (maks. 2 per sekolah), cek surat tugas/rekomendasi asli berstempel basah dan pakta integritas bertanda tangan basah. Gunakan daftar hadir cetak; tidak tersinkron otomatis.</p></div>
@@ -1267,7 +1267,7 @@ export default function TechnicalMeetingView() {
                 <div><p className="font-bold text-slate-900 mb-1">3. Jadwal Hari-H</p><p>Cocokkan nomor undi, nomor dada, dan slot tampil pada tabel sebelum mengekspor hasil. Jadwal mengikuti matriks Hari-H; belum ada tombol pengesahan terpisah.</p></div>
               </div>
               <div className="border-t border-slate-100 pt-3 text-xs text-slate-600">
-                <p>Lokasi sebelumnya: Aula Kampus Induk Mu’allimin, Wirobrajan (konfirmasi menyusul)</p>
+                <p>Aula Kampus Induk Madrasah Mu’allimin, Wirobrajan</p>
                 <p>{tmAttendanceRows.length} sekolah · {tmAttendanceRows.reduce((sum, row) => sum + row.peletons, 0)} peleton terdaftar/sah</p>
               </div>
             </div>

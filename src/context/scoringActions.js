@@ -130,22 +130,26 @@ export function calculatePenalties(penalties = {}) {
   let dantonPenalty = 0;
 
   // Peleton Penalties (Bab A.3.c & Bab H)
-  if (penalties.upacara) peletonPenalty += 150;
-  peletonPenalty += (penalties.upacaraTerlambatBlocks || 0) * 50;
+  // Upacara: maks. -150 tanpa penumpukan antara absen dan terlambat (Keputusan #40)
+  const upacaraPenalty = Math.min(
+    150,
+    (penalties.upacara ? 150 : 0) + (penalties.upacaraTerlambatBlocks || 0) * 50
+  );
+  peletonPenalty += upacaraPenalty;
   if (penalties.dp1) peletonPenalty += 100;
   if (penalties.personelKurang) peletonPenalty += 75;
   peletonPenalty += (penalties.overTimeBlocks || 0) * 20;
   peletonPenalty += (penalties.injakGarisCount || 0) * 50;
   if (penalties.basecampKotor) peletonPenalty += 150;
   peletonPenalty += (penalties.rokokCount || 0) * 75;
+  // Kelebihan Gerakan Penyesuaian (> 3 aba-aba): -50 poin/kelebihan ke Nilai Peleton
+  peletonPenalty += (penalties.penyesuaianCount || 0) * 50;
 
   // Danton Penalties (Bab A.3.c & Bab C.5.b: -10 poin per kejadian)
   dantonPenalty += (penalties.kotakDantonCount || 0) * DANTON_BOX_PENALTY;
 
   // Yel-Yel Pelanggaran ke-3 dst: Potong Nilai Peleton (Bab C.10.b & d)
-  const yelCount = penalties.yelYelCount !== undefined ? penalties.yelYelCount : (penalties.penyesuaianCount || 0);
-  const yelYelDeduction = (yelCount || 0) * 50;
-  peletonPenalty += yelYelDeduction;
+  peletonPenalty += (penalties.yelYelCount || 0) * 50;
 
   let totalPenalty = peletonPenalty + dantonPenalty;
 

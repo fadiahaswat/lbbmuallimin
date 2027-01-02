@@ -69,7 +69,7 @@ export default function PenaltiesSection({
       key: 'upacaraTerlambatBlocks',
       type: 'stepper',
       title: 'Terlambat Upacara',
-      desc: 'Tiap kelipatan 5 menit',
+      desc: 'Tiap 5 menit penuh (maks. -150, tidak menumpuk)',
       rateLabel: '-50 / 5 mnt',
       unitPoints: 50,
     },
@@ -88,6 +88,14 @@ export default function PenaltiesSection({
       desc: 'Setelah teguran panitia (Bab C.9)',
       rateLabel: '-75 / kejadian',
       unitPoints: 75,
+    },
+    {
+      key: 'penyesuaianCount',
+      type: 'stepper',
+      title: 'Kelebihan Penyesuaian (> 3)',
+      desc: 'Tiap aba-aba lebih dari batas 3 (di luar pengondisian awal)',
+      rateLabel: '-50 / kelebihan',
+      unitPoints: 50,
     },
     {
       key: 'yelYelCount',
@@ -333,7 +341,7 @@ export default function PenaltiesSection({
 
       {/* Footer Catatan Juknis Ringkas */}
       <div className="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-        <span>Catatan Juknis: Gerakan penyesuaian &amp; atribut terlepas = 0 poin penalti.</span>
+        <span>Catatan Juknis: Penyesuaian maks. 3 aba-aba (kelebihan -50 ke Nilai Peleton); atribut terlepas = 0 poin.</span>
         <span>Otomatis memotong rekapitulasi nilai.</span>
       </div>
     </fieldset>

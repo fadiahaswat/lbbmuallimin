@@ -198,14 +198,14 @@ export default function Registration() {
                     <Clock className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Waktu</span>
-                      <p className="mt-0.5 text-sm font-extrabold">{dates.technicalMeetingTime || 'Bakda Zuhur (jam pasti menyusul)'}</p>
+                      <p className="mt-0.5 text-sm font-extrabold">{dates.technicalMeetingTime || 'Registrasi 12.30 WIB · Pembukaan 13.00 WIB'}</p>
                       <p className="mt-1 text-xs text-slate-400">Jam registrasi &amp; sesi rinci menyusul.</p>
                     </div>
                   </div>
                   <div className="flex gap-3 py-3.5 items-start">
                     <MapPin className="w-5 h-5 shrink-0 text-amber-300 mt-0.5" aria-hidden="true" />
                     <div className="min-w-0">
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Lokasi sebelumnya (konfirmasi menyusul)</span>
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Lokasi Technical Meeting</span>
                       <p className="mt-0.5 text-sm font-bold leading-snug">{venueName}</p>
                       {venueAddress && <p className="mt-1 text-xs text-slate-400 leading-relaxed">{venueAddress}</p>}
                     </div>

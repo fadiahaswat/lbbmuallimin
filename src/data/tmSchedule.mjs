@@ -5,7 +5,7 @@ export const TM_PARTICIPANT = Object.freeze({
   fullDate: 'Senin, 11 Januari 2027',
   shortDate: '11 Jan 2027',
   dateISO: '2027-01-11',
-  timeLabel: 'Bakda Zuhur (jam pasti menyusul)',
+  timeLabel: 'Registrasi 12.30 WIB · Pembukaan 13.00 WIB',
   dateStartIso: '2027-01-11T00:00:00+07:00',
   dateEndIso: '2027-01-12T00:00:00+07:00',
   digitalDeadlineIso: '2027-01-10T23:59:59+07:00',
